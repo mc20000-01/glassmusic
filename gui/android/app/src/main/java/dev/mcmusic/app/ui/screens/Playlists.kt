@@ -252,9 +252,6 @@ private fun PlaylistDetail(id: Int, onOpenPlayer: () -> Unit, onBack: () -> Unit
                 )
             }
         }
-        if (tracks != null) {
-            item { Muted("Tracks can also be added from the web client; this list is the same data.", Modifier.padding(top = 6.dp)) }
-        }
     }
     artist?.let {
         CollectionSheet(

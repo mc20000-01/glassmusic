@@ -27,7 +27,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -38,7 +37,6 @@ import dev.mcmusic.app.data.Api
 import dev.mcmusic.app.data.ArtistSummary
 import dev.mcmusic.app.data.HomeFeed
 import dev.mcmusic.app.data.LibraryState
-import dev.mcmusic.app.data.Listener
 import dev.mcmusic.app.data.Track
 import dev.mcmusic.app.playback.Playback
 import dev.mcmusic.app.ui.Cover
@@ -47,26 +45,22 @@ import dev.mcmusic.app.ui.ErrorLine
 import dev.mcmusic.app.ui.Loading
 import dev.mcmusic.app.ui.Lucide
 import dev.mcmusic.app.ui.MediaCard
-import dev.mcmusic.app.ui.Pill
 import dev.mcmusic.app.ui.SectionLabel
 import dev.mcmusic.app.ui.ScreenTitle
 import dev.mcmusic.app.ui.TrackRow
 import dev.mcmusic.app.ui.visibleTracks
 import dev.mcmusic.app.ui.design.LocalDesign
-import dev.mcmusic.app.ui.design.mcSurface
 import dev.mcmusic.app.ui.formatDuration
 
 /**
- * The signed-in feed the website shows, plus the public "listening now" row that
- * works without an account. Recently added and all-tracks sections fall back to
- * public endpoints, so a fresh install is useful before signing in.
+ * The signed-in feed the website shows. Recently added and all-tracks sections
+ * fall back to public endpoints, so a fresh install is useful before signing in.
  */
 @Composable
 fun HomeScreen(onOpenSearch: () -> Unit, onOpenPlayer: () -> Unit) {
     val design = LocalDesign.current
     val me = Account.me
     var feed by remember { mutableStateOf<HomeFeed?>(null) }
-    var listeners by remember { mutableStateOf<List<Listener>>(emptyList()) }
     var recent by remember { mutableStateOf<List<Track>>(emptyList()) }
     var errors by remember { mutableStateOf<List<String>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
@@ -77,10 +71,6 @@ fun HomeScreen(onOpenSearch: () -> Unit, onOpenPlayer: () -> Unit) {
     LaunchedEffect(reload, me != null, LibraryState.revision) {
         loading = true
         val failures = mutableListOf<String>()
-        Api.listening().fold(
-            onSuccess = { listeners = it },
-            onFailure = { failures += "Listening now: ${it.message ?: "unavailable"}" },
-        )
         if (me != null) {
             Api.home().fold(
                 onSuccess = { feed = it },
@@ -123,21 +113,6 @@ fun HomeScreen(onOpenSearch: () -> Unit, onOpenPlayer: () -> Unit) {
 
         if (loading) item { Loading("Building your feed…") }
         errors.forEach { message -> item { ErrorLine(message) } }
-
-        if (listeners.isNotEmpty()) {
-            item {
-                SectionLabel("Listening now") {
-                    Pill("${listeners.count { it.listening }} live")
-                }
-            }
-            item {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    items(listeners, key = { it.username }) { listener ->
-                        ListenerCard(listener)
-                    }
-                }
-            }
-        }
 
         feed?.sections?.forEach { section ->
             item { SectionLabel(section.title) }
@@ -208,55 +183,6 @@ fun HomeScreen(onOpenSearch: () -> Unit, onOpenPlayer: () -> Unit) {
             onDismiss = { artist = null },
             onOpenPlayer = onOpenPlayer,
         )
-    }
-}
-
-@Composable
-private fun ListenerCard(listener: Listener) {
-    val design = LocalDesign.current
-    val uriHandler = LocalUriHandler.current
-    val track = listener.track
-    Row(
-        Modifier
-            .width(210.dp)
-            .mcSurface(RoundedCornerShape(design.cardRadius))
-            .clickable(enabled = listener.profileUrl.isNotBlank()) {
-                Api.externalUrl(listener.profileUrl)?.let { runCatching { uriHandler.openUri(it) } }
-            }
-            .padding(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(9.dp),
-    ) {
-        Cover(
-            url = listener.coverUrl.ifBlank { listener.profileUrl },
-            shape = CircleShape,
-            modifier = Modifier.size(38.dp),
-            fallback = design.accentSoft,
-        )
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text(listener.username, color = design.accentText, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1)
-                dev.mcmusic.app.ui.LiveDot(listener.listening, 5.dp)
-            }
-            Text(
-                track?.let { "${it.title} · ${it.artist}" }
-                    ?: if (listener.listening) "listening" else "offline",
-                color = design.fg,
-                fontSize = 10.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Pill(if (listener.listening) "listening" else "paused", listener.listening)
-                if (track != null && track.duration > 0) {
-                    Text(
-                        "${formatDuration(listener.position)} / ${formatDuration(track.duration)}",
-                        color = design.dim,
-                        fontSize = 10.sp,
-                    )
-                }
-            }
-        }
     }
 }
 

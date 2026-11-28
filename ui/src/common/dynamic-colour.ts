@@ -7,7 +7,7 @@
  * made and no decorative effects are introduced.
  */
 import { useEffect } from "preact/hooks";
-import { covers } from "./prefs";
+import { covers, dynamicColour } from "./prefs";
 import { setCoverSeed } from "./theme";
 
 const cache = new Map<string, string>();
@@ -72,7 +72,8 @@ function dominantColour(image: HTMLImageElement): string | null {
 
 async function apply(src: string): Promise<void> {
     const id = ++requestId;
-    const usable = !!src && !src.startsWith("placeholder:") && covers.value;
+    const usable = !!src && !src.startsWith("placeholder:")
+        && covers.value && dynamicColour.value;
     if (!usable) {
         setCoverSeed(null);
         return;
@@ -99,5 +100,5 @@ export function useCoverColour(src: string | null | undefined): void {
             requestId++;
             setCoverSeed(null);
         };
-    }, [value, covers.value]);
+    }, [value, covers.value, dynamicColour.value]);
 }

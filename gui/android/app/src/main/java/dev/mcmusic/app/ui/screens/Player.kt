@@ -270,10 +270,6 @@ fun PlayerScreen(onBack: () -> Unit, onVideo: (String?, Long) -> Unit = { _, _ -
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Muted(
-                    "Swipe artwork to change song · hold a queue row to reorder · swipe left to remove",
-                    size = 10,
-                )
                 state.error?.let { message ->
                     Text(message, color = design.palette.error, fontSize = 11.sp, textAlign = TextAlign.Center)
                 }

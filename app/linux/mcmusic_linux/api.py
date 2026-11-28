@@ -39,9 +39,11 @@ from .models import (
     Track,
 )
 from .paths import audio_cache_dir, settings_file
+from .server_url import (
+    DEFAULT_SERVER, LEGACY_LOOPBACK_SERVER, _host_of, is_local_host,
+    normalize_server_url, validate_server_url,
+)
 from .version import USER_AGENT
-
-DEFAULT_SERVER = "http://127.0.0.1:8000"
 
 # Only replay-safe writes go in the outbox. Toggles are kept separately so
 # every tap survives a replay (mirrors the web client's REPLAYABLE list).
@@ -167,12 +169,64 @@ class SessionStore:
 
     # base url -------------------------------------------------------------
     @property
+    def has_custom_server(self) -> bool:
+        """Whether the user has ever picked a server address explicitly."""
+        return bool(str(self._s.value("base_url", "") or "").strip())
+
+    def _migrate_native_base(self) -> str:
+        """Read an old native-QSettings Windows value once, if present."""
+        try:
+            native = QSettings("mcmusic", "mcmusic-desktop")
+            raw = str(native.value("base_url", "") or "").strip()
+        except Exception:
+            return ""
+        if not raw:
+            return ""
+        normalized = normalize_server_url(raw)
+        # Old Windows builds wrote the loopback default on sign-in; treat an
+        # unmarked value as stale rather than migrating the wrong address.
+        if (normalized == LEGACY_LOOPBACK_SERVER
+                and not bool(native.value("local_server_explicit", False))):
+            return ""
+        try:
+            return validate_server_url(normalized)
+        except ValueError:
+            return ""
+
+    @property
     def base_url(self) -> str:
-        return str(self._s.value("base_url", DEFAULT_SERVER) or DEFAULT_SERVER)
+        raw = str(self._s.value("base_url", "") or "").strip()
+        if not raw:
+            migrated = self._migrate_native_base()
+            if migrated:
+                self.base_url = migrated
+                return migrated
+            return DEFAULT_SERVER
+        # Old builds auto-persisted the loopback default merely on sign-in.
+        # Drop it unless the user explicitly chose a local server.
+        normalized = normalize_server_url(raw)
+        # Old builds persisted defaults and insecure addresses on sign-in. A
+        # saved value the current policy would reject is discarded so startup
+        # cannot break (and credentials cannot leak) because of stale config.
+        explicit_local = bool(self._s.value("local_server_explicit", False))
+        if (normalized == LEGACY_LOOPBACK_SERVER and not explicit_local):
+            self._s.remove("base_url")
+            self._s.remove("local_server_explicit")
+            self._s.sync()
+            return DEFAULT_SERVER
+        try:
+            return validate_server_url(normalized)
+        except ValueError:
+            self._s.remove("base_url")
+            self._s.remove("local_server_explicit")
+            self._s.sync()
+            return DEFAULT_SERVER
 
     @base_url.setter
     def base_url(self, value: str) -> None:
-        self._s.setValue("base_url", value)
+        normalized = validate_server_url(normalize_server_url(value))
+        self._s.setValue("base_url", normalized)
+        self._s.setValue("local_server_explicit", is_local_host(_host_of(normalized)))
         self._s.sync()
 
     # cookies --------------------------------------------------------------
@@ -491,7 +545,7 @@ class Api:
         self.token: str = store.device_token
         self._local = threading.local()
         self._flush_lock = threading.Lock()
-        self.base_url = normalize(store.base_url)
+        self.base_url = validate_server_url(normalize_server_url(store.base_url))
 
     # transport ------------------------------------------------------------
     def _session(self) -> requests.Session:
@@ -521,7 +575,13 @@ class Api:
         self.store.device_token = ""
 
     def set_base(self, raw: str) -> str:
-        self.base_url = normalize(raw, self.base_url)
+        normalized = validate_server_url(normalize_server_url(raw, self.base_url))
+        self.base_url = normalized
+        # Applying the compiled default on startup must not pin it in config;
+        # an upgrade should be able to change the shipped address for a fresh
+        # install that never chose a server explicitly.
+        if normalized == DEFAULT_SERVER and not self.store.has_custom_server:
+            return self.base_url
         self.store.base_url = self.base_url
         return self.base_url
 
@@ -708,15 +768,8 @@ class Api:
 
 
 def normalize(raw: str, fallback: str = DEFAULT_SERVER) -> str:
-    value = (raw or "").strip()
-    if not value:
-        return fallback.rstrip("/")
-    if not value.startswith(("http://", "https://")):
-        value = "http://" + value
-    value = value.rstrip("/")
-    if value.endswith("/api"):
-        value = value[:-4].rstrip("/")
-    return value
+    """Backwards-compatible alias for callers that imported the old helper."""
+    return normalize_server_url(raw, fallback)
 
 
 # ── repository ──────────────────────────────────────────────────────────────

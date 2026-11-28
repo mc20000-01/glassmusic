@@ -16,7 +16,10 @@ ORIGINCHATS_TOKEN = os.environ.get("ORIGINCHATS_TOKEN", "")
 ORIGINCHATS_CHANNEL = os.environ.get("ORIGINCHATS_CHANNEL", "")
 DISCORD_APP_ID = os.environ.get("DISCORD_APP_ID", "").strip()
 
-MCMUSIC_BASE = os.environ.get("MCMUSIC_BASE", "https://mcmusic.sdisk.us").rstrip("/")
+DEFAULT_PUBLIC_URL = "https://mcmusic.sdisk.us"
+MCMUSIC_BASE = os.environ.get(
+    "MCMUSIC_BASE", os.environ.get("PUBLIC_URL") or DEFAULT_PUBLIC_URL,
+).rstrip("/")
 DATA_DIR = os.environ.get("DATA_DIR", os.path.join(os.path.dirname(os.path.dirname(__file__)), "data"))
 ORIGINCHATS_MESSAGE_FILE = os.environ.get(
     "ORIGINCHATS_MESSAGE_FILE", os.path.join(DATA_DIR, "music_activity_originchats.json")

@@ -21,6 +21,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest import mock
 from dataclasses import replace
 from pathlib import Path
 
@@ -146,7 +147,7 @@ class QtApiIntegration(unittest.TestCase):
             self.run_sync(Repo(api).me)
         self.assertEqual(err.exception.status, 401)
 
-        self.assertEqual(normalize("example.test:8000/api/"), "http://example.test:8000")
+        self.assertEqual(normalize("example.test:8000/api/"), "https://example.test:8000")
 
     def test_02_invite_gate_and_async_errors_come_back_on_the_main_thread(self):
         with self.assertRaises(ApiError) as err:
@@ -325,7 +326,27 @@ class QtApiIntegration(unittest.TestCase):
         self.assertEqual(theme.family_of("system"), "violet")
         self.assertEqual(theme.mode_of("system"), "auto")
 
-    def test_09_icon_settings_are_typed_normalised_and_round_trip(self):
+    def test_09_fresh_install_uses_the_hosted_default(self):
+        from mcmusic_linux.api import DEFAULT_SERVER
+        self.assertEqual(DEFAULT_SERVER, "https://mcmusic.sdisk.us")
+
+        fresh = SessionStore()
+        fresh._s.remove("base_url")
+        fresh._s.remove("local_server_explicit")
+        fresh._s.sync()
+        self.assertEqual(SessionStore().base_url, DEFAULT_SERVER)
+
+        # An auto-persisted loopback value from the old build is discarded.
+        fresh._s.setValue("base_url", "http://127.0.0.1:8000")
+        fresh._s.sync()
+        self.assertEqual(SessionStore().base_url, DEFAULT_SERVER)
+
+        # An explicitly chosen local server is still honoured.
+        chosen = SessionStore()
+        chosen.base_url = "http://127.0.0.1:8000"
+        self.assertEqual(SessionStore().base_url, "http://127.0.0.1:8000")
+
+    def test_10_icon_settings_are_typed_normalised_and_round_trip(self):
         s = Settings.from_json({
             "iconStroke": "1.7", "iconFilled": 1, "room_url": "http://x",
             "future_flag": True,
@@ -338,6 +359,39 @@ class QtApiIntegration(unittest.TestCase):
         self.assertIs(out["iconFilled"], True)
         self.assertNotIn("room_url", out)
         self.assertIs(out["future_flag"], True)
+
+    def test_11_windows_native_settings_migrate_safely(self):
+        from mcmusic_linux import api as api_module
+        from mcmusic_linux.api import DEFAULT_SERVER
+
+        store = SessionStore()
+        store._s.remove("base_url")
+        store._s.remove("local_server_explicit")
+        store._s.sync()
+
+        class NativeSettings:
+            values: dict = {}
+
+            def __init__(self, *_args):
+                pass
+
+            def value(self, key, default=None):
+                return self.values.get(key, default)
+
+        stale = dict(NativeSettings.values)
+        try:
+            NativeSettings.values = {"base_url": "http://127.0.0.1:8000"}
+            with mock.patch.object(api_module, "QSettings", NativeSettings):
+                self.assertEqual(store.base_url, DEFAULT_SERVER)
+
+            NativeSettings.values = {"base_url": "https://music.example.com/api/"}
+            with mock.patch.object(api_module, "QSettings", NativeSettings):
+                self.assertEqual(store.base_url, "https://music.example.com")
+        finally:
+            NativeSettings.values = stale
+            store._s.remove("base_url")
+            store._s.remove("local_server_explicit")
+            store._s.sync()
 
 
 if __name__ == "__main__":

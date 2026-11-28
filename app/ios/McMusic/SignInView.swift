@@ -4,7 +4,7 @@ struct SignInView: View {
     @EnvironmentObject private var app: AppState
     @Environment(\.mcTokens) private var tokens
     @State private var mode = 0
-    @State private var server = UserDefaults.standard.string(forKey: "server_url") ?? "http://127.0.0.1:8000"
+    @State private var server = UserDefaults.standard.string(forKey: "server_url") ?? APIClient.defaultBaseURL
     @State private var username = ""
     @State private var password = ""
     @State private var invite = ""
@@ -55,8 +55,6 @@ struct SignInView: View {
                 .controlSize(.large)
                 .disabled(busy || username.isEmpty || password.isEmpty)
 
-                Text("Point this at the same server your other mcmusic clients use. Plain http:// works for a LAN server.")
-                    .font(.caption).foregroundStyle(tokens.dim).multilineTextAlignment(.center)
                 Spacer(minLength: 40)
             }
             .padding(24)

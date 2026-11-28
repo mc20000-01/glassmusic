@@ -1,8 +1,10 @@
 """API route registration — library, playback, and track endpoints."""
 from flask import Blueprint, request, jsonify, send_file, Response, session
+from collections import OrderedDict
 import json
 import os
 import re
+import threading
 
 from auth import login_required, admin_required
 from database import _db, liked_ids, track_dict
@@ -17,6 +19,30 @@ bp = Blueprint("library_api", __name__)
 YT_ID_RE = re.compile(r"(?:youtube\.com/watch\?[^\s'\"]*?v=|youtu\.be/|youtube\.com/shorts/)([\w-]{11})")
 KEY_OK = re.compile(r"purl|comment|cmt|^comm", re.I)
 KEY_BAD = re.compile(r"desc|synop|lyr|uslt", re.I)
+
+# Embedded art costs a full tag parse. Cache the last few sleeves by file
+# identity so repeat requests (native clients bypass the service worker) are
+# cheap, while an edited or replaced file gets a fresh key automatically.
+_COVER_CACHE: "OrderedDict[tuple, tuple[bytes, str]]" = OrderedDict()
+_COVER_CACHE_LOCK = threading.Lock()
+_COVER_CACHE_MAX = 128
+
+
+def _cover_bytes(tid: int, stat: os.stat_result):
+    key = (tid, stat.st_mtime_ns, stat.st_size)
+    with _COVER_CACHE_LOCK:
+        hit = _COVER_CACHE.get(key)
+        if hit is not None:
+            _COVER_CACHE.move_to_end(key)
+            return hit
+    value = read_cover(_track_path(tid))
+    if value:
+        with _COVER_CACHE_LOCK:
+            _COVER_CACHE[key] = value
+            _COVER_CACHE.move_to_end(key)
+            while len(_COVER_CACHE) > _COVER_CACHE_MAX:
+                _COVER_CACHE.popitem(last=False)
+    return value
 
 
 def _first(tags, key, default=""):
@@ -379,19 +405,24 @@ def track_lyrics(tid):
 def cover(tid):
     """Embedded cover art for a track, with content-type sniffing."""
     p = _track_path(tid)
-    c = read_cover(p) if p else None
-    if not c:
-        return jsonify(error="no cover"), 404
-    try:
-        st = os.stat(p)
-        etag = f'W/"{st.st_mtime_ns}-{st.st_size}"'
-    except OSError:
-        etag = None
+    st = None
+    if p:
+        try:
+            st = os.stat(p)
+        except OSError:
+            st = None
+    etag = f'W/"{st.st_mtime_ns}-{st.st_size}"' if st else None
     inm = request.headers.get("If-None-Match")
+    # A 304 must never pay for a tag parse: check identity before reading art.
     if etag and inm and inm == etag:
         resp = Response(status=304)
-    else:
-        resp = Response(c[0], mimetype=c[1])
+        resp.headers["Cache-Control"] = "private, max-age=86400"
+        resp.headers["ETag"] = etag
+        return resp
+    c = _cover_bytes(tid, st) if st else (read_cover(p) if p else None)
+    if not c:
+        return jsonify(error="no cover"), 404
+    resp = Response(c[0], mimetype=c[1])
     resp.headers["Cache-Control"] = "private, max-age=86400"
     if etag:
         resp.headers["ETag"] = etag

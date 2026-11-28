@@ -18,6 +18,7 @@ _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _ROOT not in sys.path:
     sys.path.insert(0, _ROOT)
 
+from music_activity.config import DEFAULT_PUBLIC_URL  # noqa: E402
 from music_activity.sinks.rotur import RoturFatal, RoturSink  # noqa: E402
 from music_activity.state import PlayerState  # noqa: E402
 
@@ -33,7 +34,7 @@ def _new_sink(uid: int, token_provider: Callable[[], Optional[str]]) -> RoturSin
         ["originChats"],
         token_provider=token_provider,
         app_name="mcmusic",
-        app_url=os.environ.get("PUBLIC_URL", "https://mcmusic.sdisk.us").rstrip("/"),
+        app_url=(os.environ.get("PUBLIC_URL") or DEFAULT_PUBLIC_URL).rstrip("/"),
         log=lambda msg: log.info("rotur[%s]: %s", uid, msg),
     )
     sink.connect()

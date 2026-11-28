@@ -145,12 +145,6 @@ fun VideosScreen(
                 IconButton(Lucide.Play, tint = design.accentText) { onPlay(video.ytId, 0L) }
             }
         }
-        item {
-            Muted(
-                "Videos play from mcmusic's own cache. Watching one keeps it for another four hours.",
-                size = 11,
-            )
-        }
     }
 }
 
@@ -205,7 +199,6 @@ private fun VideoPlaybackScreen(
                     },
                 )
             }
-            item { Muted("It will play as soon as the server finishes caching it.", size = 11) }
         }
         return
     }

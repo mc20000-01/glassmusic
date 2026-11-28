@@ -29,8 +29,6 @@ struct BuildsView: View {
                             Text("Installed: \(currentVersion.description)")
                                 .font(.caption).foregroundStyle(.secondary)
                             Link("Open download page", destination: url)
-                            Text("iOS cannot replace an app from a downloaded build. Open the page in Safari and use the build channel you distribute.")
-                                .font(.caption).foregroundStyle(.secondary)
                         }
                     }
                     Button("Dismiss") { updateBuild = nil }

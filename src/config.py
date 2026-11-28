@@ -124,12 +124,15 @@ SMTP_FROM = os.environ.get("SMTP_FROM", "") or SMTP_USER
 SMTP_STARTTLS = os.environ.get("SMTP_STARTTLS", "1") == "1"
 # Reset links are single use and short lived.
 RESET_TTL = int(os.environ.get("RESET_TTL", "3600"))
+# Canonical hosted address. Used only where no request origin exists (bot
+# processes, queued mail, activity sinks) so those never fall back to loopback.
+DEFAULT_PUBLIC_URL = "https://mcmusic.sdisk.us"
 # Absolute base for links in mail; falls back to the request's own origin.
 PUBLIC_URL = os.environ.get("PUBLIC_URL", "").rstrip("/")
 
 # ---------------------------------------------------------------------- assets
 # Bump when the offline cache contract changes (audio/art caches are separate
-# from the shell cache so an update never discards downloaded media). Shell 15
-# is the 4.3.2 pause-glyph fix; older cached shells are invalidated.
-SHELL_VERSION = os.environ.get("SHELL_VERSION", "15")
+# from the shell cache so an update never discards downloaded media). Shell 16
+# ships the 4.3.3 theme/URL changes; older cached shells are invalidated.
+SHELL_VERSION = os.environ.get("SHELL_VERSION", "16")
 MEDIA_CACHE = "mcmusic-media-v1"

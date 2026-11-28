@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.Color
 import com.materialkolor.hct.Hct
 import com.materialkolor.scheme.SchemeTonalSpot
 import dev.mcmusic.app.data.Prefs
+import kotlin.math.pow
 
 /**
  * Runtime colour seeds for the 4.2.0 Android theme.
@@ -18,8 +19,9 @@ import dev.mcmusic.app.data.Prefs
  * The five family palettes remain the generated source of truth for stored ids
  * and legacy aliases. This layer only supplies an HCT seed: cover art and (when
  * chosen explicitly) the Android wallpaper generate a tonal-spot scheme with
- * the same 2021 spec used by the generator, and the resulting roles are layered
- * over the selected family. No bitmap is recoloured and no family id is rewritten.
+ * the same 2021 spec used by the generator, and the resulting roles are mixed
+ * half-and-half with the selected family. No bitmap is recoloured and no family
+ * id is rewritten.
  */
 object DynamicColour {
     const val WALLPAPER = "wallpaper"
@@ -33,8 +35,10 @@ object DynamicColour {
 
     /** Call from the currently playing cover only, so list tiles never retint the app. */
     fun setCover(bitmap: Bitmap, key: String) {
+        // The same sleeve is decoded on every player recomposition; reuse its
+        // seed instead of scaling and reading all 576 pixels each time.
+        if (coverKey == key && coverSeedState.value != null) return
         val argb = dominantArgb(bitmap) ?: return
-        if (coverKey == key && coverSeedState.value == argb) return
         coverKey = key
         coverSeedState.value = argb
     }
@@ -99,7 +103,7 @@ object DynamicColour {
         return FrameworkColor.rgb(r.coerceIn(0, 255), g.coerceIn(0, 255), b.coerceIn(0, 255))
     }
 
-    /** Resolve the stored id, then overlay an HCT tonal scheme when a seed exists. */
+    /** Resolve the stored id, then mix an HCT tonal scheme into it when a seed exists. */
     fun resolve(id: String, systemDark: Boolean): McPalette {
         val base = Palettes.resolve(if (id == WALLPAPER) Palettes.AUTO else id, systemDark)
         val seed = when {
@@ -109,51 +113,128 @@ object DynamicColour {
         } ?: return base
 
         val scheme = SchemeTonalSpot(Hct.fromInt(seed), systemDark, 0.0)
+        val cover = schemePalette(base, scheme)
+        // Wallpaper is an explicit dynamic-colour choice, so it still replaces
+        // the family outright. Cover art only mixes into the selected family.
+        return if (id == WALLPAPER) cover else blend(base, cover)
+    }
+
+    private fun schemePalette(base: McPalette, scheme: SchemeTonalSpot): McPalette = base.copy(
+        bg = Color(scheme.background),
+        bg2 = Color(scheme.surfaceContainerLow),
+        surface = Color(scheme.surfaceContainerLow),
+        surface2 = Color(scheme.surfaceContainerHigh),
+        fg = Color(scheme.onSurface),
+        dim = Color(scheme.onSurfaceVariant),
+        dim2 = Color(scheme.onSurfaceVariant),
+        line = Color(scheme.outlineVariant),
+        line2 = Color(scheme.outline),
+        accent = Color(scheme.primary),
+        accentText = Color(scheme.primary),
+        accentFg = Color(scheme.onPrimary),
+        primary = Color(scheme.primary),
+        onPrimary = Color(scheme.onPrimary),
+        primaryContainer = Color(scheme.primaryContainer),
+        onPrimaryContainer = Color(scheme.onPrimaryContainer),
+        secondary = Color(scheme.secondary),
+        onSecondary = Color(scheme.onSecondary),
+        secondaryContainer = Color(scheme.secondaryContainer),
+        onSecondaryContainer = Color(scheme.onSecondaryContainer),
+        tertiary = Color(scheme.tertiary),
+        onTertiary = Color(scheme.onTertiary),
+        tertiaryContainer = Color(scheme.tertiaryContainer),
+        onTertiaryContainer = Color(scheme.onTertiaryContainer),
+        error = Color(scheme.error),
+        onError = Color(scheme.onError),
+        errorContainer = Color(scheme.errorContainer),
+        onErrorContainer = Color(scheme.onErrorContainer),
+        background = Color(scheme.background),
+        onBackground = Color(scheme.onBackground),
+        onSurface = Color(scheme.onSurface),
+        surfaceVariant = Color(scheme.surfaceVariant),
+        onSurfaceVariant = Color(scheme.onSurfaceVariant),
+        surfaceContainerLowest = Color(scheme.surfaceContainerLowest),
+        surfaceContainerLow = Color(scheme.surfaceContainerLow),
+        surfaceContainer = Color(scheme.surfaceContainer),
+        surfaceContainerHigh = Color(scheme.surfaceContainerHigh),
+        surfaceContainerHighest = Color(scheme.surfaceContainerHighest),
+        outline = Color(scheme.outline),
+        outlineVariant = Color(scheme.outlineVariant),
+        inverseSurface = Color(scheme.inverseSurface),
+        inverseOnSurface = Color(scheme.inverseOnSurface),
+        inversePrimary = Color(scheme.inversePrimary),
+        scrim = Color(scheme.scrim),
+    )
+
+    /** Flat 50/50 sRGB mix; both sides are opaque token colours. */
+    private fun mix(base: Color, cover: Color): Color = Color(
+        red = (base.red + cover.red) / 2f,
+        green = (base.green + cover.green) / 2f,
+        blue = (base.blue + cover.blue) / 2f,
+        alpha = 1f,
+    )
+
+    /** Mixed accents must keep a readable black/white foreground. */
+    private fun readableOn(accent: Color): Color {
+        fun channel(value: Float): Float = if (value <= 0.04045f) {
+            value / 12.92f
+        } else {
+            ((value + 0.055f) / 1.055f).pow(2.4f)
+        }
+        val luminance = 0.2126f * channel(accent.red)
+            + 0.7152f * channel(accent.green)
+            + 0.0722f * channel(accent.blue)
+        return if (luminance > 0.179f) Color(0f, 0f, 0f, 1f) else Color(1f, 1f, 1f, 1f)
+    }
+
+    private fun blend(base: McPalette, cover: McPalette): McPalette {
+        val accent = mix(base.accent, cover.accent)
         return base.copy(
-            bg = Color(scheme.background),
-            bg2 = Color(scheme.surfaceContainerLow),
-            surface = Color(scheme.surfaceContainerLow),
-            surface2 = Color(scheme.surfaceContainerHigh),
-            fg = Color(scheme.onSurface),
-            dim = Color(scheme.onSurfaceVariant),
-            dim2 = Color(scheme.onSurfaceVariant),
-            line = Color(scheme.outlineVariant),
-            line2 = Color(scheme.outline),
-            accent = Color(scheme.primary),
-            accentText = Color(scheme.primary),
-            accentFg = Color(scheme.onPrimary),
-            primary = Color(scheme.primary),
-            onPrimary = Color(scheme.onPrimary),
-            primaryContainer = Color(scheme.primaryContainer),
-            onPrimaryContainer = Color(scheme.onPrimaryContainer),
-            secondary = Color(scheme.secondary),
-            onSecondary = Color(scheme.onSecondary),
-            secondaryContainer = Color(scheme.secondaryContainer),
-            onSecondaryContainer = Color(scheme.onSecondaryContainer),
-            tertiary = Color(scheme.tertiary),
-            onTertiary = Color(scheme.onTertiary),
-            tertiaryContainer = Color(scheme.tertiaryContainer),
-            onTertiaryContainer = Color(scheme.onTertiaryContainer),
-            error = Color(scheme.error),
-            onError = Color(scheme.onError),
-            errorContainer = Color(scheme.errorContainer),
-            onErrorContainer = Color(scheme.onErrorContainer),
-            background = Color(scheme.background),
-            onBackground = Color(scheme.onBackground),
-            onSurface = Color(scheme.onSurface),
-            surfaceVariant = Color(scheme.surfaceVariant),
-            onSurfaceVariant = Color(scheme.onSurfaceVariant),
-            surfaceContainerLowest = Color(scheme.surfaceContainerLowest),
-            surfaceContainerLow = Color(scheme.surfaceContainerLow),
-            surfaceContainer = Color(scheme.surfaceContainer),
-            surfaceContainerHigh = Color(scheme.surfaceContainerHigh),
-            surfaceContainerHighest = Color(scheme.surfaceContainerHighest),
-            outline = Color(scheme.outline),
-            outlineVariant = Color(scheme.outlineVariant),
-            inverseSurface = Color(scheme.inverseSurface),
-            inverseOnSurface = Color(scheme.inverseOnSurface),
-            inversePrimary = Color(scheme.inversePrimary),
-            scrim = Color(scheme.scrim),
+            bg = mix(base.bg, cover.bg),
+            bg2 = mix(base.bg2, cover.bg2),
+            surface = mix(base.surface, cover.surface),
+            surface2 = mix(base.surface2, cover.surface2),
+            fg = mix(base.fg, cover.fg),
+            dim = mix(base.dim, cover.dim),
+            dim2 = mix(base.dim2, cover.dim2),
+            line = mix(base.line, cover.line),
+            line2 = mix(base.line2, cover.line2),
+            accent = accent,
+            accentText = mix(base.accentText, cover.accentText),
+            accentFg = readableOn(accent),
+            primary = mix(base.primary, cover.primary),
+            onPrimary = mix(base.onPrimary, cover.onPrimary),
+            primaryContainer = mix(base.primaryContainer, cover.primaryContainer),
+            onPrimaryContainer = mix(base.onPrimaryContainer, cover.onPrimaryContainer),
+            secondary = mix(base.secondary, cover.secondary),
+            onSecondary = mix(base.onSecondary, cover.onSecondary),
+            secondaryContainer = mix(base.secondaryContainer, cover.secondaryContainer),
+            onSecondaryContainer = mix(base.onSecondaryContainer, cover.onSecondaryContainer),
+            tertiary = mix(base.tertiary, cover.tertiary),
+            onTertiary = mix(base.onTertiary, cover.onTertiary),
+            tertiaryContainer = mix(base.tertiaryContainer, cover.tertiaryContainer),
+            onTertiaryContainer = mix(base.onTertiaryContainer, cover.onTertiaryContainer),
+            error = mix(base.error, cover.error),
+            onError = mix(base.onError, cover.onError),
+            errorContainer = mix(base.errorContainer, cover.errorContainer),
+            onErrorContainer = mix(base.onErrorContainer, cover.onErrorContainer),
+            background = mix(base.background, cover.background),
+            onBackground = mix(base.onBackground, cover.onBackground),
+            onSurface = mix(base.onSurface, cover.onSurface),
+            surfaceVariant = mix(base.surfaceVariant, cover.surfaceVariant),
+            onSurfaceVariant = mix(base.onSurfaceVariant, cover.onSurfaceVariant),
+            surfaceContainerLowest = mix(base.surfaceContainerLowest, cover.surfaceContainerLowest),
+            surfaceContainerLow = mix(base.surfaceContainerLow, cover.surfaceContainerLow),
+            surfaceContainer = mix(base.surfaceContainer, cover.surfaceContainer),
+            surfaceContainerHigh = mix(base.surfaceContainerHigh, cover.surfaceContainerHigh),
+            surfaceContainerHighest = mix(base.surfaceContainerHighest, cover.surfaceContainerHighest),
+            outline = mix(base.outline, cover.outline),
+            outlineVariant = mix(base.outlineVariant, cover.outlineVariant),
+            inverseSurface = mix(base.inverseSurface, cover.inverseSurface),
+            inverseOnSurface = mix(base.inverseOnSurface, cover.inverseOnSurface),
+            inversePrimary = mix(base.inversePrimary, cover.inversePrimary),
+            scrim = mix(base.scrim, cover.scrim),
+            shadow = mix(base.shadow, cover.shadow),
         )
     }
 }

@@ -98,7 +98,7 @@ export function UploadPage() {
         <Content class="upload" wrapped>
             <Container extra_gap>
                 <Header2>Add music</Header2>
-                <Text dim content="Paste a YouTube link (video or playlist), or a direct https link to an MP3/audio file or a ZIP of tracks. If you’re an admin it starts right away; otherwise an admin will approve it first." />
+                <Text dim content="Add a YouTube link, audio file or ZIP of tracks." />
                 <FormalInput label="YouTube, MP3 or ZIP link">
                     <Input
                         value={url}
@@ -120,7 +120,7 @@ export function UploadPage() {
                 <Loading loaded={requests != null}>
                     {() => (
                         <Container class="upload-requests">
-                            {requests!.length == 0 && <Text dim content="Nothing here yet — paste a link above to add music." />}
+                            {requests!.length == 0 && <Text dim content="Nothing here yet." />}
                             {requests!.map(r => (
                                 <Container horizontal centered_y wrap class="upload-request">
                                     <Text class="req-url" content={`#${r.id} · ${r.url}`} />

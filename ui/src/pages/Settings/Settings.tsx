@@ -5,19 +5,18 @@ import {
     Seperator, Slider, Text, TextIconButton, TextIconLinkButton, WrapList
 } from "flufi-ui/components";
 import {
-    BookOpen, Check, CircleCheck, CircleDashed, Download, ExternalLink, KeyRound,
+    Check, CircleCheck, CircleDashed, Download, KeyRound,
     Link2, LogOut, Mail, RefreshCw, Save, Send, Settings as SettingsGlyph,
     Smartphone, Sparkles, Unlink, WifiOff,
 } from "lucide-preact";
 import { API, userFromJson } from "../../common/net/api";
-import { SELFHOST_GUIDE } from "../../common/links";
 import type { DiscordStatus, RoturStatus } from "../../common/net/types";
 import { currentUser, logout } from "../../common/auth";
 import { activityError } from "../../common/player";
 import { flushOutbox, pendingWrites } from "../../common/net/api";
 import { PasswordInput } from "../../components/PasswordInput/PasswordInput";
 import {
-    applyPrefs, loadPrefs, playfulMotion, setAccentPreference, setAutoplayPreference,
+    applyPrefs, dynamicColour, loadPrefs, playfulMotion, setAccentPreference, setAutoplayPreference,
     setIconFilledPreference, setIconStrokePreference, setPalettePreference,
     setPlayfulMotionPreference, type Settings as Prefs,
 } from "../../common/prefs";
@@ -31,6 +30,7 @@ import "./style.css";
 // They are still stored server-side so Android/Qt keep honouring them.
 const TOGGLES: [string, string][] = [
     ["covers", "Show cover art"],
+    ["dynamic_colour", "Blend theme with cover colours"],
     ["hide_explicit", "Hide explicit tracks"],
     ["autoplay", "Autoplay"],
     ["prefetch", "Prefetch the next track"],
@@ -40,7 +40,6 @@ const TOGGLES: [string, string][] = [
     ["yt_stats", "Show YouTube stats"],
     ["rotur_activity", "Share as Rotur activity"],
     ["discord_activity", "Share as Discord activity"],
-    ["show_room_url", "Show my room URL"],
 ];
 
 /**
@@ -63,9 +62,6 @@ export function SettingsPage() {
     const [discord, setDiscord] = useState<DiscordStatus | null>(null);
     const [discordError, setDiscordError] = useState<string | null>(null);
     const [builds, setBuilds] = useState<any[]>([]);
-    const [version, setVersion] = useState<any>(null);
-    const [ping, setPing] = useState<any>(null);
-    const [publicUrl, setPublicUrl] = useState<string | null>(null);
     const [pending, setPending] = useState(0);
     const [emailTarget, setEmailTarget] = useState("");
 
@@ -89,17 +85,11 @@ export function SettingsPage() {
 
     const loadMeta = useCallback(async () => {
         try {
-            const [b, v, p, pg, pub] = await Promise.all([
+            const [b, p] = await Promise.all([
                 API.builds().catch(() => ({ builds: [] })),
-                API.version().catch(() => null),
                 pendingWrites().catch(() => 0),
-                API.ping().catch(() => null),
-                API.publicListening().catch(() => null),
             ]);
             setBuilds(b.builds ?? []);
-            setVersion(v);
-            setPing(pg);
-            setPublicUrl(pub?.base_url ?? null);
             setPending(p);
         } catch { /* all sources are optional */ }
     }, []);
@@ -141,6 +131,7 @@ export function SettingsPage() {
         // Preview appearance changes before Save; Save mirrors them to the server.
         if (key === "theme") setPalettePreference(String(value));
         if (key === "accent") setAccentPreference(String(value ?? ""));
+        if (key === "dynamic_colour") dynamicColour.value = !!value;
         if (key === "iconStroke") setIconStrokePreference(value);
         if (key === "iconFilled") setIconFilledPreference(value);
         setDirty(true);
@@ -277,7 +268,6 @@ export function SettingsPage() {
 
                         <Container class="settings-card">
                             <Header3>Appearance</Header3>
-                            <Text dim content="Palettes follow your device's light or dark setting. Pick a colour family, then save preferences." />
                             <WrapList min_size={150}>
                                 {PALETTE_FAMILIES.map(f => {
                                     const active = resolvePalette(settings!.theme);
@@ -304,7 +294,6 @@ export function SettingsPage() {
                                 })}
                             </WrapList>
 
-                            <Text dim content="Icon width scales Lucide outlines. Filled mode fills circles and squares only; paths stay outlined." />
                             <WrapList min_size={110}>
                                 {ICON_STROKE_CHOICES.map(choice => {
                                     const selected =
@@ -352,39 +341,12 @@ export function SettingsPage() {
                                     <Check size={15} class="palette-card-check" />
                                 )}
                             </Button>
-                            <Text dim content="Springs, shape morphs and the wavy progress bar follow this switch; your device's reduced-motion setting always wins." />
-                        </Container>
-
-                        <Seperator />
-
-                        <Container class="settings-card selfhost-panel">
-                            <Header3>Server &amp; self-hosting</Header3>
-                            <Text dim content="This server's details and the guide to running your own." />
-                            <div class="server-facts">
-                                <Text content={location.origin} />
-                                {publicUrl && publicUrl !== location.origin && (
-                                    <Text dim content={`Public URL: ${publicUrl}`} />
-                                )}
-                                {settings!.room_url && (
-                                    <Text dim content={`Room: ${settings!.room_url}`} />
-                                )}
-                                {ping && (
-                                    <Text dim content={`${ping.service ?? "mcmusic"} API ${ping.api ?? 3} · uptime ${Math.round((ping.uptime ?? 0) / 60)} min`} />
-                                )}
-                                {version && (
-                                    <Text dim content={`Build ${version.build ?? "?"} · shell ${version.shell ?? "?"}`} />
-                                )}
-                            </div>
-                            <a class="selfhost-link" href={SELFHOST_GUIDE} target="_blank" rel="noopener noreferrer">
-                                <BookOpen size={16} /> Self-hosting guide <ExternalLink size={13} />
-                            </a>
                         </Container>
 
                         <Seperator />
 
                         <Container class="settings-card">
                             <Header3>Email</Header3>
-                            <Text dim content="Password reset links and app downloads are sent here." />
                             <FormalInput label="Email address">
                                 <Input
                                     value={email}
@@ -489,7 +451,6 @@ export function SettingsPage() {
                                     <RefreshCw size={15} /> Sync now
                                 </TextIconButton>
                                 <WifiOff size={14} />
-                                <Text dim content="Likes and playlist edits made offline are replayed." />
                             </Container>
                         </Container>
 
@@ -527,10 +488,6 @@ export function SettingsPage() {
                                 <Input value={emailTarget} placeholder="you@example.com"
                                     onInput={(v: string) => setEmailTarget(v)} />
                             </FormalInput>
-                            <Text dim content="No build for your device? The self-hosting guide explains how to serve the web app and install clients yourself." />
-                            <a class="selfhost-link compact" href={SELFHOST_GUIDE} target="_blank" rel="noopener noreferrer">
-                                <BookOpen size={14} /> Read the guide <ExternalLink size={12} />
-                            </a>
                         </Container>
 
                         <Seperator />
@@ -569,15 +526,7 @@ export function SettingsPage() {
                                 </TextIconButton>
                                 {dirty && !loadFailed && <Text dim content="Unsaved changes" />}
                             </Container>
-                            <Text dim content="Stored on the server and shared with the Android/Qt clients." />
                         </Container>
-
-                        {settings!.room_url && (
-                            <Container class="settings-card">
-                                <Header3>Listen along</Header3>
-                                <Text selectable content={String(settings!.room_url)} />
-                            </Container>
-                        )}
                     </Container>
                 )}
             </Loading>

@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
 
 from . import theme
 from .api import ApiError
+from .server_url import DEFAULT_SERVER, normalize_server_url
 from .icons import draw_mark
 from .models import Me
 from .widgets import (
@@ -78,7 +79,6 @@ class LoginPage(QWidget):
         brand.addWidget(Txt("mcmusic", size=24, family="display", token="fg"))
         brand.addStretch(1)
         form.addLayout(brand)
-        form.addWidget(Txt("Your library, your room, your rules.", size=13, token="dim2"))
 
         self.seg = Segmented(
             [("in", "Sign in"), ("up", "Create account"), ("reset", "Reset")], "in"
@@ -122,15 +122,9 @@ class LoginPage(QWidget):
 
         form.addWidget(Rule())
 
-        self.server = LabeledField("Server", "https://mcmusic.sdisk.us", leading="cast")
+        self.server = LabeledField("Server", DEFAULT_SERVER, leading="cast")
         self.server.set_text(window.api.base_url)
         form.addWidget(self.server)
-
-        form.addWidget(Txt(
-            "Sign in with your mcmusic account. The desktop app talks to the same "
-            "server API as the web player.",
-            size=11, token="dim2", wrap=True,
-        ))
 
         self.rotur = McButton("Sign in with RoturLink", ghost=True, icon="link")
         self.rotur.clicked.connect(self._rotur_sign_in)
@@ -195,8 +189,13 @@ class LoginPage(QWidget):
         self.submit.set_text("Please wait…" if busy else self._button_text())
 
     def _apply_server(self) -> bool:
+        raw = self.server.text().strip()
+        # Signing in with the untouched default must not persist it: doing so
+        # pinned old Windows installs to a stale address across upgrades.
+        if not raw or normalize_server_url(raw) == self.shell.api.base_url:
+            return True
         try:
-            self.shell.api.set_base(self.server.text().strip())
+            self.shell.api.set_base(raw)
             return True
         except Exception:
             self._show_error("That server address is not valid")

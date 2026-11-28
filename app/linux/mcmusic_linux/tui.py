@@ -45,9 +45,11 @@ from .models import (
     fmt_uptime,
 )
 from .paths import settings_file, tui_cache_dir, tui_config_file
+from .server_url import (
+    DEFAULT_SERVER, normalize_server_url, validate_server_url,
+)
 
 VERSION = "1.0.0"
-DEFAULT_SERVER = "http://127.0.0.1:8000"
 
 AUDIO_EXT = {
     "audio/mpeg": ".mp3",
@@ -94,31 +96,16 @@ def cache_path() -> Path:
 def require_secure_server_url(url: str) -> str:
     """Refuse to send credentials to a non-HTTPS server.
 
-    The client sends passwords, session cookies and bearer tokens to the
-    configured server. Only a loopback address may stay on plaintext HTTP: that
-    is the shipped local-development default and never leaves the machine.
-    Every remote server must use HTTPS.
+    Passwords, session cookies and bearer tokens go to this address. HTTPS is
+    required for remote hosts; loopback, private and ``.local`` hosts may use
+    plaintext HTTP for self-hosted LAN servers.
     """
-    parts = urllib.parse.urlsplit(str(url or ""))
-    scheme = parts.scheme.lower()
-    host = (parts.hostname or "").lower()
-    if scheme == "https" and parts.netloc:
-        return url
-    if scheme == "http" and host in ("127.0.0.1", "localhost", "::1", "ip6-localhost"):
-        return url
-    raise ValueError(f"refusing to send credentials over an insecure URL: {url!r}")
+    return validate_server_url(url)
 
 
 def normalize(raw: str, fallback: str = DEFAULT_SERVER) -> str:
-    value = (raw or "").strip()
-    if not value:
-        return fallback.rstrip("/")
-    if not value.startswith(("http://", "https://")):
-        value = "http://" + value
-    value = value.rstrip("/")
-    if value.endswith("/api"):
-        value = value[:-4].rstrip("/")
-    return value
+    """Backwards-compatible alias for the shared normalizer."""
+    return normalize_server_url(raw, fallback)
 
 
 def gui_base_url() -> str:
@@ -132,6 +119,15 @@ def gui_base_url() -> str:
         line = line.strip()
         if line.startswith("base_url="):
             return normalize(line.split("=", 1)[1].strip().strip('"'))
+    # macOS keeps the Qt settings in a native plist, not the INI file above.
+    try:
+        import plistlib
+        plist = Path.home() / "Library/Preferences/com.mcmusic.mcmusic-desktop.plist"
+        raw = plistlib.loads(plist.read_bytes()).get("base_url")
+        if raw:
+            return normalize(str(raw))
+    except Exception:
+        pass
     return ""
 
 
@@ -193,11 +189,16 @@ class Client:
 
     def __init__(self, cfg: Config):
         self.cfg = cfg
+        # A saved base is validated at the transport boundary, so an old
+        # insecure config fails loudly on first call rather than silently
+        # leaking credentials.
         self.base = normalize(cfg.base_url)
         self.cookies = dict(cfg.cookies)
 
     # transport ------------------------------------------------------------
     def set_base(self, raw: str) -> str:
+        if "://" in str(raw or ""):
+            validate_server_url(raw)
         self.base = normalize(raw, self.base)
         self.cfg.base_url = self.base
         return self.base

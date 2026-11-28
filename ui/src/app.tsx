@@ -39,7 +39,6 @@ import {
     pwaInstallAvailable, pwaUpdateReady,
 } from "./common/integrations";
 import { signal } from "@preact/signals";
-import { SELFHOST_GUIDE } from "./common/links";
 import { SPA_SCOPE } from "./common/routeScope";
 
 export function App() {
@@ -61,7 +60,7 @@ function SystemBanners() {
             {offline.value && (
                 <div class="system-banner" role="status">
                     <WifiOff size={15} />
-                    <span>Offline — cached music still plays. See the <a href={SELFHOST_GUIDE} target="_blank" rel="noopener noreferrer">self-hosting guide</a> for setup help.</span>
+                    <span>Offline — cached music still plays.</span>
                 </div>
             )}
             {pwaUpdateReady.value && (

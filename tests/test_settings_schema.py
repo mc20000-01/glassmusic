@@ -15,6 +15,12 @@ class SettingsSchemaTests(unittest.TestCase):
         self.assertEqual(DEFAULT_SETTINGS["iconStroke"], 1)
         self.assertIs(DEFAULT_SETTINGS["iconFilled"], False)
 
+    def test_cover_colour_blend_survives_sanitising(self):
+        self.assertIs(DEFAULT_SETTINGS["dynamic_colour"], True)
+        out = _sanitize_settings({"dynamic_colour": False, "unknown": 1})
+        self.assertIs(out["dynamic_colour"], False)
+        self.assertNotIn("unknown", out)
+
     def test_icon_styles_are_normalised(self):
         out = _sanitize_settings({
             "theme": "mint-dark",

@@ -32,7 +32,7 @@ from config import (
     SESSION_COOKIE_NAME, SESSION_COOKIE_SAMESITE, SESSION_COOKIE_HTTPONLY,
     PERMANENT_SESSION_LIFETIME, COOKIE_SECURE, DISCORD_BOT_TOKEN, DISCORD_GUILD_ID,
     DISCORD_ADMIN_TOKEN, HERE, SHELL_VERSION, DATA_DIR,
-    PUBLIC_URL, TRUST_PROXY,
+    PUBLIC_URL, DEFAULT_PUBLIC_URL, TRUST_PROXY,
 )
 from database import init_db, _db, ensure_schema
 from library_scan import scan_library, yt_worker
@@ -253,7 +253,11 @@ def _api_headers(resp):
             resp.headers["X-RateLimit-Reset"] = str(g.rl_reset)
         resp.headers.setdefault("X-Content-Type-Options", "nosniff")
         resp.headers.setdefault("Referrer-Policy", "same-origin")
-    if request.path.startswith("/static/"):
+    if request.path.startswith("/static/ui/assets/"):
+        # Vite fingerprints these files, so they can be cached forever. The
+        # HTML that names them stays no-cache and can point at new hashes.
+        resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    elif request.path.startswith("/static/"):
         resp.headers["Cache-Control"] = "public, max-age=300, must-revalidate"
     return resp
 
@@ -341,7 +345,7 @@ def api_docs():
 DEFAULT_SETTINGS = {
     "theme": "violet", "accent": "", "density": "comfy", "material": "plane",
     "iconStroke": 1, "iconFilled": False,
-    "covers": True, "autoplay": True, "hide_explicit": False, "private": False,
+    "covers": True, "dynamic_colour": True, "autoplay": True, "hide_explicit": False, "private": False,
     "yt_stats": True, "remember_volume": True, "volume": 0.8, "prefetch": True,
     "offline_audio": True, "rotur_activity": False, "discord_activity": False,
     "show_room_url": False,
@@ -591,7 +595,8 @@ def get_app():
     spec = builds.describe("android")
     if not spec or not spec.get("available"):
         return jsonify(error="no Android build is published yet"), 404
-    resp = redirect(PUBLIC_URL.rstrip("/") + spec["url"], code=302)
+    base = PUBLIC_URL or request.url_root.rstrip("/") or DEFAULT_PUBLIC_URL
+    resp = redirect(base.rstrip("/") + spec["url"], code=302)
     resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
     resp.headers["CDN-Cache-Control"] = "no-store"
     resp.headers["Cloudflare-CDN-Cache-Control"] = "no-store"
@@ -709,7 +714,9 @@ def boot():
     if DISCORD_BOT_TOKEN:
         import subprocess as _sp
         env = os.environ.copy()
-        env["MCMUSIC_BASE"] = os.environ.get("MCMUSIC_BASE", "http://127.0.0.1:8000")
+        env["MCMUSIC_BASE"] = os.environ.get(
+            "MCMUSIC_BASE", PUBLIC_URL or DEFAULT_PUBLIC_URL,
+        )
         if DISCORD_ADMIN_TOKEN:
             env["DISCORD_ADMIN_TOKEN"] = DISCORD_ADMIN_TOKEN
         if DISCORD_GUILD_ID:

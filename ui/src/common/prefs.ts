@@ -3,7 +3,7 @@ import { API } from "./net/api";
 import {
     applyIconStyle, applyPalette, DEFAULT_ACCENT, DEFAULT_ICON_FILLED,
     DEFAULT_ICON_STROKE, DEFAULT_PALETTE, DESIGN_MOTION, normalizeIconStroke,
-    type IconStroke,
+    setCoverBlend, type IconStroke,
 } from "./theme";
 
 // Server-stored preferences. The v3 client honours the ones that change what
@@ -41,6 +41,9 @@ export function setIconFilledPreference(value: unknown) {
 }
 
 export const covers = signal(true);
+/** Blend the selected theme's shades with the playing cover's shades. */
+export const dynamicColour = signal(true);
+dynamicColour.subscribe(on => setCoverBlend(on));
 export const hideExplicit = signal(false);
 /** Keep played tracks in the browser's browse cache for offline playback. */
 export const offlineAudio = signal(false);
@@ -97,6 +100,7 @@ export async function loadPrefs(): Promise<Settings | null> {
         const s = await API.getSettings();
         volume.value = Math.min(1, Math.max(0, Number(s.volume ?? 0.8)));
         covers.value = s.covers !== false;
+        dynamicColour.value = s.dynamic_colour !== false;
         hideExplicit.value = !!s.hide_explicit;
         offlineAudio.value = s.offline_audio === true;
         roturActivity.value = !!s.rotur_activity;
@@ -116,6 +120,7 @@ export async function loadPrefs(): Promise<Settings | null> {
 export function applyPrefs(s: Settings) {
     if (s.volume != null) volume.value = Math.min(1, Math.max(0, Number(s.volume)));
     if (s.covers != null) covers.value = !!s.covers;
+    if (s.dynamic_colour != null) dynamicColour.value = !!s.dynamic_colour;
     if (s.hide_explicit != null) hideExplicit.value = !!s.hide_explicit;
     if (s.offline_audio != null) offlineAudio.value = !!s.offline_audio;
     if (s.rotur_activity != null) roturActivity.value = !!s.rotur_activity;

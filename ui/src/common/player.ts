@@ -7,7 +7,9 @@ import { cacheForBrowse } from "./downloads";
 // One <audio> for the whole app, driven by signals so any track row and the
 // player bar stay in sync.
 const audio = new Audio();
-audio.preload = "auto";
+// Restoring a queue at startup should not download the whole track before the
+// user presses play; metadata is enough to show duration and restore position.
+audio.preload = "metadata";
 
 export type NowPlaying = {
     id: string;
@@ -143,8 +145,9 @@ function restoreSnapshot() {
         const stale = age > STALE_POSITION_AGE;
         const at = stale ? 0 : Math.max(0, Number(s.position) || 0);
         position.value = at;
+        // Assigning src selects the resource and loads metadata on its own;
+        // an explicit load() would start streaming the full file at startup.
         audio.src = API.streamUrl(track.id);
-        audio.load();
         // Seek once the stream knows its real duration; stale positions start
         // from the beginning, as in the legacy client.
         if (at > 0) {

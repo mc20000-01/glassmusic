@@ -7,8 +7,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-    DEFAULT_ICON_FILLED, DEFAULT_ICON_STROKE,
-    iconStrokeWidth, lucideStrokeWidth, normalizeIconStroke,
+    blendPaletteWithCover, DEFAULT_ICON_FILLED, DEFAULT_ICON_STROKE,
+    iconStrokeWidth, lucideStrokeWidth, mixHex, normalizeIconStroke,
+    resolvePalette, rolesFromSeed,
 } from "../ui/src/common/theme.ts";
 
 test("icon stroke snaps to the three allowed widths", () => {
@@ -38,4 +39,23 @@ test("lucideStrokeWidth converts rendered pixels into viewBox units", () => {
     assert.equal(lucideStrokeWidth(2, 52), 4);
     // Bad sizes fall back to 24px rather than producing NaN or Infinity.
     assert.equal(lucideStrokeWidth(1, 0), 2);
+});
+
+test("mixHex blends theme and cover roles evenly", () => {
+    assert.equal(mixHex("#000000", "#FFFFFF"), "#808080");
+    assert.equal(mixHex("#FFFFFF", "#000000", 0), "#FFFFFF");
+    assert.equal(mixHex("#FFFFFF", "#000000", 1), "#000000");
+    assert.equal(mixHex("bad", "#123456"), "#123456");
+});
+
+test("cover blend keeps family shades instead of replacing them", () => {
+    const base = resolvePalette("violet-light");
+    const cover = rolesFromSeed("#FF8800", "light");
+    const mixed = blendPaletteWithCover(base, cover);
+    assert.equal(mixed.id, base.id);
+    assert.equal(mixed.family, base.family);
+    assert.notEqual(mixed.primary, base.primary);
+    assert.notEqual(mixed.primary, cover.primary);
+    assert.notEqual(mixed.accent, base.accent);
+    assert.notEqual(mixed.accent, cover.primary);
 });

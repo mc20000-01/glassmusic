@@ -19,6 +19,9 @@ enum APIError: LocalizedError {
 /// restart of the app just like it does in the Qt and Android clients.
 final class APIClient {
     static let shared = APIClient()
+    /// Canonical hosted API address; matches the Android and desktop defaults.
+    static let defaultBaseURL = "https://mcmusic.sdisk.us"
+    private static let legacyDefaultBaseURL = "http://127.0.0.1:8000"
 
     private let session: URLSession = {
         let config = URLSessionConfiguration.default
@@ -34,21 +37,46 @@ final class APIClient {
     private var cookieStorage: HTTPCookieStorage { .shared }
 
     init(baseURL: String? = nil) {
-        self.baseURL = Self.normalize(baseURL ?? UserDefaults.standard.string(forKey: "server_url") ?? "http://127.0.0.1:8000")
-        UserDefaults.standard.set(self.baseURL, forKey: "server_url")
+        // Old builds wrote the loopback default on first launch, pinning
+        // upgrades to the wrong address. Drop that value unless the user
+        // explicitly picked a server.
+        let defaults = UserDefaults.standard
+        var stored = defaults.string(forKey: "server_url")
+        if stored == Self.legacyDefaultBaseURL
+            && !defaults.bool(forKey: "server_url_explicit") {
+            defaults.removeObject(forKey: "server_url")
+            stored = nil
+        }
+        // Never persist the compiled default: only explicit choices are written.
+        self.baseURL = Self.normalize(
+            baseURL ?? stored ?? Self.defaultBaseURL
+        )
     }
 
     static func normalize(_ raw: String) -> String {
         var value = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         if !value.hasPrefix("http://") && !value.hasPrefix("https://") {
-            value = "http://" + value
+            value = "https://" + value
         }
-        return value.replacingOccurrences(of: "/+$", with: "", options: .regularExpression)
+        while value.hasSuffix("/") {
+            value = String(value.dropLast())
+        }
+        if value.hasSuffix("/api") {
+            value = String(value.dropLast(4))
+        }
+        return value
     }
 
     func setBaseURL(_ raw: String) {
         baseURL = Self.normalize(raw)
-        UserDefaults.standard.set(baseURL, forKey: "server_url")
+        let defaults = UserDefaults.standard
+        if baseURL == Self.defaultBaseURL {
+            defaults.removeObject(forKey: "server_url")
+            defaults.set(false, forKey: "server_url_explicit")
+        } else {
+            defaults.set(baseURL, forKey: "server_url")
+            defaults.set(true, forKey: "server_url_explicit")
+        }
     }
 
     var isSignedIn: Bool {
@@ -94,7 +122,7 @@ final class APIClient {
         var request = URLRequest(url: url)
         request.httpMethod = method
         request.setValue("application/json", forHTTPHeaderField: "Accept")
-        request.setValue("mcmusic-ios/4.3.2", forHTTPHeaderField: "User-Agent")
+        request.setValue("mcmusic-ios/4.3.3", forHTTPHeaderField: "User-Agent")
         if let form {
             request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
             let pairs = form.map { key, value in

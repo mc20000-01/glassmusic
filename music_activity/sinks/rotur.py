@@ -14,7 +14,7 @@ import json
 import queue
 import threading
 
-from music_activity.config import ROTUR_ACTIVITY_ID, ROTUR_WS, valid_rooms
+from music_activity.config import DEFAULT_PUBLIC_URL, ROTUR_ACTIVITY_ID, ROTUR_WS, valid_rooms
 from music_activity.sinks.base import Backoff, daemon_thread
 from music_activity.state import PlayerState
 
@@ -37,7 +37,7 @@ class RoturSink:
         endpoint: str = ROTUR_WS,
         activity_id: str = ROTUR_ACTIVITY_ID,
         app_name: str = "mcmusic",
-        app_url: str = "https://mcmusic.sdisk.us",
+        app_url: str = DEFAULT_PUBLIC_URL,
         token_provider=None,
         log=print,
     ) -> None:

@@ -53,7 +53,7 @@ export function DownloadsPage() {
                     <Text class="downloads-pending" content={`${pending} offline change${pending === 1 ? "" : "s"} waiting to sync.`} />
                 )}
                 {downloads.value.length === 0 ? (
-                    <Text dim content="Open a track's menu and choose Download to make it available offline." />
+                    <Text dim content="Nothing downloaded yet." />
                 ) : (
                     <Container vertical class="download-list">
                         {downloads.value.map(d => (

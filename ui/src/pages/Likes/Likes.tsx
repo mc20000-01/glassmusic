@@ -59,7 +59,7 @@ export function LikesPage() {
                 {error && <Text class="error" content={error} />}
                 <Loading loaded={tracks != null}>
                     {() => tracks!.length === 0 ? (
-                        <Text dim content="Nothing liked yet. Tap the heart on a track or press L while it plays." />
+                        <Text dim content="Nothing liked yet." />
                     ) : (
                         <TrackList
                             tracks={tracks!}

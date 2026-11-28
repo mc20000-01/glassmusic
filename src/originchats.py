@@ -30,7 +30,11 @@ import threading
 
 import aiohttp
 
-MCMUSIC_BASE = os.environ.get("MCMUSIC_BASE", "http://127.0.0.1:8000").rstrip("/")
+from config import DEFAULT_PUBLIC_URL, PUBLIC_URL
+
+MCMUSIC_BASE = os.environ.get(
+    "MCMUSIC_BASE", PUBLIC_URL or DEFAULT_PUBLIC_URL,
+).rstrip("/")
 BOT_TOKEN = os.environ.get("MCMUSIC_BOT_TOKEN") or os.environ.get("DISCORD_ADMIN_TOKEN", "")
 BASE = os.environ.get("ORIGINCHATS_BASE", "").rstrip("/")
 TOKEN = os.environ.get("ORIGINCHATS_TOKEN", "")

@@ -114,11 +114,12 @@ class OtherUrlopenTest(unittest.TestCase):
 
 
 class SchemeTest(unittest.TestCase):
-    def test_default_server_is_loopback_http(self):
-        # The exemption above is deliberately narrow: it must not become a
-        # blanket allowance for any URL with an HTTP scheme.
+    def test_default_server_is_the_hosted_api(self):
+        # The HTTP exemption is deliberately narrow: it must not become a
+        # blanket allowance just because older builds shipped a loopback default.
         from mcmusic_linux.tui import DEFAULT_SERVER
-        self.assertEqual(urlsplit(DEFAULT_SERVER).hostname, "127.0.0.1")
+        self.assertEqual(DEFAULT_SERVER, "https://mcmusic.sdisk.us")
+        self.assertEqual(urlsplit(DEFAULT_SERVER).hostname, "mcmusic.sdisk.us")
 
 
 if __name__ == "__main__":

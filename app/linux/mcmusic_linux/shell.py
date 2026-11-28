@@ -288,7 +288,6 @@ class Rail(QWidget):
         layout.addWidget(self._label("SERVER"))
         for key, label, icon in (
             ("devices", "Devices", "smartphone"),
-            ("listening", "Listening", "users"),
         ):
             layout.addWidget(self._nav_button(key, label, icon))
 
@@ -570,7 +569,6 @@ class QueueRow(QWidget):
         if self._reorder:
             self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
             self.setAcceptDrops(True)
-            self.setToolTip("Drag to reorder, or use Up/Down when focused")
         line = QHBoxLayout(self)
         line.setContentsMargins(6, 5, 6, 5)
         line.setSpacing(10)
@@ -831,11 +829,6 @@ class QueueDrawer(QWidget):
         if not upcoming:
             self.body.addWidget(Txt("Nothing queued", size=16,
                                     token="on_surface_variant"))
-        else:
-            hint = Txt("Drag to reorder or focus a row and press Up/Down", size=14,
-                       token="on_surface_variant")
-            hint.setContentsMargins(6, 8, 6, 0)
-            self.body.addWidget(hint)
         self.body.addStretch(1)
 
     def paintEvent(self, _event) -> None:
@@ -1182,6 +1175,7 @@ class McWindow(QMainWindow):
         self._activity_sig = ""
         self._activity_at = 0.0
         self._last_remote_command = 0
+        self._remote_inflight = False
         self._update: Optional[BuildInfo] = None
         self._update_url = ""
         self._notice = ""
@@ -2379,9 +2373,18 @@ class McWindow(QMainWindow):
                      lambda _: None, lambda _exc: None)
 
     def _poll_remote(self) -> None:
-        if self.me is None:
+        if self.me is None or self._remote_inflight:
             return
-        self.run(self.repo.playback, self._apply_remote, lambda _exc: None)
+        self._remote_inflight = True
+
+        def ok(data: dict) -> None:
+            self._remote_inflight = False
+            self._apply_remote(data)
+
+        def fail(_exc: Exception) -> None:
+            self._remote_inflight = False
+
+        self.run(self.repo.playback, ok, fail)
 
     def _apply_remote(self, data: dict) -> None:
         if not isinstance(data, dict):

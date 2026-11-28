@@ -59,7 +59,6 @@ struct MainTabs: View {
             HomeView().tabItem { tabLabel("Home", icon: "home") }
             SearchView().tabItem { tabLabel("Search", icon: "search") }
             LibraryView().tabItem { tabLabel("Library", icon: "library") }
-            ListeningView().tabItem { tabLabel("Listening", icon: "headphones") }
             DownloadsView().tabItem { tabLabel("Downloads", icon: "download") }
             PlaylistsView().tabItem { tabLabel("Playlists", icon: "list-music") }
             RequestsView().tabItem { tabLabel("Requests", icon: "inbox") }

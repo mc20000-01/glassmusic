@@ -25,8 +25,6 @@ struct DownloadsView: View {
                     if tab == 1 {
                         Section("Your downloads") {
                             LabeledContent("Cached audio", value: byteCount(cacheBytes))
-                            Text("Saved tracks play offline and stay in sync with this device's queue.")
-                                .font(.caption).foregroundStyle(tokens.dim)
                             Button("Clear audio cache", role: .destructive) { clearCache() }
                         }
                     } else {

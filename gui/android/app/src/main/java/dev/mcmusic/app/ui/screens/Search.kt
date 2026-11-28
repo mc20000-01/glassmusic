@@ -23,7 +23,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -34,7 +33,6 @@ import dev.mcmusic.app.data.AlbumSummary
 import dev.mcmusic.app.data.Api
 import dev.mcmusic.app.data.ArtistSummary
 import dev.mcmusic.app.data.LibraryState
-import dev.mcmusic.app.data.Listener
 import dev.mcmusic.app.data.SearchResults
 import dev.mcmusic.app.playback.Playback
 import dev.mcmusic.app.ui.Cover
@@ -58,10 +56,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun SearchScreen(onPlaylist: (Int) -> Unit, onOpenPlayer: () -> Unit) {
     val design = LocalDesign.current
-    val uriHandler = LocalUriHandler.current
     var query by remember { mutableStateOf("") }
     var results by remember { mutableStateOf<SearchResults?>(null) }
-    var people by remember { mutableStateOf<List<Listener>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
     var searching by remember { mutableStateOf(false) }
     var album by remember { mutableStateOf<AlbumSummary?>(null) }
@@ -71,27 +67,11 @@ fun SearchScreen(onPlaylist: (Int) -> Unit, onOpenPlayer: () -> Unit) {
     suspend fun runSearch(text: String) {
         if (text.isBlank()) {
             results = null
-            people = emptyList()
             error = null
             searching = false
             return
         }
         searching = true
-        // The public directory works before sign-in; the music index does not.
-        Api.listening().fold(
-            onSuccess = { all ->
-                people = all.filter { it.username.contains(text.trim(), ignoreCase = true) }
-            },
-            onFailure = { people = emptyList() },
-        )
-        Api.now(text.trim()).fold(
-            onSuccess = { exact ->
-                if (exact != null && people.none { it.username.equals(exact.username, ignoreCase = true) }) {
-                    people = listOf(exact) + people
-                }
-            },
-            onFailure = {},
-        )
         if (Account.me == null) {
             results = null
             searching = false
@@ -118,7 +98,7 @@ fun SearchScreen(onPlaylist: (Int) -> Unit, onOpenPlayer: () -> Unit) {
         contentPadding = PaddingValues(start = design.screenPadding, end = design.screenPadding, top = 10.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        item { ScreenTitle("Search", "Tracks, albums, artists and people.") }
+        item { ScreenTitle("Search", "Tracks, albums and artists.") }
         item {
             McField(
                 value = query,
@@ -137,41 +117,8 @@ fun SearchScreen(onPlaylist: (Int) -> Unit, onOpenPlayer: () -> Unit) {
                 EmptyState(
                     icon = Lucide.Search,
                     title = "Find something to play",
-                    body = "Search by song, album or artist. Results come from the same index the website uses.",
+                    body = "Search by song, album or artist.",
                 )
-            }
-        }
-        if (people.isNotEmpty()) {
-            item { SectionLabel("People") }
-            items(people, key = { "p-${it.username}" }) { person ->
-                Row(
-                    Modifier.fillMaxWidth().mcSurface(RoundedCornerShape(design.cardRadius))
-                        .clickable(enabled = person.profileUrl.isNotBlank()) {
-                            Api.externalUrl(person.profileUrl)?.let { runCatching { uriHandler.openUri(it) } }
-                        }
-                        .padding(10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Cover(
-                        url = person.coverUrl.ifBlank { person.profileUrl },
-                        shape = CircleShape,
-                        modifier = Modifier.size(40.dp),
-                        fallback = design.accentSoft,
-                    )
-                    Column(Modifier.weight(1f)) {
-                        Text(person.username, color = design.accentText, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                        Text(
-                            person.track?.let { "${it.title} · ${it.artist}" }
-                                ?: if (person.listening) "listening" else "offline",
-                            color = design.dim,
-                            fontSize = 11.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    dev.mcmusic.app.ui.LucideIcon(Lucide.User, design.dim, size = 16.dp)
-                }
             }
         }
         if (found != null) {

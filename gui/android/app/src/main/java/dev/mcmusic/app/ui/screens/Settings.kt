@@ -27,7 +27,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -36,7 +35,6 @@ import dev.mcmusic.app.data.Account
 import dev.mcmusic.app.data.Api
 import dev.mcmusic.app.data.AppUpdate
 import dev.mcmusic.app.data.IconStroke
-import dev.mcmusic.app.data.SELFHOST_GUIDE_URL
 import dev.mcmusic.app.data.AutoDownload
 import dev.mcmusic.app.data.Downloads
 import dev.mcmusic.app.data.DownloadSource
@@ -267,27 +265,14 @@ fun SettingsScreen(onAdmin: () -> Unit, onSignedOut: () -> Unit) {
             SettingCard {
                 SettingRow(
                     "Server URL",
-                    "Where streams, covers and API calls go",
                     icon = Lucide.Server,
                     value = Prefs.server,
                 )
                 SettingDivider()
                 SettingRow(
                     "App version",
-                    "This Android client",
                     icon = Lucide.Info,
                     value = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
-                )
-                SettingDivider()
-                SettingRow(
-                    "Self-hosting guide",
-                    "Run mcmusic on your own server",
-                    icon = Lucide.House,
-                    onClick = {
-                        runCatching {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SELFHOST_GUIDE_URL)))
-                        }
-                    },
                 )
             }
         }
@@ -305,7 +290,6 @@ fun SettingsScreen(onAdmin: () -> Unit, onSignedOut: () -> Unit) {
                         server = Prefs.server
                     }
                 }
-                Muted("Streams, covers and the API all follow this address.")
             }
         }
 
@@ -326,7 +310,7 @@ fun SettingsScreen(onAdmin: () -> Unit, onSignedOut: () -> Unit) {
                 SettingDivider()
                 SwitchRow(
                     "Colour from cover",
-                    "Tint the app with the playing artwork; real sleeves stay unchanged",
+                    "Blend your theme with shades from the playing artwork; sleeves stay unchanged",
                     icon = Lucide.Image,
                     checked = Prefs.dynamicColour,
                     onChange = { Prefs.saveDynamicColour(it) },
@@ -452,7 +436,6 @@ fun SettingsScreen(onAdmin: () -> Unit, onSignedOut: () -> Unit) {
             SettingCard {
                 SwitchRow(
                     "Rotur activity",
-                    "Share what you are listening to on Rotur",
                     icon = Lucide.Server,
                     checked = Prefs.roturActivity,
                     onChange = { enabled ->
@@ -463,7 +446,6 @@ fun SettingsScreen(onAdmin: () -> Unit, onSignedOut: () -> Unit) {
                 SettingDivider()
                 SwitchRow(
                     "Discord activity",
-                    "Share what you are listening to on Discord",
                     icon = Lucide.MessageCircle,
                     checked = Prefs.discordActivity,
                     onChange = { enabled ->
@@ -552,7 +534,6 @@ fun SettingsScreen(onAdmin: () -> Unit, onSignedOut: () -> Unit) {
                     SettingDivider()
                     SettingRow(
                         source.name,
-                        "Tap to change the connection rule",
                         icon = Lucide.Download,
                         value = networkLabel(source.network),
                         onClick = {
@@ -596,7 +577,6 @@ fun SettingsScreen(onAdmin: () -> Unit, onSignedOut: () -> Unit) {
             SettingCard {
                 SwitchRow(
                     "Playful motion",
-                    "Springs, shape morphs and taps; system reduce-motion still wins",
                     icon = Lucide.RefreshCw,
                     checked = Prefs.playfulMotion,
                     onChange = { Prefs.savePlayfulMotion(it) },
@@ -686,16 +666,6 @@ fun SettingsScreen(onAdmin: () -> Unit, onSignedOut: () -> Unit) {
                     value = BuildConfig.VERSION_NAME,
                 )
             }
-        }
-        item {
-            Text(
-                "Playback continues in the notification shade. Cover art and catalogs come from the same API the web client uses.",
-                color = design.dim,
-                fontSize = 11.sp,
-                lineHeight = 16.sp,
-                fontWeight = FontWeight.Normal,
-                modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
-            )
         }
     }
 }

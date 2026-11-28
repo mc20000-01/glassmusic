@@ -9,7 +9,7 @@ struct SettingsView: View {
     // Local device preference only; the server settings schema has no such key.
     @AppStorage("playfulMotion") private var playfulMotion = true
 
-    @State private var server = UserDefaults.standard.string(forKey: "server_url") ?? "http://127.0.0.1:8000"
+    @State private var server = UserDefaults.standard.string(forKey: "server_url") ?? APIClient.defaultBaseURL
     @State private var density = "comfy"
     @State private var material = "plane"
     @State private var realGlass = "auto"
@@ -91,11 +91,7 @@ struct SettingsView: View {
                     }
                     Toggle("Filled icons", isOn: $iconFilled)
                     Toggle("Cover art", isOn: $covers)
-                    Toggle("Show room link", isOn: $showRoomURL)
                     Toggle("Playful motion", isOn: $playfulMotion)
-                    Text("Springs, shape morphs and the wavy progress follow this switch. Reduce Motion always wins.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
                 }
 
                 Section("Playback") {

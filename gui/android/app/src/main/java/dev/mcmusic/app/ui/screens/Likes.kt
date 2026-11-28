@@ -92,7 +92,7 @@ fun LikesScreen(onBack: () -> Unit, onOpenPlayer: () -> Unit) {
                 EmptyState(
                     icon = Lucide.Heart,
                     title = "Nothing liked yet",
-                    body = "Tap the heart on a track, or swipe a track row right, to save it here.",
+                    body = null,
                 )
             }
         }

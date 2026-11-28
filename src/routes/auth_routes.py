@@ -11,7 +11,7 @@ import time
 from urllib.parse import quote
 
 from config import (
-    INVITE_CODE, ROTUR_CALLBACK_PATH, RESET_TTL, PUBLIC_URL,
+    INVITE_CODE, ROTUR_CALLBACK_PATH, RESET_TTL, PUBLIC_URL, DEFAULT_PUBLIC_URL,
 )
 from auth import (
     _auth_uid, login_required, is_bot_request, me_dict,
@@ -585,7 +585,8 @@ def _send_build(kind, email):
         return jsonify(error="That address was just sent a build. Give it a minute."), 429
 
     path, filename, mimetype = builds.attachment(kind)
-    url = PUBLIC_URL.rstrip("/") + spec["url"]
+    base = PUBLIC_URL or request.url_root.rstrip("/") or DEFAULT_PUBLIC_URL
+    url = base.rstrip("/") + spec["url"]
 
     # Gmail, Outlook, and most large providers reject .apk attachments outright
     # (including inside a zip), so a message that "sends" fine is dropped before

@@ -19,12 +19,16 @@ Runs as a separate process (started automatically by mcmusic.py).
 """
 import os
 
+from config import DEFAULT_PUBLIC_URL, PUBLIC_URL
+
 import aiohttp
 import discord
 from discord import app_commands
 from discord.ext import commands, tasks
 
-MCMUSIC_BASE = os.environ.get("MCMUSIC_BASE", "http://127.0.0.1:8000").rstrip("/")
+MCMUSIC_BASE = os.environ.get(
+    "MCMUSIC_BASE", PUBLIC_URL or DEFAULT_PUBLIC_URL,
+).rstrip("/")
 BOT_TOKEN = os.environ.get("MCMUSIC_BOT_TOKEN") or os.environ.get("DISCORD_ADMIN_TOKEN", "")
 DISCORD_BOT_TOKEN = os.environ.get("DISCORD_BOT_TOKEN", "")
 DISCORD_GUILD_ID = os.environ.get("DISCORD_GUILD_ID", "")

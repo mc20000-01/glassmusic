@@ -1111,7 +1111,6 @@ class SettingsScreen(Screen):
             ("private", "Private listening", "Hide what you play from other listeners", settings.private),
             ("rotur_activity", "RoturLink activity", "Publish your current track to RoturLink", settings.rotur_activity),
             ("discord_activity", "Discord activity", "Show your current track in Discord", settings.discord_activity),
-            ("show_room_url", "Show room link", "Expose your listen-along invite link in Settings", settings.show_room_url),
         ]
         for index, (key, title, subtitle, value) in enumerate(options):
             toggle = Switch(value)
@@ -1133,7 +1132,7 @@ class SettingsScreen(Screen):
         change = McButton("Change", small=True, ghost=True)
         change.clicked.connect(self._change_server)
         sline.addWidget(change)
-        self._server_row = panel.add_row("Server", "Where the library lives", server_row)
+        self._server_row = panel.add_row("Server", "", server_row)
 
         email = McButton("Change", small=True, ghost=True)
         email.clicked.connect(self._change_email)
@@ -1142,20 +1141,6 @@ class SettingsScreen(Screen):
         password = McButton("Change password", small=True)
         password.clicked.connect(self._change_password)
         panel.add_row("Password", "Update your local account password", password)
-
-        room_trailing = QWidget()
-        rline = QHBoxLayout(room_trailing)
-        rline.setContentsMargins(0, 0, 0, 0)
-        rline.setSpacing(6)
-        copy_room = McButton("Copy", small=True, ghost=True)
-        copy_room.clicked.connect(self._copy_room_url)
-        open_room = McButton("Open", small=True, ghost=True, icon="arrow-up-right")
-        open_room.clicked.connect(self._open_room_url)
-        rline.addWidget(copy_room)
-        rline.addWidget(open_room)
-        self._room_row = panel.add_row(
-            "Room link", "Invite others to listen along", room_trailing
-        )
 
         self._rotur_trailing = QWidget()
         self._rotur_layout = QHBoxLayout(self._rotur_trailing)
@@ -1554,8 +1539,6 @@ class SettingsScreen(Screen):
             self._motion.setChecked(motion.local_enabled(self.shell.store))
         if self._covers is not None:
             self._covers.setChecked(settings.covers)
-        if self._room_row is not None:
-            self._room_row.setVisible(bool(settings.show_room_url and self._room_url()))
         self.refresh_sync_state()
 
 
@@ -1985,9 +1968,6 @@ class DownloadsScreen(Screen):
             panel.add_row(path.stem, fmt_bytes(st.st_size) + " · " + when,
                           trailing, last=index == min(len(files), 200) - 1)
         self.add(panel, 16)
-        self.add(Txt("Downloads are the same stream cache the player uses. Turning off "
-                     "“Stream cache” in Settings discards files after playback.",
-                     size=14, token="on_surface_variant", wrap=True))
 
     def _switch(self, tab: str) -> None:
         self.tab = tab
@@ -2227,9 +2207,6 @@ class ListeningScreen(Screen):
             panel.add_row("Nobody listening right now",
                           "Devices appear here while they are active", last=True)
         self.add(panel, 16)
-        if base:
-            self.add(Txt("Public profiles: " + base + "/u/username",
-                         size=14, family="mono", token="on_surface_variant", wrap=True))
         self.reset_scroll()
 
     def _profile(self, username: str) -> None:

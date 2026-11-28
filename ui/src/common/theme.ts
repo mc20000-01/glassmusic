@@ -745,6 +745,51 @@ function readableOn(hex: string): string {
     return ratio(ink, fill) >= ratio(white, fill) ? "#08060D" : "#FFFFFF";
 }
 
+/** The cover pass keeps half the chosen family and half the sleeve shade. */
+const COVER_MIX = 0.5;
+
+/** Blend two flat hex roles in sRGB. Invalid inputs keep the other side, so a
+ *  missing/invalid seed can never poison the resolved palette. */
+export function mixHex(base: string, cover: string, coverWeight = COVER_MIX): string {
+    const parse = (value: string): number | null => {
+        const match = /^#?([0-9a-f]{6})$/i.exec(String(value ?? "").trim());
+        return match ? parseInt(match[1], 16) : null;
+    };
+    const a = parse(base);
+    const b = parse(cover);
+    if (a == null) return b == null ? String(base ?? "") : `#${b.toString(16).padStart(6, "0").toUpperCase()}`;
+    if (b == null) return `#${a.toString(16).padStart(6, "0").toUpperCase()}`;
+    const weight = Math.max(0, Math.min(1, coverWeight));
+    const channels = [16, 8, 0].map(shift => Math.round(
+        (((a >> shift) & 255) * (1 - weight)) + (((b >> shift) & 255) * weight),
+    ));
+    return `#${channels.map(v => v.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+}
+
+/** Mix cover-derived tonal roles into the chosen family without rewriting its
+ *  id. Every legacy alias is derived from the mixed M3 role, matching the
+ *  shape produced by `rolesFromSeed()`. */
+export function blendPaletteWithCover(p: Palette, cover: Partial<PaletteTokens>): Palette {
+    const mix = (from: keyof PaletteTokens, to?: string) =>
+        mixHex(String(p[from]), to ?? String(p[from]), COVER_MIX);
+    const out: Palette = { ...p };
+    for (const role of M3_ROLE_NAMES)
+        out[role] = mix(role, cover[role] ? String(cover[role]) : undefined);
+    out.bg = mix("bg", cover.background ? String(cover.background) : undefined);
+    out.bg2 = mix("bg2", cover.surfaceContainerLow ? String(cover.surfaceContainerLow) : undefined);
+    out.surface = mix("surface", cover.surfaceContainerLow ? String(cover.surfaceContainerLow) : undefined);
+    out.surface2 = mix("surface2", cover.surfaceContainerHigh ? String(cover.surfaceContainerHigh) : undefined);
+    out.fg = mix("fg", cover.onSurface ? String(cover.onSurface) : undefined);
+    out.dim = mix("dim", cover.onSurfaceVariant ? String(cover.onSurfaceVariant) : undefined);
+    out.dim2 = mix("dim2", cover.onSurfaceVariant ? String(cover.onSurfaceVariant) : undefined);
+    out.line = mix("line", cover.outlineVariant ? String(cover.outlineVariant) : undefined);
+    out.line2 = mix("line2", cover.outline ? String(cover.outline) : undefined);
+    out.accent = mix("accent", cover.primary ? String(cover.primary) : undefined);
+    out.accentText = mix("accentText", cover.onPrimary ? String(cover.onPrimary) : undefined);
+    out.accentFg = readableOn(out.accent);
+    return out;
+}
+
 /** Derive flat M3 roles from an arbitrary seed. Used by accent overrides and
  *  by the cover-dominant-colour pass in Phase 1. Invalid seeds keep the
  *  family's generated roles. */
@@ -861,26 +906,14 @@ export function paletteVars(p: Palette, accentOverride = ""): Record<string, str
     return vars;
 }
 
-/** Layer a cover-derived HCT seed over the active family without changing the
- *  stored palette id or alias. The seed only supplies tonal role values. */
+/** Mix a cover-derived HCT seed into the active family without changing the
+ *  stored palette id or alias. Turning the blend off keeps the family pure. */
 function effectivePalette(p: Palette, accentOverride = "", seed = ""): Palette {
-    const roles = seed ? rolesFromSeed(seed, p.mode) : {};
-    return {
-        ...p,
-        ...roles,
-        bg: roles.background ?? p.bg,
-        bg2: roles.surfaceContainerLow ?? p.bg2,
-        surface: roles.surfaceContainerLow ?? p.surface,
-        surface2: roles.surfaceContainerHigh ?? p.surface2,
-        fg: roles.onSurface ?? p.fg,
-        dim: roles.onSurfaceVariant ?? p.dim,
-        dim2: roles.onSurfaceVariant ?? p.dim2,
-        line: roles.outlineVariant ?? p.line,
-        line2: roles.outline ?? p.line2,
-        accent: accentOverride.trim() || roles.primary || p.accent,
-        accentText: roles.onPrimary ?? p.accentText,
-        accentFg: roles.accentFg ?? p.accentFg,
-    };
+    const roles = seed && coverBlend ? rolesFromSeed(seed, p.mode) : {};
+    const out = Object.keys(roles).length ? blendPaletteWithCover(p, roles) : { ...p };
+    const override = accentOverride.trim();
+    if (override) out.accent = override;
+    return out;
 }
 
 function paletteVarsWithSeed(p: Palette, accentOverride = "", seed = ""): Record<string, string> {
@@ -899,9 +932,26 @@ export function setCoverSeed(seed: string | null | undefined): void {
         for (const [name, css] of Object.entries(
             paletteVarsWithSeed(currentPalette, currentAccent, coverSeed),
         )) root.style.setProperty(name, css);
-        root.dataset.coverColour = value ? "true" : "false";
+        root.dataset.coverColour = value && coverBlend ? "true" : "false";
     }
     // Canvases (e.g. the lyric visualizer) read tokens through this subscription.
+    for (const listener of listeners) listener();
+}
+
+/** Turn cover-shade mixing on/off. Disabling clears the live seed immediately;
+ *  re-enabling lets the playing cover hook sample the sleeve again. */
+export function setCoverBlend(enabled: boolean): void {
+    const value = !!enabled;
+    if (value === coverBlend) return;
+    coverBlend = value;
+    if (!value) coverSeed = "";
+    if (typeof document !== "undefined") {
+        const root = document.documentElement;
+        for (const [name, css] of Object.entries(
+            paletteVarsWithSeed(currentPalette, currentAccent, coverSeed),
+        )) root.style.setProperty(name, css);
+        root.dataset.coverColour = coverSeed && coverBlend ? "true" : "false";
+    }
     for (const listener of listeners) listener();
 }
 
@@ -929,6 +979,7 @@ export function rgbTriplet(color: string, fallback: string): string {
 let currentPalette: Palette = resolvePalette(DEFAULT_PALETTE);
 let currentAccent = DEFAULT_ACCENT;
 let coverSeed = "";
+let coverBlend = true;
 let watchedFamily = "";
 let mediaQuery: MediaQueryList | null = null;
 let mediaListener: (() => void) | null = null;
