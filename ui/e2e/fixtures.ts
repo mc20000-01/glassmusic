@@ -21,7 +21,7 @@ export const ROUTES = [
     "/artist/artist%3A%3AE2E%20Artist",
     "/playlists",
     "/playlist/1",
-    "/downloads",
+    "/offline",
     "/listeners",
     "/u/e2e-user",
     "/upload",

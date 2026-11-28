@@ -79,4 +79,5 @@ off as they land. Every change gets a line in [CHANGELOG.md](CHANGELOG.md).
 - [x] 9.6 Fix SPA `/downloads` collision with the public client-build page; move grouped offline Downloads to `/offline`.
 - [x] 9.7 Install dev preview dependencies in `.venv`, exercise `tools/screenshot_ascii.py` against the fixture server, and remove its Pillow deprecation warning.
 - [x] 9.8 Fix the iOS CI compile error: use `contentModificationDateKey` with an explicit `Set<URLResourceKey>` in `OfflineLibrary.swift`.
-- [ ] 9.9 Re-run GitHub Actions CI/Release builds on the fixed SHA and publish the 4.3.3 release.
+- [x] 9.9 Update the stale iOS HTTPS-normalization test, responsive e2e route and server docs after the `/offline` move.
+- [ ] 9.10 Re-run GitHub Actions CI/Release builds on the fixed SHA and publish the 4.3.3 release.

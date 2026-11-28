@@ -2,6 +2,9 @@
 
 Every landed change gets a line here. Newest first.
 
+- iOS tests: bare-host server URLs now expect the HTTPS default, with coverage for explicit HTTP URLs so older servers still work.
+- Web tests/docs: responsive e2e covers `/offline` instead of the server-owned `/downloads`; server docs list `/offline`/`/ideas` and drop the removed MDL state file.
+
 - iOS CI: fixed `OfflineLibrary.swift` resource keys so the iOS Simulator build compiles on current Xcode SDKs (`contentModificationDateKey`, explicit key set).
 
 - Web: moved the grouped offline Downloads page to `/offline` so the sidebar reaches it instead of Flask's public client-build page at `/downloads`; added the SPA deep-link route.

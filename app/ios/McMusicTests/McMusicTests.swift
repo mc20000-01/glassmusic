@@ -3,8 +3,12 @@ import XCTest
 
 final class McMusicTests: XCTestCase {
     func testNormalizeAddsSchemeAndStripsTrailingSlash() {
-        XCTAssertEqual(APIClient.normalize("example.com:8000/"), "http://example.com:8000")
+        XCTAssertEqual(APIClient.normalize("example.com:8000/"), "https://example.com:8000")
         XCTAssertEqual(APIClient.normalize(" https://music.example.com "), "https://music.example.com")
+    }
+
+    func testNormalizeKeepsExplicitHttpForOlderServers() {
+        XCTAssertEqual(APIClient.normalize("http://127.0.0.1:8000/api/"), "http://127.0.0.1:8000")
     }
 
     func testRelativePathsGoThroughTheApiPrefix() throws {

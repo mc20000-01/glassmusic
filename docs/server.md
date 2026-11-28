@@ -48,7 +48,7 @@ they do not exist.
 | Variable | Meaning |
 | --- | --- |
 | `MUSIC_DIR` | Library root, default `<repo>/music`. The scanner walks it; downloads and imports write into it. |
-| `DATA_DIR` | Server state root, default `<repo>/data`: `mcmusic.db`, `secret.key`, `logs/`, `video-cache/`, `next_song_mdl.json`. |
+| `DATA_DIR` | Server state root, default `<repo>/data`: `mcmusic.db`, `secret.key`, `logs/`, `video-cache/`. |
 | `PUBLIC_URL` | Canonical origin for links in mail, embeds, profiles, room invites, `/get` and bots. Web requests fall back to the request origin when blank. |
 | `INVITE_CODE` | Server-wide fallback invite for registrations after the first account. Admin-issued invite codes from `/api/admin/invite-codes` take priority. |
 | `AUTO_APPROVE` | `1` (default) starts submitted requests immediately; `0` makes non-admin requests `pending`. |
@@ -354,7 +354,7 @@ registered in `src/mcmusic.py`. A few app-level routes live directly in
 | File / blueprint | Endpoints | Purpose |
 | --- | --- | --- |
 | `src/mcmusic.py` (app) | `GET /api`, `/api/docs`, `/api/version`; `GET|PUT /api/settings`; `POST /api/discord/queue` | API index, build fingerprint, per-user settings, legacy bot enqueue shim. |
-| `src/mcmusic.py` (app) | `GET /`, `/auth`, `/upload`, `/artists`, `/artist/<path>`, `/set/<path>`, `/playlists`, `/playlist/<path>`, `/search`, `/likes`, `/downloads`, `/listeners`, `/not-allowed`, `/settings`, `/devices`, `/admin`, `/reset`, `/forgot`; `/static/*`, `/manifest.webmanifest`, `/sw.js`, icons | Web client shell, PWA assets, static files. Every SPA deep link returns the same `web/ui/index.html`. |
+| `src/mcmusic.py` (app) | `GET /`, `/auth`, `/upload`, `/artists`, `/artist/<path>`, `/set/<path>`, `/playlists`, `/playlist/<path>`, `/search`, `/likes`, `/offline`, `/ideas`, `/listeners`, `/not-allowed`, `/settings`, `/devices`, `/admin`, `/reset`, `/forgot`; `/static/*`, `/manifest.webmanifest`, `/sw.js`, icons | Web client shell, PWA assets, static files. Every SPA deep link returns the same `web/ui/index.html`. |
 | `src/mcmusic.py` (app) | `GET /apps/<path>`, `/downloads`, `/get` | Published client binaries; `/get` redirects to the newest Android build, with GitHub Release fallback via `src/github_builds.py`. |
 | `src/routes/auth_routes.py` (`auth_api`) | `POST /api/register`, `/api/login`, `/api/logout`, `/api/auth/app/login`, `/api/auth/app/token`, `/api/auth/app/logout`; `GET /api/me`; `POST /api/password`, `/api/auth/email`, `/api/auth/reset/{request,check,confirm}` | Password/bootstrap and device-token sign-in, account basics, email resets. |
 | same | `GET /api/auth/rotur/{authorize,callback,status,key}`; `POST /api/auth/rotur/{claim,link,activity,live,unlink,link-ticket}`; `GET /api/auth/discord/{authorize,callback,status}`; `POST /api/auth/discord/{activity,unlink,link-ticket}`; `POST /api/bot/rotur-ticket` | RoturLink (OAuth 2 + PKCE), Discord linking, activity publishing, bot login handoff. |
