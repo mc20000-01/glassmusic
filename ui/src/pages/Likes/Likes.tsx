@@ -70,6 +70,8 @@ export function LikesPage() {
                                     artist: artistNames(track),
                                     setUuid: track.set ?? undefined,
                                     artistUuid: track.artists.value[0],
+                                    album: track.album ?? "",
+                                    folder: track.folder ?? "",
                                 };
                                 openContextMenu([
                                     { type: "button", label: "Play", icon: <Play size={14} />,
@@ -83,7 +85,9 @@ export function LikesPage() {
                                     { type: "button", label: "Add to queue", icon: <ListPlus size={14} />,
                                       click: () => enqueueTrack(String(track.uuid), meta) },
                                     { type: "button", label: "Download", icon: <Download size={14} />,
-                                      click: () => void downloadTrack(String(track.uuid), meta.title, meta.artist).catch(() => {}) },
+                                      click: () => void downloadTrack(
+                                          String(track.uuid), meta.title, meta.artist, meta.album, meta.folder,
+                                      ).catch(() => {}) },
                                     { type: "separator" },
                                     { type: "button", label: "Unlike", icon: <Heart size={14} />,
                                       click: () => unlike(String(track.uuid)) },

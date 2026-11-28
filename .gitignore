@@ -43,6 +43,9 @@ config.local.*
 /temp/
 /backups/
 
+# User-submitted ideas are local runtime data, never committed.
+/userideas.md
+
 # --- the music library itself -----------------------------------------------
 /music/
 music_activity/state.json

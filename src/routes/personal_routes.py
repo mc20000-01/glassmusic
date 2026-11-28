@@ -1,11 +1,11 @@
 """API route registration — playlists, likes, plays, recommendations, home, radio."""
 from flask import Blueprint, request, jsonify, session
-import random
 import time
 from collections import defaultdict
 
 from auth import login_required
 from database import _db, liked_ids, track_dict
+from mix import mix, score as mix_score
 
 bp = Blueprint("personal_api", __name__)
 
@@ -42,7 +42,7 @@ def add_play():
     c = _db()
     if not tid or not c.execute("select 1 from tracks where id=?", (tid,)).fetchone():
         return jsonify(error="unknown track"), 400
-    cur = c.execute(
+    c.execute(
         "insert into plays(user_id,track_id,ts,completed) values(?,?,?,?)",
         (session["uid"], tid, time.time(), int(bool(d.get("completed")))),
     )
@@ -50,20 +50,6 @@ def add_play():
     if d.get("completed"):
         _record_event(c, session["uid"], tid, "complete", d)
     c.commit()
-    # The standalone algo model learns from each click. It does not influence
-    # what plays next yet; see src/next_song_model.py for that boundary.
-    try:
-        from next_song_model import observe_play
-        extra_status = d.get("algo_status")
-        observe_play(
-            c,
-            session["uid"],
-            tid,
-            cur.lastrowid,
-            int(extra_status) if isinstance(extra_status, (int, str)) else 0,
-        )
-    except Exception as exc:  # learning must never break a play count
-        print(f"next_song_model: observation skipped ({exc})")
     _refresh_faves(c, session["uid"])
     return jsonify(ok=True)
 
@@ -381,6 +367,37 @@ def playlist_remove(pid, tid):
     return jsonify(ok=True)
 
 
+# --------------------------------------------------------------------------- deterministic mix
+def _co_occurrences(c, uid, tid):
+    """Playlist co-listens for one seed track, scoped to the signed-in user."""
+    rows = c.execute(
+        """select pt.track_id, count(*) n
+           from playlist_tracks pt
+           join playlist_tracks s on s.playlist_id=pt.playlist_id and s.track_id=?
+           join playlists p on p.id=pt.playlist_id
+           where p.user_id=? and pt.track_id!=?
+           group by pt.track_id""",
+        (tid, uid, tid),
+    )
+    return {r["track_id"]: r["n"] for r in rows}
+
+
+def _mix_tracks(c, uid, tid, limit):
+    """Ordered candidate rows for a seed id, or None when the seed is gone."""
+    seed = c.execute("select * from tracks where id=?", (tid,)).fetchone()
+    if not seed:
+        return None
+    rows = c.execute("select * from tracks where id!=?", (tid,)).fetchall()
+    return mix(seed, rows, co_occurrences=_co_occurrences(c, uid, tid), limit=limit)
+
+
+def _limit(default=40, maximum=200):
+    try:
+        return min(max(int(request.args.get("limit", default)), 1), maximum)
+    except (TypeError, ValueError):
+        return default
+
+
 # --------------------------------------------------------------------------- recommendations
 def affinity(uid):
     """Per-artist/album/genre weights used by the recommender."""
@@ -430,22 +447,23 @@ def recommend(uid, n=30, unplayed_only=False):
             s *= 0.2
         elif t["id"] not in ever:
             s += 0.05
-        scored.append((s + random.random() * 0.12, t))
-    scored.sort(key=lambda x: -x[0])
+        scored.append((s, t))
+    seed, counts = None, {}
     if not unplayed_only:
-        from next_song_model import rank_for
         last = c.execute(
             "select track_id from plays where user_id=? order by id desc limit 1", (uid,)
         ).fetchone()
-        ranked_ids = rank_for(
-            uid, int(last["track_id"] or 0) if last else 0,
-            [t["id"] for _, t in scored], c,
+        if last:
+            seed = c.execute("select * from tracks where id=?", (last["track_id"],)).fetchone()
+            if seed:
+                counts = _co_occurrences(c, uid, seed["id"])
+    scored.sort(
+        key=lambda pair: (
+            -pair[0],
+            -mix_score(seed, pair[1], counts) if seed else 0,
+            pair[1]["id"],
         )
-        if ranked_ids:
-            by_id = {t["id"]: t for _, t in scored}
-            chosen = [by_id[i] for i in ranked_ids if i in by_id]
-            chosen += [t for _, t in scored if t["id"] not in set(ranked_ids)]
-            scored = [(float(len(chosen) - i), t) for i, t in enumerate(chosen)]
+    )
     out, per_artist = [], defaultdict(int)
     for _, t in scored:
         if per_artist[t["artist"]] >= 5:
@@ -488,47 +506,25 @@ def home():
     )
 
 
-@bp.post("/api/model/rank")
+@bp.get("/api/mix/<int:tid>")
 @login_required
-def model_rank():
-    """Order a client's candidate ids with the MDL once it is earning its keep."""
-    d = request.get_json(silent=True) or {}
-    try:
-        current = int(d.get("current") or 0)
-    except (TypeError, ValueError):
-        current = 0
-    ids = []
-    for value in (d.get("ids") or [])[:500]:
-        try:
-            ids.append(int(value))
-        except (TypeError, ValueError):
-            continue
-    from next_song_model import is_active, rank_for
-    ordered = rank_for(session["uid"], current, ids)
-    return jsonify(active=bool(ordered) and is_active(), ids=ordered[:500])
+def api_mix(tid):
+    """Tracks to mix after one seed track, ordered by the deterministic scorer."""
+    c = _db()
+    ordered = _mix_tracks(c, session["uid"], tid, _limit())
+    if ordered is None:
+        return jsonify(error="not found"), 404
+    L = liked_ids(c, session["uid"])
+    return jsonify(tracks=[track_dict(c, t, L) for t in ordered])
 
 
 @bp.get("/api/radio/<int:tid>")
 @login_required
 def radio(tid):
-    """Tracks similar to one seed track."""
-    seed = _db().execute("select * from tracks where id=?", (tid,)).fetchone()
-    if not seed:
-        return jsonify(error="not found"), 404
-    scored = []
-    for t in _db().execute("select * from tracks where id!=?", (tid,)):
-        s = (1.0 if t["artist"] == seed["artist"] else 0) + (0.8 if t["album"] == seed["album"] else 0) \
-            + (0.5 if seed["genre"] and t["genre"] == seed["genre"] else 0) + random.random() * 0.6
-        scored.append((s, t))
-    scored.sort(key=lambda x: -x[0])
+    """Tracks similar to one seed track, using the same mix scorer."""
     c = _db()
-    from next_song_model import rank_for
-    ranked_ids = rank_for(session["uid"], tid, [t["id"] for _, t in scored], c)
-    if ranked_ids:
-        by_id = {t["id"]: t for _, t in scored}
-        ordered = [by_id[i] for i in ranked_ids if i in by_id]
-        ordered += [t for _, t in scored if t["id"] not in set(ranked_ids)]
-    else:
-        ordered = [t for _, t in scored]
+    ordered = _mix_tracks(c, session["uid"], tid, 40)
+    if ordered is None:
+        return jsonify(error="not found"), 404
     L = liked_ids(c, session["uid"])
-    return jsonify(tracks=[track_dict(c, t, L) for t in ordered[:40]])
+    return jsonify(tracks=[track_dict(c, t, L) for t in ordered])

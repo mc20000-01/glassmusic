@@ -205,6 +205,8 @@ export function trackFromJson(d: ApiJson, setUuid: string | null): Track {
         duration: signal(Number(d.duration ?? 0) || 0),
         year: signal(d.year ?? null),
         trackNo: signal(Number(d.track_no ?? 0) || 0),
+        album: String(d.album ?? ""),
+        folder: String(d.folder ?? ""),
         liked: d.liked == null ? undefined : !!d.liked,
     };
 }
@@ -385,19 +387,6 @@ export const API = {
         const d = await get(`radio/${uuid}`);
         return (d.tracks ?? []).map((t: ApiJson) =>
             trackFromJson(t, t.album ? albumUuid(t.album, t.id) : null));
-    },
-
-    /**
-     * MDL ordering for the current queue. Empty until the server's 76%
-     * work-rate gate opens; callers keep the existing order when it is empty.
-     */
-    async modelRank(current: string, ids: string[]): Promise<string[]> {
-        const d = await send("model/rank", "POST", {
-            current: Number(current) || 0,
-            ids: ids.map(Number).filter(n => Number.isInteger(n) && n > 0).slice(0, 500),
-        });
-        if (!d.active || !Array.isArray(d.ids)) return [];
-        return d.ids.map(String);
     },
 
     // ---------------------------------------------------------- public / social

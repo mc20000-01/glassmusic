@@ -2,7 +2,7 @@
  */
 import { Container, MiniHeader, TextLinkButton } from "flufi-ui/components"
 import {
-    Download, Heart, Home, ListMusic, MonitorSmartphone, Search,
+    Download, Heart, Home, ListMusic, MessageCircle, MonitorSmartphone, Search,
     Settings, ShieldCheck, Upload, UserRound
 } from "lucide-preact"
 import { currentUser } from "../../common/auth"
@@ -18,6 +18,7 @@ export function LeftSidebarDesktopOpenedContent() {
             <TextLinkButton href="/playlists"><ListMusic size={16} /> Playlists</TextLinkButton>
             <TextLinkButton href="/downloads"><Download size={16} /> Downloads</TextLinkButton>
             <TextLinkButton href="/upload"><Upload size={16} /> Add music</TextLinkButton>
+            <TextLinkButton href="/ideas"><MessageCircle size={16} /> Ideas</TextLinkButton>
             <MiniHeader dim>Account</MiniHeader>
             <TextLinkButton href="/settings"><Settings size={16} /> Settings</TextLinkButton>
             <TextLinkButton href="/devices"><MonitorSmartphone size={16} /> Devices</TextLinkButton>
@@ -36,6 +37,7 @@ export function LeftSidebarDesktopClosedContent() {
             <TextLinkButton href="/artists"><UserRound size={18} /></TextLinkButton>
             <TextLinkButton href="/playlists"><ListMusic size={18} /></TextLinkButton>
             <TextLinkButton href="/downloads"><Download size={18} /></TextLinkButton>
+            <TextLinkButton href="/ideas"><MessageCircle size={18} /></TextLinkButton>
             <TextLinkButton href="/settings"><Settings size={18} /></TextLinkButton>
         </Container>
     )

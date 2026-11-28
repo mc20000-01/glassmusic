@@ -17,7 +17,14 @@ data class Download(
     val album: String,
     val duration: Double,
     val bytes: Long,
+    /** Library-relative source folder of the track, from `tracks.folder`. */
+    val folder: String = "",
 )
+
+/** Grouping choices shown on the Downloads screen. */
+enum class DownloadGrouping { FOLDER, ALBUM, ARTIST, SONG }
+
+data class DownloadGroup(val label: String, val items: List<Download>)
 
 /**
  * Offline copies of tracks, stored as opaque blobs in app storage with a JSON
@@ -51,6 +58,31 @@ object Downloads {
     }
 
     fun totalBytes(): Long = items.sumOf { it.bytes }
+
+    /** Group downloads without touching the stored order of the index. */
+    fun group(list: List<Download>, by: DownloadGrouping): List<DownloadGroup> {
+        val labels = LinkedHashMap<String, String>()
+        val grouped = LinkedHashMap<String, MutableList<Download>>()
+        for (d in list) {
+            val label = when (by) {
+                DownloadGrouping.FOLDER -> d.folder.ifBlank { "Unsorted" }
+                DownloadGrouping.ALBUM -> d.album.ifBlank { d.title.ifBlank { "Unknown album" } }
+                DownloadGrouping.ARTIST -> d.artist.ifBlank { "Unknown artist" }
+                DownloadGrouping.SONG -> d.title.ifBlank { "Unknown song" }
+            }
+            val key = label.lowercase()
+            labels.putIfAbsent(key, label)
+            grouped.getOrPut(key) { mutableListOf() }.add(d)
+        }
+        return grouped.entries
+            .sortedBy { it.key }
+            .map { (key, tracks) ->
+                DownloadGroup(
+                    labels.getValue(key),
+                    tracks.sortedBy { it.title.lowercase() },
+                )
+            }
+    }
 
     fun clearAll() {
         val d = dir ?: return
@@ -105,6 +137,7 @@ object Downloads {
                 album = track.album,
                 duration = track.duration,
                 bytes = target.length(),
+                folder = track.folder,
             )
             items = (items.filterNot { it.id == entry.id } + entry).sortedBy { it.title.lowercase() }
             writeIndex(d)
@@ -138,6 +171,7 @@ object Downloads {
                         album = o.optString("album"),
                         duration = o.optDouble("duration", 0.0),
                         bytes = o.optLong("bytes"),
+                        folder = o.optString("folder"),
                     ),
                 )
             }
@@ -154,7 +188,8 @@ object Downloads {
                     .put("artist", e.artist)
                     .put("album", e.album)
                     .put("duration", e.duration)
-                    .put("bytes", e.bytes),
+                    .put("bytes", e.bytes)
+                    .put("folder", e.folder),
             )
         }
         runCatching { File(d, "index.json").writeText(arr.toString()) }

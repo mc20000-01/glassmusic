@@ -4,6 +4,9 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings as AndroidSettings
+import java.net.HttpURLConnection
+import java.net.URL
+import org.json.JSONObject
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -61,7 +64,9 @@ import dev.mcmusic.app.ui.design.LocalDesign
 import dev.mcmusic.app.ui.design.Palettes
 import dev.mcmusic.app.ui.formatBytes
 import dev.mcmusic.app.widget.Widgets
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Settings is the web client's account + preferences page: who you are, which
@@ -188,6 +193,7 @@ fun SettingsScreen(onAdmin: () -> Unit, onSignedOut: () -> Unit) {
     }
 
     LaunchedEffect(Unit) { checkUpdate() }
+    LaunchedEffect(Unit) { loadStatusLyricsFromServer() }
 
     LazyColumn(
         contentPadding = PaddingValues(design.screenPadding, 10.dp, design.screenPadding, 32.dp),
@@ -454,6 +460,42 @@ fun SettingsScreen(onAdmin: () -> Unit, onSignedOut: () -> Unit) {
                     },
                 )
                 SettingDivider()
+                SwitchRow(
+                    "Rotur status lyrics",
+                    "Adds a short lyric excerpt to the Rotur status text",
+                    icon = Lucide.Music,
+                    checked = Prefs.roturLyrics,
+                    onChange = { enabled ->
+                        Prefs.saveStatusLyrics(enabled, Prefs.discordLyrics)
+                        scope.launch {
+                            saveStatusLyricsOnServer(Prefs.roturLyrics, Prefs.discordLyrics)
+                                .onFailure { error = it.message ?: "could not save status lyrics" }
+                        }
+                    },
+                )
+                SettingDivider()
+                SwitchRow(
+                    "Discord status lyrics",
+                    "Adds a short lyric excerpt to Discord activity details",
+                    icon = Lucide.MessageCircle,
+                    checked = Prefs.discordLyrics,
+                    onChange = { enabled ->
+                        Prefs.saveStatusLyrics(Prefs.roturLyrics, enabled)
+                        scope.launch {
+                            saveStatusLyricsOnServer(Prefs.roturLyrics, Prefs.discordLyrics)
+                                .onFailure { error = it.message ?: "could not save status lyrics" }
+                        }
+                    },
+                )
+                if (Prefs.roturLyrics || Prefs.discordLyrics) {
+                    SettingDivider()
+                    SettingRow(
+                        "Status preview",
+                        "Artist — Song · ♫ first lyric line from this track…",
+                        icon = Lucide.Sparkles,
+                    )
+                }
+                SettingDivider()
                 SettingRow(
                     "Rotur account",
                     linkSubtitle(roturStatus),
@@ -675,6 +717,67 @@ private fun networkLabel(network: String): String = when (network) {
     "any" -> "Any connection"
     else -> "Wi-Fi only"
 }
+
+/** Reflect settings saved by the web/iOS clients when this screen opens. */
+private suspend fun loadStatusLyricsFromServer(): Result<Unit> = withContext(Dispatchers.IO) {
+    runCatching {
+        val conn = (URL("${Prefs.server}/api/auth/status/lyrics").openConnection()
+            as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 10_000
+            readTimeout = 15_000
+            setRequestProperty("Accept", "application/json")
+            Prefs.token?.let { setRequestProperty("Authorization", "Bearer $it") }
+        }
+        try {
+            if (conn.responseCode !in 200..299) {
+                error("could not load status lyrics (HTTP ${conn.responseCode})")
+            }
+            val data = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
+            val effective = data.optJSONObject("effective")
+            Prefs.saveStatusLyrics(
+                effective?.optBoolean("rotur") ?: data.optBoolean("rotur_lyrics"),
+                effective?.optBoolean("discord") ?: data.optBoolean("discord_lyrics"),
+            )
+        } finally {
+            conn.disconnect()
+        }
+    }
+}
+
+/**
+ * Keep the server's status toggles in step with the local switches. This
+ * endpoint only touches the three lyric keys in settings.data, so saving
+ * cannot wipe unrelated preferences (as a full PUT /api/settings would).
+ */
+private suspend fun saveStatusLyricsOnServer(rotur: Boolean, discord: Boolean): Result<Unit> =
+    withContext(Dispatchers.IO) {
+        runCatching {
+            val body = JSONObject()
+                .put("status_lyrics", rotur && discord)
+                .put("rotur_lyrics", rotur)
+                .put("discord_lyrics", discord)
+                .toString()
+            val conn = (URL("${Prefs.server}/api/auth/status/lyrics").openConnection()
+                as HttpURLConnection).apply {
+                requestMethod = "POST"
+                connectTimeout = 10_000
+                readTimeout = 15_000
+                doOutput = true
+                setRequestProperty("Content-Type", "application/json")
+                setRequestProperty("Accept", "application/json")
+                Prefs.token?.let { setRequestProperty("Authorization", "Bearer $it") }
+            }
+            try {
+                conn.outputStream.use { it.write(body.toByteArray()) }
+                if (conn.responseCode !in 200..299) {
+                    error("could not save status lyrics (HTTP ${conn.responseCode})")
+                }
+            } finally {
+                conn.disconnect()
+            }
+        }
+    }
 
 /** Picker for the managed offline sources shown in the Auto-download card. */
 @Composable

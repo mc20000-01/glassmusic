@@ -5,7 +5,7 @@ import { Button, Container, Content, FormalInput, Input, Text, TextIconLinkButto
 import { Link2 } from "lucide-preact";
 
 import "./style.css";
-import { login, register } from "../../common/auth";
+import { identityChanged, login, register } from "../../common/auth";
 import { PasswordInput } from "../../components/PasswordInput/PasswordInput";
 
 /**
@@ -49,6 +49,9 @@ export function AuthPage() {
             <Container class="auth-box">
                 <Text class="auth-word" content="mcmusic" />
                 <Text dim content={mode == "login" ? "Sign in." : "Create an account."} />
+                {identityChanged.value && (
+                    <Text dim content="Your session ended because the signed-in account changed. Please sign in again." />
+                )}
 
                 <FormalInput label="Email or username">
                     <Input value={username} />

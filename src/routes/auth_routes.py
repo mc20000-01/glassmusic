@@ -6,7 +6,6 @@ by id, personal API tokens) are gone.
 """
 from flask import Blueprint, request, jsonify, session, current_app
 from werkzeug.security import generate_password_hash, check_password_hash
-import json
 import time
 from urllib.parse import quote
 
@@ -27,6 +26,7 @@ from database import _db
 from auth_throttle import throttled, json_field, session_account
 import rotur
 import discord_activity as discord_presence
+import status_lyrics
 
 bp = Blueprint("auth_api", __name__)
 
@@ -199,6 +199,34 @@ def me():
     return jsonify(me_dict(u))
 
 
+# ---------------------------------------------------------------- status lyrics
+def _status_lyrics_payload(uid):
+    """The three toggles plus their resolved per-sink values."""
+    stored = status_lyrics.load(uid)
+    return {
+        **{key: bool(stored.get(key)) for key in status_lyrics.SETTING_KEYS},
+        "effective": status_lyrics.effective(stored),
+    }
+
+
+@bp.get("/api/auth/status/lyrics")
+@login_required
+def status_lyrics_get():
+    """Persisted lyric toggles for the Discord/Rotur status activities."""
+    return jsonify(ok=True, **_status_lyrics_payload(_auth_uid()))
+
+
+@bp.post("/api/auth/status/lyrics")
+@login_required
+def status_lyrics_post():
+    """Save only the lyric keys; other settings in the same JSON stay intact."""
+    d = request.get_json(silent=True) or {}
+    if not isinstance(d, dict):
+        return jsonify(error="object required"), 400
+    status_lyrics.merge(_auth_uid(), d)
+    return jsonify(ok=True, **_status_lyrics_payload(_auth_uid()))
+
+
 @bp.post("/api/password")
 @login_required
 def change_password():
@@ -351,8 +379,14 @@ def rotur_claim():
 
 @bp.get("/api/auth/rotur/status")
 def rotur_status():
-    """Whether the account has a linked Rotur id."""
-    return rotur.status_route()
+    """Whether the account has a linked Rotur id, and its lyric toggle."""
+    data = rotur.status_route().get_json()
+    uid = _auth_uid()
+    data["status_lyrics"] = (
+        status_lyrics.enabled(status_lyrics.load(uid), "rotur")
+        if uid is not None else False
+    )
+    return jsonify(data)
 
 
 @bp.get("/api/auth/rotur/key")
@@ -367,15 +401,13 @@ def rotur_link():
     return rotur.link_route()
 
 
-def _listening_activity(uid, row, position):
-    """Build the sink-agnostic listening state every activity sink shares."""
-    settings = {}
-    sr = _db().execute("select data from settings where user_id=?", (uid,)).fetchone()
-    if sr and sr["data"]:
-        try:
-            settings = json.loads(sr["data"])
-        except ValueError:
-            settings = {}
+def _listening_activity(uid, row, position, sink=None):
+    """Build the sink-agnostic listening state every activity sink shares.
+
+    ``sink`` opts this particular publish into the persisted lyric toggle;
+    without it the state is byte-for-byte what older clients received.
+    """
+    settings = status_lyrics.load(uid)
     from routes.system_routes import room_url
     room = room_url(uid)
     # Rotur's card always gets a real "Play with me" button. The older plain
@@ -394,11 +426,28 @@ def _listening_activity(uid, row, position):
     if username and row:
         song = quote(str(row["title"] or "song"), safe="")
         cover_url = f"{base}/u/{quote(username)}/{song}.png?track={row['id']}"
-    return rotur.listening_activity(
+    state = rotur.listening_activity(
         row, position, room,
         cover_url=cover_url, profile_url=profile_url,
         status_room=status_room,
     )
+    if sink and status_lyrics.enabled(settings, sink):
+        text = status_lyrics.excerpt(row["lyrics"] if row else "")
+        status_lyrics.decorate(state, sink, text)
+    return state
+
+
+def _activity_payload(activity):
+    """The small activity echo the clients get back from both publish routes."""
+    out = {
+        "type": "listening",
+        "details": activity.track.title,
+        "state": activity.track.artist,
+    }
+    text = getattr(activity, "status_lyrics_excerpt", "")
+    if text:
+        out["lyrics"] = text
+    return out
 
 
 @bp.post("/api/auth/rotur/activity")
@@ -425,18 +474,14 @@ def rotur_activity():
     if not row:
         return jsonify(error="no such track"), 404
 
-    activity = _listening_activity(uid, row, float(d.get("position", 0) or 0))
+    activity = _listening_activity(uid, row, float(d.get("position", 0) or 0), sink="rotur")
     ok, err = rotur.push_activity(
         uid, activity, str(d.get("presence", "online")),
     )
     return jsonify(
         ok=ok,
         error=err or None,
-        activity={
-            "type": "listening",
-            "details": activity.track.title,
-            "state": activity.track.artist,
-        },
+        activity=_activity_payload(activity),
     ), (200 if ok else 502)
 
 
@@ -467,6 +512,11 @@ def discord_status():
     # Settings shows why the activity toggle cannot deliver anything yet: no
     # application id, or no Discord client on this host.
     data["presence"] = discord_presence.state()
+    uid = _auth_uid()
+    data["status_lyrics"] = (
+        status_lyrics.enabled(status_lyrics.load(uid), "discord")
+        if uid is not None else False
+    )
     return jsonify(data)
 
 
@@ -504,16 +554,12 @@ def discord_activity_push():
     usable, why = discord_presence.available()
     if not usable:
         return jsonify(ok=False, error=why), 503
-    activity = _listening_activity(uid, row, float(d.get("position", 0) or 0))
+    activity = _listening_activity(uid, row, float(d.get("position", 0) or 0), sink="discord")
     ok, err = discord_presence.publish(uid, activity)
     return jsonify(
         ok=ok,
         error=err or None,
-        activity={
-            "type": "listening",
-            "details": activity.track.title,
-            "state": activity.track.artist,
-        },
+        activity=_activity_payload(activity),
     ), (200 if ok else 502)
 
 

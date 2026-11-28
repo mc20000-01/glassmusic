@@ -128,6 +128,8 @@ export function SetPage(props: RoutePropsForPath<"/set/:uuid">) {
                             setUuid: s.uuid,
                             artistUuid: track.artists.value[0] ?? undefined,
                             liked: track.liked,
+                            album: track.album ?? "",
+                            folder: track.folder ?? "",
                         };
                         openContextMenu([
                             {
@@ -165,7 +167,9 @@ export function SetPage(props: RoutePropsForPath<"/set/:uuid">) {
                                 type: "button" as const,
                                 label: "Download",
                                 icon: <Download size={14} />,
-                                click: () => void downloadTrack(track.uuid, name, artists).catch(() => {}),
+                                click: () => void downloadTrack(
+                                    track.uuid, name, artists, meta.album, meta.folder,
+                                ).catch(() => {}),
                             },
                             {
                                 type: "button" as const,

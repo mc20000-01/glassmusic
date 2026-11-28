@@ -104,4 +104,52 @@ final class McMusicTests: XCTestCase {
         XCTAssertEqual(blobId(for: ""), blobId(for: ""))
         XCTAssertTrue(BlobShapes.ids.contains(id))
     }
+
+    private func offlineEntry(_ id: String, title: String, artist: String = "",
+                              album: String = "", folder: String = "") -> OfflineEntry {
+        OfflineEntry(id: id, title: title, artist: artist, album: album, folder: folder,
+                     duration: 120, bytes: 1024, savedAt: Date(timeIntervalSince1970: 1_700_000_000))
+    }
+
+    func testOfflineFolderGroupsSortAlphabeticallyWithUnsortedFallback() {
+        let entries = [
+            offlineEntry("1", title: "B", folder: "Playlists/Chill"),
+            offlineEntry("2", title: "A"),
+            offlineEntry("3", title: "C", folder: "Playlists/Chill")
+        ]
+        let groups = OfflineGrouping.group(entries, by: .folder)
+        XCTAssertEqual(groups.map(\.label), ["Playlists/Chill", "Unsorted"])
+        XCTAssertEqual(groups.map(\.items.count), [2, 1])
+        XCTAssertEqual(groups[0].items.map(\.title), ["B", "C"])
+        XCTAssertEqual(groups[1].items.map(\.id), ["2"])
+    }
+
+    func testOfflineAlbumAndArtistGroupsUseReadableFallbacks() {
+        let entries = [
+            offlineEntry("1", title: "Song"),
+            offlineEntry("2", title: "Other", artist: "Artist", album: "Album")
+        ]
+        let albums = OfflineGrouping.group(entries, by: .album)
+        XCTAssertEqual(albums.map(\.label), ["Album", "Song"])
+        XCTAssertEqual(albums[1].items.map(\.id), ["1"])
+
+        let artists = OfflineGrouping.group(entries, by: .artist)
+        XCTAssertEqual(artists.map(\.label), ["Artist", "Unknown artist"])
+        XCTAssertEqual(artists[1].items.map(\.id), ["1"])
+    }
+
+    func testOfflineSongGroupsUseTitleAndCaseInsensitiveOrder() {
+        let entries = [
+            offlineEntry("1", title: "", folder: "rock"),
+            offlineEntry("2", title: "zebra", folder: "rock"),
+            offlineEntry("3", title: "Jazz", folder: "Jazz")
+        ]
+        let songs = OfflineGrouping.group(entries, by: .song)
+        XCTAssertEqual(songs.map(\.label), ["Jazz", "Unknown song", "zebra"])
+        XCTAssertEqual(songs[1].items.map(\.id), ["1"])
+
+        let folders = OfflineGrouping.group(entries, by: .folder)
+        XCTAssertEqual(folders.map(\.label), ["Jazz", "rock"])
+        XCTAssertEqual(folders[1].items.map(\.title), ["", "zebra"])
+    }
 }

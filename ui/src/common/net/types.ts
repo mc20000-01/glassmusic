@@ -45,6 +45,9 @@ export type Track = {
     duration: Signal<number>,
     year: Signal<Option<string>>,
     trackNo: Signal<number>,
+    /** Metadata used by the Downloads page; optional on older endpoints. */
+    album?: string,
+    folder?: string,
     /** Present on endpoints that know the listener's likes. */
     liked?: boolean;
 };

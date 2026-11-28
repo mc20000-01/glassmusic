@@ -1685,9 +1685,9 @@ def admin_history(uid):
 @bp.get("/api/admin/algo")
 @admin_required
 def admin_algo():
-    """Read-only view of the MDL, including its 76% work-rate gate and note."""
-    from next_song_model import algo_status
-    return jsonify(algo_status())
+    """Read-only view of the deterministic mix scorer and its weights."""
+    from mix import WEIGHTS
+    return jsonify(mode="deterministic-mix", weights=WEIGHTS)
 
 
 @bp.get("/api/admin/requests")

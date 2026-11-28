@@ -1,5 +1,6 @@
 """Database layer: schema, migrations, connection management, and core queries."""
 import json
+import os
 import sqlite3
 import time
 from flask import g
@@ -473,11 +474,23 @@ def _row_get(r, key, default=None):
         return default
 
 
+def track_folder(path):
+    """Source folder of a track, from its library-relative path.
+
+    The scanner stores paths like ``Playlists/Chill/01 - Song.mp3``; the folder
+    is the download source (playlist, zip import, direct import). Normalise
+    separators so Windows-scanned libraries group the same as Unix ones.
+    """
+    rel = str(path or "").replace("\\", "/").strip("/")
+    return os.path.dirname(rel)
+
+
 def track_dict(c, r, liked=()):
     ex = r["explicit_ovr"] if r["explicit_ovr"] is not None else r["explicit_auto"]
     return {
         "id": r["id"], "title": r["title"], "artist": r["artist"],
-        "album": r["album"], "track_no": r["track_no"], "genre": r["genre"],
+        "album": r["album"], "folder": track_folder(_row_get(r, "path", "")),
+        "track_no": r["track_no"], "genre": r["genre"],
         "year": r["year"], "duration": r["duration"],
         "liked": r["id"] in liked, "explicit": bool(ex),
         "yt_id": r["yt_id"], "yt_likes": r["yt_likes"], "yt_views": r["yt_views"],

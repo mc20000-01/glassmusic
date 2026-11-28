@@ -12,6 +12,8 @@ final class AppState: ObservableObject {
     @Published var pendingCount = Outbox.shared.count
     @Published var message: String?
     @Published var showingMessage = false
+    /// True when a stored token resolved to a different account on launch.
+    @Published var identityMismatch = false
 
     let client = APIClient.shared
     let player: Player
@@ -50,6 +52,18 @@ final class AppState: ObservableObject {
         return hash
     }
 
+    private static let sessionUserKey = "mcmusic:session-user:v1"
+
+    /// Compare the verified username with the one saved for this session.
+    /// An empty saved value means there is nothing to compare yet.
+    private static func identityChanged(_ value: JSON) -> Bool {
+        guard let saved = UserDefaults.standard.string(forKey: sessionUserKey),
+              !saved.isEmpty,
+              let current = value["username"]?.string,
+              !current.isEmpty else { return false }
+        return saved.caseInsensitiveCompare(current) != .orderedSame
+    }
+
     var username: String {
         me?["username"]?.string ?? ""
     }
@@ -74,6 +88,14 @@ final class AppState: ObservableObject {
         }
         do {
             let value = try await client.me()
+            if Self.identityChanged(value) {
+                // A server-side reissue must not inherit the previous user's
+                // session (including a temporary admin grant).
+                identityMismatch = true
+                await signOut()
+                show("The signed-in account changed. Please sign in again.")
+                return
+            }
             applyMe(value)
             await loadSettings()
             startPresence()
@@ -89,6 +111,10 @@ final class AppState: ObservableObject {
     private func applyMe(_ value: JSON) {
         me = value
         signedIn = true
+        identityMismatch = false
+        if let name = value["username"]?.string, !name.isEmpty {
+            UserDefaults.standard.set(name, forKey: Self.sessionUserKey)
+        }
         if let data = try? JSONSerialization.data(withJSONObject: value.anyValue),
            let text = String(data: data, encoding: .utf8) {
             UserDefaults.standard.set(text, forKey: "cached_me")
@@ -117,6 +143,7 @@ final class AppState: ObservableObject {
         signedIn = false
         settings = nil
         UserDefaults.standard.removeObject(forKey: "cached_me")
+        UserDefaults.standard.removeObject(forKey: Self.sessionUserKey)
         stopPresence()
         player.clear()
     }

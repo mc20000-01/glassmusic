@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import dev.mcmusic.app.data.Account
 import dev.mcmusic.app.data.Api
 import dev.mcmusic.app.data.Download
+import dev.mcmusic.app.data.DownloadGrouping
 import dev.mcmusic.app.data.DownloadRequest
 import dev.mcmusic.app.data.Downloads
 import dev.mcmusic.app.data.Track
@@ -131,6 +132,8 @@ fun DownloadsScreen(onOpenPlayer: () -> Unit, onOpenVideos: () -> Unit) {
     var requests by remember { mutableStateOf<List<DownloadRequest>?>(null) }
     var reload by remember { mutableStateOf(0) }
     var tab by remember { mutableIntStateOf(0) } // 0 requests, 1 on this device
+    var grouping by remember { mutableStateOf(DownloadGrouping.FOLDER) }
+    val groups = remember(items, grouping) { Downloads.group(items, grouping) }
 
     LaunchedEffect(reload) {
         Api.myRequests().fold(
@@ -282,26 +285,56 @@ fun DownloadsScreen(onOpenPlayer: () -> Unit, onOpenVideos: () -> Unit) {
                     }
                 }
             }
-            items(items, key = { it.id }) { download ->
-                val track = asTrack(download)
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(11.dp),
-                ) {
-                    TrackCover(track)
-                    Column(Modifier.weight(1f)) {
-                        Text(track.title, color = design.fg, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                        Text(
-                            "${track.artist} · ${formatBytes(download.bytes)}",
-                            color = design.dim, fontSize = 11.sp,
-                        )
+            item {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    DownloadGrouping.entries.forEach { option ->
+                        val selected = grouping == option
+                        Box(
+                            Modifier
+                                .clip(RoundedCornerShape(design.tileRadius))
+                                .background(if (selected) design.accentSoft else Color.Transparent)
+                                .clickable { grouping = option }
+                                .padding(horizontal = 12.dp, vertical = 7.dp),
+                        ) {
+                            Text(
+                                option.name.lowercase().replaceFirstChar { it.uppercase() },
+                                color = if (selected) design.accentText else design.dim,
+                                fontSize = 12.sp,
+                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                            )
+                        }
                     }
-                    IconButton(Lucide.Play, tint = design.accentText) {
-                        Playback.play(items.map(::asTrack), items.indexOf(download))
-                        onOpenPlayer()
+                }
+            }
+            groups.forEach { group ->
+                item {
+                    SectionLabel("${group.label} · ${group.items.size}")
+                }
+                items(group.items, key = { it.id }) { download ->
+                    val track = asTrack(download)
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(11.dp),
+                    ) {
+                        TrackCover(track)
+                        Column(Modifier.weight(1f)) {
+                            Text(track.title, color = design.fg, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                            Text(
+                                if (grouping == DownloadGrouping.ARTIST) {
+                                    "${track.album} · ${formatBytes(download.bytes)}"
+                                } else {
+                                    "${track.artist} · ${formatBytes(download.bytes)}"
+                                },
+                                color = design.dim, fontSize = 11.sp,
+                            )
+                        }
+                        IconButton(Lucide.Play, tint = design.accentText) {
+                            Playback.play(group.items.map(::asTrack), group.items.indexOf(download))
+                            onOpenPlayer()
+                        }
+                        IconButton(Lucide.Trash) { Downloads.remove(download.id) }
                     }
-                    IconButton(Lucide.Trash) { Downloads.remove(download.id) }
                 }
             }
         } else {

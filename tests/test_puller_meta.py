@@ -212,6 +212,21 @@ class SchemaTests(unittest.TestCase):
         self.assertEqual(data["themes"], ["Cover", "Anime"])
         self.assertEqual(data["yt_tags"], ["tag"])
 
+    def test_source_folder_reaches_api_rows(self):
+        self.conn.execute(
+            "insert into tracks(path,title,artist) values(?,?,?)",
+            ("Playlists/Chill/01 - Song.mp3", "Song", "Artist"),
+        )
+        self.conn.execute(
+            "insert into tracks(path,title,artist) values(?,?,?)",
+            ("root.mp3", "Root", "Artist"),
+        )
+        rows = self.conn.execute("select * from tracks order by id").fetchall()
+        data = [database.track_dict(self.conn, r) for r in rows]
+        self.assertEqual(data[0]["folder"], "Playlists/Chill")
+        self.assertEqual(data[1]["folder"], "")
+        self.assertEqual(database.track_folder(r"Zip Imports\Artist\song.mp3"), "Zip Imports/Artist")
+
     def test_repeat_requests_and_library_checks(self):
         self.conn.execute(
             "insert into requests(user_id,url,status,created) values(1,?,'approved',0)",

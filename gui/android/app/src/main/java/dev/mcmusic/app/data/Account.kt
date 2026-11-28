@@ -11,6 +11,10 @@ import kotlinx.coroutines.sync.withLock
  * the admin screen read this instead of each fetching `/api/me` on their own, so
  * signing in (or losing admin rights) updates the whole app at once.
  */
+/** True when a verified account is not the one this device was signed in as. */
+internal fun identityChanged(saved: String?, verifiedUsername: String): Boolean =
+    !saved.isNullOrBlank() && !saved.equals(verifiedUsername, ignoreCase = true)
+
 object Account {
     var me by mutableStateOf<Me?>(null)
         private set
@@ -60,10 +64,14 @@ object Account {
         if (!pending.isNullOrBlank()) {
             Api.verifyToken(pending).fold(
                 onSuccess = { verified ->
-                    Prefs.saveToken(pending)
-                    completeSignIn(verified)
-                    Prefs.savePendingToken(null)
-                    status = null
+                    if (identityChanged(verified)) {
+                        rejectIdentity(verified)
+                    } else {
+                        Prefs.saveToken(pending)
+                        completeSignIn(verified)
+                        Prefs.savePendingToken(null)
+                        status = null
+                    }
                 },
                 onFailure = { failure ->
                     if (failure is ApiException && failure.code == 401) {
@@ -92,9 +100,13 @@ object Account {
         }
         Api.me().fold(
             onSuccess = { verified ->
-                me = verified
-                Prefs.saveCachedMe(verified)
-                status = null
+                if (identityChanged(verified)) {
+                    rejectIdentity(verified)
+                } else {
+                    me = verified
+                    Prefs.saveCachedMe(verified)
+                    status = null
+                }
             },
             onFailure = { failure ->
                 if (failure is ApiException && failure.code == 401) {
@@ -111,6 +123,24 @@ object Account {
                 }
             },
         )
+        loaded = true
+    }
+
+    /**
+     * A server-side account change (for example a temporary admin grant under a
+     * reused username) must never silently inherit the previous session.
+     * Compare case-insensitively: usernames are unique case-insensitively on
+     * the server.
+     */
+    private fun identityChanged(verified: Me): Boolean =
+        identityChanged(Prefs.cachedMe()?.username ?: Prefs.username, verified.username)
+
+    /** Drop credentials and show the gate when the token resolves to someone else. */
+    private fun rejectIdentity(verified: Me) {
+        clearSession()
+        me = null
+        status = null
+        gateError = "The signed-in account changed to ${verified.username}. Please sign in again."
         loaded = true
     }
 
@@ -137,13 +167,17 @@ object Account {
         Prefs.savePendingToken(token)
         val result = Api.verifyToken(token)
         result.fold(
-            onSuccess = {
-                Prefs.saveToken(token)
-                completeSignIn(it)
-                Prefs.savePendingToken(null)
-                status = null
-                gateError = null
-                loaded = true
+            onSuccess = { verified ->
+                if (identityChanged(verified)) {
+                    rejectIdentity(verified)
+                } else {
+                    Prefs.saveToken(token)
+                    completeSignIn(verified)
+                    Prefs.savePendingToken(null)
+                    status = null
+                    gateError = null
+                    loaded = true
+                }
             },
             onFailure = { failure ->
                 if (failure is ApiException && failure.code == 401) {

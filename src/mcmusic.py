@@ -313,7 +313,9 @@ def api_docs():
             "personal": ["GET|POST /api/playlists", "GET|PATCH|DELETE /api/playlists/<id>",
                          "POST|DELETE /api/playlists/<id>/tracks[/<track>]",
                          "POST /api/like/<track>", "GET /api/likes", "POST /api/plays",
-                         "POST /api/metrics", "GET /api/home", "GET /api/radio/<track>",
+                         "POST /api/metrics", "GET /api/home", "GET /api/mix/<track>",
+                         "GET /api/radio/<track>", "GET|POST /api/ideas",
+                         "GET|POST /api/auth/status/lyrics",
                          "GET|PUT /api/settings", "GET|POST /api/playback",
                          "GET /api/queue", "POST /api/playback/command"],
             "channels": ["GET|POST /api/channels", "DELETE /api/channels/<id>",
@@ -337,7 +339,9 @@ def api_docs():
                       "GET /api/admin/users", "GET /api/admin/requests",
                       "POST /api/admin/scan", "GET|POST /api/admin/enrich",
                       "GET /api/admin/algo", "GET /api/admin/metrics",
-                      "GET /api/admin/history/<user>"],
+                      "GET /api/admin/history/<user>",
+                      "GET /api/admin/terminal/status",
+                      "POST /api/admin/terminal/{run,shell}"],
         })
 
 
@@ -348,6 +352,7 @@ DEFAULT_SETTINGS = {
     "covers": True, "dynamic_colour": True, "autoplay": True, "hide_explicit": False, "private": False,
     "yt_stats": True, "remember_volume": True, "volume": 0.8, "prefetch": True,
     "offline_audio": True, "rotur_activity": False, "discord_activity": False,
+    "status_lyrics": False, "rotur_lyrics": False, "discord_lyrics": False,
     "show_room_url": False,
     "real_glass": "auto",
 }
@@ -731,7 +736,10 @@ def boot():
                       stdout=open(logp, "ab"), stderr=open(logp, "ab"))
 
 
-from routes import auth_bp, library_bp, personal_bp, system_bp, channel_bp, video_bp
+from routes import (
+    auth_bp, library_bp, personal_bp, system_bp, channel_bp, video_bp,
+    ideas_bp, terminal_bp,
+)
 
 app.register_blueprint(auth_bp)
 app.register_blueprint(library_bp)
@@ -739,6 +747,8 @@ app.register_blueprint(personal_bp)
 app.register_blueprint(system_bp)
 app.register_blueprint(channel_bp)
 app.register_blueprint(video_bp)
+app.register_blueprint(ideas_bp)
+app.register_blueprint(terminal_bp)
 
 init_db(app)
 boot()

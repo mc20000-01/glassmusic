@@ -1,0 +1,25 @@
+.content-ideas .idea-text {
+    width: 100%;
+    max-width: 100%;
+    min-height: 150px;
+    resize: vertical;
+}
+
+.content-ideas .idea-actions {
+    gap: 10px;
+}
+
+.content-ideas .idea-count {
+    font-size: var(--font-size-small);
+    font-variant-numeric: tabular-nums;
+}
+
+.content-ideas .idea-note {
+    line-height: 1.5;
+}
+
+@container shell (width < 600px) {
+    .content-ideas .idea-text {
+        min-height: 120px;
+    }
+}

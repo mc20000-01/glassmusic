@@ -24,6 +24,8 @@ data class Track(
     val artist: String,
     val album: String,
     val duration: Double,
+    /** Library-relative source folder from the server; used by Downloads grouping. */
+    val folder: String = "",
     val explicit: Boolean = false,
     val liked: Boolean = false,
     /** YouTube id, when this track came from a video; used by the Videos pane. */
@@ -146,9 +148,6 @@ data class LinkStatus(
     val reason: String = "",
     val missing: List<String> = emptyList(),
 )
-
-/** Server's answer when the MDL has earned the right to order a queue. */
-data class ModelRank(val active: Boolean, val ids: List<Int>)
 
 /** A locally cached video. `state` is ready, preparing or missing. */
 data class VideoInfo(
@@ -369,26 +368,6 @@ object Api {
     suspend fun lyrics(trackId: Int): Result<Lyrics> = call {
         val json = JSONObject(get("/api/tracks/$trackId/lyrics"))
         Lyrics(json.optString("lyrics"), json.optString("source"))
-    }
-
-    /** MDL ordering of candidate ids, once its 76% work-rate gate is open. */
-    suspend fun modelRank(current: Int, ids: List<Int>): Result<ModelRank> = call {
-        val idArray = JSONArray()
-        ids.forEach { idArray.put(it) }
-        val body = JSONObject()
-            .put("current", current)
-            .put("ids", idArray)
-            .toString()
-        val json = JSONObject(post("/api/model/rank", body))
-        val arr = json.optJSONArray("ids")
-        ModelRank(
-            active = json.optBoolean("active"),
-            ids = buildList {
-                if (arr != null) {
-                    for (i in 0 until arr.length()) add(arr.optInt(i))
-                }
-            },
-        )
     }
 
     /** Similar tracks from `/api/radio/<id>`; used to refill a finished queue. */
@@ -793,6 +772,7 @@ object Api {
         artist = t.optString("artist"),
         album = t.optString("album"),
         duration = t.optDouble("duration", 0.0),
+        folder = t.optString("folder"),
         explicit = t.optBoolean("explicit"),
         liked = t.optBoolean("liked"),
         ytId = t.optString("yt_id").takeIf { it.isNotBlank() },

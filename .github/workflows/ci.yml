@@ -153,7 +153,7 @@ jobs:
             src/config.py \
             src/auth.py \
             src/database.py \
-            src/next_song_model.py \
+            src/mix.py \
             src/routes/system_routes.py \
             src/routes/library_routes.py \
             src/routes/personal_routes.py \
@@ -166,8 +166,9 @@ jobs:
             src/discord_bot.py \
             src/music_channels.py \
             src/originchats.py \
-            algo/encoding.py \
-            algo/mdl.py
+            src/routes/ideas_routes.py \
+            src/routes/terminal_routes.py \
+            tools/tag_songs.py
       - name: Install test dependencies
         run: pip install -r requirements.txt pytest pyflakes bandit
       - name: Smoke test documented server commands

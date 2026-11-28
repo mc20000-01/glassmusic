@@ -62,12 +62,7 @@ final class Player: NSObject, ObservableObject {
     private var sleepFinishedAt: Date?
     private static let snapshotKey = "mcmusic.queue.v1"
 
-    static let cacheDir: URL = {
-        let url = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("mcmusic-audio", isDirectory: true)
-        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
-        return url
-    }()
+    static let cacheDir: URL = OfflineLibrary.audioDirectory
 
     static func audioCacheBytes() -> Int64 {
         let files = (try? FileManager.default.contentsOfDirectory(at: cacheDir, includingPropertiesForKeys: [.fileSizeKey])) ?? []
@@ -80,6 +75,7 @@ final class Player: NSObject, ObservableObject {
     static func clearAudioCache() {
         let files = (try? FileManager.default.contentsOfDirectory(at: cacheDir, includingPropertiesForKeys: nil)) ?? []
         for url in files { try? FileManager.default.removeItem(at: url) }
+        OfflineLibrary.shared.clear()
     }
 
     init(client: APIClient = .shared,
@@ -93,6 +89,7 @@ final class Player: NSObject, ObservableObject {
         configureAudioSession()
         observePlayer()
         configureRemoteCommands()
+        OfflineLibrary.shared.load()
     }
 
     private func configureAudioSession() {
@@ -205,6 +202,62 @@ final class Player: NSObject, ObservableObject {
         persistQueue()
     }
 
+    // MARK: - offline library
+
+    /// Explicit save from a track menu. Uses the same authenticated stream and
+    /// local file as playback, then records full metadata for "Your downloads".
+    func saveOffline(_ track: JSON) async throws {
+        guard let id = Self.id(track), let path = streamPath(track) else {
+            throw APIError.status(0, "This track cannot be saved offline")
+        }
+        _ = try await ensureLocalAudio(for: track, id: id, path: path)
+    }
+
+    /// A track is offline only when it has both an index row and its audio file.
+    func isOffline(_ id: String) -> Bool {
+        OfflineLibrary.shared.contains(id: id)
+            && FileManager.default.fileExists(atPath: Self.cachedFileURL(id).path)
+    }
+
+    func removeOffline(_ id: String) {
+        OfflineLibrary.shared.remove(id: id)
+        try? FileManager.default.removeItem(at: Self.cachedFileURL(id))
+    }
+
+    static func cachedFileURL(_ id: String) -> URL {
+        cacheDir.appendingPathComponent("\(id).mp3")
+    }
+
+    /// One download path for playback and explicit saves: fill the cache if
+    /// needed, then keep the library index in step with the file on disk.
+    private func ensureLocalAudio(for track: JSON, id: String, path: String) async throws -> URL {
+        let file = Self.cachedFileURL(id)
+        if !FileManager.default.fileExists(atPath: file.path) {
+            try await client.download(to: file, from: path)
+        }
+        if Self.id(track) != nil {
+            OfflineLibrary.shared.add(Self.offlineEntry(for: track, id: id, file: file))
+        }
+        return file
+    }
+
+    private static func offlineEntry(for track: JSON, id: String, file: URL) -> OfflineEntry {
+        let attributes = try? FileManager.default.attributesOfItem(atPath: file.path)
+        let bytes = (attributes?[.size] as? NSNumber)?.int64Value ?? 0
+        let savedAt = attributes?[.modificationDate] as? Date ?? Date()
+        return OfflineEntry(
+            id: id,
+            title: track.first("title", "name", "song")?.string ?? "Unknown",
+            artist: track.first("artist", "artist_name", "author")?.string ?? "",
+            album: track.first("album")?.string ?? "",
+            folder: track["folder"]?.string ?? "",
+            duration: track["duration"]?.double ?? 0,
+            bytes: bytes,
+            savedAt: savedAt,
+            coverID: track.coverID
+        )
+    }
+
     // MARK: - transport
 
     func toggle() {
@@ -282,11 +335,8 @@ final class Player: NSObject, ObservableObject {
         pendingSeek = nil
 
         let id = Self.id(track) ?? UUID().uuidString
-        let file = Self.cacheDir.appendingPathComponent("\(id).mp3")
         do {
-            if !FileManager.default.fileExists(atPath: file.path) {
-                try await client.download(to: file, from: path)
-            }
+            let file = try await ensureLocalAudio(for: track, id: id, path: path)
             guard token == loadToken else { return }
             let item = AVPlayerItem(url: file)
             let newPlayer = AVPlayer(playerItem: item)
@@ -465,7 +515,8 @@ final class Player: NSObject, ObservableObject {
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
     }
 
-    static func id(_ track: JSON) -> String? {
+    /// Pure metadata lookup; safe from any context (menus, tests, queue sync).
+    nonisolated static func id(_ track: JSON) -> String? {
         track.first("id", "yt_id", "track_id", "song_id")?.string
     }
 }

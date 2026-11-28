@@ -124,6 +124,18 @@ object Prefs {
     var discordActivity by mutableStateOf(false)
         private set
 
+    /** Shared fallback for status lyrics; the per-sink keys win when present. */
+    var statusLyrics by mutableStateOf(false)
+        private set
+
+    /** Include a short lyric excerpt in the Rotur status text. */
+    var roturLyrics by mutableStateOf(false)
+        private set
+
+    /** Include a short lyric excerpt in the Discord activity details. */
+    var discordLyrics by mutableStateOf(false)
+        private set
+
     /** Covers in lists and tiles. */
     var showCovers by mutableStateOf(true)
         private set
@@ -156,6 +168,9 @@ object Prefs {
         autoplay = p.getBoolean("autoplay", true)
         roturActivity = p.getBoolean("rotur_activity", true)
         discordActivity = p.getBoolean("discord_activity", false)
+        statusLyrics = p.getBoolean("status_lyrics", false)
+        roturLyrics = p.getBoolean("rotur_lyrics", statusLyrics)
+        discordLyrics = p.getBoolean("discord_lyrics", statusLyrics)
         showCovers = p.getBoolean("show_covers", true)
         hideExplicit = p.getBoolean("hide_explicit", false)
     }
@@ -276,6 +291,18 @@ object Prefs {
         sp?.edit()?.putBoolean("discord_activity", enabled)?.apply()
     }
 
+    /** Store all three keys at once so the shared fallback stays consistent. */
+    fun saveStatusLyrics(rotur: Boolean, discord: Boolean) {
+        statusLyrics = rotur && discord
+        roturLyrics = rotur
+        discordLyrics = discord
+        sp?.edit()?.apply {
+            putBoolean("status_lyrics", statusLyrics)
+            putBoolean("rotur_lyrics", rotur)
+            putBoolean("discord_lyrics", discord)
+        }?.apply()
+    }
+
     fun saveShowCovers(enabled: Boolean) {
         showCovers = enabled
         sp?.edit()?.putBoolean("show_covers", enabled)?.apply()
@@ -373,6 +400,7 @@ object Prefs {
                         .put("title", t.title)
                         .put("artist", t.artist)
                         .put("album", t.album)
+                        .put("folder", t.folder)
                         .put("duration", t.duration)
                         .put("explicit", t.explicit)
                         .put("liked", t.liked),
@@ -405,6 +433,7 @@ object Prefs {
                             title = t.optString("title"),
                             artist = t.optString("artist"),
                             album = t.optString("album"),
+                            folder = t.optString("folder"),
                             duration = t.optDouble("duration"),
                             explicit = t.optBoolean("explicit"),
                             liked = t.optBoolean("liked"),

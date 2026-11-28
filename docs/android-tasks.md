@@ -76,9 +76,9 @@ release verification.
 - [x] **Player:** horizontal cover/title swipes skip tracks, queue rows swipe
       left to remove, LRC parsing/offsets and tap-to-seek were tightened, and a
       current-line preview sits above the scrubber.
-- [x] **MDL:** shuffle asks `POST /api/model/rank` and only adopts the server
-      order once the 76% work-rate gate opens; Media3 random shuffle remains the
-      fallback. Radio-driven autoplay inherits the server's MDL ranking.
+- [x] **Mix:** shuffle is handled locally by Media3; radio-driven autoplay uses
+      the server's deterministic `GET /api/radio/<id>` scorer (artist, album,
+      genre, tags/themes and playlist co-occurrence). No ranking model is used.
 - [x] **Lyrics visualizer:** Bars/Wave/Glow modes are available in the lyrics
       panel, driven deterministically by playback position and active line.
 - [x] **Version:** APK bumped to `3.3.7`, code `49`, so it installs over 3.3.6

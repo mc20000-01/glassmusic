@@ -10,11 +10,12 @@ import {
 } from "lucide-preact";
 import { API } from "../../common/net/api";
 
+import { Terminal } from "./Terminal";
 import "./style.css";
 
 // Admin endpoint groups, one pane each. Tabs is flufi-ui's own control,
 // so the admin view looks like the rest of the client.
-type Tab = "overview" | "metrics" | "requests" | "users" | "invites" | "devices" | "channels" | "enrich";
+type Tab = "overview" | "metrics" | "requests" | "users" | "invites" | "devices" | "channels" | "enrich" | "terminal";
 
 function when(ts?: number | null): string {
     if (!ts) return "—";
@@ -38,6 +39,7 @@ export function AdminPage() {
                         { name: "Devices", value: "devices" },
                         { name: "Channels", value: "channels" },
                         { name: "Enrich", value: "enrich" },
+                        { name: "Terminal", value: "terminal" },
                     ]}
                     onChange={(v) => setTab(v as Tab)}
                 />
@@ -49,6 +51,7 @@ export function AdminPage() {
                 {tab == "devices" && <AdminDevices />}
                 {tab == "channels" && <Channels />}
                 {tab == "enrich" && <EnrichLyrics />}
+                {tab == "terminal" && <Terminal />}
             </Container>
         </Content>
     )

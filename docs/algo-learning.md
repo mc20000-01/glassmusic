@@ -1,64 +1,73 @@
-# Next-song MDL: work-rate gated integration
+# Deterministic mix (no ranking model)
 
-The standalone `algo/` module is wired into the server through
-`src/next_song_model.py`. It always learns; it only **chooses** once it has
-proved itself. The gate is an exact-hit work rate of **76%** over at least ten
-observations.
+There is no ranking model in mcmusic. The former next-song MDL experiment,
+its work-rate gate, its `data/next_song_mdl.json` snapshot and the
+`POST /api/model/rank` endpoint have all been removed. Nothing in the server
+calls an AI model when choosing what plays next, and no new model calls are
+planned.
 
-## What happens
+Ordering is a small, pure scorer in `src/mix.py`. It reads only metadata the
+library already has:
 
-Every successful `POST /api/plays` records a play as before, then passes the new
-play to `src/next_song_model.py`. That module:
+- artist credit (`artist` plus the API's `artists` aliases),
+- album,
+- genre,
+- tags (`yt_tags`, also accepted as `tags`) and themes (`themes`),
+- optional playlist co-occurrence: how many of the signed-in user's playlists
+  contain both the seed track and the candidate.
 
-1. Reads the previous five plays for the user to form the 5-back occupancy bits.
-2. Reads the last published playback queue to form the 5-forward occupancy bits.
-3. Uses the previous track as the state song and the newly played track as the
-   actual next song.
-4. Derives status flags from repeat-one (same track twice) and an optional
-   `algo_status` integer in the play payload.
-5. Calls `NextSongMDL.observe(...)` and atomically saves the model to
-   `data/next_song_mdl.json` under `DATA_DIR`.
+No network, no database and no randomness are involved in scoring. Tags and
+themes may be lists of strings (API form) or JSON/comma-separated strings
+(database form); comparison is case-insensitive and whitespace-normalised.
 
-Users are mapped to the model's 6-bit user code with `user_id % 64`. That is
-intentional for this experimental phase: it keeps the standalone format intact
-without creating a separate identity mapping.
+## Weights and precedence
 
-## Earning the switch
+Each tier is worth more than all lower tiers combined, so the order is stable
+and easy to explain:
 
-`model.summary()["work_rate"]` is `correct / observations`. Once it reaches
-`0.76` with ten or more observations, `next_song_model.is_active()` returns true
-and the admin status note flips. From then on a single helper, `rank_for()`,
-orders:
+| Signal | Weight |
+| --- | --- |
+| Same artist | 1,000,000 |
+| Same album | 100,000 |
+| Same genre | 10,000 |
+| Each shared tag (max 8) | 100 |
+| Each shared theme (max 8) | 10 |
+| Each shared playlist (max 8) | 1 |
 
-- `/api/home` recommendations (not the unplayed Discover list),
-- `/api/radio/<id>` (which also feeds natural-end autoplay on every client),
-- shuffle on web, Android and desktop through `POST /api/model/rank`,
-- the Android queue rebuild/autoplay path.
+After the score, candidates are ordered by ascending numeric track id. Equal
+metadata therefore gives the same order on every machine and for any input
+permutation. The seed itself is not filtered by the pure scorer; callers
+decide whether to include it.
 
-A ranked pool is always followed by any unranked candidates, so no song is lost.
-If the model has no ranked candidates, the existing affinity/similarity order is
-the fallback. The chosen setting in the user's request was to switch **all**
-next-track choices together, never one at a time.
+## API shape
 
-`POST /api/model/rank` accepts `{ "current": <track id>, "ids": [...] }` and
-returns `{ "active": bool, "ids": [...] }`. It is a no-op while the gate is
-closed, so older clients keep their current behavior.
+Pure module, safe to bundle in a client:
 
-## Safety and operations
+```python
+from mix import mix, score, WEIGHTS
 
-- Learning or ranking failures are logged and ignored; they never fail a play
-  count or a queue response.
-- The model snapshot is written to a temp file and atomically renamed, so a
-  crash cannot truncate it.
-- A corrupt snapshot is moved to `data/next_song_mdl.json.corrupt` and learning
-  restarts from an empty model.
-- `data/` is gitignored. The model and its backup are never published.
-- Admins can inspect progress with `GET /api/admin/algo`. The response includes
-  `work_rate`, `threshold`, `active`, `learning_only`, `used_for_choices`, and a
-  human-readable `note`.
+score(seed, candidate, co_occurrences=None, weights=None) -> int
+mix(seed, candidates, co_occurrences=None, *, limit=None, weights=None) -> list
+```
 
-## Status on this host
+`co_occurrences` is an optional `{track_id: shared_playlist_count}` mapping;
+clients without playlist history can omit it. `candidates` is any iterable of
+track mappings and is never mutated. `limit=None` keeps every candidate.
 
-The persisted snapshot has far more wrong/exact-miss observations than exact
-hits (work rate around 3%), so `active` remains false and all next-track choices
-still use the original rankings. No behavior changes until the gate is earned.
+The read-only HTTP endpoint, for clients that prefer server-side ordering:
+
+```
+GET /api/mix/<id>?limit=40
+```
+
+It returns `{ "tracks": [ <track_dict>, ... ] }`, uses the same scorer, excludes
+the seed, scopes playlist counts to the signed-in user, and clamps `limit` to
+1–200 (invalid values fall back to 40). Unknown ids return `404`. It makes no
+model call and has no side effects.
+
+`GET /api/radio/<id>` now uses the same scorer with a fixed limit of 40, and
+`/api/home` recommendations use affinity with a deterministic mix tiebreak.
+Neither uses randomness or a model any more.
+
+Tests live in `tests/test_mix.py`: they are offline and need no database for the
+scoring assertions, plus one Flask test for the endpoint.

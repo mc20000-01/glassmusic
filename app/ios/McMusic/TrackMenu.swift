@@ -5,6 +5,7 @@ import SwiftUI
 struct TrackMenu: View {
     @EnvironmentObject private var app: AppState
     @Environment(\.mcTokens) private var tokens
+    @ObservedObject private var offline = OfflineLibrary.shared
     let track: JSON
     let tracks: [JSON]
     var playlistID: Int?
@@ -30,6 +31,20 @@ struct TrackMenu: View {
             }
             Button { app.player.append([track]) } label: {
                 menuLabel("Add to queue", icon: "list")
+            }
+            if let offlineID {
+                if savedOffline {
+                    Button(role: .destructive) {
+                        app.player.removeOffline(offlineID)
+                        app.show("Removed offline copy")
+                    } label: {
+                        menuLabel("Remove offline", icon: "trash-2")
+                    }
+                } else {
+                    Button { Task { await saveOffline() } } label: {
+                        menuLabel("Save offline", icon: "download")
+                    }
+                }
             }
             Button { showPlaylists = true } label: {
                 menuLabel("Add to playlist", icon: "folder-plus")
@@ -102,6 +117,20 @@ struct TrackMenu: View {
         } icon: {
             LucideIcon(name: icon, size: 18)
         }
+    }
+
+    private var offlineID: String? { Player.id(track) }
+
+    private var savedOffline: Bool {
+        guard let offlineID, offline.contains(id: offlineID) else { return false }
+        return app.player.isOffline(offlineID)
+    }
+
+    private func saveOffline() async {
+        do {
+            try await app.player.saveOffline(track)
+            app.show("Saved offline")
+        } catch { app.show(error) }
     }
 
     private var infoText: String {

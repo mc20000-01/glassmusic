@@ -10,6 +10,8 @@ struct DownloadsView: View {
     @State private var log: JSON?
     @State private var cacheBytes: Int64 = 0
     @State private var tab = 0
+    @State private var grouping: OfflineGroupMode = .folder
+    @ObservedObject private var offline = OfflineLibrary.shared
 
     var body: some View {
         NavigationStack {
@@ -25,7 +27,26 @@ struct DownloadsView: View {
                     if tab == 1 {
                         Section("Your downloads") {
                             LabeledContent("Cached audio", value: byteCount(cacheBytes))
-                            Button("Clear audio cache", role: .destructive) { clearCache() }
+                            Button("Clear all", role: .destructive) { clearCache() }
+                        }
+                        Picker("Group by", selection: $grouping) {
+                            ForEach(OfflineGroupMode.allCases) { mode in
+                                Text(mode.label).tag(mode)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        if offline.entries.isEmpty {
+                            StateView(text: "No downloads yet", icon: "download")
+                        } else {
+                            ForEach(offline.sections(by: grouping)) { section in
+                                Section {
+                                    ForEach(section.items) { entry in
+                                        offlineRow(entry, group: section.items)
+                                    }
+                                } header: {
+                                    Text("\(section.label) · \(section.items.count)")
+                                }
+                            }
                         }
                     } else {
                         Section("Requests") {
@@ -105,6 +126,7 @@ struct DownloadsView: View {
     }
 
     private func load() async {
+        offline.load()
         cacheBytes = Player.audioCacheBytes()
         do {
             rows = app.isAdmin ? try await app.client.adminRequests() : try await app.client.requests()["requests"]?.array ?? []
@@ -141,6 +163,47 @@ struct DownloadsView: View {
     private func openLog(_ id: Int) async {
         do { log = try await app.client.adminRequestLog(id) }
         catch { app.show(error) }
+    }
+
+    private func offlineRow(_ entry: OfflineEntry, group: [OfflineEntry]) -> some View {
+        HStack(spacing: M3Shape.sm) {
+            Button {
+                Task { await app.player.play(track: entry.track, from: group.map(\.track)) }
+            } label: {
+                HStack(spacing: M3Shape.sm) {
+                    CoverView(url: app.client.coverURL(entry.coverID), seed: entry.title, size: 44)
+                    VStack(alignment: .leading, spacing: M3Shape.xs) {
+                        Text(entry.title.isEmpty ? "Unknown song" : entry.title)
+                            .font(M3Type.label)
+                            .lineLimit(1)
+                        Text(entry.artist.isEmpty ? "Unknown artist" : entry.artist)
+                            .font(.caption)
+                            .foregroundStyle(tokens.dim)
+                            .lineLimit(1)
+                        if !entry.folder.isEmpty {
+                            Text(entry.folder)
+                                .font(.caption2)
+                                .foregroundStyle(tokens.dim)
+                                .lineLimit(1)
+                        }
+                    }
+                }
+            }
+            .buttonStyle(.plain)
+            Spacer()
+            Button { removeDownload(entry) } label: {
+                LucideIcon(name: "trash-2", size: 18, color: tokens.dim)
+                    .frame(width: M3Shape.touch, height: M3Shape.touch)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Remove offline copy")
+        }
+    }
+
+    private func removeDownload(_ entry: OfflineEntry) {
+        app.player.removeOffline(entry.id)
+        cacheBytes = Player.audioCacheBytes()
+        app.show("Removed \(entry.title)")
     }
 
     private func clearCache() {

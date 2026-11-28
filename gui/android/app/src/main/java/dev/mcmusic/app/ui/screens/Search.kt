@@ -185,7 +185,7 @@ fun SearchScreen(onPlaylist: (Int) -> Unit, onOpenPlayer: () -> Unit) {
                     })
                 }
             }
-            if (shownTracks.isEmpty() && found.albums.isEmpty() && found.artists.isEmpty() && people.isEmpty()) {
+            if (shownTracks.isEmpty() && found.albums.isEmpty() && found.artists.isEmpty()) {
                 item {
                     EmptyState(
                         icon = Lucide.Search,

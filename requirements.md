@@ -211,21 +211,21 @@ fixes, and the old-client parity audit are consolidated here. Anything marked
       in `/api/builds`. Compile/mock checks passed; packaged macOS/Windows
       runtime tests and signing/notarization still need release credentials.
 
-## Algo model (work-rate gated)
+## Deterministic mix (no ranking model)
 
-- [x] Wire the standalone `algo/` MDL model into the server. Every `/api/plays`
-      call produces one observation and the exact-hit work rate is tracked.
-- [x] Persist the model atomically under `DATA_DIR` (`data/next_song_mdl.json`),
-      with corrupt-snapshot recovery and failure isolation.
-- [x] Add admin visibility with `GET /api/admin/algo`, including `work_rate`,
-      `threshold`, `active`, `learning_only` and the human-readable `note`.
-- [x] Gate all next-track choices at 76% exact-hit work rate with at least ten
-      observations. Once earned, the model orders recommendations, radio,
-      shuffle, queue extension and autoplay; the affinity/similarity fallback
-      remains until then and whenever ranking has no candidates.
-- [x] Expose `POST /api/model/rank` so web, Android and desktop can adopt the
-      same order; current persisted work rate is far below the gate, so behavior
-      today is unchanged.
+- [x] Remove the standalone `algo/` MDL model, its server bridge
+      (`src/next_song_model.py`), its persisted snapshot and the
+      `POST /api/model/rank` endpoint. No AI call is made when choosing a next
+      track.
+- [x] Add the pure scorer `src/mix.py`: same artist, then shared album, genre,
+      tags/themes and playlist co-occurrence, with an ascending track-id
+      tiebreak. Scoring is offline, deterministic and needs no database.
+- [x] Expose the same order through read-only `GET /api/mix/<id>?limit=40` using
+      `track_dict`, with playlist counts scoped to the signed-in user.
+- [x] Make `/api/radio/<id>` and `/api/home` recommendations use the mix scorer
+      (with affinity as the recommendation base) instead of model ranking.
+- [x] Document inputs, weights and API shape in `docs/algo-learning.md`, with
+      offline scoring and endpoint tests in `tests/test_mix.py`.
 
 ## 3.3.7 parity additions
 

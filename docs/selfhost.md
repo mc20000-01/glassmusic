@@ -245,7 +245,8 @@ Back up together:
 
 ```text
 data/mcmusic.db
-data/next_song_mdl.json
+data/admin-terminal.log   # if the admin terminal is used
+userideas.md              # if the Ideas page is used
 mcmusic.env
 MUSIC_DIR
 keystore/mcmusic.p12   # only if you build/sign APKs locally

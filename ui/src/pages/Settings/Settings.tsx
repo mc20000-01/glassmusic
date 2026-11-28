@@ -42,6 +42,42 @@ const TOGGLES: [string, string][] = [
     ["discord_activity", "Share as Discord activity"],
 ];
 
+// One toggle per status sink; `status_lyrics` on the server is only the
+// fallback for clients that do not send the per-sink keys.
+const STATUS_LYRICS_TOGGLES: [string, string][] = [
+    ["rotur_lyrics", "Rotur status lyrics"],
+    ["discord_lyrics", "Discord status lyrics"],
+];
+
+async function loadStatusLyrics(): Promise<Record<string, boolean>> {
+    try {
+        const res = await fetch("/api/auth/status/lyrics", { credentials: "same-origin" });
+        if (!res.ok) return {};
+        const data = await res.json();
+        return {
+            status_lyrics: !!data.status_lyrics,
+            rotur_lyrics: !!data.effective?.rotur,
+            discord_lyrics: !!data.effective?.discord,
+        };
+    } catch {
+        return {}; // Older servers have no status-lyrics endpoint yet.
+    }
+}
+
+async function saveStatusLyrics(values: Prefs) {
+    const res = await fetch("/api/auth/status/lyrics", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+            status_lyrics: !!(values.rotur_lyrics && values.discord_lyrics),
+            rotur_lyrics: !!values.rotur_lyrics,
+            discord_lyrics: !!values.discord_lyrics,
+        }),
+    });
+    if (!res.ok) throw new Error("Could not save status lyric preferences.");
+}
+
 /**
  * Settings page: account, linked services (Rotur + Discord), password, email,
  * builds/version, offline sync, volume and the server-stored preferences.
@@ -95,8 +131,9 @@ export function SettingsPage() {
     }, []);
 
     useEffect(() => {
-        loadPrefs().then(s => {
-            setSettings(s ?? {});
+        loadPrefs().then(async s => {
+            const lyrics = await loadStatusLyrics();
+            setSettings({ ...(s ?? {}), ...lyrics });
             if (s == null) {
                 setLoadFailed(true);
                 setError("Could not load preferences. Saving is disabled so nothing is overwritten.");
@@ -145,6 +182,7 @@ export function SettingsPage() {
         setSaving(true);
         try {
             await API.saveSettings(settings ?? {});
+            await saveStatusLyrics(settings ?? {});
             applyPrefs(settings ?? {});
             // Autoplay is mirrored locally for instant queue-toggle behavior.
             if (settings && "autoplay" in settings)
@@ -420,6 +458,29 @@ export function SettingsPage() {
                                     </TextIconButton>
                                 )}
                             </Container>
+                        </Container>
+
+                        <Seperator />
+
+                        <Container class="settings-card">
+                            <Header3>Status lyrics</Header3>
+                            <Text dim content="Add a short lyric excerpt (up to 90 characters) to the status you share. Each service has its own toggle; turning both off restores the plain status." />
+                            <WrapList min_size={180}>
+                                {STATUS_LYRICS_TOGGLES.map(([key, label]) => (
+                                    <Button
+                                        key={key}
+                                        variant={settings![key] ? "accent-subtle" : "panel"}
+                                        title={settings![key] ? "On" : "Off"}
+                                        onClick={() => set(key, !settings![key])}
+                                    >
+                                        {settings![key] && <Check size={15} />}
+                                        {label}
+                                    </Button>
+                                ))}
+                            </WrapList>
+                            <Text dim content={(settings!.rotur_lyrics || settings!.discord_lyrics)
+                                ? "Status preview: Artist — Song · ♫ first lyric line from this track…"
+                                : "Status preview: Artist — Song (no lyrics)"} />
                         </Container>
 
                         <Seperator />

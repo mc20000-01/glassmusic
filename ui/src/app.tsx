@@ -33,6 +33,7 @@ import { PlayerBar } from "./components/PlayerBar/PlayerBar";
 import { SearchPage } from "./pages/Search/Search";
 import { LikesPage } from "./pages/Likes/Likes";
 import { DownloadsPage } from "./pages/Downloads/Downloads";
+import { IdeasPage } from "./pages/Ideas/Ideas";
 import { ListenersPage, ProfilePage } from "./pages/Profile/Profile";
 import {
     activateUpdate, bootPlaybackSync, bootPwa, installPwa,
@@ -149,6 +150,7 @@ export function Main() {
                     <Route path="/search" component={SearchPage} />
                     <Route path="/likes" component={LikesPage} />
                     <Route path="/downloads" component={DownloadsPage} />
+                    <Route path="/ideas" component={IdeasPage} />
                     <Route path="/listeners" component={ListenersPage} />
                     <Route path="/u/:username" component={ProfilePage} />
                     <Route path="/upload" component={UploadPage} />

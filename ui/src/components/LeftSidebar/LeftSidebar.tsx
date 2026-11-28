@@ -12,7 +12,7 @@ import {
 import { addClass } from "flufi-ui/common";
 import { mobileChrome, tier } from "../../common/responsive";
 import {
-    Download, Heart, Home, ListMusic, MonitorSmartphone,
+    Download, Heart, Home, ListMusic, MessageCircle, MonitorSmartphone,
     PanelLeftClose, PanelLeftOpen, Search, Settings, ShieldCheck, Upload,
     UserRound, X,
 } from "lucide-preact";
@@ -115,6 +115,7 @@ function MobileContent() {
             <MobileLink href="/playlists" icon={<ListMusic size={18} />}>Playlists</MobileLink>
             <MobileLink href="/downloads" icon={<Download size={18} />}>Downloads</MobileLink>
             <MobileLink href="/upload" icon={<Upload size={18} />}>Add music</MobileLink>
+            <MobileLink href="/ideas" icon={<MessageCircle size={18} />}>Ideas</MobileLink>
 
             <MiniHeader dim>Account</MiniHeader>
             <MobileLink href="/settings" icon={<Settings size={18} />}>Settings</MobileLink>

@@ -42,8 +42,6 @@ data class PlaybackState(
     val position: Long = 0,
     val duration: Long = 0,
     val shuffle: Boolean = false,
-    /** Shuffle decided by the model ordering rather than Media3's RNG. */
-    val modelShuffle: Boolean = false,
     val repeat: Boolean = false,
     /** Media3 repeat mode: 0 off, 1 all, 2 one. */
     val repeatMode: Int = Player.REPEAT_MODE_OFF,
@@ -77,7 +75,6 @@ object Playback {
     private var lastSavedPosition = 0L
     private var lastPositionSaveAt = 0L
     private var autoplayBusy = false
-    private var modelShuffle = false
     private var videoPausedMusic = false
     private var autoplayDoneKey: String? = null
     private var suppressAutoplayKey: String? = null
@@ -233,8 +230,7 @@ object Playback {
             playing = player.isPlaying,
             buffering = player.playbackState == Player.STATE_BUFFERING,
             duration = player.duration.takeIf { it > 0 } ?: ((track?.duration ?: 0.0) * 1000).toLong(),
-            shuffle = player.shuffleModeEnabled || modelShuffle,
-            modelShuffle = modelShuffle,
+            shuffle = player.shuffleModeEnabled,
             repeat = repeatMode != Player.REPEAT_MODE_OFF,
             repeatMode = repeatMode,
             autoplay = Prefs.autoplay,
@@ -616,57 +612,11 @@ object Playback {
         if (duration > 0) seekTo((duration * fraction.coerceIn(0f, 1f)).toLong())
     }
 
+    /** Shuffle is handled locally by Media3; no server-side ranking is used. */
     fun toggleShuffle() {
         val c = controller ?: return
-        if (modelShuffle || c.shuffleModeEnabled) {
-            modelShuffle = false
-            c.shuffleModeEnabled = false
-            saveQueue(c, c.currentPosition)
-            publish(c)
-            return
-        }
-        // With the 76% work-rate gate open, the server's MDL decides the order;
-        // otherwise Media3's random shuffle is the fallback.
-        modelShuffle = true
-        state = state.copy(shuffle = true, modelShuffle = true)
-        val currentId = state.track?.id ?: 0
-        val ids = queueTracks.map { it.id }
-        reportScope.launch {
-            Api.modelRank(currentId, ids).fold(
-                onSuccess = { ranked ->
-                    if (modelShuffle && ranked.active && ranked.ids.size > 1) {
-                        applyModelOrder(ranked.ids)
-                    } else if (modelShuffle) {
-                        c.shuffleModeEnabled = true
-                        publish(c)
-                    }
-                },
-                onFailure = {
-                    if (modelShuffle) {
-                        c.shuffleModeEnabled = true
-                        publish(c)
-                    }
-                },
-            )
-        }
-    }
-
-    /** Rebuild the live queue in the order the MDL chose, keeping the current song. */
-    private fun applyModelOrder(ids: List<Int>) {
-        val c = controller ?: return
-        val byId = queueTracks.associateBy { it.id }
-        val ranked = ids.mapNotNull { byId[it] }
-        if (ranked.size < 2) return
-        val seen = ranked.map { it.id }.toSet()
-        val ordered = ranked + queueTracks.filterNot { it.id in seen }
-        val currentId = state.track?.id
-        val index = ordered.indexOfFirst { it.id == currentId }.coerceAtLeast(0)
-        val position = c.currentPosition
-        val wasPlaying = c.isPlaying
-        installQueue(c, ordered, index, position)
-        c.prepare()
-        if (wasPlaying) c.play()
-        saveQueue(c, position)
+        c.shuffleModeEnabled = !c.shuffleModeEnabled
+        saveQueue(c, c.currentPosition)
         publish(c)
     }
 

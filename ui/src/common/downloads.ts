@@ -16,9 +16,43 @@ export type DownloadEntry = {
     id: string;
     title: string;
     artist: string;
+    /** Album/folder from the server's track record; older entries may lack them. */
+    album?: string;
+    folder?: string;
     at: number;
     bytes: number;
 };
+
+/** Grouping choices shown as chips on the Downloads page. */
+export type DownloadGrouping = "folder" | "album" | "artist" | "song";
+
+export type DownloadGroup = {
+    key: string;
+    label: string;
+    items: DownloadEntry[];
+};
+
+/** Stable, case-insensitive group order independent of download order. */
+export function groupDownloads(entries: DownloadEntry[], by: DownloadGrouping): DownloadGroup[] {
+    const groups = new Map<string, { label: string; items: DownloadEntry[] }>();
+    for (const d of entries) {
+        const label = by === "song" ? d.title || "Unknown song"
+            : by === "artist" ? d.artist || "Unknown artist"
+            : by === "album" ? d.album || d.title || "Unknown album"
+            : d.folder || "Unsorted";
+        const key = label.toLowerCase();
+        const group = groups.get(key);
+        if (group) group.items.push(d);
+        else groups.set(key, { label, items: [d] });
+    }
+    return [...groups.entries()]
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([key, { label, items }]) => ({
+            key,
+            label,
+            items: items.sort((a, b) => a.title.localeCompare(b.title)),
+        }));
+}
 
 export const downloads = signal<DownloadEntry[]>([]);
 export const downloadBusy = signal<string | null>(null);
@@ -26,7 +60,13 @@ export const downloadBusy = signal<string | null>(null);
 export async function loadDownloads() {
     try {
         const v = await idb.get<DownloadEntry[]>(INDEX_KEY, STORE);
-        downloads.value = Array.isArray(v) ? v : [];
+        // Entries written before folder/album were tracked only have metadata
+        // from the download menu; keep them grouped under sensible fallbacks.
+        downloads.value = Array.isArray(v) ? v.map((d) => ({
+            ...d,
+            album: d.album || "",
+            folder: d.folder || "",
+        })) : [];
     } catch {
         downloads.value = [];
     }
@@ -65,7 +105,13 @@ export async function cacheForBrowse(id: string): Promise<void> {
     }));
 }
 
-export async function downloadTrack(id: string, title: string, artist: string): Promise<void> {
+export async function downloadTrack(
+    id: string,
+    title: string,
+    artist: string,
+    album = "",
+    folder = "",
+): Promise<void> {
     downloadBusy.value = id;
     try {
         const res = await fetch(API.streamUrl(id), { credentials: "same-origin" });
@@ -82,7 +128,7 @@ export async function downloadTrack(id: string, title: string, artist: string): 
             }));
         }
         const rest = downloads.value.filter(d => d.id !== id);
-        downloads.value = [{ id, title, artist, at: Date.now(), bytes: blob.size }, ...rest];
+        downloads.value = [{ id, title, artist, album, folder, at: Date.now(), bytes: blob.size }, ...rest];
         await persist();
     } finally {
         downloadBusy.value = null;

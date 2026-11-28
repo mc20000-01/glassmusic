@@ -23,6 +23,8 @@ struct SettingsView: View {
     @State private var offlineAudio = true
     @State private var roturActivity = false
     @State private var discordActivity = false
+    @State private var roturLyrics = false
+    @State private var discordLyrics = false
     @State private var showRoomURL = false
     @State private var volume = 0.8
 
@@ -113,6 +115,13 @@ struct SettingsView: View {
 
                 Section("Integrations") {
                     Toggle("Rotur activity", isOn: $roturActivity)
+                    Toggle("Rotur status lyrics", isOn: $roturLyrics)
+                    Text("Adds a short lyric excerpt to your Rotur status; off keeps the plain status.")
+                        .font(.caption).foregroundStyle(.secondary)
+                    if roturLyrics {
+                        Text("Preview: Artist — Song · ♫ first lyric line from this track…")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
                     if let linked = rotur?["linked"]?.bool {
                         LabeledContent("Rotur", value: linked ? "Linked" : "Not linked")
                     }
@@ -129,6 +138,13 @@ struct SettingsView: View {
                     Button("Unlink Rotur", role: .destructive) { Task { await run { try await app.client.unlinkRotur() } } }
 
                     Toggle("Discord activity", isOn: $discordActivity)
+                    Toggle("Discord status lyrics", isOn: $discordLyrics)
+                    Text("Adds a short lyric excerpt to your Discord activity; off keeps the plain status.")
+                        .font(.caption).foregroundStyle(.secondary)
+                    if discordLyrics {
+                        Text("Preview: Artist — Song · ♫ first lyric line from this track…")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
                     if let name = discord?["username"]?.string {
                         LabeledContent("Discord", value: name)
                     } else if let linked = discord?["linked"]?.bool {
@@ -231,6 +247,16 @@ struct SettingsView: View {
         roturActivity = values?["rotur_activity"]?.bool ?? roturActivity
         discordActivity = values?["discord_activity"]?.bool ?? discordActivity
         showRoomURL = values?["show_room_url"]?.bool ?? showRoomURL
+        // Older servers know only the shared key, newer ones keep per-sink
+        // keys; the status endpoint resolves both into an effective value.
+        let sharedLyrics = values?["status_lyrics"]?.bool ?? false
+        roturLyrics = values?["rotur_lyrics"]?.bool ?? sharedLyrics
+        discordLyrics = values?["discord_lyrics"]?.bool ?? sharedLyrics
+        if let status = try? await app.client.request("GET", "auth/status/lyrics"),
+           let effective = status["effective"] {
+            roturLyrics = effective["rotur"]?.bool ?? roturLyrics
+            discordLyrics = effective["discord"]?.bool ?? discordLyrics
+        }
         volume = values?["volume"]?.double ?? volume
         // Preserve the half a legacy server id implied; the picker displays its
         // family without rewriting the stored value.
@@ -273,7 +299,17 @@ struct SettingsView: View {
             "offline_audio": offlineAudio,
             "rotur_activity": roturActivity,
             "discord_activity": discordActivity,
+            "status_lyrics": roturLyrics && discordLyrics,
+            "rotur_lyrics": roturLyrics,
+            "discord_lyrics": discordLyrics,
             "show_room_url": showRoomURL
+        ])
+        // Persist the same keys through the status endpoint too, so a server
+        // whose settings whitelist predates these keys still remembers them.
+        try? await app.client.request("POST", "auth/status/lyrics", json: [
+            "status_lyrics": roturLyrics && discordLyrics,
+            "rotur_lyrics": roturLyrics,
+            "discord_lyrics": discordLyrics,
         ])
         app.player.volume = Float(volume)
         app.show("Settings saved")
