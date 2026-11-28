@@ -2,6 +2,8 @@
 
 Every landed change gets a line here. Newest first.
 
+- Release: published v4.3.3 and refreshed the rolling `latest` release after CI and Release builds both went green on `f8334c9`.
+
 - iOS tests: bare-host server URLs now expect the HTTPS default, with coverage for explicit HTTP URLs so older servers still work.
 - Web tests/docs: responsive e2e covers `/offline` instead of the server-owned `/downloads`; server docs list `/offline`/`/ideas` and drop the removed MDL state file.
 

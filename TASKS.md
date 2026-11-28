@@ -69,7 +69,7 @@ off as they land. Every change gets a line in [CHANGELOG.md](CHANGELOG.md).
 - [x] 8.3 UI controls on web, Android and iOS with previews.
 - [x] 8.4 Tests for payload contents with the toggle on/off.
 
-## 9. Repo rules, docs and release — in progress
+## 9. Repo rules, docs and release — done
 
 - [x] 9.1 `AGENTS.md` with rules: split tasks small, update changelog, test builds on GitHub CI only.
 - [x] 9.2 `docs/server.md` explaining server startup, DB, routes, auth, scanner and imports.
@@ -80,4 +80,4 @@ off as they land. Every change gets a line in [CHANGELOG.md](CHANGELOG.md).
 - [x] 9.7 Install dev preview dependencies in `.venv`, exercise `tools/screenshot_ascii.py` against the fixture server, and remove its Pillow deprecation warning.
 - [x] 9.8 Fix the iOS CI compile error: use `contentModificationDateKey` with an explicit `Set<URLResourceKey>` in `OfflineLibrary.swift`.
 - [x] 9.9 Update the stale iOS HTTPS-normalization test, responsive e2e route and server docs after the `/offline` move.
-- [ ] 9.10 Re-run GitHub Actions CI/Release builds on the fixed SHA and publish the 4.3.3 release.
+- [x] 9.10 Re-run GitHub Actions CI/Release builds on the fixed SHA and publish the 4.3.3 release.
