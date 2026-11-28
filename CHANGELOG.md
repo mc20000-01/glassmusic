@@ -2,6 +2,8 @@
 
 Every landed change gets a line here. Newest first.
 
+- iOS CI: fixed `OfflineLibrary.swift` resource keys so the iOS Simulator build compiles on current Xcode SDKs (`contentModificationDateKey`, explicit key set).
+
 - Web: moved the grouped offline Downloads page to `/offline` so the sidebar reaches it instead of Flask's public client-build page at `/downloads`; added the SPA deep-link route.
 - Dev tools: `tools/screenshot_ascii.py` accepts Playwright storage state for signed-in previews and no longer emits a Pillow `getdata()` deprecation warning.
 

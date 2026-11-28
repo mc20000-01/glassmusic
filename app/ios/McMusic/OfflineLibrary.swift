@@ -168,21 +168,22 @@ final class OfflineLibrary: ObservableObject {
         var byID: [String: OfflineEntry] = [:]
         for entry in saved { byID[entry.id] = entry }
 
+        let keys: Set<URLResourceKey> = [.fileSizeKey, .contentModificationDateKey]
         let files = (try? FileManager.default.contentsOfDirectory(
-            at: audioURL, includingPropertiesForKeys: [.fileSizeKey, .modificationDateKey]
+            at: audioURL, includingPropertiesForKeys: Array(keys)
         )) ?? []
         var reconciled: [OfflineEntry] = []
         for file in files where file.pathExtension == "mp3" {
             let id = file.deletingPathExtension().lastPathComponent
             guard !id.isEmpty else { continue }
-            let values = try? file.resourceValues(forKeys: [.fileSizeKey, .modificationDateKey])
+            let values = try? file.resourceValues(forKeys: keys)
             let size = Int64(values?.fileSize ?? 0)
             var entry = byID[id] ?? OfflineEntry(
                 id: id,
                 title: id,
                 duration: 0,
                 bytes: size,
-                savedAt: values?.modificationDate ?? Date(),
+                savedAt: values?.contentModificationDate ?? Date(),
                 coverID: nil
             )
             entry.bytes = size
