@@ -75,4 +75,4 @@ off as they land. Every change gets a line in [CHANGELOG.md](CHANGELOG.md).
 - [x] 9.2 `docs/server.md` explaining server startup, DB, routes, auth, scanner and imports.
 - [x] 9.3 `CHANGELOG.md` updated for every landed change.
 - [x] 9.4 Run all available local tests (unit/type checks), and verify build workflow in CI config.
-- [ ] 9.5 Commit all changes with a descriptive message and push to `origin`; CI verifies the pushed SHA.
+- [x] 9.5 Commit all changes with a descriptive message and push to `origin`; CI verifies the pushed SHA.

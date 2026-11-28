@@ -2,6 +2,8 @@
 
 Every landed change gets a line here. Newest first.
 
+- Repo: marked the release task complete after the first push; CI verifies the pushed SHA.
+
 - Repo: added `AGENTS.md`, `TASKS.md`, `docs/server.md`, and refreshed active docs after the MDL removal.
 - Downloads: server exposes each track's library `folder`; web, Android and iOS store title/artist/album/folder metadata and group downloads by Folder/Album/Artist/Song with chips.
 - iOS: added a persistent offline index, Save/Remove offline track-menu actions, grouped Downloads rows, and session-username mismatch sign-out.
