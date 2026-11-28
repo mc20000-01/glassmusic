@@ -2,6 +2,9 @@
 
 Every landed change gets a line here. Newest first.
 
+- Web: moved the grouped offline Downloads page to `/offline` so the sidebar reaches it instead of Flask's public client-build page at `/downloads`; added the SPA deep-link route.
+- Dev tools: `tools/screenshot_ascii.py` accepts Playwright storage state for signed-in previews and no longer emits a Pillow `getdata()` deprecation warning.
+
 - Repo: marked the release task complete after the first push; CI verifies the pushed SHA.
 
 - Repo: added `AGENTS.md`, `TASKS.md`, `docs/server.md`, and refreshed active docs after the MDL removal.

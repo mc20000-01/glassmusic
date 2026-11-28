@@ -113,7 +113,7 @@ function MobileContent() {
             <MobileLink href="/likes" icon={<Heart size={18} />}>Liked songs</MobileLink>
             <MobileLink href="/artists" icon={<UserRound size={18} />}>Artists</MobileLink>
             <MobileLink href="/playlists" icon={<ListMusic size={18} />}>Playlists</MobileLink>
-            <MobileLink href="/downloads" icon={<Download size={18} />}>Downloads</MobileLink>
+            <MobileLink href="/offline" icon={<Download size={18} />}>Downloads</MobileLink>
             <MobileLink href="/upload" icon={<Upload size={18} />}>Add music</MobileLink>
             <MobileLink href="/ideas" icon={<MessageCircle size={18} />}>Ideas</MobileLink>
 

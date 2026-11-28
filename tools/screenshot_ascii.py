@@ -66,6 +66,12 @@ def build_parser() -> argparse.ArgumentParser:
         default=720,
         help="Browser viewport height in pixels (default: 720).",
     )
+    parser.add_argument(
+        "--storage-state",
+        type=Path,
+        default=None,
+        help="Playwright storage state (cookies + localStorage) for signed-in pages.",
+    )
     return parser
 
 
@@ -106,13 +112,15 @@ def capture_screenshot(
     full_page: bool,
     viewport_width: int,
     viewport_height: int,
+    storage_state: Path | None = None,
 ) -> None:
     sync_playwright = _load_playwright()
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         try:
             context = browser.new_context(
-                viewport={"width": viewport_width, "height": viewport_height}
+                viewport={"width": viewport_width, "height": viewport_height},
+                storage_state=str(storage_state) if storage_state else None,
             )
             page = context.new_page()
             page.goto(url, wait_until="networkidle", timeout=30000)
@@ -147,15 +155,14 @@ def render_ascii(image_path: Path, *, width: int) -> str:
         height = max(10, int(width * aspect * 0.45))
         resized = img.resize((width, height))
 
-        pixels = resized.getdata()
+        pixels = resized.load()
         ramp_len = len(ASCII_RAMP) - 1
         lines = []
-        row = []
-        for i, px in enumerate(pixels):
-            row.append(ASCII_RAMP[int(px / 255 * ramp_len)])
-            if (i + 1) % width == 0:
-                lines.append("".join(row))
-                row = []
+        for y in range(resized.height):
+            row = []
+            for x in range(width):
+                row.append(ASCII_RAMP[int(pixels[x, y] / 255 * ramp_len)])
+            lines.append("".join(row))
         return "\n".join(lines)
 
 
@@ -185,6 +192,7 @@ def main(argv: list[str] | None = None) -> int:
             full_page=args.full_page,
             viewport_width=args.viewport_width,
             viewport_height=args.viewport_height,
+            storage_state=args.storage_state,
         )
 
         ascii_art = render_ascii(screenshot_path, width=args.width)

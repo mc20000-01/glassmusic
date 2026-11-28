@@ -149,7 +149,7 @@ export function Main() {
                     <Route path="/reset/" component={ResetPage} />
                     <Route path="/search" component={SearchPage} />
                     <Route path="/likes" component={LikesPage} />
-                    <Route path="/downloads" component={DownloadsPage} />
+                    <Route path="/offline" component={DownloadsPage} />
                     <Route path="/ideas" component={IdeasPage} />
                     <Route path="/listeners" component={ListenersPage} />
                     <Route path="/u/:username" component={ProfilePage} />
