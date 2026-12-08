@@ -321,9 +321,21 @@ def api_docs():
             "channels": ["GET|POST /api/channels", "DELETE /api/channels/<id>",
                          "GET /api/channels/<id>/state", "POST /api/channels/<id>/dashboard",
                          "GET /api/bot/context", "POST /api/bot/rotur-ticket"],
+            "wrapped": ["GET|PUT /api/wrapped", "POST /api/wrapped/timezone",
+                        "GET /api/wrapped/<id>",
+                        "POST|DELETE /api/wrapped/<id>/share",
+                        "GET /api/wrapped/<id>/slideshow",
+                        "GET /api/wrapped/<id>/export/{json,png,gif,mp4}"],
+            "follows": ["GET|POST /api/follows", "DELETE /api/follows/<id>",
+                        "GET /api/follows/updates",
+                        "POST /api/follows/updates/read"],
             "public": ["GET /u/<username> (no auth)",
                        "GET /u/<username>/cover.png (no auth)",
-                       "GET /u/<username>/<song>.png (no auth)"],
+                       "GET /u/<username>/<song>.png (no auth)",
+                       "GET /wrapped/<token> (no auth)",
+                       "GET /wrapped/<token>/slideshow (no auth)",
+                       "GET /wrapped/<token>/export/{json,png,gif,mp4} (no auth)",
+                       "GET /api/public/wrapped/<token> (no auth)"],
             "requests": ["POST /api/requests", "GET /api/requests",
                          "POST /api/requests/<id>/<action>"],
             "rooms": ["POST /api/rooms", "GET|DELETE /api/rooms/<code>",
@@ -347,14 +359,14 @@ def api_docs():
 
 # ---------------------------------------------------------------- settings + version
 DEFAULT_SETTINGS = {
-    "theme": "violet", "accent": "", "density": "comfy", "material": "plane",
+    "theme": "sand", "accent": "", "density": "comfy", "material": "plane",
     "iconStroke": 1, "iconFilled": False,
     "covers": True, "dynamic_colour": True, "autoplay": True, "hide_explicit": False, "private": False,
     "yt_stats": True, "remember_volume": True, "volume": 0.8, "prefetch": True,
     "offline_audio": True, "rotur_activity": False, "discord_activity": False,
     "status_lyrics": False, "rotur_lyrics": False, "discord_lyrics": False,
     "show_room_url": False,
-    "real_glass": "auto",
+    "real_glass": "auto", "wrapped_enabled": False, "timezone": "",
 }
 
 
@@ -370,6 +382,9 @@ def _sanitize_settings(values):
         stroke = 1.0
     out["iconStroke"] = min((1.0, 1.5, 2.0), key=lambda choice: abs(choice - stroke))
     out["iconFilled"] = bool(out["iconFilled"])
+    out["wrapped_enabled"] = bool(out.get("wrapped_enabled"))
+    from wrapped import valid_timezone
+    out["timezone"] = valid_timezone(out.get("timezone"))
     return out
 
 
@@ -658,6 +673,7 @@ def index():
 @app.get("/settings")
 @app.get("/devices")
 @app.get("/admin")
+@app.get("/wrapped")
 def ui_route(rest=None):
     """Client-side routes: refresh on a deep link must return the app."""
     return _ui_response()
@@ -717,6 +733,12 @@ def boot():
 
     threading.Thread(target=_build_sync_with_ctx, daemon=True).start()
 
+    import wrapped as _wrapped
+    _wrapped.start_watch(app)
+
+    import follows as _follows
+    _follows.start_watch(app)
+
     if DISCORD_BOT_TOKEN:
         import subprocess as _sp
         env = os.environ.copy()
@@ -739,7 +761,7 @@ def boot():
 
 from routes import (
     auth_bp, library_bp, personal_bp, system_bp, channel_bp, video_bp,
-    ideas_bp, terminal_bp,
+    ideas_bp, terminal_bp, wrapped_bp, follows_bp,
 )
 
 app.register_blueprint(auth_bp)
@@ -750,6 +772,8 @@ app.register_blueprint(channel_bp)
 app.register_blueprint(video_bp)
 app.register_blueprint(ideas_bp)
 app.register_blueprint(terminal_bp)
+app.register_blueprint(wrapped_bp)
+app.register_blueprint(follows_bp)
 
 init_db(app)
 boot()

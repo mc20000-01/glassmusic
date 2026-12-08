@@ -1,23 +1,22 @@
 /** Sidebar with library shortcuts and account links. Desktop keeps a
- * collapsible rail; phones get a slide-in drawer opened from the top bar.
+ *  collapsible rail; phones get a slide-in drawer opened from the top bar.
+ *  Rebuilt on sandUI primitives (no flufi wrappers).
  */
 import type { ComponentChildren } from "preact";
 import { useEffect } from "preact/hooks";
 import { useLocation } from "preact-iso";
 import { signal, type Signal } from "@preact/signals";
 import "./style.css";
-import {
-    Branch, Container, Else, IconButton, MiniHeader, TextLinkButton, Then,
-} from "flufi-ui/components";
-import { addClass } from "flufi-ui/common";
 import { mobileChrome, tier } from "../../common/responsive";
 import {
     Download, Heart, Home, ListMusic, MessageCircle, MonitorSmartphone,
-    PanelLeftClose, PanelLeftOpen, Search, Settings, ShieldCheck, Upload,
+    PanelLeftClose, PanelLeftOpen, Search, Settings, ShieldCheck, Sparkles, Upload,
     UserRound, X,
 } from "lucide-preact";
 import { LeftSidebarDesktopClosedContent, LeftSidebarDesktopOpenedContent } from "./Desktop";
+import { NavLink } from "./NavLink";
 import { currentUser } from "../../common/auth";
+import { addClass } from "flufi-ui/common";
 
 const leftSidebarOpen: Signal<boolean> = signal(true);
 const leftSidebarMobileOpen: Signal<boolean> = signal(false);
@@ -30,84 +29,121 @@ function closeMobileSidebar() {
     leftSidebarMobileOpen.value = false;
 }
 
-// NOTE: when adding sidebar resizing, try setting the transition for width to 0
-// TODO: mobile - swipe open  / close (use progress so its smooth)
-
 export function LeftSidebar() {
     const loc = useLocation();
     const open = mobileChrome.value ? leftSidebarMobileOpen.value : leftSidebarOpen.value;
 
     useEffect(() => { closeMobileSidebar(); }, [loc.path]);
 
-    // Compact windows use the rail always; a full open sidebar would clip.
     useEffect(() => {
         if (tier.value === "compact") leftSidebarOpen.value = false;
     }, [tier.value]);
 
+    useEffect(() => {
+        if (!mobileChrome.value || !leftSidebarMobileOpen.value) return;
+        const drawer = document.querySelector<HTMLElement>("#left-sidebar .mobile-drawer");
+        const trigger = document.querySelector<HTMLElement>('[title="Open menu"]');
+        const previous = document.activeElement as HTMLElement | null;
+        const background = ["#topbar", "#player-bar", 'main[class^="content-"]']
+            .map(selector => document.querySelector<HTMLElement>(selector))
+            .filter((el): el is HTMLElement => el != null);
+        trigger?.setAttribute("aria-expanded", "true");
+        background.forEach(el => el.setAttribute("inert", ""));
+
+        const focusables = () => Array.from(drawer?.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), input:not([disabled]), ' +
+            'select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        ) ?? []).filter(el => el.getClientRects().length > 0);
+
+        const first = focusables()[0];
+        first?.focus();
+
+        function onKeyDown(event: KeyboardEvent) {
+            if (event.key === "Escape") {
+                event.preventDefault();
+                closeMobileSidebar();
+                return;
+            }
+            if (event.key !== "Tab") return;
+            const items = focusables();
+            if (items.length === 0) return;
+            const firstItem = items[0];
+            const lastItem = items[items.length - 1];
+            if (event.shiftKey && document.activeElement === firstItem) {
+                event.preventDefault();
+                lastItem.focus();
+            } else if (!event.shiftKey && document.activeElement === lastItem) {
+                event.preventDefault();
+                firstItem.focus();
+            }
+        }
+
+        document.addEventListener("keydown", onKeyDown);
+        return () => {
+            document.removeEventListener("keydown", onKeyDown);
+            background.forEach(el => el.removeAttribute("inert"));
+            trigger?.setAttribute("aria-expanded", "false");
+            previous?.focus?.();
+        };
+    }, [mobileChrome.value, leftSidebarMobileOpen.value]);
+
     return (
         <>
-            <Container
-                other={{ id: "left-sidebar" }}
+            <div
+                id="left-sidebar"
                 class={addClass(
                     open && "open",
                     mobileChrome.value ? "mobile" : "desktop"
                 )}
             >
-                <Branch cond={mobileChrome.value}>
-                    <Then>
-                        <MobileContent />
-                    </Then>
-                    <Else>
-                        <DesktopContent />
-                    </Else>
-                </Branch>
-            </Container>
+                {mobileChrome.value ? (
+                    <MobileContent />
+                ) : (
+                    <DesktopContent />
+                )}
+            </div>
             {mobileChrome.value && leftSidebarMobileOpen.value && (
                 <div class="mobile-sidebar-scrim" aria-hidden="true" onClick={closeMobileSidebar} />
             )}
         </>
-    )
+    );
 }
 
-// desktop
 function DesktopContent() {
     return (
-        <Container class={addClass(
-            "desktop",
-            leftSidebarOpen.value && "open"
-        )}>
-            <IconButton
-                class="openclose"
+        <div class={addClass("desktop", leftSidebarOpen.value && "open")}>
+            <button
+                type="button"
+                class="openclose sand-icon-btn"
                 title={leftSidebarOpen.value ? "Collapse sidebar" : "Expand sidebar"}
+                aria-label={leftSidebarOpen.value ? "Collapse sidebar" : "Expand sidebar"}
+                aria-expanded={leftSidebarOpen.value}
                 onClick={() => leftSidebarOpen.value = !leftSidebarOpen.value}
             >
-                <Branch cond={leftSidebarOpen.value}>
-                    <Then>
-                        <PanelLeftClose size={18} />
-                    </Then>
-                    <Else>
-                        <PanelLeftOpen size={18} />
-                    </Else>
-                </Branch>
-            </IconButton>
+                {leftSidebarOpen.value ? <PanelLeftClose size={18} /> : <PanelLeftOpen size={18} />}
+            </button>
             <LeftSidebarDesktopOpenedContent />
             <LeftSidebarDesktopClosedContent />
-        </Container>
-    )
+        </div>
+    );
 }
 
-// mobile
 function MobileContent() {
     return (
-        <Container class="mobile-drawer">
-            <Container horizontal centered_y class="drawer-head">
-                <MiniHeader>mcmusic</MiniHeader>
-                <IconButton title="Close menu" onClick={closeMobileSidebar}>
+        <div
+            class="mobile-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation"
+        >
+            <div class="drawer-head" style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <span class="mini-header">mcmusic</span>
+                <button type="button" class="sand-icon-btn" title="Close menu" aria-label="Close menu" onClick={closeMobileSidebar}>
                     <X size={18} />
-                </IconButton>
-            </Container>
+                </button>
+            </div>
 
-            <MiniHeader dim>Library</MiniHeader>
+            <span class="mini-header dim">Library</span>
             <MobileLink href="/" icon={<Home size={18} />}>Home</MobileLink>
             <MobileLink href="/search" icon={<Search size={18} />}>Search</MobileLink>
             <MobileLink href="/likes" icon={<Heart size={18} />}>Liked songs</MobileLink>
@@ -116,22 +152,22 @@ function MobileContent() {
             <MobileLink href="/offline" icon={<Download size={18} />}>Downloads</MobileLink>
             <MobileLink href="/upload" icon={<Upload size={18} />}>Add music</MobileLink>
             <MobileLink href="/ideas" icon={<MessageCircle size={18} />}>Ideas</MobileLink>
+            <MobileLink href="/wrapped" icon={<Sparkles size={18} />}>Wrapped</MobileLink>
 
-            <MiniHeader dim>Account</MiniHeader>
+            <span class="mini-header dim">Account</span>
             <MobileLink href="/settings" icon={<Settings size={18} />}>Settings</MobileLink>
             <MobileLink href="/devices" icon={<MonitorSmartphone size={18} />}>Devices</MobileLink>
             {currentUser.value?.is_admin && (
                 <MobileLink href="/admin" icon={<ShieldCheck size={18} />}>Admin</MobileLink>
             )}
-        </Container>
-    )
+        </div>
+    );
 }
 
 function MobileLink(props: { href: string; icon: ComponentChildren; children: ComponentChildren }) {
     return (
-        <TextLinkButton href={props.href} class="drawer-link" onClick={closeMobileSidebar}>
-            {props.icon}
+        <NavLink href={props.href} class="drawer-link" icon={props.icon} onClick={closeMobileSidebar}>
             <span>{props.children}</span>
-        </TextLinkButton>
-    )
+        </NavLink>
+    );
 }

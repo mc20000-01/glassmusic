@@ -1,9 +1,13 @@
 .likes-page .likes-head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
     gap: 12px;
     padding: 16px 20px;
-    border-radius: var(--radius);
-    background: var(--md-secondary-container);
-    color: var(--md-on-secondary-container);
+    border: 1px solid var(--sand-border-subtle);
+    border-radius: var(--sand-radius-lg);
+    background: var(--sand-surface);
 }
 
 .likes-page .likes-head > :last-child {
@@ -11,5 +15,5 @@
 }
 
 .likes-page .likes-head svg {
-    color: var(--md-on-secondary-container);
+    color: var(--sand-text-primary);
 }

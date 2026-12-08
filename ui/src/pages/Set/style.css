@@ -1,5 +1,7 @@
 /* The album header is a row: cover on the left, title/artist beside it. */
 .content-set .top {
+    display: flex;
+    flex-direction: row;
     align-items: flex-start;
     gap: 24px;
     flex-wrap: wrap;
@@ -24,10 +26,10 @@
     font-size: clamp(1.5rem, 4vw, 2.6rem);
     line-height: 1.15;
     font-weight: 600;
-    font-family: "Lexend", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: var(--sand-font-sans);
     overflow-wrap: anywhere;
     max-width: 100%;
-    color: var(--text-bright);
+    color: var(--sand-text-primary);
 }
 
 .content-set .kind {
@@ -39,6 +41,7 @@
 /* Artist credit: "by" + avatar + name, all on one baseline. */
 .content-set .artist-credit {
     display: flex;
+    flex-direction: row;
     align-items: center;
     gap: 10px;
     flex-wrap: wrap;
@@ -71,6 +74,7 @@
 
 .content-set .meta {
     display: flex;
+    flex-direction: row;
     align-items: baseline;
     gap: 4px;
     flex-wrap: wrap;

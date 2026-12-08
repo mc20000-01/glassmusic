@@ -6,6 +6,10 @@
 }
 
 .content-ideas .idea-actions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
     gap: 10px;
 }
 

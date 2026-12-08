@@ -1,9 +1,4 @@
 import { useEffect, useState } from "preact/hooks";
-import { useSignal } from "@preact/signals";
-import {
-    Container, FormalInput, Header3, IconButton, Input, Seperator,
-    SelectBox, Text, TextIconButton,
-} from "flufi-ui/components";
 import { Play, RefreshCw, ShieldAlert, Terminal as TerminalIcon } from "lucide-preact";
 
 type Status = { enabled: boolean; allowlist: string[]; cwd: string };
@@ -43,8 +38,8 @@ export function Terminal() {
     const [output, setOutput] = useState("");
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
-    const raw = useSignal("");
-    const cwd = useSignal("data");
+    const [raw, setRaw] = useState("");
+    const [cwd, setCwd] = useState("data");
 
     function load() {
         api("admin/terminal/status", "GET")
@@ -80,85 +75,109 @@ export function Terminal() {
     }
 
     function runRaw() {
-        const command = raw.value.trim();
+        const command = raw.trim();
         if (!command || busy) return;
         const confirmed = window.confirm(
             `Run this raw command on the server?\n\n${command}\n\n` +
-            `It runs directly in the ${cwd.value} folder, with no shell, a 5s ` +
+            `It runs directly in the ${cwd} folder, with no shell, a 5s ` +
             `timeout and an audit entry. Raw shell is DISABLED BY DEFAULT and ` +
             `only exists when the server operator set MCMUSIC_ADMIN_SHELL=1. ` +
             `It can change or delete server files — continue only if you are authorised.`
         );
-        if (confirmed) void execute("admin/terminal/shell", { command, args: [], cwd: cwd.value });
+        if (confirmed) void execute("admin/terminal/shell", { command, args: [], cwd });
     }
 
     return (
-        <Container extra_gap>
-            <Container horizontal centered_y class="section-head">
-                <Header3>Terminal</Header3>
-                <IconButton title="Refresh terminal status" onClick={load}><RefreshCw size={15} /></IconButton>
-            </Container>
-            {error && <Text class="error" content={error} />}
+        <div class="container admin-pane">
+            <div class="container section-head">
+                <h3>Terminal</h3>
+                <button
+                    type="button"
+                    class="button sand-btn sand-btn--secondary"
+                    title="Refresh terminal status"
+                    aria-label="Refresh terminal status"
+                    onClick={load}
+                >
+                    <RefreshCw size={15} />
+                </button>
+            </div>
+            {error && <span class="sand-text error">{error}</span>}
             {status ? (
-                <Text dim content={`Raw shell: ${status.enabled
-                    ? "enabled by server operator"
-                    : "disabled by default"} · default cwd ${status.cwd || "?"}`} />
-            ) : <Text dim content="Loading terminal status…" />}
+                <span class="sand-text dim">
+                    {`Raw shell: ${status.enabled
+                        ? "enabled by server operator"
+                        : "disabled by default"} · default cwd ${status.cwd || "?"}`}
+                </span>
+            ) : <span class="sand-text dim">Loading terminal status…</span>}
 
-            <Header3>Safe commands</Header3>
-            <Text dim content="Fixed server-side commands. No shell, no arbitrary arguments." />
-            <Container horizontal wrap class="section-buttons">
+            <h3>Safe commands</h3>
+            <span class="sand-text dim">Fixed server-side commands. No shell, no arbitrary arguments.</span>
+            <div class="container section-buttons">
                 {(status?.allowlist ?? []).map(name => (
-                    <TextIconButton
+                    <button
                         key={name}
-                        variant="panel"
+                        type="button"
+                        class="button sand-btn sand-btn--secondary"
                         title={DESCRIPTIONS[name] ?? name}
                         disabled={busy}
                         onClick={() => void execute("admin/terminal/run", { command: name, args: [] })}
                     >
                         <Play size={14} /> {name}
-                    </TextIconButton>
+                    </button>
                 ))}
-            </Container>
+            </div>
             {status && status.allowlist.length === 0 && (
-                <Text dim content="No allowlisted commands reported by the server." />
+                <span class="sand-text dim">No allowlisted commands reported by the server.</span>
             )}
 
             {status?.enabled && (
                 <>
-                    <Seperator />
-                    <Container horizontal centered_y class="section-head">
+                    <hr class="separator" />
+                    <div class="container section-head">
                         <ShieldAlert size={16} />
-                        <Header3>Raw command (operator only)</Header3>
-                    </Container>
-                    <Text class="error" content={"WARNING: raw execution is opt-in and " +
-                        "audit-logged. Commands run without a shell in the selected " +
-                        "folder only; shell metacharacters are refused. Use with care."} />
-                    <Container horizontal wrap class="channel-form">
-                        <FormalInput label="Working folder">
-                            <SelectBox
-                                options={CWD_OPTIONS}
+                        <h3>Raw command (operator only)</h3>
+                    </div>
+                    <span class="sand-text error">
+                        {"WARNING: raw execution is opt-in and " +
+                            "audit-logged. Commands run without a shell in the selected " +
+                            "folder only; shell metacharacters are refused. Use with care."}
+                    </span>
+                    <div class="container channel-form">
+                        <label class="container sand-field">
+                            <span class="label">Working folder</span>
+                            <select
+                                class="sand-select"
                                 value={cwd}
-                                onChange={value => { cwd.value = value ?? "data"; }}
+                                onChange={(e) => setCwd((e.target as HTMLSelectElement).value || "data")}
+                            >
+                                {CWD_OPTIONS.map(o => (
+                                    <option key={o.value} value={o.value}>{o.label}</option>
+                                ))}
+                            </select>
+                        </label>
+                        <label class="container sand-field">
+                            <span class="label">Raw command</span>
+                            <input
+                                class="sand-input"
+                                value={raw}
+                                placeholder="ls -la"
+                                onInput={(e) => setRaw((e.target as HTMLInputElement).value)}
                             />
-                        </FormalInput>
-                        <FormalInput label="Raw command">
-                            <Input value={raw} placeholder="ls -la" />
-                        </FormalInput>
-                        <TextIconButton
-                            variant="danger-subtle"
-                            disabled={busy || !raw.value.trim()}
+                        </label>
+                        <button
+                            type="button"
+                            class="button sand-btn sand-btn--danger"
+                            disabled={busy || !raw.trim()}
                             onClick={runRaw}
                         >
                             <TerminalIcon size={15} /> Run raw command
-                        </TextIconButton>
-                    </Container>
+                        </button>
+                    </div>
                 </>
             )}
 
-            <Header3>Output</Header3>
-            {/* Literal command output needs a pre; no flufi component renders it. */}
+            <h3>Output</h3>
             <pre class="log">{output || "(no output)"}</pre>
-        </Container>
-    )
+        </div>
+    );
 }

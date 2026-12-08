@@ -1,5 +1,8 @@
 /* Artist hero: artwork and name side by side, bottom-aligned. */
 .content-artist .top {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
     align-items: flex-end;
     gap: 20px;
 }

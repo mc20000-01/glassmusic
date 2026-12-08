@@ -1,56 +1,54 @@
 /** Artist page: hero artwork, albums and every credited track.
+ *  Rebuilt on native sandUI primitives.
  */
 import type { RoutePropsForPath } from "preact-iso";
 import { useEffect, useState } from "preact/hooks";
-import {
-    Container,
-    Content,
-    Header3,
-    Loading,
-    Text,
-    WrapList
-} from "flufi-ui/components";
-
 import type { Artist } from "../../common/net/types";
-
-import "./style.css";
 import { API } from "../../common/net/api";
 import { ArtistPfp } from "../../components/Library/Image";
 import { SetCard } from "../../components/Library/Card";
 
+import "./style.css";
+
 export function ArtistPage(props: RoutePropsForPath<"/artist/:uuid">) {
     const [artist, setArtist] = useState<Artist | null>(null);
-    
+
     useEffect(() => {
         API.getArtist(props.uuid)
             .then(r => {
                 setArtist(r);
-            })
+            });
     }, [props.uuid]);
-    
+
     return (
-        <Content class="artist">
-            <Loading loaded={artist != null}>
-                {() => (
-                    <Container extra_gap>
-                        <Container horizontal class="top">
-                            <ArtistPfp artist={artist!} size={168} />
-                            <Container>
-                                <Text extra_big content={artist!.name} selectable />
-                                <Text dim content={artist!.bio} />
-                            </Container>
-                        </Container>
-                        <Container>
-                            <Header3>Discography</Header3>
-                            <WrapList min_size={128}>
-                                {artist?.sets.value.map(s => (
-                                    <SetCard set={s} />
-                                ))}
-                            </WrapList>
-                        </Container>
-                    </Container>
+        <main class="content-artist artist">
+            <div class="container">
+                {artist == null ? (
+                    <span class="sand-text dim">Loading artist…</span>
+                ) : (
+                    <>
+                        <div class="container top">
+                            <ArtistPfp artist={artist} size={168} />
+                            <div class="container">
+                                <h2 class="artist-name" title={artist.name.value}>{artist.name.value}</h2>
+                                {artist.bio && <span class="sand-text dim">{artist.bio}</span>}
+                            </div>
+                        </div>
+                        <div class="container">
+                            <h3>Discography</h3>
+                            {artist.sets.value.length === 0
+                                ? <span class="sand-text dim">No albums yet.</span>
+                                : (
+                                    <div class="album-grid">
+                                        {artist.sets.value.map(s => (
+                                            <SetCard key={s.uuid} set={s} />
+                                        ))}
+                                    </div>
+                                )}
+                        </div>
+                    </>
                 )}
-            </Loading>
-        </Content>
-    )
+            </div>
+        </main>
+    );
 }

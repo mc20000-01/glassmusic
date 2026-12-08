@@ -7,7 +7,27 @@
 }
 
 .content-admin .section-head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
+}
+
+.content-admin .admin-tabs {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.content-admin .admin-pane {
+    gap: 10px;
+}
+
+.content-admin .req,
+.content-admin .user {
+    gap: 6px;
 }
 
 /* flufi's tab strip is nowrap by default; at phone widths the labels must
@@ -29,6 +49,8 @@
 }
 
 .content-admin .channel-form {
+    display: flex;
+    flex-direction: row;
     gap: 8px;
     align-items: flex-end;
     flex-wrap: wrap;
@@ -37,6 +59,10 @@
 /* Request rows carry a long URL and up to six actions; let the actions wrap
    under the text instead of pushing the row wider than the page. */
 .content-admin .req-head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
     gap: 4px 8px;
 }
 
@@ -54,7 +80,7 @@
     font-size: 12px;
     white-space: pre-wrap;
     word-break: break-word;
-    background: var(--prim);
+    background: var(--sand-surface-hover);
     padding: 8px;
     border-radius: var(--radius);
 }

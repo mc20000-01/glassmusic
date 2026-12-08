@@ -1,10 +1,10 @@
 import SwiftUI
 import Foundation
 
-/// Five palette families from the supplied swatch sheet. A bare family id
-/// follows the system appearance; `*-light` / `*-dark` pins one half.
+/// Palette families from the supplied swatch sheet. A bare family id follows
+/// the system appearance; `*-light` / `*-dark` pins one half.
 enum PaletteID: String, CaseIterable, Identifiable {
-    case violet, indigo, sky, aqua, mint
+    case sand, violet, indigo, sky, aqua, mint
 
     var id: String { rawValue }
     var label: String { rawValue.capitalized }
@@ -13,9 +13,9 @@ enum PaletteID: String, CaseIterable, Identifiable {
         let key = raw.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
         switch key {
         case "flufi", "dark", "dusk", "paper", "light", "rose", "copper", "mocha":
-            return .violet
+            return .sand
         case "ink", "amoled":
-            return .indigo
+            return .sand
         case "midnight":
             return .sky
         case "tide":
@@ -23,7 +23,7 @@ enum PaletteID: String, CaseIterable, Identifiable {
         case "forest":
             return .mint
         default:
-            return allCases.first { key == $0.rawValue || key.hasPrefix("\($0.rawValue)-") } ?? .violet
+            return allCases.first { key == $0.rawValue || key.hasPrefix("\($0.rawValue)-") } ?? .sand
         }
     }
 }
@@ -71,6 +71,12 @@ struct PaletteFamily {
 
 enum Theme {
     // BEGIN GENERATED PALETTES
+    static let sand = PaletteFamily(
+        id: .sand,
+        light: PaletteTokens(bg: Color(hex: "FAF6F8"), bg2: Color(hex: "F2EAEF"), surface: Color(hex: "FFFFFF"), surface2: Color(hex: "EDE4EA"), fg: Color(hex: "1A1418"), dim: Color(hex: "5E5359"), dim2: Color(hex: "857A81"), line: Color(hex: "E7DCE2"), line2: Color(hex: "D2C3CB"), accent: Color(hex: "C22887"), accentText: Color(hex: "8E1A63"), accentFg: Color(hex: "FFFFFF"), primary: Color(hex: "874B6D"), onPrimary: Color(hex: "FFFFFF"), primaryContainer: Color(hex: "FFD8EA"), onPrimaryContainer: Color(hex: "6C3455"), secondary: Color(hex: "715764"), onSecondary: Color(hex: "FFFFFF"), secondaryContainer: Color(hex: "FCD9E9"), onSecondaryContainer: Color(hex: "58404C"), tertiary: Color(hex: "80543C"), onTertiary: Color(hex: "FFFFFF"), tertiaryContainer: Color(hex: "FFDBCA"), onTertiaryContainer: Color(hex: "653D26"), error: Color(hex: "BA1A1A"), onError: Color(hex: "FFFFFF"), errorContainer: Color(hex: "FFDAD6"), onErrorContainer: Color(hex: "93000A"), background: Color(hex: "FCFCFC"), onBackground: Color(hex: "1B1B1B"), onSurface: Color(hex: "1B1B1B"), surfaceVariant: Color(hex: "E2E2E2"), onSurfaceVariant: Color(hex: "474747"), surfaceContainerLowest: Color(hex: "FCFCFC"), surfaceContainerLow: Color(hex: "F3F3F3"), surfaceContainer: Color(hex: "EEEEEE"), surfaceContainerHigh: Color(hex: "E8E8E8"), surfaceContainerHighest: Color(hex: "E2E2E2"), outline: Color(hex: "827379"), outlineVariant: Color(hex: "848484"), inverseSurface: Color(hex: "303030"), inverseOnSurface: Color(hex: "F1F1F1"), inversePrimary: Color(hex: "FBB0D8"), scrim: Color(hex: "000000"), shadow: Color(hex: "000000"), success: Color(hex: "1DB954"), isDark: false),
+        dark: PaletteTokens(bg: Color(hex: "000000"), bg2: Color(hex: "0C0C0E"), surface: Color(hex: "141418"), surface2: Color(hex: "1C1C22"), fg: Color(hex: "FFFFFF"), dim: Color(hex: "9A9AA3"), dim2: Color(hex: "85858F"), line: Color(hex: "24242A"), line2: Color(hex: "33333D"), accent: Color(hex: "EFBCD5"), accentText: Color(hex: "D7AACE"), accentFg: Color(hex: "08060D"), primary: Color(hex: "FBB0D8"), onPrimary: Color(hex: "511D3D"), primaryContainer: Color(hex: "6C3455"), onPrimaryContainer: Color(hex: "FFD8EA"), secondary: Color(hex: "DFBECD"), onSecondary: Color(hex: "402A35"), secondaryContainer: Color(hex: "58404C"), onSecondaryContainer: Color(hex: "FCD9E9"), tertiary: Color(hex: "F3BA9C"), onTertiary: Color(hex: "4A2712"), tertiaryContainer: Color(hex: "653D26"), onTertiaryContainer: Color(hex: "FFDBCA"), error: Color(hex: "FFB4AB"), onError: Color(hex: "690005"), errorContainer: Color(hex: "93000A"), onErrorContainer: Color(hex: "FFDAD6"), background: Color(hex: "131313"), onBackground: Color(hex: "F1F1F1"), onSurface: Color(hex: "F1F1F1"), surfaceVariant: Color(hex: "393939"), onSurfaceVariant: Color(hex: "C6C6C6"), surfaceContainerLowest: Color(hex: "0E0E0E"), surfaceContainerLow: Color(hex: "1B1B1B"), surfaceContainer: Color(hex: "1F1F1F"), surfaceContainerHigh: Color(hex: "2A2A2A"), surfaceContainerHighest: Color(hex: "353535"), outline: Color(hex: "9C8D93"), outlineVariant: Color(hex: "848484"), inverseSurface: Color(hex: "F1F1F1"), inverseOnSurface: Color(hex: "303030"), inversePrimary: Color(hex: "874B6D"), scrim: Color(hex: "000000"), shadow: Color(hex: "000000"), success: Color(hex: "1DB954"), isDark: true)
+    )
+
     static let violet = PaletteFamily(
         id: .violet,
         light: PaletteTokens(bg: Color(hex: "F5F2FF"), bg2: Color(hex: "EDE7FF"), surface: Color(hex: "FFFFFF"), surface2: Color(hex: "F7F4FF"), fg: Color(hex: "08060D"), dim: Color(hex: "473872"), dim2: Color(hex: "6A54AA"), line: Color(hex: "DACDFF"), line2: Color(hex: "CAB8FF"), accent: Color(hex: "9F7EFF"), accentText: Color(hex: "5B3F9E"), accentFg: Color(hex: "08060D"), primary: Color(hex: "64558F"), onPrimary: Color(hex: "FFFFFF"), primaryContainer: Color(hex: "E8DDFF"), onPrimaryContainer: Color(hex: "4C3E76"), secondary: Color(hex: "615B71"), onSecondary: Color(hex: "FFFFFF"), secondaryContainer: Color(hex: "E8DEF8"), onSecondaryContainer: Color(hex: "494458"), tertiary: Color(hex: "7D5261"), onTertiary: Color(hex: "FFFFFF"), tertiaryContainer: Color(hex: "FFD9E3"), onTertiaryContainer: Color(hex: "633B49"), error: Color(hex: "BA1A1A"), onError: Color(hex: "FFFFFF"), errorContainer: Color(hex: "FFDAD6"), onErrorContainer: Color(hex: "93000A"), background: Color(hex: "FFFBFF"), onBackground: Color(hex: "1D1927"), onSurface: Color(hex: "1D1927"), surfaceVariant: Color(hex: "E7DFF3"), onSurfaceVariant: Color(hex: "494454"), surfaceContainerLowest: Color(hex: "FFFBFF"), surfaceContainerLow: Color(hex: "F8F1FF"), surfaceContainer: Color(hex: "F3EAFE"), surfaceContainerHigh: Color(hex: "EDE5F9"), surfaceContainerHighest: Color(hex: "E7DFF3"), outline: Color(hex: "79757F"), outlineVariant: Color(hex: "878192"), inverseSurface: Color(hex: "322E3D"), inverseOnSurface: Color(hex: "F5EEFF"), inversePrimary: Color(hex: "CEBDFE"), scrim: Color(hex: "000000"), shadow: Color(hex: "000000"), success: Color(hex: "1DB954"), isDark: false),
@@ -101,7 +107,7 @@ enum Theme {
         dark: PaletteTokens(bg: Color(hex: "15241A"), bg2: Color(hex: "1F3425"), surface: Color(hex: "26412E"), surface2: Color(hex: "3E694B"), fg: Color(hex: "FFFFFF"), dim: Color(hex: "A8BBAE"), dim2: Color(hex: "87A28F"), line: Color(hex: "30513A"), line2: Color(hex: "5A7F66"), accent: Color(hex: "7BFFA4"), accentText: Color(hex: "A9FFC2"), accentFg: Color(hex: "08060D"), primary: Color(hex: "98D5A4"), onPrimary: Color(hex: "00391A"), primaryContainer: Color(hex: "16512C"), onPrimaryContainer: Color(hex: "B3F1BF"), secondary: Color(hex: "B7CCB7"), onSecondary: Color(hex: "223526"), secondaryContainer: Color(hex: "394B3C"), onSecondaryContainer: Color(hex: "D2E8D3"), tertiary: Color(hex: "A2CED9"), onTertiary: Color(hex: "01363F"), tertiaryContainer: Color(hex: "204D56"), onTertiaryContainer: Color(hex: "BDEAF5"), error: Color(hex: "FFB4AB"), onError: Color(hex: "690005"), errorContainer: Color(hex: "93000A"), onErrorContainer: Color(hex: "FFDAD6"), background: Color(hex: "0A160D"), onBackground: Color(hex: "E5F5E4"), onSurface: Color(hex: "E5F5E4"), surfaceVariant: Color(hex: "2F3C31"), onSurfaceVariant: Color(hex: "BBCBBB"), surfaceContainerLowest: Color(hex: "051108"), surfaceContainerLow: Color(hex: "121E14"), surfaceContainer: Color(hex: "162218"), surfaceContainerHigh: Color(hex: "202D22"), surfaceContainerHighest: Color(hex: "2B382D"), outline: Color(hex: "8B938A"), outlineVariant: Color(hex: "798879"), inverseSurface: Color(hex: "E5F5E4"), inverseOnSurface: Color(hex: "263428"), inversePrimary: Color(hex: "316A42"), scrim: Color(hex: "000000"), shadow: Color(hex: "000000"), success: Color(hex: "1DB954"), isDark: true)
     )
 
-    static let families: [PaletteFamily] = [violet, indigo, sky, aqua, mint]
+    static let families: [PaletteFamily] = [sand, violet, indigo, sky, aqua, mint]
 // END GENERATED PALETTES
 
     /// Legacy ids keep the half they used to imply. `auto`/`system` and bare
@@ -109,28 +115,22 @@ enum Theme {
     static func canonicalID(_ raw: String) -> String {
         switch raw.lowercased().trimmingCharacters(in: .whitespacesAndNewlines) {
         case "", "auto", "system":
-            return "violet"
+            return "sand"
         case "flufi", "dark", "dusk", "rose", "copper", "mocha":
-            return "violet-dark"
+            return "sand-dark"
         case "paper", "light":
-            return "violet-light"
+            return "sand-light"
         case "ink", "amoled":
-            return "indigo-dark"
-        case "midnight":
-            return "sky-dark"
-        case "tide":
-            return "aqua-dark"
-        case "forest":
-            return "mint-dark"
+            return "sand-dark"
         default:
             return raw.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
         }
     }
 
-    /// Legacy aliases still work; unknown values fall back to Violet.
+    /// Legacy aliases still work; unknown values fall back to Sand.
     static func family(for raw: String) -> PaletteFamily {
         let id = PaletteID.resolve(canonicalID(raw))
-        return families.first { $0.id == id } ?? violet
+        return families.first { $0.id == id } ?? sand
     }
 
     static func tokens(for raw: String, accentHex: String = "",
@@ -222,7 +222,7 @@ extension Color {
 
 struct Palette: ViewModifier {
     @Environment(\.colorScheme) private var colorScheme
-    @AppStorage("palette") private var palette = "violet"
+    @AppStorage("palette") private var palette = "sand"
     @AppStorage("accent") private var accentHex = ""
 
     func body(content: Content) -> some View {

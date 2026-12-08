@@ -1,22 +1,20 @@
+/** Playlist grid. The card markup mirrors the library cards in
+ *  components/Library/Card.tsx, so playlists look like every other collection.
+ *  Rebuilt on native sandUI primitives.
+ */
 import { useEffect, useState } from "preact/hooks";
-import { useSignal } from "@preact/signals";
-import {
-    Container, Content, FormalInput, Header2, Input, LinkButton, Loading, Text, TextIconButton, WrapList
-} from "flufi-ui/components";
 import { Plus } from "lucide-preact";
 import { API, fallbackCover } from "../../common/net/api";
 import { CoverArt } from "../../components/Library/CoverArt";
 
+import "./style.css";
+
 type PlaylistRow = { id: number; name: string; n: number; cover_id: number | null };
 
-/**
- * Playlist grid. The card markup mirrors the library cards in
- * components/Library/Card.tsx, so playlists look like every other collection.
- */
 export function PlaylistsPage() {
     const [playlists, setPlaylists] = useState<PlaylistRow[] | null>(null);
     const [error, setError] = useState<string | null>(null);
-    const name = useSignal("");
+    const [name, setName] = useState("");
 
     function load() {
         API.listPlaylists()
@@ -29,8 +27,8 @@ export function PlaylistsPage() {
     async function create() {
         setError(null);
         try {
-            await API.createPlaylist(name.peek().trim());
-            name.value = "";
+            await API.createPlaylist(name.trim());
+            setName("");
             load();
         } catch (e) {
             setError(e instanceof Error ? e.message : String(e));
@@ -38,40 +36,53 @@ export function PlaylistsPage() {
     }
 
     return (
-        <Content class="playlists">
-            <Container extra_gap>
-                <Header2>Playlists</Header2>
-                <Container horizontal centered_y>
-                    <FormalInput label="New playlist">
-                        <Input value={name} onEnter={create} />
-                    </FormalInput>
-                    <TextIconButton variant="accent" disabled={name.value.trim() == ""} onClick={create}>
+        <main class="content-playlists playlists">
+            <div class="container">
+                <h2>Playlists</h2>
+                <div class="container create-row">
+                    <label class="container sand-field">
+                        <span class="label">New playlist</span>
+                        <input
+                            class="sand-input"
+                            value={name}
+                            onInput={(e) => setName((e.target as HTMLInputElement).value)}
+                            onKeyDown={(e) => {
+                                if ((e as KeyboardEvent).key === "Enter") create();
+                            }}
+                        />
+                    </label>
+                    <button
+                        type="button"
+                        class="button sand-btn sand-btn--primary"
+                        disabled={name.trim() === ""}
+                        onClick={create}
+                    >
                         <Plus size={18} /> Create
-                    </TextIconButton>
-                </Container>
-                {error && <Text class="error" content={error} />}
+                    </button>
+                </div>
+                {error && <span class="sand-text error">{error}</span>}
 
-                <Loading loaded={playlists != null}>
-                    {() => playlists!.length == 0
-                        ? <Text dim content="No playlists yet. Make one above, then add songs from its page." />
+                {playlists == null
+                    ? <span class="sand-text dim">Loading playlists…</span>
+                    : playlists.length === 0
+                        ? <span class="sand-text dim">No playlists yet. Make one above, then add songs from its page.</span>
                         : (
-                            <WrapList min_size={140}>
-                                {playlists!.map(p => (
-                                    <LinkButton variant="always-transparent" class="library-card text" href={`/playlist/${p.id}`}>
+                            <div class="playlist-grid">
+                                {playlists.map(p => (
+                                    <a class="library-card text playlist-card" href={`/playlist/${p.id}`}>
                                         <CoverArt
                                             src={p.cover_id ? API.getTrackCoverUrl(String(p.cover_id)) : fallbackCover(p.name, "album")}
                                             name={p.name}
                                             kind="album"
                                             size={140}
                                         />
-                                        <Text content={p.name} />
-                                        <Text dim content={`${p.n} track${p.n == 1 ? "" : "s"}`} />
-                                    </LinkButton>
+                                        <span class="sand-text">{p.name}</span>
+                                        <span class="sand-text dim">{`${p.n} track${p.n == 1 ? "" : "s"}`}</span>
+                                    </a>
                                 ))}
-                            </WrapList>
+                            </div>
                         )}
-                </Loading>
-            </Container>
-        </Content>
-    )
+            </div>
+        </main>
+    );
 }

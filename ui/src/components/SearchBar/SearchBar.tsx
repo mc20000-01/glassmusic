@@ -114,12 +114,12 @@ export function SearchBar() {
                 />
                 {query
                     ? (
-                        <IconButton title="Clear search" onClick={clear}>
+                        <IconButton title="Clear search" aria-label="Clear search" onClick={clear}>
                             <X size={15} />
                         </IconButton>
                     )
                     : (
-                        <IconButton title="Search" onClick={() => doFetch()}>
+                        <IconButton title="Search" aria-label="Search" onClick={() => doFetch()}>
                             <Search size={15} />
                         </IconButton>
                     )}

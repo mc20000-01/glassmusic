@@ -1,25 +1,22 @@
+/** Local sign-in / registration. Authentication is a cookie session on the
+ *  Flask server, so there is nothing to persist client-side afterwards.
+ *
+ *  Deliberately plain: one column, no card, no accent colour.
+ *  Rebuilt on native sandUI primitives.
+ */
 import { useState } from "preact/hooks";
-import { useSignal } from "@preact/signals";
 import { useLocation } from "preact-iso";
-import { Button, Container, Content, FormalInput, Input, Text, TextIconLinkButton } from "flufi-ui/components";
 import { Link2 } from "lucide-preact";
 
 import "./style.css";
 import { identityChanged, login, register } from "../../common/auth";
-import { PasswordInput } from "../../components/PasswordInput/PasswordInput";
 
-/**
- * Local sign-in / registration. Authentication is a cookie session on the
- * Flask server, so there is nothing to persist client-side afterwards.
- *
- * Deliberately plain: one column, no card, no accent colour.
- */
 export function AuthPage() {
     const loc = useLocation();
     const [mode, setMode] = useState<"login" | "register">("login");
-    const username = useSignal("");
-    const password = useSignal("");
-    const invite = useSignal("");
+    const [username, setUsername] = useState("");
+    const [password, setPassword] = useState("");
+    const [invite, setInvite] = useState("");
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
 
@@ -28,12 +25,12 @@ export function AuthPage() {
         setBusy(true);
         try {
             if (mode == "login") {
-                await login(username.peek(), password.peek());
+                await login(username, password);
             } else {
                 await register({
-                    username: username.peek(),
-                    password: password.peek(),
-                    invite: invite.peek().trim() || undefined,
+                    username,
+                    password,
+                    invite: invite.trim() || undefined,
                 });
             }
             loc.route("/");
@@ -45,71 +42,91 @@ export function AuthPage() {
     }
 
     return (
-        <Content class="auth" centered>
-            <Container class="auth-box">
-                <Text class="auth-word" content="mcmusic" />
-                <Text dim content={mode == "login" ? "Sign in." : "Create an account."} />
+        <main class="content-auth auth centered">
+            <div class="container auth-box">
+                <h1 class="auth-word">mcmusic</h1>
+                <span class="sand-text dim">{mode == "login" ? "Sign in." : "Create an account."}</span>
                 {identityChanged.value && (
-                    <Text dim content="Your session ended because the signed-in account changed. Please sign in again." />
+                    <span class="sand-text dim">
+                        Your session ended because the signed-in account changed. Please sign in again.
+                    </span>
                 )}
 
-                <FormalInput label="Email or username">
-                    <Input value={username} />
-                </FormalInput>
+                <label class="container formal-input sand-field">
+                    <span class="label">Email or username</span>
+                    <input
+                        class="sand-input"
+                        value={username}
+                        autoComplete="username"
+                        onInput={(e) => setUsername((e.target as HTMLInputElement).value)}
+                    />
+                </label>
 
-                <FormalInput label="Password">
-                    <PasswordInput value={password} />
-                </FormalInput>
+                <label class="container formal-input sand-field">
+                    <span class="label">Password</span>
+                    <input
+                        class="sand-input"
+                        type="password"
+                        value={password}
+                        autoComplete={mode == "login" ? "current-password" : "new-password"}
+                        onInput={(e) => setPassword((e.target as HTMLInputElement).value)}
+                    />
+                </label>
 
                 {mode == "register" && (
-                    <FormalInput label="Invite code">
-                        <Input value={invite} />
-                    </FormalInput>
+                    <label class="container formal-input sand-field">
+                        <span class="label">Invite code</span>
+                        <input
+                            class="sand-input"
+                            value={invite}
+                            onInput={(e) => setInvite((e.target as HTMLInputElement).value)}
+                        />
+                    </label>
                 )}
 
-                {error && <Text class="error" content={error} />}
+                {error && <span class="sand-text error">{error}</span>}
 
-                <Button
-                    variant="accent"
-                    centered
-                    extraPadding
-                    disabled={busy || username.value.trim() == "" || password.value == ""}
+                <button
+                    type="button"
+                    class="button sand-btn sand-btn--primary"
+                    disabled={busy || username.trim() == "" || password == ""}
                     onClick={submit}
                 >
                     {busy ? "..." : mode == "login" ? "Sign in" : "Create account"}
-                </Button>
+                </button>
 
                 {mode == "login" && (
-                    <Button
-                        variant="always-transparent"
+                    <button
+                        type="button"
+                        class="button sand-btn sand-btn--ghost"
                         onClick={() => { loc.route("/forgot"); setError(null); }}
                     >
-                        <Text dim content="Forgot password?" />
-                    </Button>
+                        <span class="sand-text dim">Forgot password?</span>
+                    </button>
                 )}
 
-                <Button
-                    variant="always-transparent"
+                <button
+                    type="button"
+                    class="button sand-btn sand-btn--ghost"
                     onClick={() => { setMode(mode == "login" ? "register" : "login"); setError(null); }}
                 >
-                    <Text dim content={mode == "login" ? "Create an account" : "Back to sign in"} />
-                </Button>
+                    <span class="sand-text dim">
+                        {mode == "login" ? "Create an account" : "Back to sign in"}
+                    </span>
+                </button>
 
                 <div class="auth-divider"><span>or</span></div>
 
-                <TextIconLinkButton
-                    class="rotur-login"
-                    variant="panel"
+                <a
+                    class="button sand-btn sand-btn--secondary rotur-login"
                     href="/api/auth/rotur/authorize?next=%2F"
                 >
                     <Link2 size={16} /> Sign in with Rotur
-                </TextIconLinkButton>
-                <Text
-                    dim
-                    class="rotur-note"
-                    content="Use Rotur to sign in, or link it to an existing account in Settings."
-                />
-            </Container>
-        </Content>
-    )
+                </a>
+                <span class="sand-text dim rotur-note">
+                    Use Rotur to sign in, or link it to an existing account in Settings.
+                </span>
+            </div>
+        </main>
+    );
 }

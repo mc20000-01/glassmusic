@@ -3,12 +3,18 @@
     gap: 20px !important;
     
     > p {
-        color: var(--text-dim);
+        color: var(--sand-text-secondary);
         font-size: var(--font-size-medium);
 
         &.small {
             margin-top: -5px;
             font-size: var(--font-size-smaller);
         }
+    }
+
+    > .actions {
+        display: flex;
+        flex-direction: row;
+        gap: 10px;
     }
 }

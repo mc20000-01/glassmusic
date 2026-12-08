@@ -1,44 +1,45 @@
-/** Sidebar layout used at desktop widths.
- */
-import { Container, MiniHeader, TextLinkButton } from "flufi-ui/components"
+/** Sidebar layout used at desktop widths. Rebuilt on sandUI primitives. */
 import {
     Download, Heart, Home, ListMusic, MessageCircle, MonitorSmartphone, Search,
-    Settings, ShieldCheck, Upload, UserRound
-} from "lucide-preact"
-import { currentUser } from "../../common/auth"
+    Settings, ShieldCheck, Sparkles, Upload, UserRound
+} from "lucide-preact";
+import { currentUser } from "../../common/auth";
+import { NavLink } from "./NavLink";
 
 export function LeftSidebarDesktopOpenedContent() {
     return (
-        <Container class="opened">
-            <MiniHeader dim>Library</MiniHeader>
-            <TextLinkButton href="/"><Home size={16} /> Home</TextLinkButton>
-            <TextLinkButton href="/search"><Search size={16} /> Search</TextLinkButton>
-            <TextLinkButton href="/likes"><Heart size={16} /> Liked songs</TextLinkButton>
-            <TextLinkButton href="/artists"><UserRound size={16} /> Artists</TextLinkButton>
-            <TextLinkButton href="/playlists"><ListMusic size={16} /> Playlists</TextLinkButton>
-            <TextLinkButton href="/offline"><Download size={16} /> Downloads</TextLinkButton>
-            <TextLinkButton href="/upload"><Upload size={16} /> Add music</TextLinkButton>
-            <TextLinkButton href="/ideas"><MessageCircle size={16} /> Ideas</TextLinkButton>
-            <MiniHeader dim>Account</MiniHeader>
-            <TextLinkButton href="/settings"><Settings size={16} /> Settings</TextLinkButton>
-            <TextLinkButton href="/devices"><MonitorSmartphone size={16} /> Devices</TextLinkButton>
+        <div class="opened">
+            <div class="mini-header dim">Library</div>
+            <NavLink href="/" icon={<Home size={16} />}>Home</NavLink>
+            <NavLink href="/search" icon={<Search size={16} />}>Search</NavLink>
+            <NavLink href="/likes" icon={<Heart size={16} />}>Liked songs</NavLink>
+            <NavLink href="/artists" icon={<UserRound size={16} />}>Artists</NavLink>
+            <NavLink href="/playlists" icon={<ListMusic size={16} />}>Playlists</NavLink>
+            <NavLink href="/offline" icon={<Download size={16} />}>Downloads</NavLink>
+            <NavLink href="/upload" icon={<Upload size={16} />}>Add music</NavLink>
+            <NavLink href="/ideas" icon={<MessageCircle size={16} />}>Ideas</NavLink>
+            <NavLink href="/wrapped" icon={<Sparkles size={16} />}>Wrapped</NavLink>
+            <div class="mini-header dim">Account</div>
+            <NavLink href="/settings" icon={<Settings size={16} />}>Settings</NavLink>
+            <NavLink href="/devices" icon={<MonitorSmartphone size={16} />}>Devices</NavLink>
             {currentUser.value?.is_admin && (
-                <TextLinkButton href="/admin"><ShieldCheck size={16} /> Admin</TextLinkButton>
+                <NavLink href="/admin" icon={<ShieldCheck size={16} />}>Admin</NavLink>
             )}
-        </Container>
-    )
+        </div>
+    );
 }
+
 export function LeftSidebarDesktopClosedContent() {
     return (
-        <Container class="closed">
-            <TextLinkButton href="/"><Home size={18} /></TextLinkButton>
-            <TextLinkButton href="/search"><Search size={18} /></TextLinkButton>
-            <TextLinkButton href="/likes"><Heart size={18} /></TextLinkButton>
-            <TextLinkButton href="/artists"><UserRound size={18} /></TextLinkButton>
-            <TextLinkButton href="/playlists"><ListMusic size={18} /></TextLinkButton>
-            <TextLinkButton href="/offline"><Download size={18} /></TextLinkButton>
-            <TextLinkButton href="/ideas"><MessageCircle size={18} /></TextLinkButton>
-            <TextLinkButton href="/settings"><Settings size={18} /></TextLinkButton>
-        </Container>
-    )
+        <div class="closed">
+            <NavLink href="/" icon={<Home size={18} />}><span class="sr-only">Home</span></NavLink>
+            <NavLink href="/search" icon={<Search size={18} />}><span class="sr-only">Search</span></NavLink>
+            <NavLink href="/likes" icon={<Heart size={18} />}><span class="sr-only">Liked songs</span></NavLink>
+            <NavLink href="/artists" icon={<UserRound size={18} />}><span class="sr-only">Artists</span></NavLink>
+            <NavLink href="/playlists" icon={<ListMusic size={18} />}><span class="sr-only">Playlists</span></NavLink>
+            <NavLink href="/offline" icon={<Download size={18} />}><span class="sr-only">Downloads</span></NavLink>
+            <NavLink href="/ideas" icon={<MessageCircle size={18} />}><span class="sr-only">Ideas</span></NavLink>
+            <NavLink href="/settings" icon={<Settings size={18} />}><span class="sr-only">Settings</span></NavLink>
+        </div>
+    );
 }

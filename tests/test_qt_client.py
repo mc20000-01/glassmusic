@@ -280,7 +280,7 @@ class QtApiIntegration(unittest.TestCase):
     def test_06_settings_playback_and_streaming(self):
         track = self.track()
         settings = self.run_sync(self.repo.settings)
-        self.assertEqual(settings.theme, "violet")
+        self.assertEqual(settings.theme, "sand")
         changed = replace(settings, density="compact", private=True, volume=0.31,
                           iconStroke=2.0, iconFilled=True)
         self.run_sync(self.repo.save_settings, changed)
@@ -321,9 +321,9 @@ class QtApiIntegration(unittest.TestCase):
             surface, accent = theme.theme_preview(name)
             self.assertTrue(surface.startswith("#"), f"{name}: {surface}")
             self.assertTrue(accent.startswith("#"), f"{name}: {accent}")
-        self.assertEqual(theme.family_of("dusk"), "violet")
+        self.assertEqual(theme.family_of("dusk"), "sand")
         self.assertEqual(theme.mode_of("dusk"), "dark")
-        self.assertEqual(theme.family_of("system"), "violet")
+        self.assertEqual(theme.family_of("system"), "sand")
         self.assertEqual(theme.mode_of("system"), "auto")
 
     def test_09_fresh_install_uses_the_hosted_default(self):

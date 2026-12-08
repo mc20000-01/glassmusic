@@ -48,7 +48,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: var(--accent);
+    color: var(--sand-accent);
     flex: none;
 }
 
@@ -83,8 +83,8 @@
     font: inherit;
     font-size: var(--font-size);
     color: inherit;
-    background: var(--prim);
-    border: 1px solid var(--back-border);
+    background: var(--sand-surface-hover);
+    border: 1px solid var(--sand-border-subtle);
     border-radius: var(--radius);
     padding: 4px 8px;
     max-width: 160px;

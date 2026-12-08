@@ -20,15 +20,15 @@
     gap: 12px;
     padding: 28px;
     min-width: 0;
-    border-radius: var(--radius-xl);
-    background: var(--md-primary-container);
-    color: var(--md-on-primary-container);
+    border: 1px solid var(--sand-border-subtle);
+    border-radius: var(--sand-radius-lg);
+    background: var(--sand-surface);
+    color: var(--sand-text-primary);
     overflow: hidden;
 }
 
 .home-hero.hero-secondary {
-    background: var(--md-secondary-container);
-    color: var(--md-on-secondary-container);
+    background: var(--sand-surface);
 }
 
 .home-hero > .hero-blob {
@@ -50,17 +50,18 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 6px 14px;
-    border-radius: var(--radius-pill);
-    background: var(--md-secondary-container);
-    color: var(--md-on-secondary-container);
+    padding: 5px 10px;
+    border: 1px solid var(--sand-border-subtle);
+    border-radius: var(--sand-radius-sm);
+    background: var(--sand-surface-hover);
+    color: var(--sand-text-primary);
     font-size: var(--type-label-size);
     font-weight: var(--type-label-weight);
 }
 
 .home-hero.hero-secondary .hero-badge {
-    background: var(--md-primary-container);
-    color: var(--md-on-primary-container);
+    background: var(--sand-surface-hover);
+    color: var(--sand-text-primary);
 }
 
 .home-hero .hero-title {
@@ -69,10 +70,17 @@
     overflow-wrap: anywhere;
 }
 
-.home-hero .dim,
+/* flufi's `.text.dim` loads after app css and ties at (0,2,0), so name the
+   text class too. Hero copy must use the container's on-colour in both
+   palettes, not the page-level dim ink. */
+.home-hero .text.dim,
 .home-hero .hero-actions .dim {
-    color: var(--md-on-primary-container);
-    opacity: 0.82;
+    color: var(--sand-text-secondary);
+    opacity: 1;
+}
+
+.home-hero.hero-secondary .text.dim {
+    color: var(--sand-text-secondary);
 }
 
 .home-hero .hero-actions {
@@ -84,7 +92,7 @@
 }
 
 .home-hero .hero-play {
-    background: var(--accent);
+    background: var(--sand-accent);
     color: var(--text-on-light);
     border: 0;
 }
@@ -107,21 +115,22 @@
     max-width: 100%;
     min-width: 0;
     margin-inline: auto;
-    padding: 4px;
-    border: 1px solid var(--layer-rim);
-    border-radius: var(--radius-pill);
-    background: var(--md-surface-container-low);
+    padding: 3px;
+    border: 1px solid var(--sand-border-subtle);
+    border-radius: var(--sand-radius-md);
+    background: var(--sand-surface);
 }
 
 .shelf-chips .shelf-chip {
-    min-height: var(--touch-target);
-    border-radius: var(--radius-pill);
+    min-height: 40px;
+    border-radius: var(--sand-radius-sm);
 }
 
 .home-shelf {
     padding: 16px;
-    border-radius: var(--radius);
-    background: var(--md-surface-container-low);
+    border: 1px solid var(--sand-border-subtle);
+    border-radius: var(--sand-radius-lg);
+    background: var(--sand-surface);
 }
 
 .home-shelf .shelf-head {
@@ -153,12 +162,12 @@
     align-items: center;
     gap: 7px;
     min-width: 0;
-    color: var(--text-dim);
+    color: var(--sand-text-secondary);
 }
 
 .control-with-icon > svg {
     flex: none;
-    color: var(--accent);
+    color: var(--sand-accent);
 }
 
 
@@ -202,8 +211,8 @@
 .skeleton-cover {
     width: 100%;
     aspect-ratio: 1 / 1;
-    border-radius: var(--radius);
-    background: var(--prim);
+    border-radius: var(--sand-radius-md);
+    background: var(--sand-surface-hover);
     position: relative;
     overflow: hidden;
 }
@@ -212,15 +221,15 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: var(--surface-lift);
+    background: var(--sand-surface-hover);
     animation: skeleton-pulse 1.5s infinite linear;
 }
 
 .skeleton-title {
     margin-top: 8px;
     height: 1.3em;
-    border-radius: 4px;
-    background: var(--prim);
+    border-radius: var(--shape-xs);
+    background: var(--sand-surface-hover);
     width: 70%;
     animation: skeleton-pulse 1.5s infinite linear;
 }
@@ -228,8 +237,8 @@
 .skeleton-sub {
     margin-top: 4px;
     height: 1em;
-    border-radius: 4px;
-    background: var(--prim);
+    border-radius: var(--shape-xs);
+    background: var(--sand-surface-hover);
     width: 55%;
     animation: skeleton-pulse 1.5s infinite linear;
 }

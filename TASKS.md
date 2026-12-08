@@ -128,9 +128,19 @@ off as they land. Every change gets a line in [CHANGELOG.md](CHANGELOG.md).
 - [x] 14.3 Rebuild `PlayerBar` on native sandUI markup; keep Media Session, keyboard shortcuts and player actions.
 - [x] 14.4 Rebuild the `Home` page on native sandUI controls; keep shelves, filtering and playback.
 - [x] 14.5 Rebuild `Settings` and `Devices`.
-- [ ] 14.6 Rebuild `Search`, `Artists`, `Artist`, `Set` and `Likes`.
-- [ ] 14.7 Rebuild `Playlists` / `Playlist`, `Upload`, `Downloads`, `Ideas`, `Wrapped`, `Profile` and `Admin`.
-- [ ] 14.8 Rebuild `Auth` / `Reset` and the error pages; remove the remaining flufi imports.
+- [x] 14.6 Rebuild `Search`, `Artists`, `Artist`, `Set` and `Likes`.
+- [x] 14.7 Rebuild `Playlists` / `Playlist`, `Upload`, `Downloads`, `Ideas`, `Wrapped`, `Profile` and `Admin`.
+- [x] 14.8 Rebuild `Auth` / `Reset` and the error pages; remove the remaining flufi imports from pages and the shell.
+
+## 15. UI overhaul pass 1 — shared foundation
+
+- [x] 15.1 Global reset, 12px radius scale, sandUI colour aliases, disabled opacity, thin scrollbars.
+- [x] 15.2 Shell grid: 56px top bar / 1fr page / 84px player; only the page scrolls.
+- [x] 15.3 Search field: one border, borderless input, focus ring.
+- [x] 15.4 Sidebar nav rows (40px flex, hover, active indicator, 240px rail).
+- [x] 15.5 Full-width, left-aligned 56px track rows.
+- [ ] 15.6 Player bar internals: 3-column layout, 40px play button, 4px progress, buffering.
+- [ ] 15.7 Lyrics/queue/devices as one panel with a single tab group (no overlapping tabs).
 
 ## 15. Android mobile client: Wrapped and Following — done (awaiting CI)
 

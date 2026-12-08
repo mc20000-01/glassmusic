@@ -3,9 +3,9 @@
 .downloads-page .download-group,
 .downloads-page .downloads-note,
 .downloads-page .downloads-pending {
-    border: 1px solid var(--back-border);
-    border-radius: var(--radius-lg, var(--radius));
-    background: var(--back-raised, var(--back-secondary));
+    border: 1px solid var(--sand-border-subtle);
+    border-radius: var(--sand-radius-lg);
+    background: var(--sand-surface);
 }
 
 .downloads-page .downloads-hero {
@@ -16,6 +16,9 @@
 }
 
 .downloads-page .downloads-head {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
     gap: 12px;
     align-items: flex-start;
 }
@@ -31,10 +34,10 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 12px;
-    color: var(--accent);
-    background: var(--accent-soft, var(--back-secondary));
-    border: 1px solid var(--back-border);
+    border-radius: var(--sand-radius-md);
+    color: var(--sand-accent);
+    background: rgba(var(--theme-primary-rgb), 0.12);
+    border: 1px solid rgba(var(--theme-primary-rgb), 0.32);
 }
 
 .downloads-page .downloads-head-copy {
@@ -43,6 +46,9 @@
 }
 
 .downloads-page .downloads-stats {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
     gap: 10px;
 }
 
@@ -50,9 +56,9 @@
     flex: 1 1 120px;
     min-width: 0;
     padding: 12px 14px;
-    border-radius: calc(var(--radius-lg, var(--radius)) - 4px);
-    background: var(--back-secondary);
-    border: 1px solid var(--back-border);
+    border-radius: var(--sand-radius-md);
+    background: var(--sand-canvas);
+    border: 1px solid var(--sand-border-subtle);
     gap: 2px;
 }
 
@@ -65,14 +71,17 @@
 .downloads-page .downloads-stat-value {
     font-size: 1.1rem;
     font-weight: 600;
-    color: var(--text-bright, var(--text));
+    color: var(--sand-text-primary);
 }
 
 .downloads-page .downloads-pending {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
     gap: 10px;
     padding: 12px 14px;
-    color: var(--accent);
-    background: var(--accent-faint, var(--back-secondary));
+    color: var(--sand-accent);
+    background: rgba(var(--theme-primary-rgb), 0.08);
 }
 
 .downloads-page .downloads-pending .text {
@@ -91,6 +100,9 @@
 }
 
 .downloads-page .downloads-controls-head {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
     gap: 10px;
     align-items: flex-start;
 }
@@ -107,12 +119,12 @@
     display: inline-flex;
     align-items: center;
     padding: 4px 10px;
-    border-radius: 999px;
+    border-radius: var(--sand-radius-pill);
     font-size: 0.78rem;
     line-height: 1.2;
-    color: var(--text-dim);
-    background: var(--back-secondary);
-    border: 1px solid var(--back-border);
+    color: var(--sand-text-secondary);
+    background: var(--sand-canvas);
+    border: 1px solid var(--sand-border-subtle);
     white-space: nowrap;
 }
 
@@ -121,7 +133,14 @@
 }
 
 .downloads-page .download-group-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
     max-width: 520px;
+}
+
+.downloads-page .download-tab {
+    flex: 1 1 auto;
 }
 
 .downloads-page .download-list {
@@ -134,8 +153,8 @@
 
 .downloads-page .download-group-head {
     padding: 12px 14px;
-    background: var(--back-secondary);
-    border-bottom: 1px solid var(--back-border);
+    background: var(--sand-canvas);
+    border-bottom: 1px solid var(--sand-border-subtle);
 }
 
 .downloads-page .download-group-title-wrap {
@@ -148,7 +167,7 @@
 .downloads-page .download-group-title {
     font-size: 0.95rem;
     font-weight: 600;
-    color: var(--text-bright, var(--text));
+    color: var(--sand-text-primary);
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -168,11 +187,11 @@
 }
 
 .downloads-page .download-row + .download-row {
-    border-top: 1px solid var(--back-border);
+    border-top: 1px solid var(--sand-border-subtle);
 }
 
 .downloads-page .download-row:hover {
-    background: var(--back-hover, rgba(255, 255, 255, 0.03));
+    background: var(--sand-surface-hover);
 }
 
 .downloads-page .download-play {
@@ -197,18 +216,18 @@
 
 .downloads-page .download-title {
     font-weight: 500;
-    color: var(--text-bright, var(--text));
+    color: var(--sand-text-primary);
 }
 
 .downloads-page .download-sub {
     font-size: 0.85rem;
-    color: var(--text-dim);
+    color: var(--sand-text-secondary);
 }
 
 .downloads-page .download-working {
-    color: var(--accent);
-    border-color: color-mix(in srgb, var(--accent) 35%, var(--back-border));
-    background: var(--accent-faint, var(--back-secondary));
+    color: var(--sand-accent);
+    border-color: rgba(var(--theme-primary-rgb), 0.35);
+    background: rgba(var(--theme-primary-rgb), 0.08);
 }
 
 .downloads-page .download-remove {
@@ -216,9 +235,12 @@
 }
 
 .downloads-page .downloads-note {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
     gap: 8px;
     padding: 12px 14px;
-    color: var(--text-dim);
+    color: var(--sand-text-secondary);
 }
 
 .downloads-page .downloads-note .text {

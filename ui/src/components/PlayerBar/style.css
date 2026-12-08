@@ -1,17 +1,16 @@
 #player-bar {
-    position: fixed;
-    /* Detached transport capsule: flat tonal fill, one hairline rim. */
-    left: 12px;
-    right: 12px;
-    bottom: max(12px, env(safe-area-inset-bottom));
-    z-index: 40;
-    padding: 10px 18px;
-    padding-bottom: 10px;
-    background: var(--md-surface-container-high);
-    border: 1px solid var(--layer-rim);
-    border-radius: var(--radius-pill);
+    position: relative;
+    grid-row: 3;
+    z-index: 3;
+    width: 100%;
+    height: var(--player-h);
+    padding: 6px 16px calc(6px + var(--sand-safe-bottom, 0px));
+    background: var(--sand-surface);
+    border-top: 1px solid var(--sand-border-subtle);
+    border-radius: 0;
     display: flex;
     align-items: center;
+    overflow: visible;
 }
 
 #player-bar .player {
@@ -21,6 +20,7 @@
     width: 100%;
     max-width: 100%;
     min-width: 0;
+    height: 100%;
     flex-wrap: nowrap;
 }
 
@@ -37,51 +37,67 @@
     position: relative;
     flex: none;
     cursor: pointer;
-    border-radius: var(--radius-lg);
+    border-radius: var(--sand-radius-md);
     overflow: hidden;
-    background: var(--surface-lift);
+    background: var(--sand-surface-hover);
 }
 
 #player-bar .art,
 #player-bar .art-wrap .cover-art {
-    width: 56px;
-    height: 56px;
-    border-radius: var(--radius-lg);
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
     object-fit: cover;
-    background: var(--surface-lift);
+    background: var(--sand-surface-hover);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--accent);
+    color: var(--sand-accent);
 }
 
+/* Root cause of the "stacked vertical controls": .transport is a flufi
+   .container, which is a column. The dock needs one row. */
 #player-bar .transport {
-    gap: 4px;
-    flex: 0 1 auto;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 2px;
+    flex: 0 0 auto;
 }
 
 #player-bar .button:active {
-    transform: scale(var(--press-scale));
+    transform: scale(0.97);
 }
 
+/* Small transport primitives, not the heavy primary CTA: a quiet icon button
+   with a hairline, a 40px hit target and one accent state while playing. */
 #player-bar .play-pause {
     min-width: var(--touch-target);
     min-height: var(--touch-target);
+    padding: 0;
     justify-content: center;
-    background: var(--accent);
-    color: var(--text-on-light);
-    border-radius: var(--radius-pill);
-    transition: border-radius var(--morph-ms) cubic-bezier(0.2, 0.9, 0.2, 1.2),
-                transform var(--transition-fast), background var(--transition-fast);
+    background: transparent;
+    color: var(--sand-text-primary);
+    border: 1px solid var(--sand-border-default);
+    border-radius: var(--sand-radius-md);
+    transition: background-color var(--sand-motion-fast) ease,
+                border-color var(--sand-motion-fast) ease,
+                color var(--sand-motion-fast) ease;
 }
 
-/* Circle while paused, canonical squircle blob while playing. */
+@media (hover: hover) {
+    #player-bar .play-pause:hover {
+        background: var(--sand-surface-hover);
+        border-color: var(--sand-border-hover);
+    }
+}
+
 #player-bar .play-pause.playing {
+    background: rgba(var(--theme-primary-rgb), 0.12);
+    border-color: rgba(var(--theme-primary-rgb), 0.45);
+    color: var(--sand-accent);
     border-radius: var(--blob-2-radius);
-    background: var(--accent-hover);
 }
-
-/* The pause glyph stays upright (||): only the button shape morphs. */
 
 #player-bar .meta {
     min-width: 0;
@@ -89,27 +105,29 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
+    overflow: hidden;
 }
 
 #player-bar .title-row {
     display: flex;
     align-items: center;
-    min-height: var(--touch-target);
+    min-width: 0;
 }
 
 #player-bar .title-link {
-    display: flex;
-    align-items: center;
-    min-height: var(--touch-target);
-    min-width: 44px;
-    flex: 1;
+    display: block;
     min-width: 0;
+    max-width: 100%;
+    flex: 1;
+    min-height: var(--touch-target);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: var(--text-bright);
+    color: var(--sand-text-primary);
     text-decoration: none;
+    font-size: 14px;
     font-weight: 600;
+    line-height: var(--touch-target);
 }
 
 #player-bar .title-link:hover {
@@ -119,22 +137,22 @@
 #player-bar .artist-row {
     display: flex;
     align-items: center;
-    min-height: var(--touch-target);
+    min-width: 0;
 }
 
 #player-bar .artist-link {
-    display: flex;
-    align-items: center;
-    min-height: var(--touch-target);
-    min-width: 44px;
-    flex: 1;
+    display: block;
     min-width: 0;
+    max-width: 100%;
+    flex: 1;
+    min-height: var(--touch-target);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: var(--text-dim);
+    color: var(--sand-text-secondary);
     text-decoration: none;
-    font-size: var(--font-size-medium);
+    font-size: 12.5px;
+    line-height: var(--touch-target);
 }
 
 #player-bar .artist-link:hover {
@@ -143,7 +161,7 @@
 
 #player-bar .play-error {
     display: block;
-    color: var(--danger);
+    color: var(--md-error);
     font-size: var(--font-size-small);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -174,16 +192,16 @@
     position: absolute;
     left: 0;
     right: 0;
-    height: 8px;
-    border-radius: var(--radius-pill);
-    background: var(--md-surface-container-highest);
+    height: 4px;
+    border-radius: var(--sand-radius-pill);
+    background: var(--sand-border-default);
 }
 
 #player-bar .seek-fill {
     position: relative;
-    height: 8px;
-    border-radius: var(--radius-pill);
-    background: var(--accent);
+    height: 4px;
+    border-radius: var(--sand-radius-pill);
+    background: var(--sand-accent);
     width: 0%;
     transition: width 0.1s linear;
 }
@@ -217,7 +235,7 @@
 html[data-playful="false"] #player-bar .seek-wave { display: none; }
 html[data-playful="false"] #player-bar .play-pause,
 html[data-playful="false"] #player-bar .play-pause.playing {
-    border-radius: var(--radius-pill);
+    border-radius: var(--sand-radius-md);
     transition: none;
 }
 
@@ -226,7 +244,7 @@ html[data-playful="false"] #player-bar .play-pause.playing {
     #player-bar .seek-wave path { animation: none; }
     #player-bar .play-pause,
     #player-bar .play-pause.playing {
-        border-radius: var(--radius-pill);
+        border-radius: var(--sand-radius-md);
         transition: none;
     }
 }
@@ -240,7 +258,7 @@ html[data-playful="false"] #player-bar .play-pause.playing {
     margin-top: -7px;
     margin-left: -7px;
     border-radius: 50%;
-    background: var(--text-bright);
+    background: var(--sand-accent);
     transition: left 0.1s linear, width 0.1s, height 0.1s, margin-top 0.1s, margin-left 0.1s;
 }
 
@@ -249,7 +267,7 @@ html[data-playful="false"] #player-bar .play-pause.playing {
     height: 18px;
     margin-top: -9px;
     margin-left: -9px;
-    background: var(--accent-hover);
+    background: var(--sand-accent);
 }
 
 #player-bar .seek-preview {
@@ -257,10 +275,10 @@ html[data-playful="false"] #player-bar .play-pause.playing {
     top: -20px;
     transform: translateX(-50%);
     padding: 2px 6px;
-    border-radius: 6px;
-    background: var(--prim);
-    border: 1px solid var(--back-border);
-    color: var(--text-bright);
+    border-radius: var(--sand-radius-sm);
+    background: var(--sand-surface-hover);
+    border: 1px solid var(--sand-border-subtle);
+    color: var(--sand-text-primary);
     font-size: var(--font-size-small);
     font-variant-numeric: tabular-nums;
     pointer-events: none;
@@ -275,7 +293,7 @@ html[data-playful="false"] #player-bar .play-pause.playing {
 
 #player-bar .seek-times > * {
     font-size: var(--font-size-small);
-    color: var(--text-dim);
+    color: var(--sand-text-secondary);
     font-variant-numeric: tabular-nums;
 }
 
@@ -303,16 +321,16 @@ html[data-playful="false"] #player-bar .play-pause.playing {
     position: absolute;
     left: 0;
     right: 0;
-    height: 8px;
-    border-radius: var(--radius-pill);
-    background: var(--md-surface-container-highest);
+    height: 4px;
+    border-radius: var(--sand-radius-pill);
+    background: var(--sand-border-default);
 }
 
 #player-bar .volume-fill {
     position: relative;
-    height: 8px;
-    border-radius: var(--radius-pill);
-    background: var(--accent);
+    height: 4px;
+    border-radius: var(--sand-radius-pill);
+    background: var(--sand-accent);
     width: 0%;
     transition: width 0.1s linear;
 }
@@ -326,7 +344,7 @@ html[data-playful="false"] #player-bar .play-pause.playing {
     margin-top: -6px;
     margin-left: -6px;
     border-radius: 50%;
-    background: var(--text);
+    background: var(--sand-accent);
     transition: left 0.1s linear, width 0.1s, height 0.1s, margin-top 0.1s, margin-left 0.1s;
 }
 
@@ -335,7 +353,7 @@ html[data-playful="false"] #player-bar .play-pause.playing {
     height: 14px;
     margin-top: -7px;
     margin-left: -7px;
-    background: var(--accent-hover);
+    background: var(--sand-accent);
 }
 
 #player-bar .volume-preview {
@@ -351,9 +369,9 @@ html[data-playful="false"] #player-bar .play-pause.playing {
     bottom: 100%;
     margin-bottom: 6px;
     z-index: 46;
-    background: var(--md-surface-container-high);
-    border: 1px solid var(--layer-rim);
-    border-radius: var(--radius);
+    background: var(--sand-surface);
+    border: 1px solid var(--sand-border-default);
+    border-radius: var(--sand-radius-lg);
     width: min(460px, calc(100vw - 24px));
     margin-left: auto;
     margin-right: auto;
@@ -372,7 +390,7 @@ html[data-playful="false"] #player-bar .play-pause.playing {
     gap: 8px;
     padding: 8px 10px;
     flex-wrap: wrap;
-    border-bottom: 1px solid var(--back-border);
+    border-bottom: 1px solid var(--sand-border-subtle);
 }
 
 #player-bar .queue-head .sheet-tabs {
@@ -381,7 +399,7 @@ html[data-playful="false"] #player-bar .play-pause.playing {
 
 /* The queue drawer is a peer sheet, not a floating card with elevation. */
 #player-bar .queue-drawer {
-    border-radius: var(--radius-xl);
+    border-radius: var(--sand-radius-lg);
 }
 
 #player-bar .queue-list {
@@ -400,37 +418,38 @@ html[data-playful="false"] #player-bar .play-pause.playing {
     cursor: pointer;
     background: transparent;
     border: 0;
-    border-radius: var(--radius-pill);
+    border-radius: var(--sand-radius-md);
     color: inherit;
     font: inherit;
     text-align: left;
 }
 
 #player-bar .queue-row:hover {
-    background: var(--flat-hover);
+    background: var(--sand-surface-hover);
 }
 
 #player-bar .queue-row-active {
-    background: var(--accent-soft);
-    border-radius: var(--radius-pill);
+    background: rgba(var(--theme-primary-rgb), 0.12);
+    color: var(--sand-text-primary);
+    border-radius: var(--sand-radius-md);
 }
 
 #player-bar .queue-num {
     flex: none;
     min-width: 20px;
     text-align: right;
-    color: var(--text-dim);
+    color: var(--sand-text-muted);
 }
 
 /* Autoplay is the last queue row; a separator makes it read as a setting
    rather than another track. */
 #player-bar .queue-autoplay {
-    border-top: 1px solid var(--back-border);
-    color: var(--text-dim);
+    border-top: 1px solid var(--sand-border-subtle);
+    color: var(--sand-text-secondary);
 }
 
 #player-bar .queue-autoplay.queue-row-active {
-    color: var(--accent);
+    color: var(--sand-accent);
 }
 
 #player-bar .queue-autoplay > svg {
@@ -441,7 +460,7 @@ html[data-playful="false"] #player-bar .play-pause.playing {
 #player-bar .queue-empty {
     padding: 20px 16px 24px;
     text-align: center;
-    color: var(--text-dim);
+    color: var(--sand-text-secondary);
     font-size: var(--font-size-small);
 }
 
@@ -464,7 +483,7 @@ html[data-playful="false"] #player-bar .play-pause.playing {
     text-overflow: ellipsis;
     white-space: nowrap;
     font-size: var(--font-size-small);
-    color: var(--text-dim);
+    color: var(--sand-text-secondary);
 }
 
 #player-bar .player-actions {
@@ -490,9 +509,9 @@ html[data-playful="false"] #player-bar .play-pause.playing {
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 12px;
-    border: 1px solid var(--layer-rim);
-    border-radius: var(--radius);
-    background: var(--md-surface-container-high);
+    border: 1px solid var(--sand-border-default);
+    border-radius: var(--sand-radius-lg);
+    background: var(--sand-surface);
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -522,37 +541,35 @@ html[data-playful="false"] #player-bar .play-pause.playing {
 #player-bar .more-volume input[type="range"] {
     flex: 1;
     min-width: 0;
-    accent-color: var(--accent);
+    accent-color: var(--sand-accent);
 }
 
 /* Compact (800-1100): two rows so the seek times survive, with volume and
    secondary transport controls collapsed into the More popover. */
 @container shell (width >= 800px) and (width < 1100px) {
     #player-bar {
-        padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
+        padding: 8px 14px calc(8px + var(--sand-safe-bottom, 0px));
     }
 
+    /* One compact row at 84px: the two-row layout needed 92px and spilled
+       the seek line under the viewport. */
     #player-bar .player {
-        display: grid;
-        grid-template-columns: 48px minmax(0, 1fr) auto auto;
-        grid-template-areas:
-            "art meta transport actions"
-            "seek seek seek seek";
-        column-gap: 8px;
-        row-gap: 2px;
-        min-height: 76px;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        min-height: 0;
     }
 
-    #player-bar .art-wrap { grid-area: art; }
     #player-bar .art { width: 48px; height: 48px; }
-    #player-bar .meta { grid-area: meta; }
-    #player-bar .transport { grid-area: transport; }
-    #player-bar .player-actions { grid-area: actions; }
 
     #player-bar .seek-wrap {
-        grid-area: seek;
-        width: 100%;
-        flex: none;
+        flex: 2 1 0;
+        min-width: 80px;
+    }
+
+    #player-bar .seek-times {
+        display: none;
     }
 
     #player-bar .volume-wrap,
@@ -577,7 +594,7 @@ html[data-playful="false"] #player-bar .play-pause.playing {
 /* Tablet / phone: art / title / transport / actions, then a full seek line. */
 @container shell (width < 800px) {
     #player-bar {
-        padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+        padding: 8px 12px calc(8px + var(--sand-safe-bottom, 0px));
     }
 
     #player-bar .player {

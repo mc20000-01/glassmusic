@@ -174,6 +174,13 @@ object Palettes {
         shadow = color(shadow),
     )
 
+    val sand = PaletteFamily(
+        id = "sand",
+        label = "Sand",
+        light = variant("sand", "Sand", false, bg = "FAF6F8", bg2 = "F2EAEF", surface = "FFFFFF", surface2 = "EDE4EA", fg = "1A1418", dim = "5E5359", dim2 = "857A81", line = "E7DCE2", line2 = "D2C3CB", accent = "C22887", accentText = "8E1A63", accentFg = "FFFFFF", primary = "874B6D", onPrimary = "FFFFFF", primaryContainer = "FFD8EA", onPrimaryContainer = "6C3455", secondary = "715764", onSecondary = "FFFFFF", secondaryContainer = "FCD9E9", onSecondaryContainer = "58404C", tertiary = "80543C", onTertiary = "FFFFFF", tertiaryContainer = "FFDBCA", onTertiaryContainer = "653D26", error = "BA1A1A", onError = "FFFFFF", errorContainer = "FFDAD6", onErrorContainer = "93000A", background = "FCFCFC", onBackground = "1B1B1B", onSurface = "1B1B1B", surfaceVariant = "E2E2E2", onSurfaceVariant = "474747", surfaceContainerLowest = "FCFCFC", surfaceContainerLow = "F3F3F3", surfaceContainer = "EEEEEE", surfaceContainerHigh = "E8E8E8", surfaceContainerHighest = "E2E2E2", outline = "827379", outlineVariant = "848484", inverseSurface = "303030", inverseOnSurface = "F1F1F1", inversePrimary = "FBB0D8", scrim = "000000", shadow = "000000"),
+        dark = variant("sand", "Sand", true, bg = "000000", bg2 = "0C0C0E", surface = "141418", surface2 = "1C1C22", fg = "FFFFFF", dim = "9A9AA3", dim2 = "85858F", line = "24242A", line2 = "33333D", accent = "EFBCD5", accentText = "D7AACE", accentFg = "08060D", primary = "FBB0D8", onPrimary = "511D3D", primaryContainer = "6C3455", onPrimaryContainer = "FFD8EA", secondary = "DFBECD", onSecondary = "402A35", secondaryContainer = "58404C", onSecondaryContainer = "FCD9E9", tertiary = "F3BA9C", onTertiary = "4A2712", tertiaryContainer = "653D26", onTertiaryContainer = "FFDBCA", error = "FFB4AB", onError = "690005", errorContainer = "93000A", onErrorContainer = "FFDAD6", background = "131313", onBackground = "F1F1F1", onSurface = "F1F1F1", surfaceVariant = "393939", onSurfaceVariant = "C6C6C6", surfaceContainerLowest = "0E0E0E", surfaceContainerLow = "1B1B1B", surfaceContainer = "1F1F1F", surfaceContainerHigh = "2A2A2A", surfaceContainerHighest = "353535", outline = "9C8D93", outlineVariant = "848484", inverseSurface = "F1F1F1", inverseOnSurface = "303030", inversePrimary = "874B6D", scrim = "000000", shadow = "000000"),
+    )
+
     val violet = PaletteFamily(
         id = "violet",
         label = "Violet",
@@ -209,8 +216,8 @@ object Palettes {
         dark = variant("mint", "Mint", true, bg = "15241A", bg2 = "1F3425", surface = "26412E", surface2 = "3E694B", fg = "FFFFFF", dim = "A8BBAE", dim2 = "87A28F", line = "30513A", line2 = "5A7F66", accent = "7BFFA4", accentText = "A9FFC2", accentFg = "08060D", primary = "98D5A4", onPrimary = "00391A", primaryContainer = "16512C", onPrimaryContainer = "B3F1BF", secondary = "B7CCB7", onSecondary = "223526", secondaryContainer = "394B3C", onSecondaryContainer = "D2E8D3", tertiary = "A2CED9", onTertiary = "01363F", tertiaryContainer = "204D56", onTertiaryContainer = "BDEAF5", error = "FFB4AB", onError = "690005", errorContainer = "93000A", onErrorContainer = "FFDAD6", background = "0A160D", onBackground = "E5F5E4", onSurface = "E5F5E4", surfaceVariant = "2F3C31", onSurfaceVariant = "BBCBBB", surfaceContainerLowest = "051108", surfaceContainerLow = "121E14", surfaceContainer = "162218", surfaceContainerHigh = "202D22", surfaceContainerHighest = "2B382D", outline = "8B938A", outlineVariant = "798879", inverseSurface = "E5F5E4", inverseOnSurface = "263428", inversePrimary = "316A42", scrim = "000000", shadow = "000000"),
     )
 
-    /** Exactly five chooser entries; each adapts to system light/dark. */
-    val families = listOf(violet, indigo, sky, aqua, mint)
+    /** Every chooser entry; each adapts to system light/dark. */
+    val families = listOf(sand, violet, indigo, sky, aqua, mint)
 
     private val byConcreteId: Map<String, McPalette> = families.flatMap { listOf(it.light, it.dark) }
         .associateBy { it.id }
@@ -221,21 +228,22 @@ object Palettes {
 
     /** Legacy ids keep the light/dark half they used to imply. */
     private val aliases = mapOf(
-        "auto" to AUTO,
-        "system" to AUTO,
-        "flufi" to "violet-dark",
-        "dark" to "violet-dark",
-        "dusk" to "violet-dark",
-        "paper" to "violet-light",
-        "light" to "violet-light",
-        "ink" to "indigo-dark",
-        "amoled" to "indigo-dark",
+        "auto" to "sand",
+        "system" to "sand",
+        "sand" to "sand",
+        "flufi" to "sand-dark",
+        "dark" to "sand-dark",
+        "dusk" to "sand-dark",
+        "paper" to "sand-light",
+        "light" to "sand-light",
+        "ink" to "sand-dark",
+        "amoled" to "sand-dark",
         "midnight" to "sky-dark",
         "tide" to "aqua-dark",
         "forest" to "mint-dark",
-        "rose" to "violet-dark",
-        "copper" to "violet-dark",
-        "mocha" to "violet-dark",
+        "rose" to "sand-dark",
+        "copper" to "sand-dark",
+        "mocha" to "sand-dark",
     )
 
     private fun canonicalID(id: String?): String {
@@ -248,7 +256,7 @@ object Palettes {
         val key = canonicalID(id)
         return byConcreteId[key]
             ?: byFamilyId[key]?.resolve(systemDark)
-            ?: violet.resolve(systemDark)
+            ?: sand.resolve(systemDark)
     }
 }
 // END GENERATED PALETTES
@@ -298,7 +306,7 @@ class McDesign(
     val cardFill = palette.surfaceContainerLow
 }
 
-val LocalDesign = compositionLocalOf { McDesign(DesignLanguage.Flufi, Palettes.violet.dark) }
+val LocalDesign = compositionLocalOf { McDesign(DesignLanguage.Flufi, Palettes.sand.dark) }
 
 /** Flat tonal stage: one calm palette colour behind every screen. */
 @Composable

@@ -1,31 +1,25 @@
 /** 403 page shown when the account may not use the client.
+ *  Rebuilt on native sandUI primitives.
  */
-import { Container, Content, Header1, Text, TextButton } from "flufi-ui/components";
 import { logout } from "../../common/auth";
 
 import "./style.css";
 
 export function NotAllowedPage() {
     return (
-        <Content class="not-allowed" centered>
-            <Header1>Access Denied</Header1>
-            <Text content={`You have been denied access to the music server (${window.location.hostname}).`} />
-            <Container horizontal>
-                <TextButton extraPadding
-                    onClick={() => {
-                        logout();
-                    }}
-                >
+        <main class="content-not-allowed not-allowed centered">
+            <h1>Access Denied</h1>
+            <span class="sand-text">
+                {`You have been denied access to the music server (${window.location.hostname}).`}
+            </span>
+            <div class="container actions">
+                <button type="button" class="button sand-btn sand-btn--secondary" onClick={() => { logout(); }}>
                     Log out
-                </TextButton>
-                <TextButton extraPadding
-                    onClick={() => {
-                        window.location.reload();
-                    }}
-                >
+                </button>
+                <button type="button" class="button sand-btn sand-btn--secondary" onClick={() => { window.location.reload(); }}>
                     Refresh
-                </TextButton>
-            </Container>
-        </Content>
-    )
+                </button>
+            </div>
+        </main>
+    );
 }

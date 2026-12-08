@@ -1,125 +1,180 @@
-
-/* Detached capsule rail: flat tonal surface with one rim, no elevation. */
+/* Docked rail: one flat surface, one hairline, no elevation. */
 #left-sidebar {
     display: flex;
     flex-direction: column;
 
-    width: 264px;
-    margin: 12px 0 12px 12px;
+    width: 240px;
+    flex: 0 0 240px;
+    margin: 8px 0 8px 8px;
 
-    border: 1px solid var(--layer-rim);
-    border-radius: var(--radius-pill);
-    background: var(--md-surface-container-low);
+    border: 1px solid var(--sand-border-subtle);
+    border-radius: var(--sand-radius-lg);
+    background: var(--sand-surface);
 
     overflow-x: auto;
     overflow-y: auto;
     scrollbar-width: none;
     overscroll-behavior: contain;
 
-    transition: width var(--transition-fast) var(--spring-ease);
+    transition: width var(--sand-motion-fast) ease;
+}
 
-    &::-webkit-scrollbar {
-        display: none;
-    }
+#left-sidebar::-webkit-scrollbar {
+    display: none;
+}
 
-    > div.desktop {
-        position: relative;
-        flex: 1;
+#left-sidebar > div.desktop {
+    position: relative;
+    flex: 1;
+}
 
-        > .openclose {
-            position: absolute;
-            z-index: 100;
-            top: 8px;
-            right: 8px;
-            min-width: var(--touch-target);
-            min-height: var(--touch-target);
-            border-radius: var(--radius-pill);
-            background: var(--md-surface-container-high);
-        }
+#left-sidebar > div.desktop > .openclose {
+    position: absolute;
+    z-index: 100;
+    top: 8px;
+    right: 8px;
+    min-width: 36px;
+    min-height: 36px;
+    border-radius: var(--sand-radius-md);
+    background: var(--sand-surface);
+}
 
-        > .opened,
-        > .closed {
-            position: absolute;
-            inset: 0;
+/* Only the active layer is visible. `visibility` (not just opacity) keeps the
+   inactive layer out of the tab order and the a11y tree, which would otherwise
+   expose duplicate, icon-only links. */
+#left-sidebar > div.desktop > .opened,
+#left-sidebar > div.desktop > .closed {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
 
-            transition: opacity var(--transition-fast);
-        }
+    transition: opacity var(--sand-motion-fast) ease,
+        visibility var(--sand-motion-fast) ease;
+}
 
-        > .closed {
-            margin-top: 64px;
-        }
+#left-sidebar > div.desktop > .closed {
+    margin-top: 64px;
+}
 
-        &.open {
-            > .opened { opacity: 100%; z-index: 1; }
-            > .closed { opacity: 0%; z-index: 0; }
-        }
-        &:not(.open) {
-            > .opened { opacity: 0%; z-index: 0; }
-            > .closed { opacity: 100%; z-index: 1; }
-        }
+#left-sidebar > div.desktop.open > .opened { opacity: 1; visibility: visible; z-index: 1; }
+#left-sidebar > div.desktop.open > .closed { opacity: 0; visibility: hidden; z-index: 0; }
+#left-sidebar > div.desktop:not(.open) > .opened { opacity: 0; visibility: hidden; z-index: 0; }
+#left-sidebar > div.desktop:not(.open) > .closed { opacity: 1; visibility: visible; z-index: 1; }
 
-        .mini-header {
-            margin: 12px 16px 8px;
-            font-family: 'Lexend', sans-serif;
-            font-size: var(--type-label-size);
-            font-weight: var(--type-label-weight);
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-            color: var(--text-dim);
-        }
+#left-sidebar > div.desktop .mini-header {
+    margin: 16px 12px 8px;
+    font-family: var(--sand-font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sand-mauve);
+}
 
-        .button {
-            justify-content: flex-start;
-            gap: 12px;
-            min-height: var(--touch-target);
-            margin: 2px 12px;
-            padding-inline: 16px;
-            border-radius: var(--radius-pill);
-        }
+/* Nav links are real rows: flex, 40px, 12px radius, no underline. The old
+   rules targeted `.button`, which these plain anchors never had, so they
+   stayed inline underlined text that wrapped onto two lines. */
+#left-sidebar > div.desktop .opened > a,
+#left-sidebar > div.desktop .closed > a {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    height: 40px;
+    margin: 0 8px;
+    padding: 0 12px;
+    border-radius: var(--sand-radius-md);
+    color: var(--sand-text-secondary);
+    font-size: 14px;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color var(--sand-motion-fast) ease,
+                color var(--sand-motion-fast) ease;
+}
 
-        .button[href="/"],
-        .button.current {
-            background: var(--md-secondary-container);
-            color: var(--md-on-secondary-container);
-        }
+#left-sidebar > div.desktop .opened > a + a {
+    margin-top: 2px;
+}
 
-        .button.current svg {
-            stroke-width: 2.5;
-        }
-    }
-
-    &.desktop:not(.open) {
-        width: 64px;
+@media (hover: hover) {
+    #left-sidebar > div.desktop .opened > a:hover,
+    #left-sidebar > div.desktop .closed > a:hover {
+        background: color-mix(in srgb, var(--sand-lilac) 8%, var(--sand-surface));
+        color: var(--sand-text-primary);
     }
 }
 
-.mobile {
-    #left-sidebar {
-        width: min(max(calc(100vw - 88px), 280px), 360px);
-        margin: 0;
-        border-radius: var(--radius-xl) 0 0 var(--radius-xl);
+#left-sidebar > div.desktop .opened > a[aria-current="page"],
+#left-sidebar > div.desktop .closed > a[aria-current="page"] {
+    background: color-mix(in srgb, var(--sand-lilac) 14%, transparent);
+    color: var(--sand-text-primary);
+    font-weight: 600;
+}
 
-        position: absolute;
-        inset: 0 auto 0 0;
-        left: -100%;
+#left-sidebar > div.desktop .opened > a[aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    border-radius: var(--sand-radius-pill);
+    background: var(--sand-lavender);
+}
 
-        z-index: 50;
+#left-sidebar > div.desktop a svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+}
 
-        transition: left var(--transition-fast) var(--spring-ease);
+#left-sidebar > div.desktop .opened > a[aria-current="page"] svg {
+    color: var(--sand-petal);
+}
 
-        &.open {
-            left: 0%;
-        }
-    }
+/* Collapsed rail: one centred icon per row, tooltip via the title attribute. */
+#left-sidebar > div.desktop .closed > a {
+    justify-content: center;
+    width: 40px;
+    padding: 0;
+    margin: 2px auto;
+}
+
+#left-sidebar.desktop:not(.open) {
+    width: 64px;
+}
+
+.mobile #left-sidebar {
+    width: min(max(calc(100vw - 88px), 280px), 360px);
+    margin: 0;
+    border-radius: 0 var(--sand-radius-lg) var(--sand-radius-lg) 0;
+
+    position: absolute;
+    inset: 0 auto 0 0;
+    left: -100%;
+
+    z-index: 50;
+    /* Off-canvas drawers must also leave the tab order and a11y tree. */
+    visibility: hidden;
+
+    transition: left var(--sand-motion-base) ease,
+        visibility var(--sand-motion-base) ease;
+}
+
+.mobile #left-sidebar.open {
+    left: 0;
+    visibility: visible;
 }
 
 #left-sidebar > .mobile-drawer {
     height: 100%;
-    padding: 12px 16px 24px;
-    gap: 4px;
+    padding: 12px 12px calc(24px + var(--sand-safe-bottom, 0px));
+    gap: 2px;
     overflow-y: auto;
     overscroll-behavior: contain;
-    background: var(--md-surface-container-low);
+    background: var(--sand-surface);
 }
 
 #left-sidebar .mobile-drawer .drawer-head {
@@ -135,11 +190,30 @@
     width: 100%;
     justify-content: flex-start;
     gap: 14px;
-    min-height: var(--touch-target);
-    padding: 10px 16px;
-    border-radius: var(--radius-pill);
-    background: var(--md-surface-container-high);
-    border: 0;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: var(--sand-radius-md);
+    background: transparent;
+    border-color: transparent;
+    color: var(--sand-text-secondary);
+}
+
+@media (hover: hover) {
+    #left-sidebar .mobile-drawer .drawer-link:hover {
+        background: var(--sand-surface-hover);
+        border-color: var(--sand-border-subtle);
+        color: var(--sand-text-primary);
+    }
+}
+
+#left-sidebar .mobile-drawer .drawer-link[aria-current="page"] {
+    background: rgba(var(--theme-primary-rgb), 0.12);
+    border-color: rgba(var(--theme-primary-rgb), 0.32);
+    color: var(--sand-text-primary);
+}
+
+#left-sidebar .mobile-drawer .drawer-link[aria-current="page"] svg {
+    color: var(--sand-accent);
 }
 
 @container shell (width >= 800px) and (width < 1100px) {
@@ -166,6 +240,7 @@
 
     #left-sidebar > div.desktop > .closed {
         opacity: 1;
+        visibility: visible;
         z-index: 1;
     }
 }
@@ -174,6 +249,6 @@
     position: absolute;
     inset: 0;
     z-index: 45;
-    background: var(--md-scrim);
-    opacity: 0.32;
+    background: #000;
+    opacity: 0.48;
 }

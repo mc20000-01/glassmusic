@@ -82,6 +82,27 @@ create table if not exists listening_events(
 create index if not exists listening_events_u on listening_events(user_id, ts);
 create index if not exists listening_events_e on listening_events(event, ts);
 create index if not exists listening_events_t on listening_events(track_id);
+-- Server-rendered listening recaps. One row per user/kind/period; `data` is the
+-- frozen JSON used by the web page and every export, so a recap never changes
+-- after it is published. `share_token` is only set when the user explicitly
+-- shares it; deleting the token revokes the public page immediately.
+create table if not exists wrapped_snapshots(
+  id integer primary key,
+  user_id integer references users(id) on delete cascade,
+  kind text not null,
+  period_key text not null,
+  starts_at real not null,
+  ends_at real not null,
+  timezone text not null,
+  generated_at real not null,
+  data text not null,
+  share_token text unique,
+  published integer default 0
+);
+create unique index if not exists wrapped_snapshots_period
+  on wrapped_snapshots(user_id, kind, period_key);
+create index if not exists wrapped_snapshots_user
+  on wrapped_snapshots(user_id, generated_at desc);
 create table if not exists likes(
   user_id integer references users(id) on delete cascade,
   track_id integer references tracks(id) on delete cascade,
@@ -105,6 +126,43 @@ create table if not exists track_artists(
   primary key(track_id, artist)
 );
 create index if not exists track_artists_a on track_artists(artist);
+-- Followed artists and playlists. `state` is the JSON list of item keys seen
+-- on the last completed check, so a check only reports genuinely new entries
+-- and following something never floods the inbox with its back catalogue.
+create table if not exists follows(
+  id integer primary key,
+  user_id integer references users(id) on delete cascade,
+  kind text not null,
+  target text not null,
+  target_key text not null,
+  source_url text default '',
+  state text default '[]',
+  baseline integer default 0,
+  created real not null,
+  last_checked real default 0,
+  last_error text default '',
+  unique(user_id, kind, target_key)
+);
+create index if not exists follows_due on follows(last_checked);
+create index if not exists follows_user on follows(user_id);
+-- One row per new item discovered by a follow check; `seen` lets a client mark
+-- the inbox as read without losing the history.
+create table if not exists follow_updates(
+  id integer primary key,
+  follow_id integer references follows(id) on delete cascade,
+  user_id integer references users(id) on delete cascade,
+  kind text not null,
+  item_key text not null,
+  title text,
+  artist text,
+  url text,
+  track_id integer,
+  found real not null,
+  seen integer default 0,
+  unique(follow_id, item_key)
+);
+create index if not exists follow_updates_user on follow_updates(user_id, seen, found desc);
+create index if not exists follow_updates_follow on follow_updates(follow_id, found desc);
 create table if not exists requests(
   id integer primary key,
   user_id integer references users(id) on delete cascade,

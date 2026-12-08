@@ -12,27 +12,32 @@
 .track {
     display: flex;
     align-items: center;
-    padding: 6px 12px;
-    gap: 8px;
+    justify-content: flex-start;
+    width: 100%;
+    padding: 0 12px;
+    gap: 12px;
 
-    min-height: var(--touch-target);
+    min-height: 56px;
     min-width: 0;
-    border-radius: var(--radius-pill);
+    text-align: left;
+    border-radius: var(--sand-radius-md);
 
-    transition: background var(--transition-fast), color var(--transition-fast);
+    transition: background-color var(--sand-motion-fast) ease, color var(--sand-motion-fast) ease;
 
     &.border {
-        border: 1px solid var(--layer-rim);
-        border-radius: var(--radius-lg);
+        border: 1px solid var(--sand-border-subtle);
+        border-radius: var(--sand-radius-lg);
     }
 
-    &:hover {
-        background: color-mix(in srgb, var(--accent) 10%, var(--prim));
+    @media (hover: hover) {
+        &:hover {
+            background: var(--sand-surface-hover);
+        }
     }
 
     &.current {
-        background: var(--accent-soft);
-        outline: 1px solid var(--accent);
+        background: rgba(var(--theme-primary-rgb), 0.12);
+        outline: 1px solid rgba(var(--theme-primary-rgb), 0.45);
         outline-offset: -1px;
     }
 
@@ -44,7 +49,9 @@
         position: relative;
         display: flex;
         align-items: center;
-        min-width: 15px;
+        justify-content: flex-end;
+        flex: 0 0 40px;
+        min-width: 40px;
 
         > .track-number {
             position: relative;
@@ -72,7 +79,7 @@
 
     /* Current track (playing or paused): highlight the title. */
     &.current > .center > .name {
-        color: var(--accent);
+        color: var(--sand-accent);
         font-weight: 600;
     }
 
@@ -112,10 +119,10 @@
 
     /* Duration column, right-aligned. */
     > .duration {
-        flex: none;
+        flex: 0 0 64px;
         text-align: right;
         font-variant-numeric: tabular-nums;
-        min-width: 32px;
+        min-width: 64px;
     }
 
     /* Equaliser is shown only while the track plays; CSS handles the pulse. */

@@ -29,6 +29,7 @@ export const ROUTES = [
     "/settings",
     "/devices",
     "/admin",
+    "/wrapped",
     "/auth",
 ] as const;
 
@@ -232,6 +233,13 @@ async function installStubs(page: Page) {
 
     await page.route("**/api/me", route => json(route, USER));
     await page.route("**/api/settings", route => json(route, SETTINGS));
+    await page.route("**/api/wrapped", route => json(route, {
+        enabled: false,
+        timezone: "UTC",
+        snapshots: [],
+        windows: { monthly: "Monthly recaps use your timezone.", yearly: "Yearly recaps publish Dec 1." },
+        retention: "The current recap and the two previous ones are kept.",
+    }));
     await page.route("**/api/home", route => json(route, { sections: [], albums: [] }));
     await page.route("**/api/playback", route => json(route, PLAYBACK_STATE));
     await page.route("**/api/devices/heartbeat", route => json(route, { ok: true }));

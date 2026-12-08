@@ -1,25 +1,43 @@
 
+/* One container, one border. The field inside is borderless. */
 .search-bar {
     width: 300px;
-    border: 1px solid var(--layer-rim);
-    border-radius: var(--radius-pill);
-    overflow: hidden;
-    background: var(--surface-lift);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 4px 0 10px;
+    min-height: 40px;
+    border: 1px solid var(--sand-border-default);
+    border-radius: var(--sand-radius-md);
+    background: var(--sand-surface);
 }
 
-.search-bar .search-input {
+.search-bar .search-input,
+.search-bar .input,
+.search-bar input {
     flex: 1;
     width: 100%;
+    min-height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    outline: none;
+}
+
+.search-bar .input:focus,
+.search-bar input:focus {
+    outline: none;
 }
 
 .search-bar:focus-within {
-    border-color: var(--accent);
-    outline: 2px solid var(--accent);
-    outline-offset: 1px;
+    border-color: var(--sand-lavender);
+    outline: 2px solid var(--sand-lavender);
+    outline-offset: 2px;
 }
 
 .search-bar .search-input::placeholder {
-    color: var(--text-dark);
+    color: var(--sand-text-muted);
 }
 
 .mobile .search-bar {
@@ -34,14 +52,14 @@
         font-size: var(--font-size-medium);
         
         > img {
-            border-radius: var(--radius);
+            border-radius: var(--sand-radius-sm);
         }
         
         > div {
             gap: 2px;
             
             > .dim {
-                color: var(--text-dim);
+                color: var(--sand-text-secondary);
                 font-size: var(--font-size-small);
             }
             

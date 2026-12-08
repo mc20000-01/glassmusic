@@ -216,7 +216,7 @@ class QtWindowIntegration(unittest.TestCase):
         self.pump_until(lambda: bool(screen._theme_cards), "settings rows")
         self.assertEqual(len(screen._theme_cards), len(theme.THEME_ORDER))
         self.assertEqual(len(screen._swatches), len(theme.ACCENTS))
-        self.assertEqual(self.window.settings.theme, "violet")
+        self.assertEqual(self.window.settings.theme, "sand")
         self.assertEqual(self.window.settings.density, "comfy",
                          "the server's settings never replaced the local copy")
         self.assertEqual(self.window.api.base_url, self.server.base)

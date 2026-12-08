@@ -445,7 +445,7 @@ class SessionStore:
     # appearance -----------------------------------------------------------
     @property
     def theme(self) -> str:
-        return str(self._s.value("theme", "violet") or "violet")
+        return str(self._s.value("theme", "sand") or "sand")
 
     @theme.setter
     def theme(self, value: str) -> None:

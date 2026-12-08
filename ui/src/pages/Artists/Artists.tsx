@@ -1,7 +1,7 @@
 /** Artist grid, one card per normalized artist name.
+ *  Rebuilt on native sandUI primitives.
  */
 import { useEffect, useState } from "preact/hooks";
-import { Container, Content, Header2, Loading, WrapList } from "flufi-ui/components";
 import type { Artist } from "../../common/net/types";
 import { API } from "../../common/net/api";
 import { ArtistCard } from "../../components/Library/Card";
@@ -16,19 +16,21 @@ export function ArtistsPage() {
     }, []);
 
     return (
-        <Content class="artists">
-            <Loading loaded={artists != null}>
-                {() => (
-                    <Container extra_gap>
-                        <Header2>Artists</Header2>
-                        <WrapList min_size={128}>
-                            {artists!.map(a => (
-                                <ArtistCard artist={a} />
-                            ))}
-                        </WrapList>
-                    </Container>
-                )}
-            </Loading>
-        </Content>
-    )
+        <main class="content-artists artists">
+            <div class="container">
+                <h2>Artists</h2>
+                {artists == null
+                    ? <span class="sand-text dim">Loading artists…</span>
+                    : artists.length === 0
+                        ? <span class="sand-text dim">No artists yet.</span>
+                        : (
+                            <div class="artist-grid wrap-list">
+                                {artists.map(a => (
+                                    <ArtistCard key={a.uuid} artist={a} />
+                                ))}
+                            </div>
+                        )}
+            </div>
+        </main>
+    );
 }

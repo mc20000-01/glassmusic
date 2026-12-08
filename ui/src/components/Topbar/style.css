@@ -7,8 +7,8 @@
     min-height: var(--topbar-h);
     height: var(--topbar-h);
     padding: 0 16px;
-    border-bottom: 1px solid var(--layer-rim);
-    background: var(--md-surface-container-low);
+    border-bottom: 1px solid var(--sand-border-subtle);
+    background: var(--sand-surface);
     position: relative;
     z-index: 2;
 }
@@ -24,10 +24,26 @@
 }
 
 #topbar .brand-link {
+    display: inline-flex;
+    align-items: center;
     gap: 10px;
+    min-width: var(--touch-target);
+    min-height: var(--touch-target);
     padding: 0 6px 0 0;
     flex: none;
     text-decoration: none;
+    color: var(--sand-text-primary);
+}
+
+/* Native sandUI controls keep the same 44px hit target as the rest of the
+   shell, whether they render as <a> or <button>. */
+#topbar .sand-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--touch-target);
+    min-height: var(--touch-target);
+    padding: 0 6px;
 }
 
 #topbar .brand-link .logo {
@@ -35,7 +51,9 @@
 }
 
 #topbar .search-bar {
-    width: min(380px, 34vw);
+    flex: 1 1 auto;
+    width: auto;
+    max-width: 560px;
     min-width: 180px;
     margin-inline: auto;
 }
@@ -43,12 +61,13 @@
 #topbar .user-pill {
     display: inline-flex;
     align-items: center;
-    min-height: 40px;
+    min-height: var(--touch-target);
     max-width: 160px;
     padding: 0 16px;
-    border-radius: var(--radius-pill);
-    background: var(--md-secondary-container);
-    color: var(--md-on-secondary-container);
+    border-radius: var(--sand-radius-pill);
+    background: var(--sand-surface-hover);
+    border: 1px solid var(--sand-border-subtle);
+    color: var(--sand-text-secondary);
     flex: none;
 }
 
@@ -63,16 +82,17 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
-    color: var(--md-on-primary-container);
-    background: var(--md-primary-container);
-    border-radius: var(--blob-5-radius);
-    transition: transform var(--transition-fast) var(--spring-ease);
+    width: 32px;
+    height: 32px;
+    color: var(--sand-text-on-accent, var(--text-on-light));
+    background: var(--sand-accent);
+    border-radius: var(--sand-radius-md);
 }
 
-#topbar .brand-link:hover .brand-mark {
-    transform: rotate(-8deg);
+@media (hover: hover) {
+    #topbar .brand-link:hover .brand-mark {
+        filter: brightness(1.06);
+    }
 }
 
 .mobile {
@@ -122,6 +142,12 @@
     min-width: 0;
 }
 
+/* Keep the brand a full touch target even after the generic `min-width: 0`
+   above (same specificity, later rule). */
+#topbar > .middle > .brand-link {
+    min-width: var(--touch-target);
+}
+
 #topbar .button,
 #topbar .search-bar .button {
     min-width: var(--touch-target);
@@ -134,9 +160,9 @@
     justify-content: center;
     width: 32px;
     height: 32px;
-    border-radius: var(--radius-pill);
-    background: var(--md-primary-container);
-    color: var(--md-on-primary-container);
+    border-radius: var(--sand-radius-pill);
+    background: var(--sand-accent);
+    color: var(--text-on-light);
     font-weight: 700;
 }
 

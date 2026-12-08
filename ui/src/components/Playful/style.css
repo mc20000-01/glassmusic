@@ -4,16 +4,16 @@
     display: block;
     width: 100%;
     height: 100%;
-    color: var(--md-primary-container);
+    color: var(--sand-surface-hover);
 }
 
 .blob-accent path {
     fill: currentColor;
-    stroke: var(--layer-rim);
+    stroke: var(--sand-border-default);
     stroke-width: 1.25;
     vector-effect: non-scaling-stroke;
 }
 
-.blob-accent.blob-secondary { color: var(--md-secondary-container); }
-.blob-accent.blob-tertiary { color: var(--md-tertiary-container); }
-.blob-accent.blob-surface { color: var(--md-surface-container-highest); }
+.blob-accent.blob-secondary { color: var(--sand-surface-hover); }
+.blob-accent.blob-tertiary { color: var(--sand-surface-hover); }
+.blob-accent.blob-surface { color: var(--sand-surface-hover); }

@@ -1,6 +1,8 @@
+/** "Add music": submit a YouTube or direct audio/ZIP link. Admins get it
+ *  started immediately, everyone else queues it for approval.
+ *  Rebuilt on native sandUI primitives.
+ */
 import { useEffect, useState } from "preact/hooks";
-import { useSignal } from "@preact/signals";
-import { Container, Content, FormalInput, Header2, Input, Loading, Text, TextIconButton } from "flufi-ui/components";
 import { CloudUpload } from "lucide-preact";
 import { API, refreshLibrary } from "../../common/net/api";
 
@@ -39,12 +41,8 @@ function statusLabel(status: string): string {
     }
 }
 
-/**
- * "Add music": submit a YouTube or direct audio/ZIP link. Admins get it
- * started immediately, everyone else queues it for approval.
- */
 export function UploadPage() {
-    const url = useSignal("");
+    const [url, setUrl] = useState("");
     const [error, setError] = useState<string | null>(null);
     const [sent, setSent] = useState<string | null>(null);
     const [sending, setSending] = useState(false);
@@ -69,7 +67,7 @@ export function UploadPage() {
     }, [requests]);
 
     async function submit() {
-        const link = url.peek().trim();
+        const link = url.trim();
         setError(null);
         setSent(null);
         if (link == "") return;
@@ -84,7 +82,7 @@ export function UploadPage() {
             setSent(res.status == "running"
                 ? "Got it — downloading now. Check Requests below for progress."
                 : "Request sent. An admin will review it, then it’ll download automatically.");
-            url.value = "";
+            setUrl("");
             refreshLibrary();
             loadRequests();
         } catch (e) {
@@ -95,42 +93,47 @@ export function UploadPage() {
     }
 
     return (
-        <Content class="upload" wrapped>
-            <Container extra_gap>
-                <Header2>Add music</Header2>
-                <Text dim content="Add a YouTube link, audio file or ZIP of tracks." />
-                <FormalInput label="YouTube, MP3 or ZIP link">
-                    <Input
+        <main class="content-upload upload">
+            <div class="container">
+                <h2>Add music</h2>
+                <span class="sand-text dim">Add a YouTube link, audio file or ZIP of tracks.</span>
+                <label class="container sand-field">
+                    <span class="label">YouTube, MP3 or ZIP link</span>
+                    <input
+                        class="sand-input"
                         value={url}
                         placeholder="https://…/album.zip"
-                        onEnter={submit}
+                        onInput={(e) => setUrl((e.target as HTMLInputElement).value)}
+                        onKeyDown={(e) => {
+                            if ((e as KeyboardEvent).key === "Enter") submit();
+                        }}
                     />
-                </FormalInput>
+                </label>
                 {error && <span class="error status-line" role="status">{error}</span>}
-                {sent && <Text content={sent} />}
-                <TextIconButton
-                    variant="accent"
-                    disabled={sending || url.value.trim() == ""}
+                {sent && <span class="sand-text">{sent}</span>}
+                <button
+                    type="button"
+                    class="button sand-btn sand-btn--primary upload-submit"
+                    disabled={sending || url.trim() == ""}
                     onClick={submit}
                 >
                     <CloudUpload size={20} /> {sending ? "Sending…" : "Request download"}
-                </TextIconButton>
+                </button>
 
-                <Header2>Your requests</Header2>
-                <Loading loaded={requests != null}>
-                    {() => (
-                        <Container class="upload-requests">
-                            {requests!.length == 0 && <Text dim content="Nothing here yet." />}
-                            {requests!.map(r => (
-                                <Container horizontal centered_y wrap class="upload-request">
-                                    <Text class="req-url" content={`#${r.id} · ${r.url}`} />
-                                    <Text dim class="req-status" content={statusLabel(r.status)} />
-                                </Container>
+                <h2>Your requests</h2>
+                <div class="container upload-requests">
+                    {requests == null
+                        ? <span class="sand-text dim">Loading requests…</span>
+                        : requests.length == 0
+                            ? <span class="sand-text dim">Nothing here yet.</span>
+                            : requests.map(r => (
+                                <div class="container upload-request" key={r.id}>
+                                    <span class="sand-text req-url">{`#${r.id} · ${r.url}`}</span>
+                                    <span class="sand-text dim req-status">{statusLabel(r.status)}</span>
+                                </div>
                             ))}
-                        </Container>
-                    )}
-                </Loading>
-            </Container>
-        </Content>
-    )
+                </div>
+            </div>
+        </main>
+    );
 }

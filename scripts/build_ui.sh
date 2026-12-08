@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Build the v3 web client into web/ui/ — what the Flask app serves at /.
+# The client uses the forked sandUI kit in ui/src/sandui/.
 #
 #   ./scripts/build_ui.sh
 #

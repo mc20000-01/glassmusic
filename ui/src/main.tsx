@@ -7,7 +7,10 @@ import { App } from './app.tsx';
 import "@fontsource-variable/inter/index.css";
 import "@fontsource-variable/jetbrains-mono/index.css";
 import "@fontsource-variable/lexend/index.css";
-import "flufi-ui/style.css";
+// flufi is the behaviour layer; sandUI core is layered above it and the app
+// additions below stay unlayered. See `./sandui/core.css` for the layer order.
+import "./sandui/core.css";
+import "./sandui/app.css";
 
 import "./common/index";
 

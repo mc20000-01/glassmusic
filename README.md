@@ -15,7 +15,8 @@ setup, backups and troubleshooting.
 | Path | What it is |
 | --- | --- |
 | `src/` | Flask server: library, playlists, lyrics, requests, devices, playback |
-| `ui/` | The web client (Preact + Vite), forked from flufi-music/v3-client. Builds into `web/ui/`; every page route serves it |
+| `ui/` | The web client (Preact + Vite); its `src/sandui/` fork supplies sandUI components and styles, built into `web/ui/` |
+| `ui/vendor/sandui/` | Upstream sandUI source, kept as a reference for the fork |
 | `web/` | Static assets served next to the client: icons, manifest, service worker, embeds |
 | `gui/android/` | Native Kotlin/Compose Android client, built and signed from `keystore/` |
 | `app/linux/` | Qt 6 desktop client, shared with the macOS and Windows launch scripts |
@@ -56,8 +57,12 @@ read environment variables from the shell, not from `mcmusic.env`; the systemd
 unit loads that file via `EnvironmentFile`. All three commands are smoke-tested
 in CI by `tests/test_server_startup.sh`.
 
-There is one web client. If `web/ui/` has not been built, `/` returns a short
-503 page telling you to run `./scripts/build_ui.sh` rather than an older app.
+The web client keeps every mcmusic feature but uses a fork of sandUI's
+components and stylesheet: `ui/src/sandui/` maps the app's component imports
+to sandUI-styled controls, and the forked palette bridge follows the theme you
+choose in Settings. `web/ui/` is still the built output served by Flask; if it
+is missing, `/` returns a short 503 page telling you to run
+`./scripts/build_ui.sh`.
 
 Configuration is environment-only. The names that matter:
 

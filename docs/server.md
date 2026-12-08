@@ -64,8 +64,9 @@ they do not exist.
 | `API_RATE_*`, `API_AUTH_*`, `API_BAN_*`, `AUTH_THROTTLE_*`, `DASHBOARD_INTERVAL`, `ROTUR_BASE_URL`, `ROTUR_SCOPE`, `DISCORD_SCOPE`, `SHELL_VERSION` | Less commonly changed tuning/defaults defined in `src/config.py`. |
 
 Other paths worth knowing: `web/` is served at `/static` (resolved by
-`WEB_DIR` in `src/mcmusic.py`); `web/ui/index.html` is the one web app shell;
-`apps/` holds published client binaries served by `/apps/...`;
+`WEB_DIR` in `src/mcmusic.py`); `web/ui/index.html` is the one web app shell,
+built from `ui/` with its forked sandUI kit in `ui/src/sandui/`; `apps/`
+holds published client binaries served by `/apps/...`;
 `DATA_DIR/logs/<request-id>.log` holds downloader output.
 
 ### What happens on import
@@ -90,7 +91,8 @@ sessions. The session cookie is `mcmusic_session`, HttpOnly, `SameSite=Lax`,
 with a 90-day lifetime.
 
 If `web/ui/index.html` is missing, `/` and all SPA deep links return a 503 page
-asking for `./scripts/build_ui.sh` instead of an older client.
+asking for `./scripts/build_ui.sh`. The client itself is offline-capable once
+built; the sandUI fork is bundled locally, not loaded from a CDN.
 
 ## 2. SQLite schema and migrations
 
@@ -129,6 +131,11 @@ Table groups (see `src/database.py` for the exact DDL):
 - **Identity/integrations:** `password_resets`, `invite_codes`, `auth_failures`,
   `rotur_sessions`, `rotur_pending`, `login_tickets`, `channel_links`,
   `discord_links`, `music_channels`.
+- **Wrapped:** `wrapped_snapshots` stores one frozen JSON recap per user, kind
+  (`month`/`year`) and period key, with its local-time window and an optional
+  `share_token`/`published` pair. A unique `(user_id, kind, period_key)` index
+  makes catch-up generation idempotent; older rows are pruned to the current
+  plus two previous snapshots per kind.
 - **Listen-along rooms** are *not* in SQLite: they live in the `rooms` dict in
   `src/routes/system_routes.py`. Only the stable per-user `users.room_code` is
   persisted.
@@ -354,7 +361,7 @@ registered in `src/mcmusic.py`. A few app-level routes live directly in
 | File / blueprint | Endpoints | Purpose |
 | --- | --- | --- |
 | `src/mcmusic.py` (app) | `GET /api`, `/api/docs`, `/api/version`; `GET|PUT /api/settings`; `POST /api/discord/queue` | API index, build fingerprint, per-user settings, legacy bot enqueue shim. |
-| `src/mcmusic.py` (app) | `GET /`, `/auth`, `/upload`, `/artists`, `/artist/<path>`, `/set/<path>`, `/playlists`, `/playlist/<path>`, `/search`, `/likes`, `/offline`, `/ideas`, `/listeners`, `/not-allowed`, `/settings`, `/devices`, `/admin`, `/reset`, `/forgot`; `/static/*`, `/manifest.webmanifest`, `/sw.js`, icons | Web client shell, PWA assets, static files. Every SPA deep link returns the same `web/ui/index.html`. |
+| `src/mcmusic.py` (app) | `GET /`, `/auth`, `/upload`, `/artists`, `/artist/<path>`, `/set/<path>`, `/playlists`, `/playlist/<path>`, `/search`, `/likes`, `/offline`, `/ideas`, `/listeners`, `/not-allowed`, `/settings`, `/devices`, `/admin`, `/reset`, `/forgot`; `/static/*`, `/manifest.webmanifest`, `/sw.js`, icons | Web client shell (sandUI-forked components), PWA assets and static files. Every SPA deep link returns the same `web/ui/index.html`. |
 | `src/mcmusic.py` (app) | `GET /apps/<path>`, `/downloads`, `/get` | Published client binaries; `/get` redirects to the newest Android build, with GitHub Release fallback via `src/github_builds.py`. |
 | `src/routes/auth_routes.py` (`auth_api`) | `POST /api/register`, `/api/login`, `/api/logout`, `/api/auth/app/login`, `/api/auth/app/token`, `/api/auth/app/logout`; `GET /api/me`; `POST /api/password`, `/api/auth/email`, `/api/auth/reset/{request,check,confirm}` | Password/bootstrap and device-token sign-in, account basics, email resets. |
 | same | `GET /api/auth/rotur/{authorize,callback,status,key}`; `POST /api/auth/rotur/{claim,link,activity,live,unlink,link-ticket}`; `GET /api/auth/discord/{authorize,callback,status}`; `POST /api/auth/discord/{activity,unlink,link-ticket}`; `POST /api/bot/rotur-ticket` | RoturLink (OAuth 2 + PKCE), Discord linking, activity publishing, bot login handoff. |
@@ -374,6 +381,9 @@ registered in `src/mcmusic.py`. A few app-level routes live directly in
 | `src/routes/video_routes.py` (`video_api`) | `GET /api/videos`, `GET /api/videos/<vid>`, `POST /api/videos/<vid>/prepare`, `GET /video-cache/<vid>.mp4` | Cached music-video list, status/preparation and authenticated stream. |
 | `src/routes/ideas_routes.py` (`ideas_api`) | `GET|POST /api/ideas` | Submit one-line ideas to the gitignored `userideas.md`; admins can read entries. |
 | `src/routes/terminal_routes.py` (`terminal`) | `GET /api/admin/terminal/status`, `POST /api/admin/terminal/run`, `POST /api/admin/terminal/shell` | Admin command palette; raw shell is opt-in via `MCMUSIC_ADMIN_SHELL=1`, audited to `data/admin-terminal.log`. |
+| `src/routes/follow_routes.py` (`follows_api`) | `GET|POST /api/follows`, `DELETE /api/follows/<id>`, `GET /api/follows/updates`, `POST /api/follows/updates/read` | Followed artists and local/YouTube playlists; the inbox of new items found by the 4-hour checker (`src/follows.py`). |
+| `src/routes/wrapped_routes.py` (`wrapped_api`) | `GET|PUT /api/wrapped`, `POST /api/wrapped/timezone`; `GET /api/wrapped/<id>`, `POST|DELETE /api/wrapped/<id>/share`, `GET /api/wrapped/<id>/slideshow`, `GET /api/wrapped/<id>/export/{json,png,gif,mp4}` | Opt-in monthly/yearly recaps, client-reported IANA timezone, private share links and exports. |
+| same | `GET /wrapped/<token>`, `/wrapped/<token>/slideshow`, `/wrapped/<token>/export/{json,png,gif,mp4}`, `GET /api/public/wrapped/<token>` | Unauthenticated, token-gated recap pages and downloads (`noindex`, `no-store`); revoking the token revokes every route. |
 
 `GET /api/docs` (`api_docs()` in `src/mcmusic.py`) is a hand-maintained index of
 these endpoints. Update it when adding or removing an API route.
@@ -444,6 +454,19 @@ Started by `boot()` as daemon threads:
 - **GitHub build sync** — `src/github_builds.start_sync()` refreshes the
   `apps/` cache from the public GitHub Release every ten minutes, so `/get`,
   `/api/builds` and `/apps/...` work on a fresh server.
+- **Follows watcher** — `src/follows.start_watch()` wakes every 15 minutes and
+  runs `check_due()` for follows whose 4-hour clock (`MCMUSIC_FOLLOW_CHECK_SECONDS`,
+  default 14400) has elapsed. A follow stores the item keys it saw last time in
+  `follows.state`; only genuinely new entries become `follow_updates` rows, and
+  the first successful check only records the baseline. Artist and local
+  playlist checks read SQLite; a YouTube playlist is listed with yt-dlp in flat
+  mode. Nothing is downloaded automatically, and a failed remote read is stored
+  in `follows.last_error` without losing the previous state.
+- **Wrapped watcher** — `src/wrapped.start_watch()` wakes every 15 minutes and
+  calls `ensure_due()` for opted-in accounts. The same catch-up runs lazily on
+  `/api/wrapped`, so a long-running process is not required for correctness.
+  Monthly snapshots cover complete months in the listener's timezone; the
+  yearly snapshot waits for Dec 1 01:00 local time.
 
 Other asynchronous work:
 
@@ -463,8 +486,11 @@ Other asynchronous work:
 Per-user settings live in `settings.data` as JSON. `GET|PUT /api/settings` in
 `src/mcmusic.py` whitelists keys against `DEFAULT_SETTINGS` (theme, accent,
 density, covers, autoplay, volume, prefetch, offline audio, Rotur/Discord
-activity toggles, and so on), clamps `iconStroke`, and adds a computed
-`room_url` to the GET response. Only keys present in the PUT body are stored.
+activity toggles, `wrapped_enabled`, `timezone`, and so on), clamps
+`iconStroke`, validates `timezone` with `zoneinfo.ZoneInfo` (falling back to
+UTC) and adds a computed `room_url` to the GET response. Only keys present in
+the PUT body are stored. Wrapped writes merge instead of replacing the blob so
+the web client can report a timezone without clobbering unrelated settings.
 Server-wide behaviour is controlled by the environment variables in section 1,
 not by these per-user settings.
 
@@ -502,5 +528,6 @@ not by these per-user settings.
 | `src/auth.py`, `src/auth_throttle.py` | Session/device/bot identity, pairing, admin guard, failure throttles. |
 | `src/routes/*.py` | Blueprint implementations; see section 6. |
 | `src/video_cache.py`, `src/lyrics.py`, `src/mix.py` | Cached videos, lyrics lookup/backfill, deterministic mix scoring. |
+| `src/wrapped.py` | Wrapped period math, aggregation, retention, server-rendered pages and PNG/GIF/MP4 exports. |
 | `src/github_builds.py`, `src/builds.py` | Release cache and published-client registry. |
 | `src/discord_bot.py`, `src/originchats.py`, `src/music_channels.py` | Chat control bridges and channel bindings. |

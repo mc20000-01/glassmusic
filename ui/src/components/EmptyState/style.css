@@ -8,10 +8,10 @@
     min-height: 132px;
     padding: 24px;
     text-align: center;
-    color: var(--text-dim);
-    background: var(--accent-faint);
-    border: 1px solid var(--layer-rim);
-    border-radius: var(--radius-lg);
+    color: var(--sand-text-secondary);
+    background: var(--sand-surface);
+    border: 1px solid var(--sand-border-subtle);
+    border-radius: var(--sand-radius-lg);
 }
 
 .empty-state-icon {
@@ -20,15 +20,14 @@
     justify-content: center;
     width: 44px;
     height: 44px;
-    color: var(--accent);
-    background: var(--accent-soft);
-    border: 1px solid var(--layer-rim);
-    border-radius: 16px;
-    border-color: var(--accent);
+    color: var(--sand-accent);
+    background: rgba(var(--theme-primary-rgb), 0.12);
+    border: 1px solid rgba(var(--theme-primary-rgb), 0.32);
+    border-radius: var(--sand-radius-md);
 }
 
 .empty-state-title {
-    color: var(--text-bright);
+    color: var(--sand-text-primary);
     font-size: var(--font-size);
     font-weight: 600;
 }

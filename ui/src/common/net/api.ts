@@ -482,6 +482,16 @@ export const API = {
     // ------------------------------------------------------------- settings
     getSettings: () => get("settings"),
     saveSettings: (patch: Record<string, unknown>) => send("settings", "PUT", patch),
+
+    // --------------------------------------------------------------- wrapped
+    wrapped: () => get("wrapped"),
+    updateWrapped: (patch: { enabled?: boolean; timezone?: string }) =>
+        send("wrapped", "PUT", patch),
+    wrappedTimezone: (timezone: string) =>
+        send("wrapped/timezone", "POST", { timezone }),
+    wrappedDetail: (id: number) => get(`wrapped/${id}`),
+    wrappedShare: (id: number) => send(`wrapped/${id}/share`, "POST"),
+    wrappedUnshare: (id: number) => send(`wrapped/${id}/share`, "DELETE"),
     changePassword: (oldPw: string, newPw: string) =>
         send("password", "POST", { old: oldPw, new: newPw }),
 

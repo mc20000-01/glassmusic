@@ -68,8 +68,14 @@ def _color(variant, name):
 def test_generated_tokens_meet_wcag_contrast():
     data = json.loads(TOKENS.read_text(encoding="utf-8"))
     families = data["families"]
-    assert len(families) == 5, "expected exactly 5 families, found %d: %s" % (
-        len(families), ", ".join(sorted(families))
+    # The generated artifact must cover exactly the families declared in the
+    # authored token source; the count itself is no longer fixed (sand is now
+    # the default family, and choosers may add more).
+    declared = json.loads((ROOT / "design" / "tokens.json").read_text(encoding="utf-8"))
+    expected = {family["id"] for family in declared["families"]}
+    assert set(families) == expected, (
+        "generated families %s do not match declared families %s"
+        % (", ".join(sorted(families)), ", ".join(sorted(expected)))
     )
 
     failures = []

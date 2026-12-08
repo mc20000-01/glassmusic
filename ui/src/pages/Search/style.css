@@ -1,11 +1,14 @@
 .search-page .search-page-field {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
     gap: 12px;
     max-width: 720px;
     min-height: var(--touch-target);
-    padding: 0 18px;
-    border-radius: var(--radius-pill);
-    background: var(--md-surface-container-high);
-    border: 1px solid var(--layer-rim);
+    padding: 0 14px;
+    border-radius: var(--sand-radius-md);
+    background: var(--sand-surface);
+    border: 1px solid var(--sand-border-default);
 }
 
 .search-page .search-page-field > :last-child {
@@ -13,19 +16,19 @@
 }
 
 .search-page .search-page-field:focus-within {
-    border-color: var(--accent);
-    outline: 2px solid var(--accent);
+    border-color: var(--sand-accent);
+    outline: 2px solid var(--sand-accent);
     outline-offset: 2px;
 }
 
 .search-page .search-results {
-    border: 0;
-    border-radius: var(--radius);
-    background: var(--md-surface-container-low);
+    border: 1px solid var(--sand-border-subtle);
+    border-radius: var(--sand-radius-lg);
+    background: var(--sand-surface);
     overflow: hidden;
 }
 
 .search-page .search-results > .button {
-    min-height: var(--touch-target);
-    border-radius: var(--radius-lg);
+    min-height: 40px;
+    border-radius: var(--sand-radius-md);
 }

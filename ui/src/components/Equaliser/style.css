@@ -1,5 +1,5 @@
 .equaliser {
-    color: var(--accent);
+    color: var(--sand-accent);
     animation: equaliser-pulse 1.1s ease-in-out infinite;
     transform-origin: center bottom;
 }

@@ -6,9 +6,55 @@
     min-width: 0;
 }
 
+.playlist .playlist-head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.playlist .playlist-name-input {
+    max-width: 320px;
+}
+
+.playlist .playlist-row,
+.playlist .playlist-result {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+.playlist .add-songs {
+    margin-top: 12px;
+}
+
+.playlists .create-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.playlists .playlist-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(clamp(140px, 12vw, 200px), 1fr));
+    gap: 16px;
+    width: 100%;
+    min-width: 0;
+    overflow-x: visible;
+}
+
+.playlists .playlist-grid .library-card {
+    width: 100%;
+    min-width: 0;
+}
+
 .playlists .library-card {
     padding: 12px;
-    border-radius: var(--radius);
-    background: var(--md-surface-container-low);
+    border: 1px solid var(--sand-border-subtle);
+    border-radius: var(--sand-radius-lg);
+    background: var(--sand-surface);
     text-align: center;
 }

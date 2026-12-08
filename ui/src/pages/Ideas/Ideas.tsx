@@ -1,8 +1,7 @@
+/** Ideas and suggestions: one short, plain-text note sent to the server.
+ *  Rebuilt on native sandUI primitives.
+ */
 import { useState } from "preact/hooks";
-import { useSignal } from "@preact/signals";
-import {
-    Container, Content, FormalInput, Header2, Text, TextIconButton, Textarea,
-} from "flufi-ui/components";
 import { Send } from "lucide-preact";
 
 import "./style.css";
@@ -21,15 +20,14 @@ async function postIdea(text: string) {
     return data;
 }
 
-/** Ideas and suggestions: one short, plain-text note sent to the server. */
 export function IdeasPage() {
-    const idea = useSignal("");
+    const [idea, setIdea] = useState("");
     const [error, setError] = useState<string | null>(null);
     const [sent, setSent] = useState(false);
     const [sending, setSending] = useState(false);
 
     async function submit() {
-        const text = idea.peek().trim();
+        const text = idea.trim();
         setError(null);
         setSent(false);
         if (!text) {
@@ -44,7 +42,7 @@ export function IdeasPage() {
         setSending(true);
         try {
             await postIdea(text);
-            idea.value = "";
+            setIdea("");
             setSent(true);
         } catch (e) {
             setError(e instanceof Error ? e.message : String(e));
@@ -54,48 +52,44 @@ export function IdeasPage() {
     }
 
     return (
-        <Content class="ideas" wrapped>
-            <Container extra_gap>
-                <Header2>Ideas &amp; suggestions</Header2>
-                <Text dim content="Have an idea for mcmusic? Tell us what would make it better." />
+        <main class="content-ideas ideas">
+            <div class="container">
+                <h2>Ideas &amp; suggestions</h2>
+                <span class="sand-text dim">Have an idea for mcmusic? Tell us what would make it better.</span>
 
-                <FormalInput label="Your idea">
-                    <Textarea
-                        value={idea}
+                <label class="container sand-field">
+                    <span class="label">Your idea</span>
+                    <textarea
+                        class="sand-textarea idea-text"
                         rows={7}
-                        class="idea-text"
-                        onInput={(value: string) => {
-                            idea.value = value;
+                        value={idea}
+                        onInput={(e) => {
+                            setIdea((e.target as HTMLTextAreaElement).value);
                             setSent(false);
                             setError(null);
                         }}
                     />
-                </FormalInput>
+                </label>
 
-                <Container horizontal centered_y wrap class="idea-actions">
-                    <TextIconButton
-                        variant="accent"
-                        disabled={sending || idea.value.trim() == ""}
+                <div class="container idea-actions">
+                    <button
+                        type="button"
+                        class="button sand-btn sand-btn--primary"
+                        disabled={sending || idea.trim() == ""}
                         onClick={submit}
                     >
                         <Send size={16} /> {sending ? "Sending…" : "Send idea"}
-                    </TextIconButton>
-                    <Text
-                        dim
-                        class="idea-count"
-                        content={`${idea.value.length}/${MAX_IDEA_CHARS}`}
-                    />
-                </Container>
+                    </button>
+                    <span class="sand-text dim idea-count">{`${idea.length}/${MAX_IDEA_CHARS}`}</span>
+                </div>
 
                 {error && <span class="error status-line" role="status">{error}</span>}
                 {sent && <span class="status status-line" role="status">Thanks — your idea was saved.</span>}
 
-                <Text
-                    dim
-                    class="idea-note"
-                    content="Ideas are stored locally on the server in userideas.md. They are not public, and nothing you write is executed."
-                />
-            </Container>
-        </Content>
+                <span class="sand-text dim idea-note">
+                    Ideas are stored locally on the server in userideas.md. They are not public, and nothing you write is executed.
+                </span>
+            </div>
+        </main>
     );
 }

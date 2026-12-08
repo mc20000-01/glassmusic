@@ -1,10 +1,6 @@
 import { useCallback, useEffect, useState } from "preact/hooks";
 import { useSignal } from "@preact/signals";
 import {
-    Button, Container, Content, FormalInput, Header2, Header3, Input, Loading,
-    Seperator, Slider, Text, TextIconButton, TextIconLinkButton, WrapList
-} from "flufi-ui/components";
-import {
     Check, CircleCheck, CircleDashed, Download, KeyRound,
     Link2, LogOut, Mail, RefreshCw, Save, Send, Settings as SettingsGlyph,
     Smartphone, Sparkles, Unlink, WifiOff,
@@ -26,8 +22,6 @@ import {
 
 import "./style.css";
 
-// Every checkbox the legacy client exposed, as (server key, label) pairs.
-// They are still stored server-side so Android/Qt keep honouring them.
 const TOGGLES: [string, string][] = [
     ["covers", "Show cover art"],
     ["dynamic_colour", "Blend theme with cover colours"],
@@ -42,8 +36,6 @@ const TOGGLES: [string, string][] = [
     ["discord_activity", "Share as Discord activity"],
 ];
 
-// One toggle per status sink; `status_lyrics` on the server is only the
-// fallback for clients that do not send the per-sink keys.
 const STATUS_LYRICS_TOGGLES: [string, string][] = [
     ["rotur_lyrics", "Rotur status lyrics"],
     ["discord_lyrics", "Discord status lyrics"],
@@ -60,7 +52,7 @@ async function loadStatusLyrics(): Promise<Record<string, boolean>> {
             discord_lyrics: !!data.effective?.discord,
         };
     } catch {
-        return {}; // Older servers have no status-lyrics endpoint yet.
+        return {};
     }
 }
 
@@ -78,10 +70,16 @@ async function saveStatusLyrics(values: Prefs) {
     if (!res.ok) throw new Error("Could not save status lyric preferences.");
 }
 
-/**
- * Settings page: account, linked services (Rotur + Discord), password, email,
- * builds/version, offline sync, volume and the server-stored preferences.
- */
+function btn(variant: "accent" | "subtle" | "panel" | "danger" = "panel", extra = ""): string {
+    const map = {
+        accent: "sand-btn--primary",
+        subtle: "sand-btn--subtle",
+        panel: "sand-btn--secondary",
+        danger: "sand-btn--danger",
+    } as const;
+    return ["button", "sand-btn", map[variant], extra].filter(Boolean).join(" ");
+}
+
 export function SettingsPage() {
     const [settings, setSettings] = useState<Prefs | null>(null);
     const [loadFailed, setLoadFailed] = useState(false);
@@ -100,6 +98,11 @@ export function SettingsPage() {
     const [builds, setBuilds] = useState<any[]>([]);
     const [pending, setPending] = useState(0);
     const [emailTarget, setEmailTarget] = useState("");
+    const [wrapped, setWrapped] = useState<{
+        enabled: boolean; timezone: string; retention: string; snapshots: unknown[];
+    } | null>(null);
+    const [wrappedBusy, setWrappedBusy] = useState(false);
+    const [wrappedError, setWrappedError] = useState<string | null>(null);
 
     const loadRotur = useCallback(async () => {
         try {
@@ -116,6 +119,31 @@ export function SettingsPage() {
             setDiscordError(null);
         } catch (e) {
             setDiscordError(e instanceof Error ? e.message : String(e));
+        }
+    }, []);
+
+    const loadWrapped = useCallback(async () => {
+        try {
+            setWrapped(await API.wrapped() as {
+                enabled: boolean; timezone: string; retention: string; snapshots: unknown[];
+            });
+            setWrappedError(null);
+        } catch (e) {
+            setWrappedError(e instanceof Error ? e.message : String(e));
+        }
+    }, []);
+
+    const toggleWrapped = useCallback(async (enabled: boolean) => {
+        setWrappedBusy(true);
+        setWrappedError(null);
+        try {
+            setWrapped(await API.updateWrapped({ enabled }) as {
+                enabled: boolean; timezone: string; retention: string; snapshots: unknown[];
+            });
+        } catch (e) {
+            setWrappedError(e instanceof Error ? e.message : String(e));
+        } finally {
+            setWrappedBusy(false);
         }
     }, []);
 
@@ -141,10 +169,9 @@ export function SettingsPage() {
         });
         email.value = currentUser.value?.email ?? "";
         void loadMeta();
+        void loadWrapped();
     }, []);
 
-    // The OAuth redirect returns here; refresh both link states on focus and
-    // visibility so neither is ever stale after a hand-off.
     useEffect(() => {
         void loadRotur();
         void loadDiscord();
@@ -165,7 +192,6 @@ export function SettingsPage() {
 
     function set(key: string, value: unknown) {
         setSettings(s => ({ ...(s ?? {}), [key]: value }));
-        // Preview appearance changes before Save; Save mirrors them to the server.
         if (key === "theme") setPalettePreference(String(value));
         if (key === "accent") setAccentPreference(String(value ?? ""));
         if (key === "dynamic_colour") dynamicColour.value = !!value;
@@ -184,7 +210,6 @@ export function SettingsPage() {
             await API.saveSettings(settings ?? {});
             await saveStatusLyrics(settings ?? {});
             applyPrefs(settings ?? {});
-            // Autoplay is mirrored locally for instant queue-toggle behavior.
             if (settings && "autoplay" in settings)
                 setAutoplayPreference(settings.autoplay !== false);
             setDirty(false);
@@ -282,320 +307,355 @@ export function SettingsPage() {
     const discordDetail = discordPresenceHint(discord?.presence ?? null);
 
     return (
-        <Content class="settings">
-            <Loading loaded={settings != null}>
-                {() => (
-                    <Container extra_gap>
-                        <Header2>Settings</Header2>
-                        {(message || error) && (
-                            <span class={error ? "error status-line" : "status status-line"} role="status">
-                                {error ?? message}
-                            </span>
-                        )}
+        <main class="content-settings settings">
+            {settings != null && (
+                <div class="container">
+                    <h2>Settings</h2>
+                    {(message || error) && (
+                        <span class={error ? "error status-line" : "status status-line"} role="status">
+                            {error ?? message}
+                        </span>
+                    )}
 
-                        <Container class="settings-card">
-                            <Header3>Account</Header3>
-                            <Text content={currentUser.value?.username ?? "—"} />
-                            <Text dim content={currentUser.value?.is_admin ? "Administrator" : "Listener"} />
-                            <TextIconButton onClick={() => logout().then(() => { window.location.href = "/auth"; })}>
-                                <LogOut size={18} /> Log out
-                            </TextIconButton>
-                        </Container>
+                    <div class="container settings-card">
+                        <h3>Account</h3>
+                        <span class="sand-text">{currentUser.value?.username ?? "—"}</span>
+                        <span class="sand-text dim">{currentUser.value?.is_admin ? "Administrator" : "Listener"}</span>
+                        <button type="button" class={btn("panel")} onClick={() => logout().then(() => { window.location.href = "/auth"; })}>
+                            <LogOut size={18} /> Log out
+                        </button>
+                    </div>
 
-                        <Seperator />
+                    <hr class="separator" />
 
-                        <Container class="settings-card">
-                            <Header3>Appearance</Header3>
-                            <WrapList min_size={150}>
-                                {PALETTE_FAMILIES.map(f => {
-                                    const active = resolvePalette(settings!.theme);
-                                    const selected = active.family === f.id;
-                                    const preview = f[active.mode];
-                                    return (
-                                        <Button
-                                            key={f.id}
-                                            class="palette-card"
-                                            variant={selected ? "accent-subtle" : "panel"}
-                                            title={`Use ${f.name} palette`}
-                                            onClick={() => set("theme", f.id)}
+                    <div class="container settings-card">
+                        <h3>Appearance</h3>
+                        <div class="wrap-list" style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                            {PALETTE_FAMILIES.map(f => {
+                                const active = resolvePalette(settings.theme);
+                                const selected = active.family === f.id;
+                                const preview = f[active.mode];
+                                return (
+                                    <button
+                                        key={f.id}
+                                        type="button"
+                                        class={btn(selected ? "subtle" : "panel", "palette-card")}
+                                        title={`Use ${f.name} palette`}
+                                        onClick={() => set("theme", f.id)}
+                                    >
+                                        <span
+                                            class="palette-card-swatch"
+                                            style={{ background: preview.bg, borderColor: preview.line }}
                                         >
-                                            <span
-                                                class="palette-card-swatch"
-                                                style={{ background: preview.bg, borderColor: preview.line }}
-                                            >
-                                                <span style={{ background: preview.accent }} />
-                                            </span>
-                                            <Text content={f.name} />
-                                            {selected && <Check size={16} class="palette-card-check" />}
-                                        </Button>
-                                    );
-                                })}
-                            </WrapList>
+                                            <span style={{ background: preview.accent }} />
+                                        </span>
+                                        <span class="sand-text">{f.name}</span>
+                                        {selected && <Check size={16} class="palette-card-check" />}
+                                    </button>
+                                );
+                            })}
+                        </div>
 
-                            <WrapList min_size={110}>
-                                {ICON_STROKE_CHOICES.map(choice => {
-                                    const selected =
-                                        Number(settings!.iconStroke ?? DEFAULT_ICON_STROKE) === choice;
-                                    return (
-                                        <Button
-                                            key={choice}
-                                            class="icon-choice"
-                                            variant={selected ? "accent-subtle" : "panel"}
-                                            title={`Use ${choice}x Lucide icons`}
-                                            onClick={() => set("iconStroke", choice)}
-                                        >
-                                            <SettingsGlyph
-                                                size={18}
-                                                class="icon-choice-sample"
-                                            />
-                                            <Text content={`${choice}x`} />
-                                            {selected && (
-                                                <Check size={15} class="palette-card-check" />
-                                            )}
-                                        </Button>
-                                    );
-                                })}
-                            </WrapList>
-                            <Button
-                                class="icon-toggle"
-                                variant={settings!.iconFilled ? "accent-subtle" : "panel"}
-                                onClick={() => set("iconFilled", !settings!.iconFilled)}
-                            >
-                                <CircleCheck size={16} />
-                                <Text content="Filled icons" />
-                                {!!settings!.iconFilled && (
-                                    <Check size={15} class="palette-card-check" />
-                                )}
-                            </Button>
-                            <Button
-                                class="icon-toggle"
-                                variant={playfulMotion.value ? "accent-subtle" : "panel"}
-                                title="Stored on this device; reduced-motion settings still win"
-                                onClick={() => setPlayfulMotionPreference(!playfulMotion.value)}
-                            >
-                                <Sparkles size={16} />
-                                <Text content="Playful motion" />
-                                {playfulMotion.value && (
-                                    <Check size={15} class="palette-card-check" />
-                                )}
-                            </Button>
-                        </Container>
-
-                        <Seperator />
-
-                        <Container class="settings-card">
-                            <Header3>Email</Header3>
-                            <FormalInput label="Email address">
-                                <Input
-                                    value={email}
-                                    placeholder="you@example.com"
-                                    onInput={(v: string) => { email.value = v; }}
-                                />
-                            </FormalInput>
-                            <TextIconButton variant="accent" onClick={saveEmail}>
-                                <Mail size={16} /> Save email
-                            </TextIconButton>
-                        </Container>
-
-                        <Seperator />
-
-                        <Container class="settings-card">
-                            <Header3>Rotur status</Header3>
-                            <Container horizontal centered_y class="status-line" other={{ role: "status" }}>
-                                {roturLinked && rotur?.session_valid
-                                    ? <CircleCheck size={18} class="status-ok" />
-                                    : <CircleDashed size={18} class="status-idle" />}
-                                <Text content={roturLabel} />
-                                <TextIconButton title="Refresh Rotur status" onClick={loadRotur}>
-                                    <RefreshCw size={14} />
-                                </TextIconButton>
-                            </Container>
-                            <Text dim class={roturLinked && !rotur?.activity?.ready ? "warning" : ""}
-                                content={roturError ?? roturDetail} />
-                            <Container horizontal centered_y wrap class="status-actions">
-                                <TextIconLinkButton variant="accent" href={API.roturAuthorizeUrl()}>
-                                    <Link2 size={16} /> {roturLinked ? "Reconnect Rotur" : "Sign in with Rotur"}
-                                </TextIconLinkButton>
-                                {roturLinked && (
-                                    <TextIconButton variant="danger-subtle" onClick={unlinkRotur}>
-                                        <Unlink size={16} /> Unlink
-                                    </TextIconButton>
-                                )}
-                            </Container>
-                        </Container>
-
-                        <Seperator />
-
-                        <Container class="settings-card">
-                            <Header3>Discord</Header3>
-                            <Container horizontal centered_y class="status-line" other={{ role: "status" }}>
-                                {discordLinked && discord?.session_valid
-                                    ? <CircleCheck size={18} class="status-ok" />
-                                    : <CircleDashed size={18} class="status-idle" />}
-                                <Text content={discordLabel} />
-                                <TextIconButton title="Refresh Discord status" onClick={loadDiscord}>
-                                    <RefreshCw size={14} />
-                                </TextIconButton>
-                            </Container>
-                            <Text dim content={discordError ?? discordDetail} />
-                            <Container horizontal centered_y wrap class="status-actions">
-                                {discord?.configured ? (
-                                    <TextIconLinkButton variant="accent" href={API.discordAuthorizeUrl()}>
-                                        <Link2 size={16} /> {discordLinked ? "Reconnect Discord" : "Link Discord"}
-                                    </TextIconLinkButton>
-                                ) : (
-                                    <TextIconButton
-                                        variant="accent"
-                                        disabled
-                                        title="Set DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET on the server to enable linking"
+                        <div class="wrap-list" style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                            {ICON_STROKE_CHOICES.map(choice => {
+                                const selected =
+                                    Number(settings.iconStroke ?? DEFAULT_ICON_STROKE) === choice;
+                                return (
+                                    <button
+                                        key={choice}
+                                        type="button"
+                                        class={btn(selected ? "subtle" : "panel", "icon-choice")}
+                                        title={`Use ${choice}x Lucide icons`}
+                                        onClick={() => set("iconStroke", choice)}
                                     >
-                                        <Link2 size={16} /> Link Discord
-                                    </TextIconButton>
-                                )}
-                                {discordLinked && (
-                                    <TextIconButton variant="danger-subtle" onClick={unlinkDiscord}>
-                                        <Unlink size={16} /> Unlink
-                                    </TextIconButton>
-                                )}
-                            </Container>
-                        </Container>
+                                        <SettingsGlyph size={18} class="icon-choice-sample" />
+                                        <span class="sand-text">{`${choice}x`}</span>
+                                        {selected && <Check size={15} class="palette-card-check" />}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                        <button
+                            type="button"
+                            class={btn(settings.iconFilled ? "subtle" : "panel", "icon-toggle")}
+                            onClick={() => set("iconFilled", !settings.iconFilled)}
+                        >
+                            <CircleCheck size={16} />
+                            <span class="sand-text">Filled icons</span>
+                            {!!settings.iconFilled && <Check size={15} class="palette-card-check" />}
+                        </button>
+                        <button
+                            type="button"
+                            class={btn(playfulMotion.value ? "subtle" : "panel", "icon-toggle")}
+                            title="Stored on this device; reduced-motion settings still win"
+                            onClick={() => setPlayfulMotionPreference(!playfulMotion.value)}
+                        >
+                            <Sparkles size={16} />
+                            <span class="sand-text">Playful motion</span>
+                            {playfulMotion.value && <Check size={15} class="palette-card-check" />}
+                        </button>
+                    </div>
 
-                        <Seperator />
+                    <hr class="separator" />
 
-                        <Container class="settings-card">
-                            <Header3>Status lyrics</Header3>
-                            <Text dim content="Add a short lyric excerpt (up to 90 characters) to the status you share. Each service has its own toggle; turning both off restores the plain status." />
-                            <WrapList min_size={180}>
-                                {STATUS_LYRICS_TOGGLES.map(([key, label]) => (
-                                    <Button
-                                        key={key}
-                                        variant={settings![key] ? "accent-subtle" : "panel"}
-                                        title={settings![key] ? "On" : "Off"}
-                                        onClick={() => set(key, !settings![key])}
-                                    >
-                                        {settings![key] && <Check size={15} />}
-                                        {label}
-                                    </Button>
-                                ))}
-                            </WrapList>
-                            <Text dim content={(settings!.rotur_lyrics || settings!.discord_lyrics)
-                                ? "Status preview: Artist — Song · ♫ first lyric line from this track…"
-                                : "Status preview: Artist — Song (no lyrics)"} />
-                        </Container>
+                    <div class="container settings-card">
+                        <h3>Email</h3>
+                        <label class="container formal-input sand-field">
+                            <span class="label">Email address</span>
+                            <input
+                                class="sand-input"
+                                value={email.value}
+                                placeholder="you@example.com"
+                                onInput={(e) => { email.value = (e.target as HTMLInputElement).value; }}
+                            />
+                        </label>
+                        <button type="button" class={btn("accent")} onClick={saveEmail}>
+                            <Mail size={16} /> Save email
+                        </button>
+                    </div>
 
-                        <Seperator />
+                    <hr class="separator" />
 
-                        <Container class="settings-card">
-                            <Header3>Change password</Header3>
-                            <FormalInput label="Current password">
-                                <PasswordInput value={oldPw} />
-                            </FormalInput>
-                            <FormalInput label="New password">
-                                <PasswordInput value={newPw} />
-                            </FormalInput>
-                            <TextIconButton
-                                variant="accent"
-                                disabled={oldPw.value == "" || newPw.value.length < 6}
-                                onClick={changePassword}
-                            >
-                                <KeyRound size={18} /> Change password
-                            </TextIconButton>
-                        </Container>
+                    <div class="container settings-card">
+                        <h3>Rotur status</h3>
+                        <div class="container status-line" role="status">
+                            {roturLinked && rotur?.session_valid
+                                ? <CircleCheck size={18} class="status-ok" />
+                                : <CircleDashed size={18} class="status-idle" />}
+                            <span class="sand-text">{roturLabel}</span>
+                            <button type="button" class={btn("panel")} title="Refresh Rotur status" aria-label="Refresh Rotur status" onClick={loadRotur}>
+                                <RefreshCw size={14} />
+                            </button>
+                        </div>
+                        <span class={roturLinked && !rotur?.activity?.ready ? "sand-text dim warning" : "sand-text dim"}>
+                            {roturError ?? roturDetail}
+                        </span>
+                        <div class="container status-actions">
+                            <a class={btn("accent")} href={API.roturAuthorizeUrl()}>
+                                <Link2 size={16} /> {roturLinked ? "Reconnect Rotur" : "Sign in with Rotur"}
+                            </a>
+                            {roturLinked && (
+                                <button type="button" class={btn("danger")} onClick={unlinkRotur}>
+                                    <Unlink size={16} /> Unlink
+                                </button>
+                            )}
+                        </div>
+                    </div>
 
-                        <Seperator />
+                    <hr class="separator" />
 
-                        <Container class="settings-card">
-                            <Header3>Offline sync</Header3>
-                            <Text dim content={`${pending} change${pending === 1 ? "" : "s"} waiting to sync.`} />
-                            <Container horizontal centered_y wrap class="status-actions">
-                                <TextIconButton variant="panel" disabled={pending === 0} onClick={syncNow}>
-                                    <RefreshCw size={15} /> Sync now
-                                </TextIconButton>
-                                <WifiOff size={14} />
-                            </Container>
-                        </Container>
-
-                        <Seperator />
-
-                        <Container class="settings-card">
-                            <Header3>Get the app</Header3>
-                            {builds.length === 0
-                                ? <Text dim content="No builds are published yet." />
-                                : builds.map(b => (
-                                    <Container horizontal centered_y wrap class="build-row" key={b.kind}>
-                                        <Smartphone size={16} />
-                                        <Container vertical class="build-meta">
-                                            <Text content={b.label} />
-                                            <Text dim content={b.available
-                                                ? `${b.version || "latest"} · ${b.note || ""}`
-                                                : "Not built yet"} />
-                                        </Container>
-                                        {b.available && (
-                                            <>
-                                                <a href={b.url} class="build-link" download>
-                                                    <Download size={14} /> Download
-                                                </a>
-                                                <TextIconButton
-                                                    title={`Email ${b.label} to ${emailTarget || "your address"}`}
-                                                    onClick={() => emailBuild(b.kind)}
-                                                >
-                                                    <Send size={14} /> Email
-                                                </TextIconButton>
-                                            </>
-                                        )}
-                                    </Container>
-                                ))}
-                            <FormalInput label="Send a build to (optional)">
-                                <Input value={emailTarget} placeholder="you@example.com"
-                                    onInput={(v: string) => setEmailTarget(v)} />
-                            </FormalInput>
-                        </Container>
-
-                        <Seperator />
-
-                        <Container class="settings-card">
-                            <Header3>Playback</Header3>
-                            <Container horizontal centered_y>
-                                <Text content={`Volume ${Math.round(Number(settings!.volume ?? 0.8) * 100)}%`} />
-                                <Slider
-                                    value={Number(settings!.volume ?? 0.8)}
-                                    start={0} end={1} step={0.01}
-                                    onChange={(v) => set("volume", v)}
-                                    class="grow"
-                                />
-                            </Container>
-                            <WrapList min_size={160}>
-                                {TOGGLES.map(([key, label]) => (
-                                    <Button
-                                        key={key}
-                                        variant={settings![key] ? "accent-subtle" : "panel"}
-                                        title={settings![key] ? "On" : "Off"}
-                                        onClick={() => set(key, !settings![key])}
-                                    >
-                                        {settings![key] && <Check size={15} />}
-                                        {label}
-                                    </Button>
-                                ))}
-                            </WrapList>
-                            <Container horizontal centered_y class="save-row">
-                                <TextIconButton
-                                    variant="accent"
-                                    disabled={saving || !dirty || loadFailed}
-                                    onClick={save}
+                    <div class="container settings-card">
+                        <h3>Discord</h3>
+                        <div class="container status-line" role="status">
+                            {discordLinked && discord?.session_valid
+                                ? <CircleCheck size={18} class="status-ok" />
+                                : <CircleDashed size={18} class="status-idle" />}
+                            <span class="sand-text">{discordLabel}</span>
+                            <button type="button" class={btn("panel")} title="Refresh Discord status" aria-label="Refresh Discord status" onClick={loadDiscord}>
+                                <RefreshCw size={14} />
+                            </button>
+                        </div>
+                        <span class="sand-text dim">{discordError ?? discordDetail}</span>
+                        <div class="container status-actions">
+                            {discord?.configured ? (
+                                <a class={btn("accent")} href={API.discordAuthorizeUrl()}>
+                                    <Link2 size={16} /> {discordLinked ? "Reconnect Discord" : "Link Discord"}
+                                </a>
+                            ) : (
+                                <button
+                                    type="button"
+                                    class={btn("accent")}
+                                    disabled
+                                    title="Set DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET on the server to enable linking"
                                 >
-                                    <Save size={18} /> {saving ? "Saving…" : "Save preferences"}
-                                </TextIconButton>
-                                {dirty && !loadFailed && <Text dim content="Unsaved changes" />}
-                            </Container>
-                        </Container>
-                    </Container>
-                )}
-            </Loading>
-        </Content>
-    )
+                                    <Link2 size={16} /> Link Discord
+                                </button>
+                            )}
+                            {discordLinked && (
+                                <button type="button" class={btn("danger")} onClick={unlinkDiscord}>
+                                    <Unlink size={16} /> Unlink
+                                </button>
+                            )}
+                        </div>
+                    </div>
+
+                    <hr class="separator" />
+
+                    <div class="container settings-card">
+                        <h3>Status lyrics</h3>
+                        <span class="sand-text dim">Add a short lyric excerpt (up to 90 characters) to the status you share. Each service has its own toggle; turning both off restores the plain status.</span>
+                        <div class="wrap-list" style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                            {STATUS_LYRICS_TOGGLES.map(([key, label]) => (
+                                <button
+                                    key={key}
+                                    type="button"
+                                    class={btn(settings[key] ? "subtle" : "panel")}
+                                    title={settings[key] ? "On" : "Off"}
+                                    aria-pressed={!!settings[key]}
+                                    onClick={() => set(key, !settings[key])}
+                                >
+                                    {settings[key] && <Check size={15} />}
+                                    {label}
+                                </button>
+                            ))}
+                        </div>
+                        <span class="sand-text dim">{(settings.rotur_lyrics || settings.discord_lyrics)
+                            ? "Status preview: Artist — Song · ♫ first lyric line from this track…"
+                            : "Status preview: Artist — Song (no lyrics)"}</span>
+                    </div>
+
+                    <hr class="separator" />
+
+                    <div class="container settings-card">
+                        <h3>Change password</h3>
+                        <label class="container formal-input sand-field">
+                            <span class="label">Current password</span>
+                            <PasswordInput value={oldPw} />
+                        </label>
+                        <label class="container formal-input sand-field">
+                            <span class="label">New password</span>
+                            <PasswordInput value={newPw} />
+                        </label>
+                        <button
+                            type="button"
+                            class={btn("accent")}
+                            disabled={oldPw.value == "" || newPw.value.length < 6}
+                            onClick={changePassword}
+                        >
+                            <KeyRound size={18} /> Change password
+                        </button>
+                    </div>
+
+                    <hr class="separator" />
+
+                    <div class="container settings-card">
+                        <h3>Offline sync</h3>
+                        <span class="sand-text dim">{`${pending} change${pending === 1 ? "" : "s"} waiting to sync.`}</span>
+                        <div class="container status-actions">
+                            <button type="button" class={btn("panel")} disabled={pending === 0} onClick={syncNow}>
+                                <RefreshCw size={15} /> Sync now
+                            </button>
+                            <WifiOff size={14} />
+                        </div>
+                    </div>
+
+                    <hr class="separator" />
+
+                    <div class="container settings-card">
+                        <h3>Get the app</h3>
+                        {builds.length === 0
+                            ? <span class="sand-text dim">No builds are published yet.</span>
+                            : builds.map(b => (
+                                <div class="container build-row" key={b.kind}>
+                                    <Smartphone size={16} />
+                                    <div class="container build-meta">
+                                        <span class="sand-text">{b.label}</span>
+                                        <span class="sand-text dim">{b.available
+                                            ? `${b.version || "latest"} · ${b.note || ""}`
+                                            : "Not built yet"}</span>
+                                    </div>
+                                    {b.available && (
+                                        <>
+                                            <a href={b.url} class="build-link" download>
+                                                <Download size={14} /> Download
+                                            </a>
+                                            <button
+                                                type="button"
+                                                class={btn("panel")}
+                                                title={`Email ${b.label} to ${emailTarget || "your address"}`}
+                                                onClick={() => emailBuild(b.kind)}
+                                            >
+                                                <Send size={14} /> Email
+                                            </button>
+                                        </>
+                                    )}
+                                </div>
+                            ))}
+                        <label class="container formal-input sand-field">
+                            <span class="label">Send a build to (optional)</span>
+                            <input
+                                class="sand-input"
+                                value={emailTarget}
+                                placeholder="you@example.com"
+                                onInput={(e) => setEmailTarget((e.target as HTMLInputElement).value)}
+                            />
+                        </label>
+                    </div>
+
+                    <hr class="separator" />
+
+                    <div class="container settings-card">
+                        <h3>Playback</h3>
+                        <div class="container">
+                            <span class="sand-text">{`Volume ${Math.round(Number(settings.volume ?? 0.8) * 100)}%`}</span>
+                            <input
+                                type="range"
+                                class="sand-range grow"
+                                min={0}
+                                max={1}
+                                step={0.01}
+                                value={Number(settings.volume ?? 0.8)}
+                                aria-label="Volume"
+                                onInput={(e) => set("volume", Number((e.target as HTMLInputElement).value))}
+                            />
+                        </div>
+                        <div class="wrap-list" style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                            {TOGGLES.map(([key, label]) => (
+                                <button
+                                    key={key}
+                                    type="button"
+                                    class={btn(settings[key] ? "subtle" : "panel")}
+                                    title={settings[key] ? "On" : "Off"}
+                                    aria-pressed={!!settings[key]}
+                                    onClick={() => set(key, !settings[key])}
+                                >
+                                    {settings[key] && <Check size={15} />}
+                                    {label}
+                                </button>
+                            ))}
+                        </div>
+                        <div class="container save-row">
+                            <button
+                                type="button"
+                                class={btn("accent")}
+                                disabled={saving || !dirty || loadFailed}
+                                onClick={save}
+                            >
+                                <Save size={18} /> {saving ? "Saving…" : "Save preferences"}
+                            </button>
+                            {dirty && !loadFailed && <span class="sand-text dim">Unsaved changes</span>}
+                        </div>
+                    </div>
+
+                    <div class="container settings-card">
+                        <h3>Wrapped</h3>
+                        <span class="sand-text dim">{wrapped?.enabled
+                            ? `Monthly recaps and a yearly recap use ${wrapped.timezone}. ${wrapped.retention}`
+                            : "Monthly recaps plus a bigger yearly recap, published Dec 1 at 01:00 in your local timezone. Off by default."}</span>
+                        {wrappedError && (
+                            <span class="error status-line" role="status">{wrappedError}</span>
+                        )}
+                        <div class="container status-actions">
+                            <button
+                                type="button"
+                                class={btn(wrapped?.enabled ? "panel" : "subtle")}
+                                disabled={wrappedBusy || !wrapped}
+                                onClick={() => void toggleWrapped(!wrapped?.enabled)}
+                            >
+                                {wrapped?.enabled && <Check size={15} />}
+                                {wrappedBusy ? "Saving…" : wrapped?.enabled ? "Wrapped is on" : "Turn on Wrapped"}
+                            </button>
+                            <a class={btn("panel")} href="/wrapped">
+                                <Sparkles size={15} /> Open Wrapped
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </main>
+    );
 }
 
-/** Legacy RoturLink.describe(): explain what the server can actually do. */
 function describeRotur(s: RoturStatus | null): string {
     if (!s) return "Checking link status…";
     if (!s.configured) return "RoturLink is not configured on this server.";

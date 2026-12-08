@@ -6,13 +6,21 @@ import preact from '@preact/preset-vite'
 // through the shared registry so icon width/fill settings apply everywhere.
 const lucideRegistry = fileURLToPath(new URL('./src/common/lucide.tsx', import.meta.url))
 
+// The mcmusic component kit is a fork of sandUI: same behaviour contract as
+// flufi-ui/components, but every visual control wears sandUI classes and uses
+// the forked stylesheet imported by main.tsx.
+const sanduiComponents = fileURLToPath(new URL('./src/sandui/components.tsx', import.meta.url))
+
 // The built client is served by Flask from web/ui/ under /static/ui/, so a
 // deep link (/artist/..., /set/...) and every asset URL keep working from the
 // same origin with the session cookie.
 export default defineConfig({
     plugins: [preact()],
     resolve: {
-        alias: [{ find: /^lucide-preact$/, replacement: lucideRegistry }],
+        alias: [
+            { find: /^lucide-preact$/, replacement: lucideRegistry },
+            { find: /^flufi-ui\/components$/, replacement: sanduiComponents },
+        ],
     },
     base: '/static/ui/',
     build: {

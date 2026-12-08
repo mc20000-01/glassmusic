@@ -1,7 +1,7 @@
 """Design tokens shared with the web client (ui/src/env.css).
 
 Everything the native UI paints reads from these palettes, so the desktop app
-keeps the same ink + violet identity as the browser and Android builds.
+keeps the same ink + sand identity as the browser and Android builds.
 """
 from __future__ import annotations
 
@@ -64,8 +64,8 @@ class Palette:
     ok: str = "#1db954"
     warn: str = "#ffbf69"
     err: str = "#ff6b72"
-    scrim: str = "rgba(23, 23, 33, 0.78)"
-    ink: str = "#171721"
+    scrim: str = "rgba(0, 0, 0, 0.78)"
+    ink: str = "#000000"
 
     def q(self, token: str) -> QColor:
         return QColor(getattr(self, token))
@@ -130,6 +130,9 @@ def _variant(bg, bg2, surface, surface2, fg, dim, dim2, line, line2, accent, acc
     )
 
 
+sand_light = _variant(bg="#faf6f8", bg2="#f2eaef", surface="#ffffff", surface2="#ede4ea", fg="#1a1418", dim="#5e5359", dim2="#857a81", line="#e7dce2", line2="#d2c3cb", accent="#c22887", accentText="#8e1a63", accent_fg="#ffffff", primary="#874b6d", on_primary="#ffffff", primary_container="#ffd8ea", on_primary_container="#6c3455", secondary="#715764", on_secondary="#ffffff", secondary_container="#fcd9e9", on_secondary_container="#58404c", tertiary="#80543c", on_tertiary="#ffffff", tertiary_container="#ffdbca", on_tertiary_container="#653d26", error="#ba1a1a", on_error="#ffffff", error_container="#ffdad6", on_error_container="#93000a", background="#fcfcfc", on_background="#1b1b1b", on_surface="#1b1b1b", surface_variant="#e2e2e2", on_surface_variant="#474747", surface_container_lowest="#fcfcfc", surface_container_low="#f3f3f3", surface_container="#eeeeee", surface_container_high="#e8e8e8", surface_container_highest="#e2e2e2", outline="#827379", outline_variant="#848484", inverse_surface="#303030", inverse_on_surface="#f1f1f1", inverse_primary="#fbb0d8", scrim_color="#000000", shadow_color="#000000", dark=False, label="Sand")
+sand_dark = _variant(bg="#000000", bg2="#0c0c0e", surface="#141418", surface2="#1c1c22", fg="#ffffff", dim="#9a9aa3", dim2="#85858f", line="#24242a", line2="#33333d", accent="#efbcd5", accentText="#d7aace", accent_fg="#08060d", primary="#fbb0d8", on_primary="#511d3d", primary_container="#6c3455", on_primary_container="#ffd8ea", secondary="#dfbecd", on_secondary="#402a35", secondary_container="#58404c", on_secondary_container="#fcd9e9", tertiary="#f3ba9c", on_tertiary="#4a2712", tertiary_container="#653d26", on_tertiary_container="#ffdbca", error="#ffb4ab", on_error="#690005", error_container="#93000a", on_error_container="#ffdad6", background="#131313", on_background="#f1f1f1", on_surface="#f1f1f1", surface_variant="#393939", on_surface_variant="#c6c6c6", surface_container_lowest="#0e0e0e", surface_container_low="#1b1b1b", surface_container="#1f1f1f", surface_container_high="#2a2a2a", surface_container_highest="#353535", outline="#9c8d93", outline_variant="#848484", inverse_surface="#f1f1f1", inverse_on_surface="#303030", inverse_primary="#874b6d", scrim_color="#000000", shadow_color="#000000", dark=True, label="Sand")
+
 violet_light = _variant(bg="#f5f2ff", bg2="#ede7ff", surface="#ffffff", surface2="#f7f4ff", fg="#08060d", dim="#473872", dim2="#6a54aa", line="#dacdff", line2="#cab8ff", accent="#9f7eff", accentText="#5b3f9e", accent_fg="#08060d", primary="#64558f", on_primary="#ffffff", primary_container="#e8ddff", on_primary_container="#4c3e76", secondary="#615b71", on_secondary="#ffffff", secondary_container="#e8def8", on_secondary_container="#494458", tertiary="#7d5261", on_tertiary="#ffffff", tertiary_container="#ffd9e3", on_tertiary_container="#633b49", error="#ba1a1a", on_error="#ffffff", error_container="#ffdad6", on_error_container="#93000a", background="#fffbff", on_background="#1d1927", on_surface="#1d1927", surface_variant="#e7dff3", on_surface_variant="#494454", surface_container_lowest="#fffbff", surface_container_low="#f8f1ff", surface_container="#f3eafe", surface_container_high="#ede5f9", surface_container_highest="#e7dff3", outline="#79757f", outline_variant="#878192", inverse_surface="#322e3d", inverse_on_surface="#f5eeff", inverse_primary="#cebdfe", scrim_color="#000000", shadow_color="#000000", dark=False, label="Violet")
 violet_dark = _variant(bg="#171721", bg2="#222130", surface="#2a293c", surface2="#444361", fg="#ffffff", dim="#aaaab7", dim2="#8b8a9d", line="#35344b", line2="#605f78", accent="#9f7eff", accentText="#c6b2ff", accent_fg="#08060d", primary="#cebdfe", on_primary="#35275d", primary_container="#4c3e76", on_primary_container="#e8ddff", secondary="#cbc3dc", on_secondary="#332e41", secondary_container="#494458", on_secondary_container="#e8def8", tertiary="#efb8c9", on_tertiary="#492533", tertiary_container="#633b49", on_tertiary_container="#ffd9e3", error="#ffb4ab", on_error="#690005", error_container="#93000a", on_error_container="#ffdad6", background="#15111f", on_background="#f5eeff", on_surface="#f5eeff", surface_variant="#3b3746", on_surface_variant="#cbc3d6", surface_container_lowest="#0f0c19", surface_container_low="#1d1927", surface_container="#211e2b", surface_container_high="#2c2836", surface_container_highest="#373341", outline="#938f99", outline_variant="#878192", inverse_surface="#f5eeff", inverse_on_surface="#322e3d", inverse_primary="#64558f", scrim_color="#000000", shadow_color="#000000", dark=True, label="Violet")
 
@@ -150,6 +153,7 @@ VIOLET_LIGHT = violet_light
 VIOLET_DARK = violet_dark
 
 FAMILIES = {
+    "sand": ("Sand", sand_light, sand_dark),
     "violet": ("Violet", violet_light, violet_dark),
     "indigo": ("Indigo", indigo_light, indigo_dark),
     "sky": ("Sky", sky_light, sky_dark),
@@ -164,22 +168,23 @@ for _family, (_label, _light, _dark) in FAMILIES.items():
 
 # Legacy saved values resolve to the nearest family.
 ALIASES = {
-    "": "violet",
-    "auto": "violet",
-    "system": "violet",
-    "flufi": "violet-dark",
-    "dark": "violet-dark",
-    "dusk": "violet-dark",
-    "paper": "violet-light",
-    "light": "violet-light",
-    "ink": "indigo-dark",
-    "amoled": "indigo-dark",
+    "": "sand",
+    "auto": "sand",
+    "system": "sand",
+    "sand": "sand",
+    "flufi": "sand-dark",
+    "dark": "sand-dark",
+    "dusk": "sand-dark",
+    "paper": "sand-light",
+    "light": "sand-light",
+    "ink": "sand-dark",
+    "amoled": "sand-dark",
     "midnight": "sky-dark",
     "tide": "aqua-dark",
     "forest": "mint-dark",
-    "rose": "violet-dark",
-    "copper": "violet-dark",
-    "mocha": "violet-dark",
+    "rose": "sand-dark",
+    "copper": "sand-dark",
+    "mocha": "sand-dark",
 }
 # END GENERATED PALETTES
 
@@ -197,7 +202,7 @@ def family_of(name: str) -> str:
     for family in FAMILIES:
         if key == family or key.startswith(f"{family}-"):
             return family
-    return "violet"
+    return "sand"
 
 
 def mode_of(name: str) -> str:
@@ -227,9 +232,10 @@ def resolve_theme(name: str, dark: bool = True) -> Palette:
         return PALETTES[key]
     if key in FAMILIES:
         return FAMILIES[key][2 if dark else 1]
-    return violet_dark if dark else violet_light
+    return sand_dark if dark else sand_light
 
 ACCENTS = [
+    ("#efbcd5", "sand"),
     ("#9f7eff", "violet"),
     ("#8293ff", "indigo"),
     ("#7bbdfe", "sky"),
@@ -238,9 +244,9 @@ ACCENTS = [
 ]
 
 # Mutable process-wide appearance state.
-_ACTIVE = violet_dark
+_ACTIVE = sand_dark
 _ACCENT_OVERRIDE = ""
-_THEME_NAME = "violet"
+_THEME_NAME = "sand"
 
 
 def _readable_on(hex_color: str) -> str:

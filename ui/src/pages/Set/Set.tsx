@@ -1,19 +1,18 @@
 /** Album page: cover, artist link, play control and the album's track list.
+ *  Rebuilt on native sandUI primitives.
  */
-import { Button, Container, Content, Loading, Text } from "flufi-ui";
 import { useEffect, useState } from "preact/hooks";
 import type { Artist, Set, Track } from "../../common/net/types";
-import { openContextMenu } from "flufi-ui/components";
 import { API } from "../../common/net/api";
 import type { RoutePropsForPath } from "preact-iso";
-import { ArtistPfp } from "../../components/Library/Image";
-import { SetCover } from "../../components/Library/Image";
+import { ArtistPfp, SetCover } from "../../components/Library/Image";
 import { titleCase } from "../../common";
 import { TrackList } from "../../components/TrackList/TrackList";
 import { currentId, enqueueTrack, isPlaying, playQueue, playTrack, startRadio, togglePlay } from "../../common/player";
 import { parseArtistUuid, API as NetAPI } from "../../common/net/api";
 import { downloadTrack } from "../../common/downloads";
 import { TrackInfoDialog } from "../../components/TrackInfo/TrackInfoDialog";
+import { openContextMenu } from "../../sandui/components";
 import { Download, Heart, Info, ListPlus, Pause, Play, Radio, Shuffle } from "lucide-preact";
 
 import "./style.css";
@@ -70,24 +69,28 @@ export function SetPage(props: RoutePropsForPath<"/set/:uuid">) {
 
     if (error) {
         return (
-            <Content class="set">
-                <Container class="set-error">
-                    <Text content={error} />
-                    <Button
-                        variant="panel"
+            <main class="content-set set">
+                <div class="container set-error">
+                    <h1 class="album-title">Album unavailable</h1>
+                    <span class="sand-text">{error}</span>
+                    <button
+                        type="button"
+                        class="button sand-btn sand-btn--secondary"
                         onClick={() => window.location.reload()}
                     >
                         Try again
-                    </Button>
-                </Container>
-            </Content>
+                    </button>
+                </div>
+            </main>
         );
     }
 
     return (
-        <Content class="set">
-            <Loading loaded={set !== null}>
-                {() => {
+        <main class="content-set set">
+            <div class="container">
+                {set == null ? (
+                    <span class="sand-text dim">Loading album…</span>
+                ) : (() => {
                     const s = set!;
                     const tracks = s.tracks.value;
                     const first = tracks[0];
@@ -201,34 +204,34 @@ export function SetPage(props: RoutePropsForPath<"/set/:uuid">) {
                     }
 
                     return (
-                        <Container extra_gap>
-                            <Container horizontal class="top">
+                        <>
+                            <div class="container top">
                                 <SetCover set={s} size={180} class="cover" />
-                                <Container class="info">
-                                    <Text dim class="kind" content={titleCase(s.kind.value)} />
-                                    <h1 class="album-title" title={s.name.value}>
-                                        {s.name.value}
-                                    </h1>
-                                    <Container horizontal centered_y class="artist-credit">
-                                        <Text dim content="by" />
+                                <div class="container info">
+                                    <span class="sand-text dim kind">{titleCase(s.kind.value)}</span>
+                                    <h1 class="album-title" title={s.name.value}>{s.name.value}</h1>
+                                    <div class="container artist-credit">
+                                        <span class="sand-text dim">by</span>
                                         <div class="artist-wrap">
                                             {artist
-                                                ? <a
-                                                    href={`/artist/${artist.uuid}`}
-                                                    class="artist-link"
-                                                    title={artist.name.value}
-                                                >
-                                                    <ArtistPfp artist={artist} size={28} class="artist-pfp" />
-                                                    <span class="artist-name">{artist.name.value}</span>
-                                                </a>
+                                                ? (
+                                                    <a
+                                                        href={`/artist/${artist.uuid}`}
+                                                        class="artist-link"
+                                                        title={artist.name.value}
+                                                    >
+                                                        <ArtistPfp artist={artist} size={28} class="artist-pfp" />
+                                                        <span class="artist-name">{artist.name.value}</span>
+                                                    </a>
+                                                )
                                                 : (
                                                     <span class="artist-name">{s.artistName ?? ""}</span>
                                                 )}
                                         </div>
                                         {!playing && first && (
-                                            <Button
-                                                variant="accent"
-                                                class="play-album"
+                                            <button
+                                                type="button"
+                                                class="button sand-btn sand-btn--primary play-album"
                                                 title="Play album"
                                                 onClick={() => {
                                                     const list = tracks.map(t => ({
@@ -242,21 +245,21 @@ export function SetPage(props: RoutePropsForPath<"/set/:uuid">) {
                                                 }}
                                             >
                                                 <Play size={16} /> Play
-                                            </Button>
+                                            </button>
                                         )}
                                         {playing && first && (
-                                            <Button
-                                                variant="accent"
-                                                class="play-album"
+                                            <button
+                                                type="button"
+                                                class="button sand-btn sand-btn--primary play-album"
                                                 title="Pause album"
                                                 onClick={() => togglePlay()}
                                             >
                                                 <Pause size={16} /> Pause
-                                            </Button>
+                                            </button>
                                         )}
-                                        <Button
-                                            variant="panel"
-                                            class="shuffle-album"
+                                        <button
+                                            type="button"
+                                            class="button sand-btn sand-btn--secondary shuffle-album"
                                             title="Shuffle album"
                                             onClick={() => {
                                                 const t = tracks[Math.floor(Math.random() * tracks.length)];
@@ -269,34 +272,34 @@ export function SetPage(props: RoutePropsForPath<"/set/:uuid">) {
                                             }}
                                         >
                                             <Shuffle size={16} /> Shuffle
-                                        </Button>
-                                        <Button
-                                            variant="panel"
-                                            class="add-playlist-album"
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="button sand-btn sand-btn--secondary add-playlist-album"
                                             title="Add album to playlist"
                                             onClick={() => first && openPlaylistMenu(first.uuid)}
                                         >
                                             <ListPlus size={16} /> Add to playlist
-                                        </Button>
-                                    </Container>
-                                    <Container horizontal class="meta">
-                                        {year && <Text dim content={String(year)} />}
-                                        {year && <Text dim content=" · " />}
-                                        <Text dim content={`${tracks.length} track${tracks.length == 1 ? "" : "s"}`} />
-                                        <Text dim content={` · ${mins}:${String(secs).padStart(2, "0")}`} />
-                                    </Container>
-                                </Container>
-                            </Container>
+                                        </button>
+                                    </div>
+                                    <div class="container meta">
+                                        {year && <span class="sand-text dim">{String(year)}</span>}
+                                        {year && <span class="sand-text dim"> · </span>}
+                                        <span class="sand-text dim">{`${tracks.length} track${tracks.length == 1 ? "" : "s"}`}</span>
+                                        <span class="sand-text dim">{` · ${mins}:${String(secs).padStart(2, "0")}`}</span>
+                                    </div>
+                                </div>
+                            </div>
                             <TrackList
                                 tracks={s.tracks}
                                 albumArtist={albArtist}
                                 showDuration={true}
                                 onContextMenu={onRowContextMenu}
                             />
-                        </Container>
+                        </>
                     );
-                }}
-            </Loading>
+                })()}
+            </div>
             {infoTrack && (
                 <TrackInfoDialog
                     trackId={infoTrack.id}
@@ -304,6 +307,6 @@ export function SetPage(props: RoutePropsForPath<"/set/:uuid">) {
                     onClose={() => setInfoTrack(null)}
                 />
             )}
-        </Content>
-    )
+        </main>
+    );
 }

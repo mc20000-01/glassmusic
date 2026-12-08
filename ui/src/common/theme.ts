@@ -20,9 +20,9 @@ import {
 
 // BEGIN GENERATED PALETTE DATA
 export type PaletteMode = "light" | "dark";
-export type FamilyId = "violet" | "indigo" | "sky" | "aqua" | "mint";
+export type FamilyId = "sand" | "violet" | "indigo" | "sky" | "aqua" | "mint";
 
-export const DESIGN_SHAPE = {"xs":4,"sm":8,"md":12,"lg":16,"xl":28,"xxl":36,"pill":999,"coverMin":20,"coverMax":28,"card":28,"hero":36,"touchTarget":48} as const;
+export const DESIGN_SHAPE = {"xs":4,"sm":6,"md":10,"lg":14,"xl":14,"xxl":20,"pill":999,"coverMin":12,"coverMax":18,"card":14,"hero":18,"touchTarget":44} as const;
 export const DESIGN_SPACING = {"unit":4} as const;
 export const DESIGN_MOTION = {"spring":{"stiffness":"medium","damping":0.7},"pressScale":0.96,"morphMs":320,"progressWaveHz":0.55,"progressWavePx":3,"settingsKey":"playfulMotion","defaultEnabled":true,"reducedMotion":"honour platform setting and disable springs, morphs and waves"} as const;
 export const DESIGN_TYPE = {"display":{"size":36,"weight":700,"line":44},"headline":{"size":28,"weight":700,"line":36},"title":{"size":22,"weight":700,"line":28},"body":{"size":16,"weight":400,"line":24},"label":{"size":14,"weight":600,"line":20}} as const;
@@ -123,6 +123,104 @@ export const M3_CSS_VARS: Record<string, keyof PaletteTokens> = {
 };
 
 export const PALETTE_FAMILIES: readonly PaletteFamily[] = [
+    {
+        id: "sand",
+        name: "Sand",
+        light: {
+            bg: "#FAF6F8",
+            bg2: "#F2EAEF",
+            surface: "#FFFFFF",
+            surface2: "#EDE4EA",
+            fg: "#1A1418",
+            dim: "#5E5359",
+            dim2: "#857A81",
+            line: "#E7DCE2",
+            line2: "#D2C3CB",
+            accent: "#C22887",
+            accentText: "#8E1A63",
+            accentFg: "#FFFFFF",
+            primary: "#874B6D",
+            onPrimary: "#FFFFFF",
+            primaryContainer: "#FFD8EA",
+            onPrimaryContainer: "#6C3455",
+            secondary: "#715764",
+            onSecondary: "#FFFFFF",
+            secondaryContainer: "#FCD9E9",
+            onSecondaryContainer: "#58404C",
+            tertiary: "#80543C",
+            onTertiary: "#FFFFFF",
+            tertiaryContainer: "#FFDBCA",
+            onTertiaryContainer: "#653D26",
+            error: "#BA1A1A",
+            onError: "#FFFFFF",
+            errorContainer: "#FFDAD6",
+            onErrorContainer: "#93000A",
+            background: "#FCFCFC",
+            onBackground: "#1B1B1B",
+            onSurface: "#1B1B1B",
+            surfaceVariant: "#E2E2E2",
+            onSurfaceVariant: "#474747",
+            surfaceContainerLowest: "#FCFCFC",
+            surfaceContainerLow: "#F3F3F3",
+            surfaceContainer: "#EEEEEE",
+            surfaceContainerHigh: "#E8E8E8",
+            surfaceContainerHighest: "#E2E2E2",
+            outline: "#827379",
+            outlineVariant: "#848484",
+            inverseSurface: "#303030",
+            inverseOnSurface: "#F1F1F1",
+            inversePrimary: "#FBB0D8",
+            scrim: "#000000",
+            shadow: "#000000",
+        },
+        dark: {
+            bg: "#000000",
+            bg2: "#0C0C0E",
+            surface: "#141418",
+            surface2: "#1C1C22",
+            fg: "#FFFFFF",
+            dim: "#9A9AA3",
+            dim2: "#85858F",
+            line: "#24242A",
+            line2: "#33333D",
+            accent: "#EFBCD5",
+            accentText: "#D7AACE",
+            accentFg: "#08060D",
+            primary: "#FBB0D8",
+            onPrimary: "#511D3D",
+            primaryContainer: "#6C3455",
+            onPrimaryContainer: "#FFD8EA",
+            secondary: "#DFBECD",
+            onSecondary: "#402A35",
+            secondaryContainer: "#58404C",
+            onSecondaryContainer: "#FCD9E9",
+            tertiary: "#F3BA9C",
+            onTertiary: "#4A2712",
+            tertiaryContainer: "#653D26",
+            onTertiaryContainer: "#FFDBCA",
+            error: "#FFB4AB",
+            onError: "#690005",
+            errorContainer: "#93000A",
+            onErrorContainer: "#FFDAD6",
+            background: "#131313",
+            onBackground: "#F1F1F1",
+            onSurface: "#F1F1F1",
+            surfaceVariant: "#393939",
+            onSurfaceVariant: "#C6C6C6",
+            surfaceContainerLowest: "#0E0E0E",
+            surfaceContainerLow: "#1B1B1B",
+            surfaceContainer: "#1F1F1F",
+            surfaceContainerHigh: "#2A2A2A",
+            surfaceContainerHighest: "#353535",
+            outline: "#9C8D93",
+            outlineVariant: "#848484",
+            inverseSurface: "#F1F1F1",
+            inverseOnSurface: "#303030",
+            inversePrimary: "#874B6D",
+            scrim: "#000000",
+            shadow: "#000000",
+        },
+    },
     {
         id: "violet",
         name: "Violet",
@@ -636,26 +734,27 @@ export const PALETTE_VARIANTS: Record<string, Palette> = Object.fromEntries(
 /** Legacy settings/embed ids. Aliases resolve to a concrete variant where the
  *  old name already implied light or dark; bare family names stay adaptive. */
 export const PALETTE_ALIASES: Record<string, string> = {
-    "": "violet",
-    "auto": "violet",
-    "system": "violet",
-    "flufi": "violet-dark",
-    "dark": "violet-dark",
-    "dusk": "violet-dark",
-    "paper": "violet-light",
-    "light": "violet-light",
-    "ink": "indigo-dark",
-    "amoled": "indigo-dark",
+    "": "sand",
+    "auto": "sand",
+    "system": "sand",
+    "sand": "sand",
+    "flufi": "sand-dark",
+    "dark": "sand-dark",
+    "dusk": "sand-dark",
+    "paper": "sand-light",
+    "light": "sand-light",
+    "ink": "sand-dark",
+    "amoled": "sand-dark",
     "midnight": "sky-dark",
     "tide": "aqua-dark",
     "forest": "mint-dark",
-    "rose": "violet-dark",
-    "copper": "violet-dark",
-    "mocha": "violet-dark",
+    "rose": "sand-dark",
+    "copper": "sand-dark",
+    "mocha": "sand-dark",
 };
 // END GENERATED PALETTE DATA
 
-export const DEFAULT_PALETTE = "violet";
+export const DEFAULT_PALETTE = "sand";
 export const DEFAULT_ACCENT = "";
 
 /** Lucide width choices, shared by web/iOS/Qt and the server schema. */

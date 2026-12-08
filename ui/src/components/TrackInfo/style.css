@@ -13,8 +13,8 @@
     width: min(520px, 100%);
     max-height: min(80vh, 720px);
     overflow: auto;
-    background: var(--prim);
-    border: 1px solid var(--back-border);
+    background: var(--sand-surface-hover);
+    border: 1px solid var(--sand-border-subtle);
     border-radius: var(--radius);
 }
 

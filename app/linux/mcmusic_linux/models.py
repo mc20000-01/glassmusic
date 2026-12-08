@@ -315,7 +315,7 @@ class Settings:
     silently revert web/Android preferences.
     """
 
-    theme: str = "violet"
+    theme: str = "sand"
     accent: str = ""
     density: str = "comfy"
     material: str = "plane"

@@ -1,6 +1,6 @@
 /** User avatar with a generated fallback.
  */
-import { Container, Image } from "flufi-ui/components";
+import { Container } from "flufi-ui/components";
 import { addClass, addStyles } from "flufi-ui/common";
 import type { User } from "../../common/net/types";
 
@@ -34,8 +34,10 @@ export function UserPfp(props: UserPfpProps) {
                 ),
             }}
         >
-            <Image class="pfp" src={`https://avatars.rotur.dev/${username}`} />
-            <Image class="overlay" src={`https://avatars.rotur.dev/.overlay/${username}`} />
+            {/* flufi's Image drops `alt`; native images keep the avatar named
+                and the decorative overlay out of the a11y tree. */}
+            <img class="pfp" src={`https://avatars.rotur.dev/${username}`} alt={`${username} avatar`} />
+            <img class="overlay" src={`https://avatars.rotur.dev/.overlay/${username}`} alt="" aria-hidden="true" />
         </Container>
     )
 }

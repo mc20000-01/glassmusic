@@ -1,13 +1,15 @@
 
 .library-img,
 .cover-art {
-    /* Real artwork stays square with a 28px squircle corner, never a blob. */
-    border-radius: var(--radius-lg);
-    transition: transform var(--transition-fast) var(--spring-ease);
+    /* Real artwork stays square with a sand hairline corner, never a blob. */
+    border-radius: var(--sand-radius-lg);
+    transition: transform var(--sand-motion-fast) ease;
 }
 
-.library-card:hover .library-img {
-    transform: translateY(-2px);
+@media (hover: hover) {
+    .library-card:hover .library-img {
+        transform: translateY(-2px);
+    }
 }
 
 .library-card {
@@ -43,7 +45,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    background: var(--md-surface-container-high);
+    background: var(--sand-surface-hover);
 }
 
 /* Flat tonal placeholder: a generated canonical blob carries the fill and a
@@ -53,7 +55,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--md-on-primary-container);
+    color: var(--sand-text-primary);
     background: transparent;
     border-radius: 0;
 }
@@ -71,8 +73,8 @@
 }
 
 .cover-placeholder.cover-empty {
-    background: var(--md-surface-container-high);
-    border-radius: var(--radius-lg);
+    background: var(--sand-surface-hover);
+    border-radius: var(--sand-radius-lg);
 }
 
 .cover-clickable {
@@ -94,7 +96,7 @@
 .library-card .card-sub {
     font-size: var(--type-label-size);
     line-height: var(--type-label-line);
-    color: var(--text-dim);
+    color: var(--sand-text-secondary);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -112,13 +114,13 @@
     height: var(--touch-target);
     padding: 0;
     border: 0;
-    border-radius: var(--radius-pill);
-    background: var(--accent);
+    border-radius: var(--sand-radius-md);
+    background: var(--sand-accent);
     color: var(--text-on-light);
     cursor: pointer;
     opacity: 0;
     transform: translateY(4px);
-    transition: opacity var(--transition-fast), transform var(--transition-fast) var(--spring-ease);
+    transition: opacity var(--sand-motion-fast) ease, transform var(--sand-motion-fast) ease;
 }
 
 .library-card:hover .card-play,

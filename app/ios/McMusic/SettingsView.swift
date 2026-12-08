@@ -2,7 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject private var app: AppState
-    @AppStorage("palette") private var palette = "violet"
+    @AppStorage("palette") private var palette = "sand"
     @AppStorage("accent") private var accent = ""
     @AppStorage("iconStroke") private var iconStroke = 1.0
     @AppStorage("iconFilled") private var iconFilled = false

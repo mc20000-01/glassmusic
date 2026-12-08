@@ -9,14 +9,26 @@
     min-width: 0;
     max-width: 760px;
     padding: 16px 18px;
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--layer-rim);
-    background: var(--surface-lift);
+    border-radius: var(--sand-radius-lg);
+    border: 1px solid var(--sand-border-subtle);
+    background: var(--sand-surface);
 }
 
+/* Section titles carry the accent as a marker, not as the text colour: accent
+   ink on the raised lavender card only reaches ~2.5:1 contrast. */
 .settings-card > h3 {
     margin-top: 0;
-    color: var(--accent);
+    color: var(--text);
+}
+.settings-card > h3::before {
+    content: "";
+    display: inline-block;
+    width: 3px;
+    height: 0.85em;
+    margin-right: 9px;
+    border-radius: var(--sand-radius-pill);
+    background: var(--sand-accent);
+    vertical-align: -0.06em;
 }
 
 .settings-card .button {
@@ -39,9 +51,9 @@
 /* Five palette cards. Swatch colours come from theme.ts, not hardcoded here. */
 .palette-card {
     width: 100%;
-    border-radius: var(--radius-lg);
-    background: var(--surface-lift);
-    border: 1px solid var(--layer-rim);
+    border-radius: var(--sand-radius-lg);
+    background: var(--sand-surface);
+    border: 1px solid var(--sand-border-subtle);
 }
 
 .palette-card-swatch {
@@ -63,7 +75,7 @@
 
 .palette-card-check {
     margin-left: auto;
-    color: var(--accent);
+    color: var(--sand-accent);
 }
 
 /* Icon width sample buttons and the filled-icons card reuse palette styling. */
@@ -73,7 +85,7 @@
 }
 
 .icon-choice-sample {
-    color: var(--accent);
+    color: var(--sand-accent);
 }
 
 .status-actions {
@@ -83,7 +95,7 @@
 .build-row {
     gap: 10px;
     padding: 6px 0;
-    border-bottom: 1px solid var(--back-border);
+    border-bottom: 1px solid var(--sand-border-subtle);
 }
 
 .build-meta {
@@ -95,7 +107,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    color: var(--accent);
+    color: var(--sand-accent);
     text-decoration: none;
 }
 
@@ -113,12 +125,12 @@
     gap: 8px;
     align-self: flex-start;
     padding: 9px 14px;
-    border-radius: var(--radius-pill);
-    background: var(--accent);
-    color: var(--back);
+    border-radius: var(--sand-radius-md);
+    background: var(--sand-accent);
+    color: var(--text-on-light);
     font-weight: 600;
     text-decoration: none;
-    border: 1px solid var(--accent-hover);
+    border: 1px solid var(--sand-accent);
 }
 
 .selfhost-link:hover {
@@ -127,8 +139,8 @@
 
 .selfhost-link.compact {
     padding: 5px 10px;
-    background: var(--prim-brighter);
-    color: var(--accent);
+    background: var(--sand-surface-hover);
+    color: var(--sand-accent);
     font-weight: 400;
 }
 

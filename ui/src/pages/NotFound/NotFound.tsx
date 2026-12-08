@@ -1,14 +1,13 @@
 /** 404 page for unknown routes.
+ *  Rebuilt on native sandUI primitives.
  */
-import { Content, Header1, Text } from "flufi-ui/components";
-
 import "./style.css";
 
 export function NotFoundPage() {
     return (
-        <Content class="not-found">
-            <Header1>Not Found</Header1>
-            <Text content="page not found :(" />
-        </Content>
-    )
+        <main class="content-not-found not-found centered">
+            <h1>Not Found</h1>
+            <span class="sand-text">page not found :(</span>
+        </main>
+    );
 }

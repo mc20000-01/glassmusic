@@ -1,17 +1,14 @@
+/** One playlist: rename/delete, its track rows and an inline track search.
+ *  Rebuilt on native sandUI primitives.
+ */
 import { useEffect, useState } from "preact/hooks";
-import { useSignal } from "@preact/signals";
 import type { RoutePropsForPath } from "preact-iso";
 import { useLocation } from "preact-iso";
-import {
-    Container, Content, FormalInput, Header2, IconButton, Input, Loading, Text, TextIconButton
-} from "flufi-ui/components";
 import { Pencil, Plus, Search, Trash2, X } from "lucide-preact";
 import { API } from "../../common/net/api";
 import type { Track } from "../../common/net/types";
 import { TrackElem } from "../../components/Track/Track";
 
-// A track row in a playlist: flufi's Track on the left, remove on the right.
-// `.playlist-row` is the only custom rule needed (flex sizing).
 import "./style.css";
 
 type Playlist = { id: number; name: string; tracks: Track[] };
@@ -23,15 +20,15 @@ export function PlaylistPage(props: RoutePropsForPath<"/playlist/:id">) {
     const [playlist, setPlaylist] = useState<Playlist | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [editing, setEditing] = useState(false);
-    const name = useSignal("");
-    const query = useSignal("");
+    const [name, setName] = useState("");
+    const [query, setQuery] = useState("");
     const [results, setResults] = useState<Result[]>([]);
 
     function load() {
         API.playlistTracks(id)
             .then(p => {
                 setPlaylist(p);
-                name.value = p.name;
+                setName(p.name);
             })
             .catch(e => setError(e instanceof Error ? e.message : String(e)));
     }
@@ -40,7 +37,7 @@ export function PlaylistPage(props: RoutePropsForPath<"/playlist/:id">) {
 
     // Track search for "Add songs", debounced like the topbar search.
     useEffect(() => {
-        const q = query.value.trim();
+        const q = query.trim();
         if (!q) { setResults([]); return; }
         const timer = setTimeout(() => {
             API.search(q, ["track"])
@@ -55,7 +52,7 @@ export function PlaylistPage(props: RoutePropsForPath<"/playlist/:id">) {
                 .catch(() => setResults([]));
         }, 250);
         return () => clearTimeout(timer);
-    }, [query.value]);
+    }, [query]);
 
     async function act(fn: () => Promise<unknown>) {
         setError(null);
@@ -68,85 +65,124 @@ export function PlaylistPage(props: RoutePropsForPath<"/playlist/:id">) {
     }
 
     return (
-        <Content class="playlist">
-            <Loading loaded={playlist != null}>
-                {() => (
-                    <Container extra_gap>
-                        <Container horizontal centered_y wrap>
+        <main class="content-playlist playlist">
+            <div class="container">
+                {playlist == null ? (
+                    <span class="sand-text dim">Loading playlist…</span>
+                ) : (
+                    <>
+                        <div class="container playlist-head">
                             {editing
-                                ? <Input value={name} />
-                                : <Header2>{playlist!.name}</Header2>}
+                                ? (
+                                    <input
+                                        class="sand-input playlist-name-input"
+                                        value={name}
+                                        autoFocus
+                                        aria-label="Playlist name"
+                                        onInput={(e) => setName((e.target as HTMLInputElement).value)}
+                                        onKeyDown={(e) => {
+                                            if ((e as KeyboardEvent).key === "Enter" && name.trim() !== "") {
+                                                act(async () => {
+                                                    await API.renamePlaylist(id, name.trim());
+                                                    setEditing(false);
+                                                });
+                                            }
+                                        }}
+                                    />
+                                )
+                                : <h2>{playlist.name}</h2>}
                             {editing ? (
-                                <TextIconButton
-                                    variant="accent"
-                                    disabled={name.value.trim() == ""}
+                                <button
+                                    type="button"
+                                    class="button sand-btn sand-btn--primary"
+                                    disabled={name.trim() === ""}
                                     onClick={() => act(async () => {
-                                        await API.renamePlaylist(id, name.peek().trim());
+                                        await API.renamePlaylist(id, name.trim());
                                         setEditing(false);
                                     })}
                                 >
                                     Save
-                                </TextIconButton>
+                                </button>
                             ) : (
-                                <IconButton title="Rename" onClick={() => setEditing(true)}>
+                                <button
+                                    type="button"
+                                    class="button sand-btn sand-btn--secondary"
+                                    title="Rename"
+                                    aria-label="Rename playlist"
+                                    onClick={() => setEditing(true)}
+                                >
                                     <Pencil size={16} />
-                                </IconButton>
+                                </button>
                             )}
-                            <IconButton
+                            <button
+                                type="button"
+                                class="button sand-btn sand-btn--danger"
                                 title="Delete playlist"
-                                variant="danger-subtle"
+                                aria-label="Delete playlist"
                                 onClick={() => act(async () => {
                                     await API.deletePlaylist(id);
                                     loc.route("/playlists");
                                 })}
                             >
                                 <Trash2 size={16} />
-                            </IconButton>
-                        </Container>
+                            </button>
+                        </div>
 
-                        <Text dim content={`${playlist!.tracks.length} track${playlist!.tracks.length == 1 ? "" : "s"}`} />
-                        {error && <Text class="error" content={error} />}
+                        <span class="sand-text dim">{`${playlist.tracks.length} track${playlist.tracks.length == 1 ? "" : "s"}`}</span>
+                        {error && <span class="sand-text error">{error}</span>}
 
-                        {playlist!.tracks.length == 0
-                            ? <Text dim content="Empty playlist — add songs below." />
-                            : playlist!.tracks.map((t, i) => (
-                                <Container horizontal centered_y class="playlist-row">
+                        {playlist.tracks.length == 0
+                            ? <span class="sand-text dim">Empty playlist — add songs below.</span>
+                            : playlist.tracks.map((t, i) => (
+                                <div class="container playlist-row" key={t.uuid}>
                                     <TrackElem track={t} index={i} />
-                                    <IconButton
+                                    <button
+                                        type="button"
+                                        class="button sand-btn sand-btn--danger"
                                         title="Remove from playlist"
-                                        variant="danger-subtle"
+                                        aria-label="Remove from playlist"
                                         onClick={() => act(() => API.removeFromPlaylist(id, t.uuid))}
                                     >
                                         <X size={14} />
-                                    </IconButton>
-                                </Container>
+                                    </button>
+                                </div>
                             ))}
 
-                        <Container extra_gap>
-                            <Header2>Add songs</Header2>
-                            <FormalInput label="Search the library">
-                                <Input value={query} />
-                            </FormalInput>
+                        <div class="container add-songs">
+                            <h2>Add songs</h2>
+                            <label class="container sand-field">
+                                <span class="label">Search the library</span>
+                                <input
+                                    class="sand-input"
+                                    value={query}
+                                    onInput={(e) => setQuery((e.target as HTMLInputElement).value)}
+                                />
+                            </label>
                             {results.map(r => (
-                                <Container horizontal centered_y class="playlist-result">
-                                    <Search size={15} />
-                                    <Text class="grow" content={`${r.title}${r.artist ? " · " + r.artist : ""}`} />
-                                    <IconButton
+                                <div class="container playlist-result" key={r.id}>
+                                    <Search size={15} aria-hidden="true" />
+                                    <span class="sand-text grow">
+                                        {`${r.title}${r.artist ? " · " + r.artist : ""}`}
+                                    </span>
+                                    <button
+                                        type="button"
+                                        class="button sand-btn sand-btn--secondary"
                                         title="Add"
+                                        aria-label={`Add ${r.title}`}
                                         onClick={() => act(async () => {
                                             await API.addToPlaylist(id, r.id);
-                                            query.value = "";
+                                            setQuery("");
                                             setResults([]);
                                         })}
                                     >
                                         <Plus size={16} />
-                                    </IconButton>
-                                </Container>
+                                    </button>
+                                </div>
                             ))}
-                        </Container>
-                    </Container>
+                        </div>
+                    </>
                 )}
-            </Loading>
-        </Content>
-    )
+            </div>
+        </main>
+    );
 }

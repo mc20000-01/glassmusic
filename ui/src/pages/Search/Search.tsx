@@ -1,9 +1,9 @@
 /** Full-page search. The topbar popout is for quick jumps; this view groups
  *  every result by type so a broad query is still browsable.
+ *  Rebuilt on native sandUI primitives.
  */
 import { useEffect, useState } from "preact/hooks";
 import { useLocation } from "preact-iso";
-import { Container, Content, Header2, Header3, Input, Loading, Text } from "flufi-ui/components";
 import { Search as SearchIcon } from "lucide-preact";
 import { API } from "../../common/net/api";
 import type { SearchItem } from "../../common/net/types";
@@ -49,50 +49,51 @@ export function SearchPage() {
     }
 
     return (
-        <Content class="search-page">
-            <Container extra_gap>
-                <Header2>Search</Header2>
-                <Container horizontal centered_y class="search-page-field">
-                    <SearchIcon size={18} />
-                    <Input
+        <main class="content-search search-page">
+            <div class="container">
+                <h2>Search</h2>
+                <label class="container search-page-field">
+                    <SearchIcon size={18} aria-hidden="true" />
+                    <input
+                        class="sand-input"
+                        type="search"
                         value={text}
                         placeholder="Songs, albums, artists…"
-                        onInput={setText}
-                        onEnter={submit}
-                    />
-                </Container>
-                {error && <Text class="error" content={error} />}
-                {!query ? (
-                    <Text dim content="Type a query above, or press / anywhere to search." />
-                ) : (
-                    <Loading loaded={items != null}>
-                        {() => {
-                            const found = items ?? [];
-                            if (found.length === 0) {
-                                return <Text dim content={`No results for “${query}”.`} />;
+                        aria-label="Search songs, albums and artists"
+                        onInput={(e) => setText((e.target as HTMLInputElement).value)}
+                        onKeyDown={(e) => {
+                            if ((e as KeyboardEvent).key === "Enter") {
+                                submit((e.target as HTMLInputElement).value);
                             }
-                            return (
-                                <Container extra_gap>
-                                    {GROUPS.map(([kind, label]) => {
-                                        const group = found.filter(i => i.type === kind);
-                                        if (group.length === 0) return null;
-                                        return (
-                                            <Container key={kind}>
-                                                <Header3>{label}</Header3>
-                                                <Container vertical class="search-results">
-                                                    {group.map(i => (
-                                                        <SearchItemElem key={`${i.type}-${i.uuid}`} item={i} />
-                                                    ))}
-                                                </Container>
-                                            </Container>
-                                        );
-                                    })}
-                                </Container>
-                            );
                         }}
-                    </Loading>
+                    />
+                </label>
+                {error && <span class="sand-text error">{error}</span>}
+                {!query ? (
+                    <span class="sand-text dim">Type a query above, or press / anywhere to search.</span>
+                ) : items == null ? (
+                    <span class="sand-text dim">Searching…</span>
+                ) : items.length === 0 ? (
+                    <span class="sand-text dim">{`No results for “${query}”.`}</span>
+                ) : (
+                    <div class="container search-groups">
+                        {GROUPS.map(([kind, label]) => {
+                            const group = items.filter(i => i.type === kind);
+                            if (group.length === 0) return null;
+                            return (
+                                <div class="container" key={kind}>
+                                    <h3>{label}</h3>
+                                    <div class="container search-results">
+                                        {group.map(i => (
+                                            <SearchItemElem key={`${i.type}-${i.uuid}`} item={i} />
+                                        ))}
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
                 )}
-            </Container>
-        </Content>
+            </div>
+        </main>
     );
 }

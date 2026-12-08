@@ -1,7 +1,7 @@
 /** Offline downloads: audio kept in the service worker's media cache with an
  *  IndexedDB index. Tracks stay playable when the server is unreachable.
+ *  Rebuilt on native sandUI primitives.
  */
-import { Button, Container, Content, Header2, Header3, Text, TextIconButton, Tabs } from "flufi-ui/components";
 import { Download, HardDrive, Play, Trash2, WifiOff } from "lucide-preact";
 import {
     clearDownloads, downloadBusy, downloadStats, downloads, groupDownloads,
@@ -55,43 +55,47 @@ export function DownloadsPage() {
     const groups = groupDownloads(downloads.value, grouping);
 
     return (
-        <Content class="downloads-page">
-            <Container extra_gap>
-                <Container class="downloads-hero">
-                    <Container horizontal centered_y class="downloads-head">
+        <main class="content-downloads downloads-page">
+            <div class="container">
+                <div class="container downloads-hero">
+                    <div class="container downloads-head">
                         <span class="downloads-head-icon" aria-hidden="true"><Download size={20} /></span>
-                        <Container vertical class="downloads-head-copy">
-                            <Header2>Downloads</Header2>
-                            <Text dim content="Audio saved on this device for offline playback." />
-                        </Container>
+                        <div class="container downloads-head-copy">
+                            <h2>Downloads</h2>
+                            <span class="sand-text dim">Audio saved on this device for offline playback.</span>
+                        </div>
                         {downloads.value.length > 0 && (
-                            <TextIconButton variant="danger-subtle" onClick={() => void clearDownloads()}>
+                            <button
+                                type="button"
+                                class="button sand-btn sand-btn--danger"
+                                onClick={() => void clearDownloads()}
+                            >
                                 <Trash2 size={15} /> Clear all
-                            </TextIconButton>
+                            </button>
                         )}
-                    </Container>
+                    </div>
 
-                    <Container horizontal wrap class="downloads-stats">
-                        <Container class="downloads-stat">
-                            <Text dim class="downloads-stat-label" content="Tracks" />
-                            <Text class="downloads-stat-value" content={String(stats.count)} />
-                        </Container>
-                        <Container class="downloads-stat">
-                            <Text dim class="downloads-stat-label" content="Storage" />
-                            <Text class="downloads-stat-value" content={humanBytes(stats.bytes)} />
-                        </Container>
-                        <Container class="downloads-stat">
-                            <Text dim class="downloads-stat-label" content="Groups" />
-                            <Text class="downloads-stat-value" content={String(groups.length)} />
-                        </Container>
-                    </Container>
-                </Container>
+                    <div class="container downloads-stats">
+                        <div class="container downloads-stat">
+                            <span class="sand-text dim downloads-stat-label">Tracks</span>
+                            <span class="sand-text downloads-stat-value">{String(stats.count)}</span>
+                        </div>
+                        <div class="container downloads-stat">
+                            <span class="sand-text dim downloads-stat-label">Storage</span>
+                            <span class="sand-text downloads-stat-value">{humanBytes(stats.bytes)}</span>
+                        </div>
+                        <div class="container downloads-stat">
+                            <span class="sand-text dim downloads-stat-label">Groups</span>
+                            <span class="sand-text downloads-stat-value">{String(groups.length)}</span>
+                        </div>
+                    </div>
+                </div>
 
                 {pending > 0 && (
-                    <Container horizontal centered_y class="downloads-pending">
-                        <WifiOff size={15} />
-                        <Text content={`${pending} offline change${pending === 1 ? "" : "s"} waiting to sync.`} />
-                    </Container>
+                    <div class="container downloads-pending">
+                        <WifiOff size={15} aria-hidden="true" />
+                        <span class="sand-text">{`${pending} offline change${pending === 1 ? "" : "s"} waiting to sync.`}</span>
+                    </div>
                 )}
 
                 {downloads.value.length === 0 ? (
@@ -102,25 +106,33 @@ export function DownloadsPage() {
                         class="downloads-empty"
                     />
                 ) : (
-                    <Container vertical class="downloads-body">
-                        <Container class="downloads-controls">
-                            <Container horizontal centered_y wrap class="downloads-controls-head">
-                                <Container vertical class="downloads-controls-copy">
-                                    <Header3>Browse by</Header3>
-                                    <Text dim content={GROUPING_COPY[grouping]} />
-                                </Container>
+                    <div class="container downloads-body">
+                        <div class="container downloads-controls">
+                            <div class="container downloads-controls-head">
+                                <div class="container downloads-controls-copy">
+                                    <h3>Browse by</h3>
+                                    <span class="sand-text dim">{GROUPING_COPY[grouping]}</span>
+                                </div>
                                 <span class="downloads-count-pill">{stats.count} track{stats.count === 1 ? "" : "s"}</span>
-                            </Container>
-                            <Container class="download-group-tabs">
-                                <Tabs
-                                    value={grouping}
-                                    tabs={GROUPINGS}
-                                    onChange={(v) => setGrouping(v as DownloadGrouping)}
-                                />
-                            </Container>
-                        </Container>
+                            </div>
+                            <div class="container download-group-tabs" role="group" aria-label="Group downloads by">
+                                {GROUPINGS.map(g => (
+                                    <button
+                                        type="button"
+                                        key={g.value}
+                                        class={grouping === g.value
+                                            ? "button sand-btn sand-btn--primary download-tab"
+                                            : "button sand-btn sand-btn--secondary download-tab"}
+                                        aria-pressed={grouping === g.value}
+                                        onClick={() => setGrouping(g.value)}
+                                    >
+                                        {g.name}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
 
-                        <Container vertical class="download-list">
+                        <div class="container download-list">
                             {groups.map(group => (
                                 <section class="download-group" key={group.key}>
                                     <div class="download-group-head">
@@ -132,14 +144,15 @@ export function DownloadsPage() {
                                     <div class="download-group-items">
                                         {group.items.map(d => (
                                             <div class="download-row" key={d.id}>
-                                                <Button
-                                                    variant="always-transparent"
-                                                    class="download-play"
+                                                <button
+                                                    type="button"
+                                                    class="button sand-btn sand-btn--subtle download-play"
                                                     title={`Play ${d.title}`}
+                                                    aria-label={`Play ${d.title}`}
                                                     onClick={() => playTrack(d.id, { title: d.title, artist: d.artist })}
                                                 >
                                                     <Play size={16} />
-                                                </Button>
+                                                </button>
                                                 <div class="download-meta">
                                                     <span class="download-title">{d.title}</span>
                                                     <span class="download-sub">
@@ -149,28 +162,29 @@ export function DownloadsPage() {
                                                     </span>
                                                 </div>
                                                 {downloadBusy.value === d.id && <span class="download-working">Working…</span>}
-                                                <TextIconButton
-                                                    variant="danger-subtle"
-                                                    class="download-remove"
+                                                <button
+                                                    type="button"
+                                                    class="button sand-btn sand-btn--danger download-remove"
                                                     title="Remove download"
+                                                    aria-label={`Remove ${d.title}`}
                                                     onClick={() => void removeDownload(d.id)}
                                                 >
                                                     <Trash2 size={15} />
-                                                </TextIconButton>
+                                                </button>
                                             </div>
                                         ))}
                                     </div>
                                 </section>
                             ))}
-                        </Container>
-                    </Container>
+                        </div>
+                    </div>
                 )}
 
-                <Container horizontal centered_y class="downloads-note">
-                    <WifiOff size={14} />
-                    <Text dim content="Likes and playlist edits made offline are replayed when you reconnect." />
-                </Container>
-            </Container>
-        </Content>
+                <div class="container downloads-note">
+                    <WifiOff size={14} aria-hidden="true" />
+                    <span class="sand-text dim">Likes and playlist edits made offline are replayed when you reconnect.</span>
+                </div>
+            </div>
+        </main>
     );
 }

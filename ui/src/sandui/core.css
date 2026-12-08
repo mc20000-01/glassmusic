@@ -1,0 +1,18 @@
+/* sandUI core, loaded in a cascade layer.
+ *
+ * Layer order is declared once here:
+ *
+ *   flufi   – behaviour-only base from flufi-ui (structure, layout defaults)
+ *   sandui  – the canonical sandUI token + component stylesheet (vendor copy)
+ *
+ * Everything the app owns stays *unlayered*, so it always refines the core
+ * without copying or re-declaring it. That is why the fork's component rules
+ * are gone: app-specific additions live in `./app.css`, never in the core.
+ *
+ * `vendor/sandui/assets/styles.css` is a byte-for-byte copy of sandUI's
+ * `assets/styles.css`; sync it from the sandUI checkout when the core changes.
+ */
+@layer flufi, sandui;
+
+@import "flufi-ui/style.css" layer(flufi);
+@import "../../vendor/sandui/assets/styles.css" layer(sandui);

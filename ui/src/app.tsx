@@ -5,7 +5,6 @@ import { LocationProvider, Route, Router, useLocation } from "preact-iso";
 
 import "./env.css";
 import "./app.css";
-import { Container, MainContainer, TextIconButton } from "flufi-ui/components";
 import { Download, RefreshCw, WifiOff } from "lucide-preact";
 
 import { HomePage } from "./pages/Home/Home";
@@ -34,6 +33,7 @@ import { SearchPage } from "./pages/Search/Search";
 import { LikesPage } from "./pages/Likes/Likes";
 import { DownloadsPage } from "./pages/Downloads/Downloads";
 import { IdeasPage } from "./pages/Ideas/Ideas";
+import { WrappedPage } from "./pages/Wrapped/Wrapped";
 import { ListenersPage, ProfilePage } from "./pages/Profile/Profile";
 import {
     activateUpdate, bootPlaybackSync, bootPwa, installPwa,
@@ -68,14 +68,14 @@ function SystemBanners() {
                 <div class="system-banner" role="status">
                     <RefreshCw size={15} />
                     <span>An update is ready.</span>
-                    <TextIconButton variant="accent" onClick={activateUpdate}>Reload</TextIconButton>
+                    <button type="button" class="button sand-btn sand-btn--primary" onClick={activateUpdate}>Reload</button>
                 </div>
             )}
             {pwaInstallAvailable.value && (
                 <div class="system-banner" role="status">
                     <Download size={15} />
                     <span>Install mcmusic for offline use.</span>
-                    <TextIconButton variant="panel" onClick={installPwa}>Install</TextIconButton>
+                    <button type="button" class="button sand-btn sand-btn--secondary" onClick={installPwa}>Install</button>
                 </div>
             )}
         </div>
@@ -128,16 +128,16 @@ export function Main() {
     }, [loc.path]);
 
     return (
-        <Container
+        <div
             key="app"
-            other={{ "data-tier": tier.value }}
-            class={`tier-${tier.value}${mobileChrome.value ? " mobile" : ""}`}
+            data-tier={tier.value}
+            class={`container tier-${tier.value}${mobileChrome.value ? " mobile" : ""}`}
         >
             <SystemBanners />
             {showTopbar && (
                 <Topbar />
             )}
-            <MainContainer>
+            <main class="container">
                 {showSidebar && (
                     <LeftSidebar />
                 )}
@@ -151,6 +151,7 @@ export function Main() {
                     <Route path="/likes" component={LikesPage} />
                     <Route path="/offline" component={DownloadsPage} />
                     <Route path="/ideas" component={IdeasPage} />
+                    <Route path="/wrapped" component={WrappedPage} />
                     <Route path="/listeners" component={ListenersPage} />
                     <Route path="/u/:username" component={ProfilePage} />
                     <Route path="/upload" component={UploadPage} />
@@ -166,8 +167,8 @@ export function Main() {
 
                     <Route default component={NotFoundPage} />
                 </Router>
-            </MainContainer>
+            </main>
             {showTopbar && <PlayerBar />}
-        </Container>
+        </div>
     )
 }

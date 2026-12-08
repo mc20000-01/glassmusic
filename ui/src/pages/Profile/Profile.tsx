@@ -1,11 +1,9 @@
 /** Public listening: a directory of what people are playing, and the
  *  per-user profile page the directory cards link to.
+ *  Rebuilt on native sandUI primitives.
  */
 import { useEffect, useState } from "preact/hooks";
 import type { RoutePropsForPath } from "preact-iso";
-import {
-    Container, Content, Header2, Header3, LinkButton, Loading, Text,
-} from "flufi-ui/components";
 import { Headphones, UserRound } from "lucide-preact";
 import { API, fallbackCover } from "../../common/net/api";
 import type { PublicListening, PublicNow } from "../../common/net/types";
@@ -37,59 +35,61 @@ export function ListenersPage() {
     useEffect(load, []);
 
     return (
-        <Content class="profile-page">
-            <Container extra_gap>
-                <Container horizontal centered_y class="profile-head">
-                    <Headphones size={20} />
-                    <Header2>Listening now</Header2>
-                </Container>
-                <Text dim content="Public listening rooms from this server. Profiles show the current track in real time." />
-                {error && <Text class="error" content={error} />}
-                <Loading loaded={data != null}>
-                    {() => {
-                        const users = data?.users ?? [];
-                        if (users.length === 0) {
-                            return <Text dim content="Nobody is listening publicly right now." />;
-                        }
-                        const listening = users.filter(u => u.listening);
-                        const idle = users.filter(u => !u.listening);
-                        return (
-                            <Container extra_gap>
-                                {listening.length > 0 && (
-                                    <Container>
-                                        <Header3>Now playing</Header3>
-                                        <Container class="listener-grid">
-                                            {listening.map(u => <ListenerCard key={u.username} user={u} />)}
-                                        </Container>
-                                    </Container>
-                                )}
-                                {idle.length > 0 && (
-                                    <Container>
-                                        <Header3>Recently here</Header3>
-                                        <Container horizontal wrap class="listener-chips">
-                                            {idle.map(u => (
-                                                <LinkButton key={u.username} href={`/u/${encodeURIComponent(u.username)}`} variant="panel">
-                                                    <UserRound size={14} /> {u.username}
-                                                </LinkButton>
-                                            ))}
-                                        </Container>
-                                    </Container>
-                                )}
-                            </Container>
-                        );
-                    }}
-                </Loading>
-            </Container>
-        </Content>
+        <main class="content-profile profile-page">
+            <div class="container">
+                <div class="container profile-head">
+                    <Headphones size={20} aria-hidden="true" />
+                    <h2>Listening now</h2>
+                </div>
+                <span class="sand-text dim">Public listening rooms from this server. Profiles show the current track in real time.</span>
+                {error && <span class="sand-text error">{error}</span>}
+                {data == null ? (
+                    <span class="sand-text dim">Loading listeners…</span>
+                ) : (() => {
+                    const users = data.users ?? [];
+                    if (users.length === 0) {
+                        return <span class="sand-text dim">Nobody is listening publicly right now.</span>;
+                    }
+                    const listening = users.filter(u => u.listening);
+                    const idle = users.filter(u => !u.listening);
+                    return (
+                        <>
+                            {listening.length > 0 && (
+                                <div class="container">
+                                    <h3>Now playing</h3>
+                                    <div class="container listener-grid">
+                                        {listening.map(u => <ListenerCard key={u.username} user={u} />)}
+                                    </div>
+                                </div>
+                            )}
+                            {idle.length > 0 && (
+                                <div class="container">
+                                    <h3>Recently here</h3>
+                                    <div class="container listener-chips">
+                                        {idle.map(u => (
+                                            <a
+                                                key={u.username}
+                                                class="button sand-btn sand-btn--secondary"
+                                                href={`/u/${encodeURIComponent(u.username)}`}
+                                            >
+                                                <UserRound size={14} /> {u.username}
+                                            </a>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </>
+                    );
+                })()}
+            </div>
+        </main>
     );
 }
 
 function ListenerCard(props: { user: PublicListening["users"][number] }) {
     const u = props.user;
     return (
-        <LinkButton
-            variant="always-transparent"
-            noPadding
+        <a
             class="listener-card"
             href={`/u/${encodeURIComponent(u.username)}`}
         >
@@ -99,12 +99,12 @@ function ListenerCard(props: { user: PublicListening["users"][number] }) {
                 kind="artist"
                 size={120}
             />
-            <Text content={u.username} />
-            <Text dim content={u.track ? `${u.track.title} — ${u.track.artist || "?"}` : "Idle"} />
+            <span class="sand-text">{u.username}</span>
+            <span class="sand-text dim">{u.track ? `${u.track.title} — ${u.track.artist || "?"}` : "Idle"}</span>
             {u.track && (
-                <Text dim class="listener-position" content={fmtPosition(u.position, u.track.duration)} />
+                <span class="sand-text dim listener-position">{fmtPosition(u.position, u.track.duration)}</span>
             )}
-        </LinkButton>
+        </a>
     );
 }
 
@@ -123,40 +123,38 @@ export function ProfilePage(props: RoutePropsForPath<"/u/:username">) {
     }, [username]);
 
     return (
-        <Content class="profile-page">
-            <Container extra_gap>
-                <Container horizontal centered_y class="profile-head">
+        <main class="content-profile profile-page">
+            <div class="container">
+                <div class="container profile-head">
                     <UserPfp username={username} size={64} />
-                    <Container vertical>
-                        <Header2>{username}</Header2>
-                        <Text dim content="Public listening profile" />
-                    </Container>
-                </Container>
-                {error && <Text class="error" content={error} />}
-                <Loading loaded={data != null || error != null}>
-                    {() => data ? (
-                        data.listening && data.track ? (
-                            <Container horizontal wrap class="profile-now">
-                                <CoverArt
-                                    src={API.getTrackCoverUrl(String((data.track as any).id ?? (data.track as any).uuid ?? ""))}
-                                    name={String((data.track as any).title ?? username)}
-                                    kind="track"
-                                    size={140}
-                                />
-                                <Container vertical>
-                                    <Header3>Listening now</Header3>
-                                    <Text content={String((data.track as any).title ?? "")} />
-                                    <Text dim content={String((data.track as any).artist ?? "")} />
-                                    <Text dim content={fmtPosition(data.position, Number((data.track as any).duration) || 0)} />
-                                    <LinkButton href="/listeners">See everyone listening</LinkButton>
-                                </Container>
-                            </Container>
-                        ) : (
-                            <Text dim content={`${username} isn't listening right now.`} />
-                        )
-                    ) : null}
-                </Loading>
-            </Container>
-        </Content>
+                    <div class="container">
+                        <h2>{username}</h2>
+                        <span class="sand-text dim">Public listening profile</span>
+                    </div>
+                </div>
+                {error && <span class="sand-text error">{error}</span>}
+                {data == null
+                    ? (error == null && <span class="sand-text dim">Loading profile…</span>)
+                    : data.listening && data.track ? (
+                        <div class="container profile-now">
+                            <CoverArt
+                                src={API.getTrackCoverUrl(String((data.track as any).id ?? (data.track as any).uuid ?? ""))}
+                                name={String((data.track as any).title ?? username)}
+                                kind="track"
+                                size={140}
+                            />
+                            <div class="container">
+                                <h3>Listening now</h3>
+                                <span class="sand-text">{String((data.track as any).title ?? "")}</span>
+                                <span class="sand-text dim">{String((data.track as any).artist ?? "")}</span>
+                                <span class="sand-text dim">{fmtPosition(data.position, Number((data.track as any).duration) || 0)}</span>
+                                <a class="button sand-btn sand-btn--secondary" href="/listeners">See everyone listening</a>
+                            </div>
+                        </div>
+                    ) : (
+                        <span class="sand-text dim">{`${username} isn't listening right now.`}</span>
+                    )}
+            </div>
+        </main>
     );
 }

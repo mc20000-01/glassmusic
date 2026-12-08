@@ -1,5 +1,13 @@
 .profile-page .profile-head {
+    display: flex;
+    align-items: center;
     gap: 12px;
+}
+
+.profile-page .profile-now {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
 }
 
 .profile-page .listener-grid {
@@ -15,8 +23,8 @@
     min-width: 0;
     padding: 8px;
     border-radius: var(--radius);
-    background: var(--prim);
-    border: 1px solid var(--back-border);
+    background: var(--sand-surface-hover);
+    border: 1px solid var(--sand-border-subtle);
 }
 
 .profile-page .listener-card:hover {
@@ -28,6 +36,9 @@
 }
 
 .profile-page .listener-chips {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
     gap: 8px;
 }
 

@@ -1,13 +1,7 @@
 /** Home: a bold, flat greeting, real personalised shelves, then the library.
- *
- * Shelf titles come straight from /api/home. Nothing is relabelled as a Mix,
- * Radio destination or global chart; "Made for you" only appears when the
- * server actually produced that recommendation shelf.
+ *  Rebuilt on native sandUI primitives.
  */
 import { useEffect, useState } from "preact/hooks";
-import {
-    Button, Container, Content, Header2, Header3, Input, Loading, SelectBox, Text,
-} from "flufi-ui/components";
 import { ArrowDownUp, Disc3, ListFilter, Play, Sparkles } from "lucide-preact";
 import { BlobAccent } from "../../components/Playful/BlobAccent";
 import { EmptyState } from "../../components/EmptyState/EmptyState";
@@ -108,7 +102,7 @@ export function HomePage() {
         setCount(PAGE);
     }
 
-    function changeSort(value: string | null) {
+    function changeSort(value: string) {
         setSort(value ?? "name");
         setCount(PAGE);
     }
@@ -148,141 +142,143 @@ export function HomePage() {
     const secondaryAlbum = albums[0] ?? null;
 
     return (
-        <Content class="home">
-            <Container extra_gap>
+        <main class="content-home home">
+            <div class="container">
                 <div class="home-hero-row">
                     {hero ? (
-                        <Container class="home-hero hero-primary">
+                        <div class="container home-hero hero-primary">
                             <BlobAccent id="blob-3" class="hero-blob blob-tertiary" />
                             <div class="hero-badge"><Sparkles size={18} /> Your music</div>
-                            <Header2 class="hero-title">{hero.title}</Header2>
-                            <Text dim content="A real shelf from your listening history — press play whenever you're ready." />
+                            <h2 class="hero-title">{hero.title}</h2>
+                            <span class="sand-text dim">A real shelf from your listening history — press play whenever you're ready.</span>
                             <div class="hero-actions">
-                                <Button variant="accent" class="hero-play" onClick={() => playShelf(hero)}>
+                                <button type="button" class="button sand-btn sand-btn--primary hero-play" onClick={() => playShelf(hero)}>
                                     <Play size={18} /> Play {hero.title}
-                                </Button>
-                                <Text dim content={`${hero.tracks.length} tracks`} />
+                                </button>
+                                <span class="sand-text dim">{`${hero.tracks.length} tracks`}</span>
                             </div>
-                        </Container>
+                        </div>
                     ) : (
-                        <Container class="home-hero hero-primary">
+                        <div class="container home-hero hero-primary">
                             <BlobAccent id="blob-3" class="hero-blob blob-tertiary" />
                             <div class="hero-badge"><Sparkles size={18} /> Your library</div>
-                            <Header2 class="hero-title">Start with your music</Header2>
-                            <Text dim content="Add music and real shelves built from plays and likes appear here." />
+                            <h2 class="hero-title">Start with your music</h2>
+                            <span class="sand-text dim">Add music and real shelves built from plays and likes appear here.</span>
                             <div class="hero-actions">
-                                <a class="button variant-accent hero-play" href="/upload">Add music</a>
+                                <a class="button sand-btn sand-btn--primary hero-play" href="/upload">Add music</a>
                             </div>
-                        </Container>
+                        </div>
                     )}
 
-                    <Container class="home-hero hero-secondary">
+                    <div class="container home-hero hero-secondary">
                         <BlobAccent id="blob-5" class="hero-blob blob-secondary" />
                         {second ? (
                             <>
                                 <div class="hero-badge"><Disc3 size={16} /> From your listening</div>
-                                <Header3 class="hero-title">{second.title}</Header3>
-                                <Text dim content="Built from plays and likes on this server." />
+                                <h3 class="hero-title">{second.title}</h3>
+                                <span class="sand-text dim">Built from plays and likes on this server.</span>
                                 <div class="hero-actions">
-                                    <Button variant="panel" class="hero-play" onClick={() => playShelf(second)}>
+                                    <button type="button" class="button sand-btn sand-btn--secondary hero-play" onClick={() => playShelf(second)}>
                                         <Play size={16} /> Play
-                                    </Button>
-                                    <Text dim content={`${second.tracks.length} tracks`} />
+                                    </button>
+                                    <span class="sand-text dim">{`${second.tracks.length} tracks`}</span>
                                 </div>
                             </>
                         ) : secondaryAlbum ? (
                             <>
                                 <div class="hero-badge"><Disc3 size={16} /> From your library</div>
-                                <Header3 class="hero-title">{artistNames(secondaryAlbum) || secondaryAlbum.name.value}</Header3>
-                                <Text dim content={`${secondaryAlbum.tracks.value.length} tracks in this album.`} />
+                                <h3 class="hero-title">{artistNames(secondaryAlbum) || secondaryAlbum.name.value}</h3>
+                                <span class="sand-text dim">{`${secondaryAlbum.tracks.value.length} tracks in this album.`}</span>
                                 <div class="hero-actions">
-                                    <Button variant="panel" class="hero-play" onClick={() => void playAlbum(secondaryAlbum)}>
+                                    <button type="button" class="button sand-btn sand-btn--secondary hero-play" onClick={() => void playAlbum(secondaryAlbum)}>
                                         <Play size={16} /> Play album
-                                    </Button>
+                                    </button>
                                 </div>
                             </>
                         ) : (
                             <>
                                 <div class="hero-badge"><Disc3 size={16} /> Your library</div>
-                                <Header3 class="hero-title">Albums live here</Header3>
-                                <Text dim content="Nothing is invented while your library is empty." />
+                                <h3 class="hero-title">Albums live here</h3>
+                                <span class="sand-text dim">Nothing is invented while your library is empty.</span>
                                 <div class="hero-actions">
-                                    <a class="button variant-panel hero-play" href="/playlists">Open library</a>
+                                    <a class="button sand-btn sand-btn--secondary hero-play" href="/playlists">Open library</a>
                                 </div>
                             </>
                         )}
-                    </Container>
+                    </div>
                 </div>
 
                 {otherShelves.length > 0 && (
-                    <Container class="home-shelves">
-                        <Container horizontal centered_y class="shelves-head">
-                            <Header3>From your listening</Header3>
-                            {otherShelves.length > 0 && (
-                                <Text dim content="Built from plays and likes on this server" />
-                            )}
-                        </Container>
+                    <div class="container home-shelves">
+                        <div class="container shelves-head">
+                            <h3>From your listening</h3>
+                            <span class="sand-text dim">Built from plays and likes on this server</span>
+                        </div>
                         <div class="shelf-chips">
                             {otherShelves.map(section => (
-                                <Button
+                                <button
+                                    type="button"
                                     key={section.title}
-                                    variant="panel"
-                                    class="shelf-chip"
+                                    class="button sand-btn sand-btn--secondary shelf-chip"
                                     title={`Play ${section.title}`}
                                     onClick={() => playShelf(section)}
                                 >
                                     <Play size={14} /> {section.title}
-                                </Button>
+                                </button>
                             ))}
                         </div>
                         {otherShelves.map(section => (
-                            <Container key={section.title} class="home-shelf">
-                                <Container horizontal centered_y class="shelf-head">
-                                    <Header3>{section.title}</Header3>
-                                    <Button variant="panel" title={`Play ${section.title}`} onClick={() => playShelf(section)}>
+                            <div key={section.title} class="container home-shelf">
+                                <div class="container shelf-head">
+                                    <h3>{section.title}</h3>
+                                    <button type="button" class="button sand-btn sand-btn--secondary" title={`Play ${section.title}`} onClick={() => playShelf(section)}>
                                         <Play size={14} /> Play
-                                    </Button>
-                                </Container>
+                                    </button>
+                                </div>
                                 <TrackList tracks={section.tracks.slice(0, 8)} showDuration={true} />
-                            </Container>
+                            </div>
                         ))}
-                    </Container>
+                    </div>
                 )}
 
-                <Container class="home-library">
-                    <Header2>Albums</Header2>
-                    <Container horizontal centered_y class="album-controls">
+                <div class="container home-library">
+                    <h2>Albums</h2>
+                    <div class="container album-controls">
                         <label class="control-with-icon">
                             <ListFilter size={15} aria-hidden="true" />
-                            <Input
-                                class="album-filter"
+                            <input
+                                class="sand-input album-filter"
                                 placeholder="Filter albums"
                                 value={query}
-                                onInput={changeQuery}
+                                onInput={(e) => changeQuery((e.target as HTMLInputElement).value)}
                             />
                         </label>
                         <label class="control-with-icon">
                             <ArrowDownUp size={15} aria-hidden="true" />
-                            <SelectBox
-                                class="album-sort"
-                                options={SORTS}
+                            <select
+                                class="sand-select album-sort"
                                 value={sort}
-                                onChange={changeSort}
-                            />
+                                onChange={(e) => changeSort((e.target as HTMLSelectElement).value)}
+                            >
+                                {SORTS.map(o => (
+                                    <option key={o.value} value={o.value}>{o.label}</option>
+                                ))}
+                            </select>
                         </label>
-                        <Button
-                            variant={singles ? "accent" : "panel"}
+                        <button
+                            type="button"
+                            class={singles ? "button sand-btn sand-btn--primary" : "button sand-btn sand-btn--secondary"}
                             title="Include one-song albums"
                             onClick={toggleSingles}
                         >
                             <Disc3 size={15} /> Singles
-                        </Button>
+                        </button>
                         {!loading && (
-                            <Text dim content={`${total} album${total == 1 ? "" : "s"}`} />
+                            <span class="sand-text dim">{`${total} album${total == 1 ? "" : "s"}`}</span>
                         )}
-                    </Container>
+                    </div>
 
-                    {error && <Text class="error" content={error} />}
+                    {error && <span class="sand-text error">{error}</span>}
 
                     {loading && albums.length === 0
                         ? (
@@ -320,23 +316,21 @@ export function HomePage() {
                             )}
 
                     {!loading && albums.length > 0 && albums.length < total && (
-                        <Button
-                            variant="panel"
-                            class="load-more"
+                        <button
+                            type="button"
+                            class="button sand-btn sand-btn--secondary load-more"
                             onClick={() => setCount(c => c + PAGE)}
                         >
                             Load more
-                        </Button>
+                        </button>
                     )}
-                </Container>
+                </div>
 
-                <Container class="home-songs">
-                    <Header2>Songs</Header2>
-                    <Loading loaded={tracks != null}>
-                        {() => <TrackList tracks={tracks!} />}
-                    </Loading>
-                </Container>
-            </Container>
-        </Content>
-    )
+                <div class="container home-songs">
+                    <h2>Songs</h2>
+                    {tracks != null && <TrackList tracks={tracks} />}
+                </div>
+            </div>
+        </main>
+    );
 }

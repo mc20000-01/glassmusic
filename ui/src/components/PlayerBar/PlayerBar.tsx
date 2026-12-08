@@ -1,10 +1,9 @@
 /** Bottom player bar: artwork, transport (prev / play-pause / next / shuffle /
- * repeat / volume / queue), a seek bar with filled progress, the track title
- * and artist as links, and the lyrics toggle. Also installs Media Session and
- * the full set of legacy keyboard shortcuts.
+ *  repeat / volume / queue), a seek bar with filled progress, the track title
+ *  and artist as links, and the lyrics toggle. Also installs Media Session and
+ *  the full set of legacy keyboard shortcuts. Rebuilt on sandUI primitives.
  */
 import { useEffect, useRef, useState } from "preact/hooks";
-import { Container, FooterContainer, IconButton, Text } from "flufi-ui/components";
 import {
     Ellipsis,
     Heart,
@@ -147,6 +146,7 @@ export function PlayerBar() {
                 if (editing) target?.blur?.();
                 queueOpen.value = false;
                 setShowLyrics(false);
+                setMoreOpen(false);
                 return;
             }
             if (editing) return;
@@ -217,7 +217,6 @@ export function PlayerBar() {
     }
 
     function toggleMuteButton() {
-        // A zero volume is silent even when audio.muted is false.
         if (volume.value <= 0) {
             setVolume(0.8);
             if (muted) { toggleMute(); setMuted(false); }
@@ -238,9 +237,8 @@ export function PlayerBar() {
                 onClose={() => setShowLyrics(false)}
                 onQueue={() => { setShowLyrics(false); queueOpen.value = true; }}
             />
-            <FooterContainer other={{ id: "player-bar" }}>
-                <Container horizontal centered_y class="player">
-                    {/* Cover art — 56px, opens the album. */}
+            <footer id="player-bar">
+                <div class="player">
                     <div class="art-wrap">
                         <CoverArt
                             class="art"
@@ -252,47 +250,43 @@ export function PlayerBar() {
                         />
                     </div>
 
-                    {/* Transport controls. */}
-                    <Container horizontal centered_y class="transport">
-                        <IconButton
-                            title="Previous"
-                            onClick={playPrev}
-                        >
+                    <div class="transport">
+                        <button type="button" class="button sand-icon-btn" title="Previous" aria-label="Previous" onClick={playPrev}>
                             <SkipBack size={17} />
-                        </IconButton>
-                        <IconButton
+                        </button>
+                        <button
+                            type="button"
                             title={isPlaying.value ? "Pause" : "Play"}
+                            aria-label={isPlaying.value ? "Pause" : "Play"}
                             onClick={togglePlay}
-                            class={isPlaying.value ? "play-pause playing" : "play-pause"}
+                            class={isPlaying.value ? "button play-pause sand-icon-btn playing" : "button play-pause sand-icon-btn"}
                         >
                             {isPlaying.value ? <Pause size={19} /> : <Play size={19} />}
-                        </IconButton>
-                        <IconButton
-                            title="Next"
-                            onClick={() => playNext()}
-                        >
+                        </button>
+                        <button type="button" class="button sand-icon-btn" title="Next" aria-label="Next" onClick={() => playNext()}>
                             <SkipForward size={17} />
-                        </IconButton>
-                        <IconButton
+                        </button>
+                        <button
+                            type="button"
                             title={shuffleEnabled.value ? "Shuffle on" : "Shuffle off"}
-                            class="control-shuffle"
-                            variant={shuffleEnabled.value ? "accent-subtle" : "always-transparent"}
+                            aria-label={shuffleEnabled.value ? "Shuffle on" : "Shuffle off"}
+                            class={shuffleEnabled.value ? "button control-shuffle sand-icon-btn accent" : "button control-shuffle sand-icon-btn"}
                             onClick={() => setShuffle(!shuffleEnabled.value)}
                         >
                             <Shuffle size={16} />
-                        </IconButton>
-                        <IconButton
+                        </button>
+                        <button
+                            type="button"
                             title={repeatMode.value === "one" ? "Repeat one" : repeatMode.value === "all" ? "Repeat all" : "Repeat off"}
-                            class="control-repeat"
-                            variant={repeatMode.value !== "off" ? "accent-subtle" : "always-transparent"}
+                            aria-label={repeatMode.value === "one" ? "Repeat one" : repeatMode.value === "all" ? "Repeat all" : "Repeat off"}
+                            class={repeatMode.value !== "off" ? "button control-repeat sand-icon-btn accent" : "button control-repeat sand-icon-btn"}
                             onClick={() => cycleRepeat()}
                         >
                             <Repeat size={16} />
-                        </IconButton>
-                    </Container>
+                        </button>
+                    </div>
 
-                    {/* Title / artist links. */}
-                    <Container vertical class="meta">
+                    <div class="meta">
                         <div class="title-row">
                             <a
                                 href={setUuid ? setLinkHref(setUuid) : "/"}
@@ -322,9 +316,8 @@ export function PlayerBar() {
                         {playError.value && (
                             <span class="play-error" role="status">{playError.value}</span>
                         )}
-                    </Container>
+                    </div>
 
-                    {/* Seek bar with filled progress. */}
                     <div class="seek-wrap">
                         <div
                             class="seek-track"
@@ -344,7 +337,15 @@ export function PlayerBar() {
                             aria-valuenow={position.value}
                             aria-valuemin={0}
                             aria-valuemax={duration.value}
-                            tabIndex={-1}
+                            aria-valuetext={`${formatTime(position.value)} of ${formatTime(duration.value)}`}
+                            tabIndex={0}
+                            onKeyDown={(e) => {
+                                const max = duration.value;
+                                if (e.key === "ArrowLeft") { e.preventDefault(); seekTo(Math.max(0, position.value - 5)); }
+                                else if (e.key === "ArrowRight") { e.preventDefault(); seekTo(Math.min(max, position.value + 5)); }
+                                else if (e.key === "Home") { e.preventDefault(); seekTo(0); }
+                                else if (e.key === "End") { e.preventDefault(); seekTo(max); }
+                            }}
                         >
                             <div class="seek-fill" style={{ width: `${playedPct}%` }}>
                                 {wavePlaying && (
@@ -361,22 +362,45 @@ export function PlayerBar() {
                             <div class="seek-thumb" style={{ left: `${playedPct}%` }} />
                         </div>
                         <div class="seek-times">
-                            <Text dim content={formatTime(position.value)} />
-                            <Text dim content={formatTime(duration.value)} />
+                            <span class="dim">{formatTime(position.value)}</span>
+                            <span class="dim">{formatTime(duration.value)}</span>
                         </div>
                     </div>
 
-                    {/* Volume with mute. */}
-                    <Container horizontal centered_y class="volume-wrap">
-                        <IconButton
+                    <div class="volume-wrap">
+                        <button
+                            type="button"
                             title={isMutedEffective ? "Unmute" : "Mute"}
+                            aria-label={isMutedEffective ? "Unmute" : "Mute"}
+                            class="button sand-icon-btn"
                             onClick={toggleMuteButton}
                         >
                             {isMutedEffective ? <VolumeX size={16} /> : <Volume2 size={16} />}
-                        </IconButton>
+                        </button>
                         <div
                             class="volume-track"
                             ref={volRef}
+                            role="slider"
+                            aria-label="Volume"
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-valuenow={Math.round(Math.max(0, volume.value) * 100)}
+                            tabIndex={0}
+                            onKeyDown={(e) => {
+                                if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+                                    e.preventDefault();
+                                    setVolume(Math.max(0, volume.value - 0.05));
+                                } else if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+                                    e.preventDefault();
+                                    setVolume(Math.min(1, volume.value + 0.05));
+                                } else if (e.key === "Home") {
+                                    e.preventDefault();
+                                    setVolume(0);
+                                } else if (e.key === "End") {
+                                    e.preventDefault();
+                                    setVolume(1);
+                                }
+                            }}
                             onMouseMove={(e) => onVolumeMove(e.clientX)}
                             onMouseLeave={() => setVolumeHover(null)}
                             onMouseDown={(e) => {
@@ -392,52 +416,57 @@ export function PlayerBar() {
                             <div class="volume-thumb" style={{ left: `${Math.max(0, volume.value) * 100}%` }} />
                         </div>
                         {volumeHover != null && (
-                            <Text dim class="volume-preview" content={`${Math.round(volumeHover * 100)}%`} />
+                            <span class="volume-preview dim">{Math.round(volumeHover * 100)}%</span>
                         )}
-                    </Container>
+                    </div>
 
-                    {/* Like / queue / lyrics. */}
-                    <Container horizontal centered_y class="player-actions">
-                        <IconButton
+                    <div class="player-actions">
+                        <button
+                            type="button"
                             title={currentLiked.value ? "Unlike" : "Like"}
-                            variant={currentLiked.value ? "accent-subtle" : "always-transparent"}
+                            aria-label={currentLiked.value ? "Unlike" : "Like"}
+                            class={currentLiked.value ? "button sand-icon-btn accent" : "button sand-icon-btn"}
                             onClick={() => void toggleCurrentLike()}
                         >
                             <Heart size={16} fill={currentLiked.value ? "currentColor" : "none"} />
-                        </IconButton>
-                        <IconButton
+                        </button>
+                        <button
+                            type="button"
                             title={showQueue.value ? "Hide up next" : "Up next"}
-                            variant={showQueue.value ? "accent-subtle" : "always-transparent"}
+                            aria-label={showQueue.value ? "Hide up next" : "Up next"}
+                            class={showQueue.value ? "button sand-icon-btn accent" : "button sand-icon-btn"}
                             onClick={() => { queueOpen.value = !queueOpen.value; }}
                         >
                             <ListMusic size={16} />
-                        </IconButton>
-                        <IconButton
+                        </button>
+                        <button
+                            type="button"
                             title={showLyrics ? "Hide lyrics" : "Lyrics"}
-                            class="control-lyrics"
-                            variant={showLyrics ? "accent-subtle" : "always-transparent"}
+                            aria-label={showLyrics ? "Hide lyrics" : "Lyrics"}
+                            class={showLyrics ? "button control-lyrics sand-icon-btn accent" : "button control-lyrics sand-icon-btn"}
                             onClick={() => setShowLyrics(!showLyrics)}
                         >
                             <MicVocal size={16} />
-                        </IconButton>
-                        <IconButton
+                        </button>
+                        <button
+                            type="button"
                             title="More player controls"
-                            class="control-more"
-                            variant={moreOpen ? "accent-subtle" : "always-transparent"}
+                            aria-label="More player controls"
+                            class={moreOpen ? "button control-more sand-icon-btn accent" : "button control-more sand-icon-btn"}
                             onClick={() => setMoreOpen(!moreOpen)}
                         >
                             <Ellipsis size={18} />
-                        </IconButton>
-                    </Container>
-                </Container>
+                        </button>
+                    </div>
+                </div>
 
                 {moreOpen && (
                     <div class="player-more-menu" role="dialog" aria-label="More player controls">
                         <div class="more-head">
-                            <Text content="More controls" />
-                            <IconButton title="Close more controls" onClick={() => setMoreOpen(false)}>
+                            <span>More controls</span>
+                            <button type="button" class="button sand-icon-btn" title="Close more controls" aria-label="Close more controls" onClick={() => setMoreOpen(false)}>
                                 <X size={16} />
-                            </IconButton>
+                            </button>
                         </div>
                         <div class="more-volume">
                             <Volume2 size={18} />
@@ -451,27 +480,33 @@ export function PlayerBar() {
                             />
                         </div>
                         <div class="more-actions">
-                            <IconButton
+                            <button
+                                type="button"
                                 title={shuffleEnabled.value ? "Shuffle on" : "Shuffle off"}
-                                variant={shuffleEnabled.value ? "accent-subtle" : "always-transparent"}
+                                aria-label={shuffleEnabled.value ? "Shuffle on" : "Shuffle off"}
+                                class={shuffleEnabled.value ? "button sand-icon-btn accent" : "button sand-icon-btn"}
                                 onClick={() => setShuffle(!shuffleEnabled.value)}
                             >
                                 <Shuffle size={18} />
-                            </IconButton>
-                            <IconButton
+                            </button>
+                            <button
+                                type="button"
                                 title={repeatMode.value === "one" ? "Repeat one" : repeatMode.value === "all" ? "Repeat all" : "Repeat off"}
-                                variant={repeatMode.value !== "off" ? "accent-subtle" : "always-transparent"}
+                                aria-label={repeatMode.value === "one" ? "Repeat one" : repeatMode.value === "all" ? "Repeat all" : "Repeat off"}
+                                class={repeatMode.value !== "off" ? "button sand-icon-btn accent" : "button sand-icon-btn"}
                                 onClick={() => cycleRepeat()}
                             >
                                 <Repeat size={18} />
-                            </IconButton>
-                            <IconButton
+                            </button>
+                            <button
+                                type="button"
                                 title={showLyrics ? "Hide lyrics" : "Lyrics"}
-                                variant={showLyrics ? "accent-subtle" : "always-transparent"}
+                                aria-label={showLyrics ? "Hide lyrics" : "Lyrics"}
+                                class={showLyrics ? "button sand-icon-btn accent" : "button sand-icon-btn"}
                                 onClick={() => { setShowLyrics(!showLyrics); setMoreOpen(false); }}
                             >
                                 <MicVocal size={18} />
-                            </IconButton>
+                            </button>
                             <a class="button variant-panel" href="/devices" onClick={() => setMoreOpen(false)}>
                                 Devices
                             </a>
@@ -480,8 +515,8 @@ export function PlayerBar() {
                 )}
 
                 {showQueue.value && (
-                    <Container class="queue-drawer">
-                        <Container horizontal centered_y class="queue-head">
+                    <div class="queue-drawer">
+                        <div class="queue-head">
                             <div class="sheet-tabs" role="group" aria-label="Player panel">
                                 <button
                                     type="button"
@@ -495,11 +530,11 @@ export function PlayerBar() {
                                     <ListMusic size={16} /> Up next
                                 </button>
                             </div>
-                            <Text dim content={`${queueTracks.length} track${queueTracks.length == 1 ? "" : "s"}`} />
-                            <IconButton title="Close queue" onClick={() => { queueOpen.value = false; }}>
+                            <span class="dim">{`${queueTracks.length} track${queueTracks.length == 1 ? "" : "s"}`}</span>
+                            <button type="button" class="button sand-icon-btn" title="Close queue" aria-label="Close queue" onClick={() => { queueOpen.value = false; }}>
                                 <X size={14} />
-                            </IconButton>
-                        </Container>
+                            </button>
+                        </div>
                         {queueTracks.length === 0 && (
                             <div class="queue-empty">Nothing queued — play an album to fill this up.</div>
                         )}
@@ -511,12 +546,12 @@ export function PlayerBar() {
                                     class={`queue-row${i === queueIndex.value ? " queue-row-active" : ""}`}
                                     onClick={() => playQueueIndex(i)}
                                 >
-                                    <Text dim content={i + 1} class="queue-num" />
+                                    <span class="queue-num dim">{i + 1}</span>
                                     <span class="queue-info">
                                         <span class="queue-title-text">{t.title}</span>
                                         <span class="queue-artist-text">{t.artist}</span>
                                     </span>
-                                    {i === queueIndex.value && <Text dim content={formatTime(position.value)} />}
+                                    {i === queueIndex.value && <span class="dim">{formatTime(position.value)}</span>}
                                 </button>
                             ))}
                             <button
@@ -534,9 +569,9 @@ export function PlayerBar() {
                                 </span>
                             </button>
                         </div>
-                    </Container>
+                    </div>
                 )}
-            </FooterContainer>
+            </footer>
         </>
     );
 }
