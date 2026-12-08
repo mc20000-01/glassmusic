@@ -139,6 +139,86 @@ data class DownloadRequest(
     val log: String,
 )
 
+/** One published recap from the Wrapped feature. */
+data class WrappedSnapshot(
+    val id: Int,
+    val kind: String,
+    val label: String,
+    val periodKey: String,
+    val generatedAt: Long,
+    val timezone: String,
+    val plays: Int,
+    val minutes: Int,
+    val tracks: Int,
+    val artists: Int,
+    val likes: Int,
+    val personaTitle: String,
+    val personaBlurb: String,
+    val shared: Boolean,
+    val shareUrl: String,
+)
+
+data class WrappedFeed(
+    val enabled: Boolean,
+    val timezone: String,
+    val snapshots: List<WrappedSnapshot>,
+)
+
+data class WrappedTrack(
+    val id: Int,
+    val title: String,
+    val artist: String,
+    val plays: Int,
+    val minutes: Double,
+)
+
+data class WrappedArtist(
+    val name: String,
+    val plays: Int,
+    val tracks: Int,
+    val minutes: Double,
+)
+
+/** Full recap used by the detail sheet. */
+data class WrappedDetail(
+    val label: String,
+    val personaTitle: String,
+    val personaBlurb: String,
+    val plays: Int,
+    val minutes: Int,
+    val completionRate: Double,
+    val topTracks: List<WrappedTrack>,
+    val topArtists: List<WrappedArtist>,
+    val newArtists: List<String>,
+    val shareUrl: String,
+)
+
+/** A followed artist or playlist, with its unread update count. */
+data class Follow(
+    val id: Int,
+    val kind: String,
+    val target: String,
+    val unseen: Int,
+    val lastChecked: Long,
+    val lastError: String,
+)
+
+/** One new item found by a follow check. */
+data class FollowUpdate(
+    val id: Int,
+    val followId: Int,
+    val kind: String,
+    val follow: String,
+    val title: String,
+    val artist: String,
+    val url: String,
+    val trackId: Int?,
+    val seen: Boolean,
+    val found: Long,
+)
+
+data class FollowUpdates(val updates: List<FollowUpdate>, val unseen: Int)
+
 /** Linked-account state shown in Settings for Rotur and Discord. */
 data class LinkStatus(
     val linked: Boolean,
@@ -721,6 +801,134 @@ object Api {
         Unit
     }
 
+    /** Opt-in recaps plus the snapshots the server has already published. */
+    suspend fun wrapped(): Result<WrappedFeed> = call {
+        wrappedFeedOf(JSONObject(get("/api/wrapped")))
+    }
+
+    suspend fun setWrappedEnabled(enabled: Boolean): Result<WrappedFeed> = call {
+        val body = JSONObject().put("enabled", enabled)
+        // Only report a real IANA zone; server-side validation rejects the
+        // "GMT+02:00" style ids some devices return.
+        java.util.TimeZone.getDefault().id
+            .takeIf { it.contains("/") }
+            ?.let { body.put("timezone", it) }
+        wrappedFeedOf(JSONObject(request("/api/wrapped", "PUT", body.toString())))
+    }
+
+    suspend fun wrappedDetail(id: Int): Result<WrappedDetail> = call {
+        val json = JSONObject(get("/api/wrapped/$id"))
+        val data = json.optJSONObject("data") ?: JSONObject()
+        val totals = data.optJSONObject("totals") ?: JSONObject()
+        val persona = data.optJSONObject("persona") ?: JSONObject()
+        WrappedDetail(
+            label = data.optString("label"),
+            personaTitle = persona.optString("title"),
+            personaBlurb = persona.optString("blurb"),
+            plays = totals.optInt("plays"),
+            minutes = totals.optInt("minutes"),
+            completionRate = totals.optDouble("completion_rate", 0.0),
+            topTracks = buildList {
+                val arr = data.optJSONArray("top_tracks")
+                if (arr != null) for (i in 0 until arr.length()) {
+                    val t = arr.optJSONObject(i) ?: continue
+                    add(WrappedTrack(
+                        id = t.optInt("id"),
+                        title = t.optString("title"),
+                        artist = t.optString("artist"),
+                        plays = t.optInt("plays"),
+                        minutes = t.optDouble("minutes", 0.0),
+                    ))
+                }
+            },
+            topArtists = buildList {
+                val arr = data.optJSONArray("top_artists")
+                if (arr != null) for (i in 0 until arr.length()) {
+                    val a = arr.optJSONObject(i) ?: continue
+                    add(WrappedArtist(
+                        name = a.optString("name"),
+                        plays = a.optInt("plays"),
+                        tracks = a.optInt("tracks"),
+                        minutes = a.optDouble("minutes", 0.0),
+                    ))
+                }
+            },
+            newArtists = buildList {
+                val arr = data.optJSONArray("new_artists")
+                if (arr != null) for (i in 0 until arr.length()) {
+                    arr.optString(i).takeIf { it.isNotBlank() }?.let { add(it) }
+                }
+            },
+            shareUrl = json.optString("share_url"),
+        )
+    }
+
+    /** Turn the public share page on or off; returns the new URL. */
+    suspend fun shareWrapped(id: Int, share: Boolean): Result<String> = call {
+        val body = if (share) post("/api/wrapped/$id/share", "{}")
+        else request("/api/wrapped/$id/share", "DELETE", null)
+        JSONObject(body).optString("share_url")
+    }
+
+    suspend fun follows(): Result<List<Follow>> = call {
+        val arr = JSONObject(get("/api/follows")).optJSONArray("follows")
+            ?: return@call emptyList()
+        buildList {
+            for (i in 0 until arr.length()) arr.optJSONObject(i)?.let { add(followOf(it)) }
+        }
+    }
+
+    suspend fun followArtist(name: String): Result<Follow> = call {
+        val body = JSONObject().put("kind", "artist").put("name", name).toString()
+        followOf(JSONObject(post("/api/follows", body)).getJSONObject("follow"))
+    }
+
+    suspend fun followPlaylist(id: Int): Result<Follow> = call {
+        val body = JSONObject().put("kind", "playlist").put("playlist_id", id).toString()
+        followOf(JSONObject(post("/api/follows", body)).getJSONObject("follow"))
+    }
+
+    suspend fun followPlaylistUrl(url: String): Result<Follow> = call {
+        val body = JSONObject().put("kind", "playlist").put("url", url).toString()
+        followOf(JSONObject(post("/api/follows", body)).getJSONObject("follow"))
+    }
+
+    suspend fun unfollow(id: Int): Result<Unit> = call {
+        request("/api/follows/$id", "DELETE", null)
+        Unit
+    }
+
+    suspend fun followUpdates(unseenOnly: Boolean = false): Result<FollowUpdates> = call {
+        val json = JSONObject(get("/api/follows/updates?limit=100" +
+            if (unseenOnly) "&unseen=1" else ""))
+        val arr = json.optJSONArray("updates")
+        FollowUpdates(
+            updates = buildList {
+                if (arr != null) for (i in 0 until arr.length()) {
+                    val u = arr.optJSONObject(i) ?: continue
+                    add(FollowUpdate(
+                        id = u.optInt("id"),
+                        followId = u.optInt("follow_id"),
+                        kind = u.optString("kind"),
+                        follow = u.optString("follow"),
+                        title = u.optString("title"),
+                        artist = u.optString("artist"),
+                        url = u.optString("url"),
+                        trackId = u.optInt("track_id").takeIf { it > 0 },
+                        seen = u.optBoolean("seen"),
+                        found = u.optLong("found"),
+                    ))
+                }
+            },
+            unseen = json.optInt("unseen"),
+        )
+    }
+
+    suspend fun markFollowUpdatesRead(): Result<Int> = call {
+        JSONObject(post("/api/follows/updates/read", "{}"))
+            .optInt("marked")
+    }
+
     /** Where ExoPlayer reads audio; the token travels with the request. */
     fun streamUrl(id: Int): String = url("/api/tracks/$id/stream")
 
@@ -846,6 +1054,45 @@ object Api {
         expires = j.optLong("expires"),
         bytes = j.optLong("bytes"),
         url = j.optString("url").takeIf { it.isNotBlank() },
+    )
+
+    private fun wrappedFeedOf(j: JSONObject): WrappedFeed = WrappedFeed(
+        enabled = j.optBoolean("enabled"),
+        timezone = j.optString("timezone"),
+        snapshots = buildList {
+            val arr = j.optJSONArray("snapshots")
+            if (arr != null) for (i in 0 until arr.length()) {
+                val s = arr.optJSONObject(i) ?: continue
+                val totals = s.optJSONObject("totals") ?: JSONObject()
+                val persona = s.optJSONObject("persona") ?: JSONObject()
+                add(WrappedSnapshot(
+                    id = s.optInt("id"),
+                    kind = s.optString("kind"),
+                    label = s.optString("label"),
+                    periodKey = s.optString("period_key"),
+                    generatedAt = (s.optDouble("generated_at", 0.0) * 1000).toLong(),
+                    timezone = s.optString("timezone"),
+                    plays = totals.optInt("plays"),
+                    minutes = totals.optInt("minutes"),
+                    tracks = totals.optInt("tracks"),
+                    artists = totals.optInt("artists"),
+                    likes = totals.optInt("likes"),
+                    personaTitle = persona.optString("title"),
+                    personaBlurb = persona.optString("blurb"),
+                    shared = s.optBoolean("shared"),
+                    shareUrl = s.optString("share_url"),
+                ))
+            }
+        },
+    )
+
+    private fun followOf(j: JSONObject) = Follow(
+        id = j.optInt("id"),
+        kind = j.optString("kind"),
+        target = j.optString("target"),
+        unseen = j.optInt("unseen"),
+        lastChecked = (j.optDouble("last_checked", 0.0) * 1000).toLong(),
+        lastError = j.optString("last_error"),
     )
 
     private fun meOf(j: JSONObject) = Me(

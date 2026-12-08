@@ -47,6 +47,9 @@ import dev.mcmusic.app.ui.Lucide
 import dev.mcmusic.app.ui.MediaCard
 import dev.mcmusic.app.ui.SectionLabel
 import dev.mcmusic.app.ui.ScreenTitle
+import dev.mcmusic.app.ui.SettingCard
+import dev.mcmusic.app.ui.SettingDivider
+import dev.mcmusic.app.ui.SettingRow
 import dev.mcmusic.app.ui.TrackRow
 import dev.mcmusic.app.ui.visibleTracks
 import dev.mcmusic.app.ui.design.LocalDesign
@@ -57,7 +60,12 @@ import dev.mcmusic.app.ui.formatDuration
  * fall back to public endpoints, so a fresh install is useful before signing in.
  */
 @Composable
-fun HomeScreen(onOpenSearch: () -> Unit, onOpenPlayer: () -> Unit) {
+fun HomeScreen(
+    onOpenSearch: () -> Unit,
+    onOpenPlayer: () -> Unit,
+    onOpenWrapped: () -> Unit = {},
+    onOpenFollows: () -> Unit = {},
+) {
     val design = LocalDesign.current
     val me = Account.me
     var feed by remember { mutableStateOf<HomeFeed?>(null) }
@@ -109,6 +117,26 @@ fun HomeScreen(onOpenSearch: () -> Unit, onOpenPlayer: () -> Unit) {
                     else -> "Sign in for playlists, downloads and a feed built from your listening."
                 },
             )
+        }
+
+        if (me != null) {
+            item {
+                SettingCard {
+                    SettingRow(
+                        "Wrapped",
+                        "Monthly and yearly listening recaps",
+                        icon = Lucide.Sparkles,
+                        onClick = onOpenWrapped,
+                    )
+                    SettingDivider()
+                    SettingRow(
+                        "Following",
+                        "Artists and playlists checked every 4 hours",
+                        icon = Lucide.Inbox,
+                        onClick = onOpenFollows,
+                    )
+                }
+            }
         }
 
         if (loading) item { Loading("Building your feed…") }

@@ -343,6 +343,53 @@ extension APIClient {
         try? await post("playback", json: body)
     }
 
+    // MARK: - wrapped
+
+    func wrapped() async throws -> JSON { try await get("wrapped") }
+
+    func setWrapped(_ enabled: Bool) async throws -> JSON {
+        var body: [String: Any] = ["enabled": enabled]
+        let tz = TimeZone.current.identifier
+        if tz.contains("/") { body["timezone"] = tz }
+        return try await put("wrapped", json: body)
+    }
+
+    func wrappedDetail(_ id: Int) async throws -> JSON { try await get("wrapped/\(id)") }
+
+    func shareWrapped(_ id: Int, share: Bool) async throws -> String {
+        if share {
+            return try await post("wrapped/\(id)/share")["share_url"]?.string ?? ""
+        }
+        _ = try await delete("wrapped/\(id)/share")
+        return ""
+    }
+
+    // MARK: - follows
+
+    func follows() async throws -> JSON { try await get("follows") }
+
+    func followArtist(_ name: String) async throws -> JSON {
+        try await post("follows", json: ["kind": "artist", "name": name])
+    }
+
+    func followPlaylist(_ id: Int) async throws -> JSON {
+        try await post("follows", json: ["kind": "playlist", "playlist_id": id])
+    }
+
+    func followPlaylistURL(_ url: String) async throws -> JSON {
+        try await post("follows", json: ["kind": "playlist", "url": url])
+    }
+
+    func unfollow(_ id: Int) async throws {
+        _ = try await delete("follows/\(id)")
+    }
+
+    func followUpdates() async throws -> JSON { try await get("follows/updates", query: ["limit": "100"]) }
+
+    func markFollowUpdatesRead() async throws {
+        _ = try await post("follows/updates/read", json: [:])
+    }
+
     // MARK: - builds and server metadata
 
     func ping() async throws -> JSON { try await get("ping") }

@@ -81,3 +81,61 @@ off as they land. Every change gets a line in [CHANGELOG.md](CHANGELOG.md).
 - [x] 9.8 Fix the iOS CI compile error: use `contentModificationDateKey` with an explicit `Set<URLResourceKey>` in `OfflineLibrary.swift`.
 - [x] 9.9 Update the stale iOS HTTPS-normalization test, responsive e2e route and server docs after the `/offline` move.
 - [x] 9.10 Re-run GitHub Actions CI/Release builds on the fixed SHA and publish the 4.3.3 release.
+
+## 10. Fork sandUI components into the music client — done
+
+- [x] 10.1 Vendor upstream sandUI under `ui/vendor/sandui/` for reference.
+- [x] 10.2 Fork sandUI's stylesheet into `ui/src/sandui/styles.css` and bridge its tokens to mcmusic's palette variables.
+- [x] 10.3 Fork a flufi-compatible component kit at `ui/src/sandui/components.tsx`; visual controls wear sandUI classes, logic components stay unchanged.
+- [x] 10.4 Route every `flufi-ui/components` import to the fork in `ui/vite.config.ts` and load the forked sheet after flufi's base stylesheet.
+- [x] 10.5 Keep Flask serving the built Vite client so all music features and deep links still work.
+- [x] 10.6 Add offline wiring tests, bump the service-worker shell cache, update docs and leave CI as the final build gate.
+
+## 11. Polish the sandUI fork and port its browser checks — done
+
+- [x] 11.1 Make `accent-subtle` a tonal selected state (`sand-btn--subtle`) and give buttons/inputs visible focus rings.
+- [x] 11.2 Fix contrast: settings section headings use ink with an accent marker; hero copy uses the container's on-colour in both palettes.
+- [x] 11.3 Associate `FormalInput` captions with their controls, name the icon rail links, hide the inactive sidebar layer from the a11y tree, and give `/auth` a real heading plus avatar `alt` text.
+- [x] 11.4 Port sandUI's browser checks to `ui/e2e/sandui-ported.spec.ts`: accessible names/structure per route, shell breakpoints and drawer, bounded interaction sweep, and light/dark contrast.
+- [x] 11.5 Run the local build, Python wiring tests and the Playwright suite; CI remains the final build gate.
+
+## 12. Wrapped — monthly + yearly listening recaps — done (awaiting CI)
+
+- [x] 12.1 Schema: `wrapped_snapshots` table (per-user, kind, period, window, JSON, private share token) + indexes.
+- [x] 12.2 `src/wrapped.py`: timezone-safe month/year windows, due-period detection, aggregation (plays, minutes, top tracks/artists/albums/genres, streak, persona).
+- [x] 12.3 Retention: keep current + 2 previous snapshots per kind per user.
+- [x] 12.4 Server routes: opt-in, timezone reporting, list/detail, share/unshare, public token page and JSON.
+- [x] 12.5 Exports: JSON, PNG poster, animated GIF, MP4 video and interactive server-rendered slideshow.
+- [x] 12.6 Background watcher: generate due monthly/yearly snapshots, plus lazy catch-up on request.
+- [x] 12.7 Web: `/wrapped` page, settings toggle, sidebar entry, API client and responsive sand-token styles.
+- [x] 12.8 Tests: period windows/DST, aggregation, retention, share tokens, export bytes; keep offline and deterministic.
+- [x] 12.9 Docs + changelog; CI remains the final build gate.
+- [x] 12.10 Browser checks: add `/wrapped` to the stubbed route set, restore 44px shell touch targets, keep the hero flat, and rerun contrast/responsive/shell gates.
+
+## 13. Followed artists and playlists, checked every 4 hours (server) — done (awaiting CI)
+
+- [x] 13.1 Schema: `follows` (per-user kind/target/state/baseline/last_checked) and `follow_updates` inbox with indexes.
+- [x] 13.2 `src/follows.py`: artist and local/YouTube playlist targets, state diffing, baseline on first successful check, failure recorded per follow.
+- [x] 13.3 Watcher: 15-minute tick, per-follow 4-hour interval (`MCMUSIC_FOLLOW_CHECK_SECONDS`), started from `boot()`.
+- [x] 13.4 Routes: list/create/delete follows, list updates, mark updates read; artists must exist in the library and playlist URLs must be https YouTube links.
+- [x] 13.5 Offline tests for baseline/diff, membership additions, remote listing injection, failure recovery, schedule math and the HTTP round trip.
+- [x] 13.6 Docs (`docs/server.md`) and changelog; CI remains the final build gate.
+
+## 14. Rebuild the web client on sandUI — in progress
+
+- [x] 14.1 Rebuild `Topbar` on native sandUI markup; keep the menu trigger, accessible names and 44px hit targets.
+- [x] 14.2 Rebuild `LeftSidebar` / desktop content on native sandUI markup; keep the drawer focus trap, Escape handling and aria-expanded state.
+- [x] 14.3 Rebuild `PlayerBar` on native sandUI markup; keep Media Session, keyboard shortcuts and player actions.
+- [x] 14.4 Rebuild the `Home` page on native sandUI controls; keep shelves, filtering and playback.
+- [x] 14.5 Rebuild `Settings` and `Devices`.
+- [ ] 14.6 Rebuild `Search`, `Artists`, `Artist`, `Set` and `Likes`.
+- [ ] 14.7 Rebuild `Playlists` / `Playlist`, `Upload`, `Downloads`, `Ideas`, `Wrapped`, `Profile` and `Admin`.
+- [ ] 14.8 Rebuild `Auth` / `Reset` and the error pages; remove the remaining flufi imports.
+
+## 15. Android mobile client: Wrapped and Following — done (awaiting CI)
+
+- [x] 15.1 `Api.kt`: data classes and endpoints for Wrapped (opt-in, list, detail, share/unshare) and Follows (list, create artist/playlist/link, delete, updates, mark read).
+- [x] 15.2 `WrappedScreen`: opt-in toggle, recap list, detail with top tracks/artists and share link.
+- [x] 15.3 `FollowsScreen`: followed list with status, inbox of new items, follow artist/playlist/link, unfollow.
+- [x] 15.4 Shell wiring plus Home and Downloads entry points.
+- [x] 15.5 Docs/changelog; CI remains the final build gate (local Android SDK incomplete).

@@ -47,6 +47,7 @@ import dev.mcmusic.app.ui.PrimaryButton
 import dev.mcmusic.app.ui.ScreenTitle
 import dev.mcmusic.app.ui.SectionLabel
 import dev.mcmusic.app.ui.SettingCard
+import dev.mcmusic.app.ui.SettingDivider
 import dev.mcmusic.app.ui.SettingRow
 import dev.mcmusic.app.ui.TrackCover
 import dev.mcmusic.app.ui.design.LocalDesign
@@ -121,7 +122,11 @@ private fun requestLabel(status: String): String = when (status) {
  * same request queue the web client uses.
  */
 @Composable
-fun DownloadsScreen(onOpenPlayer: () -> Unit, onOpenVideos: () -> Unit) {
+fun DownloadsScreen(
+    onOpenPlayer: () -> Unit,
+    onOpenVideos: () -> Unit,
+    onOpenFollows: () -> Unit = {},
+) {
     val design = LocalDesign.current
     val scope = rememberCoroutineScope()
     val items = Downloads.items
@@ -228,6 +233,13 @@ fun DownloadsScreen(onOpenPlayer: () -> Unit, onOpenVideos: () -> Unit) {
                     "Play cached music videos without the YouTube embed",
                     icon = Lucide.Film,
                     onClick = onOpenVideos,
+                )
+                SettingDivider()
+                SettingRow(
+                    "Following",
+                    "Artists and playlists checked every 4 hours",
+                    icon = Lucide.Inbox,
+                    onClick = onOpenFollows,
                 )
             }
         }

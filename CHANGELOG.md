@@ -2,6 +2,21 @@
 
 Every landed change gets a line here. Newest first.
 
+- Android mobile client: added Wrapped screen (opt-in monthly/yearly recaps with top tracks, artists and share link) and Following screen (followed artists/playlists, inbox of new items, follow/unfollow, artist/playlist/link targets), wired into the shell with Home and Downloads entry points. Android local build unavailable in this environment; CI remains the final gate.
+
+- Web rebuild: rebuilt `Settings` and `Devices` on native sandUI controls (labels, disclosure buttons, pairing code, token rows), keeping account/link/sync and device management logic. Replaced the shell's flufi wrappers with native sandUI markup — `Topbar`, the desktop/mobile `LeftSidebar` and `PlayerBar` now render plain elements with the same ids, classes, accessible names and behaviours (drawer focus trap, 44px hit targets, Media Session, keyboard shortcuts). Rebuilt the `Home` page on native sandUI controls while keeping its shelves, filters and playback logic. Build, `tests/test_sandui_fork.py`, the ported structure/drawer checks and the shell layout guards pass locally.
+
+- Server: added followed artists and playlists checked every 4 hours (`src/follows.py`). Follows keep a per-user inbox of new tracks/playlist entries with unread counts; the first successful check only records a baseline, remote YouTube playlists are read with yt-dlp in flat mode (nothing auto-downloads), failures are stored per follow, and the 15-minute watcher honours `MCMUSIC_FOLLOW_CHECK_SECONDS` (default 14400). New `GET|POST /api/follows`, `DELETE /api/follows/<id>`, `GET /api/follows/updates` and `POST /api/follows/updates/read` routes, with offline tests.
+
+- Web a11y: restored 44px touch targets in the top bar and player bar, kept the playful play/pause blob morph, synced `--player-h` with the taller dock, kept the Wrapped hero flat (no gradient), removed blur/glass/shadow primitives, bundled Lexend again, and added `/wrapped` to the stubbed browser-route set.
+
+- Wrapped: add opt-in monthly recaps plus a larger yearly recap rendered server-side per user. Yearly window runs Jan 1 00:00 to Dec 1 00:59 local time and publishes at 01:00 on Dec 1; monthly/yearly snapshots keep the current + two previous, private share links are opt-in, and exports include JSON, PNG, GIF, MP4 and an interactive slideshow.
+
+- Web: ported sandUI's Chromium checks into the Playwright suite (`ui/e2e/sandui-ported.spec.ts`): accessible names and structure on every route, shell navigation at each breakpoint, the mobile drawer, a bounded non-destructive interaction sweep, and light/dark contrast checks.
+- Web a11y: `FormalInput` now wraps its control in a real `<label>`, the collapsed icon rail has screen-reader names, the inactive sidebar layer is removed from the tab order/a11y tree, `/auth` has a heading, and avatars carry `alt` text.
+- Web: polished the sandUI fork — tonal `accent-subtle` selected states, focus-visible rings, readable settings headings and hero copy, and clearer card/tab/table surfaces in both palettes.
+- Web: forked sandUI into the music client instead of replacing it. The upstream kit is vendored under `ui/vendor/sandui/`, the forked component kit at `ui/src/sandui/` now backs every `flufi-ui/components` import, and the sandUI stylesheet follows mcmusic's active palette. All pages, playlists, playback, settings and admin keep working; service-worker shell cache bumped and offline tests added.
+
 - Release: published v4.3.3 and refreshed the rolling `latest` release after CI and Release builds both went green on `f8334c9`.
 
 - iOS tests: bare-host server URLs now expect the HTTPS default, with coverage for explicit HTTP URLs so older servers still work.

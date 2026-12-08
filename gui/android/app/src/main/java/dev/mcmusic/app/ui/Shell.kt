@@ -46,6 +46,7 @@ import dev.mcmusic.app.ui.design.playfulMotionEnabled
 import dev.mcmusic.app.ui.design.rememberPlayfulHaptic
 import dev.mcmusic.app.ui.screens.AdminScreen
 import dev.mcmusic.app.ui.screens.DownloadsScreen
+import dev.mcmusic.app.ui.screens.FollowsScreen
 import dev.mcmusic.app.ui.screens.HomeScreen
 import dev.mcmusic.app.ui.screens.LikesScreen
 import dev.mcmusic.app.ui.screens.LibraryScreen
@@ -56,6 +57,7 @@ import dev.mcmusic.app.ui.screens.AuthSplash
 import dev.mcmusic.app.ui.screens.SignInScreen
 import dev.mcmusic.app.ui.screens.SettingsScreen
 import dev.mcmusic.app.ui.screens.VideosScreen
+import dev.mcmusic.app.ui.screens.WrappedScreen
 
 enum class Tab(val label: String, @param:DrawableRes val icon: Int) {
     Home("Home", Lucide.House),
@@ -66,11 +68,13 @@ enum class Tab(val label: String, @param:DrawableRes val icon: Int) {
     Settings("Settings", Lucide.Settings),
     Playlists("Playlists", Lucide.ListMusic),
     Likes("Likes", Lucide.Heart),
+    Wrapped("Wrapped", Lucide.Sparkles),
+    Follows("Following", Lucide.Inbox),
     Player("Player", Lucide.Play),
     Admin("Admin", Lucide.User);
 
     val inBar: Boolean get() = this in listOf(Home, Search, Library, Downloads, Settings)
-    val fullScreen: Boolean get() = this == Player || this == Admin || this == Likes || this == Videos
+    val fullScreen: Boolean get() = this in listOf(Player, Admin, Likes, Videos, Wrapped, Follows)
 }
 
 /** Brand mark plus account, kept above the scroll area like the site header. */
@@ -259,7 +263,12 @@ private fun TabContent(
             },
     ) {
         when (tab) {
-            Tab.Home -> HomeScreen(onOpenSearch = { onTab(Tab.Search) }, onOpenPlayer = { onTab(Tab.Player) })
+            Tab.Home -> HomeScreen(
+                onOpenSearch = { onTab(Tab.Search) },
+                onOpenPlayer = { onTab(Tab.Player) },
+                onOpenWrapped = { onTab(Tab.Wrapped) },
+                onOpenFollows = { onTab(Tab.Follows) },
+            )
             Tab.Search -> SearchScreen(onPlaylist = onPlaylist, onOpenPlayer = { onTab(Tab.Player) })
             Tab.Library -> LibraryScreen(
                 onOpenPlaylist = onPlaylist,
@@ -276,6 +285,7 @@ private fun TabContent(
             Tab.Downloads -> DownloadsScreen(
                 onOpenPlayer = { onTab(Tab.Player) },
                 onOpenVideos = { onVideo(null, 0L) },
+                onOpenFollows = { onTab(Tab.Follows) },
             )
             Tab.Settings -> SettingsScreen(onAdmin = { onTab(Tab.Admin) }, onSignedOut = { onTab(Tab.Home) })
             Tab.Player -> PlayerScreen(onBack = onBack, onVideo = onVideo)
@@ -285,6 +295,14 @@ private fun TabContent(
                 onBack = onBack,
                 onPlay = { id, start -> onVideo(id, start) },
                 onClosed = onVideoClosed,
+            )
+            Tab.Wrapped -> WrappedScreen(
+                onBack = onBack,
+                onOpenPlayer = { onTab(Tab.Player) },
+            )
+            Tab.Follows -> FollowsScreen(
+                onBack = onBack,
+                onOpenPlayer = { onTab(Tab.Player) },
             )
             Tab.Admin -> AdminScreen(onBack = onBack)
         }
