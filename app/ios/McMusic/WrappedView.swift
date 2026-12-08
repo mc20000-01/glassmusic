@@ -132,7 +132,7 @@ struct WrappedView: View {
 
     private var selectedSnapshot: JSON? {
         guard let id = selectedID else { return nil }
-        return (wrapped?["snapshots"]?.array ?? []).first { $0.id == id }
+        return (wrapped?["snapshots"]?.array ?? []).first { $0["id"]?.int == id }
     }
 
     private func load() async {
@@ -153,7 +153,7 @@ struct WrappedView: View {
     }
 
     private func open(_ snap: JSON) {
-        guard let id = snap.id else { return }
+        guard let id = snap["id"]?.int else { return }
         selectedID = id
         detail = nil
         detailLoading = true
@@ -165,7 +165,7 @@ struct WrappedView: View {
     }
 
     private func share(_ snap: JSON, share: Bool) async {
-        guard let id = snap.id else { return }
+        guard let id = snap["id"]?.int else { return }
         busy = true
         defer { busy = false }
         do {

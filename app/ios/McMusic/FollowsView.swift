@@ -141,7 +141,7 @@ struct FollowsView: View {
     }
 
     private func followPlaylist(_ p: JSON) async {
-        guard let id = p.id else { return }
+        guard let id = p["id"]?.int else { return }
         do {
             _ = try await app.client.followPlaylist(id)
             app.show("Following \(p["name"]?.string ?? "")")
@@ -161,7 +161,7 @@ struct FollowsView: View {
     }
 
     private func unfollow(_ f: JSON) async {
-        guard let id = f.id else { return }
+        guard let id = f["id"]?.int else { return }
         do {
             try await app.client.unfollow(id)
             app.show("Unfollowed \(f["target"]?.string ?? "")")

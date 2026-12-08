@@ -258,7 +258,7 @@ fun WrappedScreen(onBack: () -> Unit, onOpenPlayer: () -> Unit) {
                     }
                     if (data.topArtists.isNotEmpty()) {
                         item { SectionLabel("Top artists") }
-                        data.topArtists.forEach { artist ->
+                        items(data.topArtists) { artist ->
                             Row(
                                 Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically,
