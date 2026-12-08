@@ -138,7 +138,7 @@ def follows_updates():
         f"""select u.*, f.target follow_target, f.source_url follow_source
               from follow_updates u join follows f on f.id=u.follow_id
              where {where}
-             order by u.found desc, u.id desc limit ?""",
+             order by u.found desc, u.id desc limit ?""",  # nosec B608
         (uid, limit),
     ).fetchall()
     return jsonify(
@@ -177,7 +177,7 @@ def follows_updates_read():
             return jsonify(error="ids must be integers"), 400
         marks = ",".join("?" * len(clean))
         cur = c.execute(
-            f"update follow_updates set seen=1 where user_id=? and id in ({marks})",
+            f"update follow_updates set seen=1 where user_id=? and id in ({marks})",  # nosec B608
             (uid, *clean),
         )
     else:
