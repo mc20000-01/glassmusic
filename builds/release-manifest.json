@@ -12,50 +12,50 @@
     },
     {
       "name": "mcmusic-4.3.3.apk",
-      "size": 7783464,
-      "sha256": "cf9e80491f6c4e52fcc2edbfddb576027bf03c6122756381918ab4645e0b8ea9",
+      "size": 7766504,
+      "sha256": "8b7b714130b08de68cf3fee29aea8c2b2d17b5a9af0bd34124704ac1c4f804b7",
       "url": "https://github.com/mc20000-01/mcmusic/releases/download/latest/mcmusic-4.3.3.apk"
     },
     {
       "name": "mcmusic-4.3.3.dmg",
-      "size": 58579482,
-      "sha256": "29bd79eaf2e2b98b3493eafd5299a2493dc294a727d5d91b25e17e19986ad983",
+      "size": 58729077,
+      "sha256": "16c6e99bb87ae85d84a630061b49636fdccdeeee157b2161add933c5d7ce6f8a",
       "url": "https://github.com/mc20000-01/mcmusic/releases/download/latest/mcmusic-4.3.3.dmg"
     },
     {
       "name": "mcmusic-desktop_4.3.3_all.deb",
-      "size": 102648,
-      "sha256": "281416f45dbb1737a519ae5870d0a8841f6bd0d6e14f8526016b4b427eeb4cdf",
+      "size": 102344,
+      "sha256": "1ce579f3747ecdaaf16fbd44db96aa4ae338c76b3c8b3432025912ae22f2881b",
       "url": "https://github.com/mc20000-01/mcmusic/releases/download/latest/mcmusic-desktop_4.3.3_all.deb"
     },
     {
       "name": "mcmusic-ios-simulator-4.3.3.app.zip",
-      "size": 2767812,
-      "sha256": "452d8a15716648d7b02ca39e9fa04b77cf12e619e75173d7ae62f278106d0479",
+      "size": 2751075,
+      "sha256": "988954431f46e7b34427e7a1527f0730d3504df1fe774c2d04cbce9d74764651",
       "url": "https://github.com/mc20000-01/mcmusic/releases/download/latest/mcmusic-ios-simulator-4.3.3.app.zip"
     },
     {
       "name": "mcmusic-linux-source.zip",
-      "size": 141006,
-      "sha256": "3f65b05e8df4d23205a223e2ba950c43404f96d18256125a21478d5535b92cae",
+      "size": 140583,
+      "sha256": "aa9dc50b4fff0a1e21079cd3cc3faf86acb93234040ca36a204080ec3cc647d9",
       "url": "https://github.com/mc20000-01/mcmusic/releases/download/latest/mcmusic-linux-source.zip"
     },
     {
       "name": "mcmusic-macos-4.3.3.app.zip",
-      "size": 51605737,
-      "sha256": "3ef8bcaea9c8741e5860a4db68d1bb36f1b01d01d40d79bb42ecda3e85c6662e",
+      "size": 51605442,
+      "sha256": "03851aea880b56548269e3003e75e432090769d98d937bd0a1b428d738857910",
       "url": "https://github.com/mc20000-01/mcmusic/releases/download/latest/mcmusic-macos-4.3.3.app.zip"
     },
     {
       "name": "mcmusic-windows-4.3.3.zip",
-      "size": 77076431,
-      "sha256": "7cd8418a687d7882afd25c49178b0587723aaed3a18b8ef42fff0f6844e11c73",
+      "size": 77073958,
+      "sha256": "652d35c6ae2b13be818d54e0cd88a935fb2c850d76aece818d15bf1709ca5f65",
       "url": "https://github.com/mc20000-01/mcmusic/releases/download/latest/mcmusic-windows-4.3.3.zip"
     },
     {
       "name": "mcmusic-x86_64.AppImage",
       "size": 323560,
-      "sha256": "7e81159c3f015a3fd5777b9918d856ae32d3b4b13e6f1a087acf0f9b794d2dd2",
+      "sha256": "9f27feefbcd83a151a3ff6ec51fb6780a4636016ad59d278730ce5bd7460706f",
       "url": "https://github.com/mc20000-01/mcmusic/releases/download/latest/mcmusic-x86_64.AppImage"
     }
   ]
