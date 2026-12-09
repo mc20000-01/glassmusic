@@ -12,14 +12,13 @@ Env: MUSIC_DIR, DATA_DIR, DL_SCRIPT, DL_ARGS, INVITE_CODE (blank = open signup),
      AUTO_APPROVE, COOKIE_SECURE, YT_ENRICH,
      ROTUR_APP / ROTUR_SECRET / ROTUR_SCOPE / ROTUR_REDIRECT_URI (RoturLink),
      MCMUSIC_BOT_TOKEN, MCMUSIC_BOT_USER (control-channel bots),
-     DISCORD_BOT_TOKEN, DISCORD_GUILD_ID, ORIGINCHATS_BASE/TOKEN/CHANNEL.
+     ORIGINCHATS_BASE/TOKEN/CHANNEL.
 """
 import hashlib
 import json
 import math
 import os
 import secrets
-import sys
 import threading
 import time
 from urllib.parse import urlsplit
@@ -30,8 +29,7 @@ from markupsafe import escape
 from config import (
     PROJECT_DIR,
     SESSION_COOKIE_NAME, SESSION_COOKIE_SAMESITE, SESSION_COOKIE_HTTPONLY,
-    PERMANENT_SESSION_LIFETIME, COOKIE_SECURE, DISCORD_BOT_TOKEN, DISCORD_GUILD_ID,
-    DISCORD_ADMIN_TOKEN, HERE, SHELL_VERSION, DATA_DIR,
+    PERMANENT_SESSION_LIFETIME, COOKIE_SECURE, HERE, SHELL_VERSION, DATA_DIR,
     PUBLIC_URL, DEFAULT_PUBLIC_URL, TRUST_PROXY,
 )
 from database import init_db, _db, ensure_schema
@@ -304,9 +302,7 @@ def api_docs():
                      "GET /api/auth/rotur/authorize", "GET /api/auth/rotur/callback",
                      "GET /api/auth/rotur/status", "GET /api/auth/rotur/key",
                      "POST /api/auth/rotur/link", "POST /api/auth/rotur/activity",
-                     "POST /api/auth/rotur/unlink", "GET /api/auth/discord/authorize",
-                     "GET /api/auth/discord/callback", "GET /api/auth/discord/status",
-                     "POST /api/auth/discord/unlink", "POST /api/auth/discord/activity"],
+                     "POST /api/auth/rotur/unlink"],
             "library": ["GET /api/tracks", "GET /api/search", "GET /api/albums",
                         "GET /api/album?name=", "GET /api/artists", "GET /api/artist?name=",
                         "GET /api/tracks/<id>/stream", "GET /api/tracks/<id>/cover"],
@@ -363,8 +359,8 @@ DEFAULT_SETTINGS = {
     "iconStroke": 1, "iconFilled": False,
     "covers": True, "dynamic_colour": True, "autoplay": True, "hide_explicit": False, "private": False,
     "yt_stats": True, "remember_volume": True, "volume": 0.8, "prefetch": True,
-    "offline_audio": True, "rotur_activity": False, "discord_activity": False,
-    "status_lyrics": False, "rotur_lyrics": False, "discord_lyrics": False,
+    "offline_audio": True, "rotur_activity": False,
+    "status_lyrics": False, "rotur_lyrics": False,
     "show_room_url": False,
     "real_glass": "auto", "wrapped_enabled": False, "timezone": "",
 }
@@ -452,29 +448,6 @@ def version():
     resp = jsonify(build=BUILD, shell=SHELL_VERSION, started=START_TIME)  # nosec B604
     resp.headers["Cache-Control"] = "no-store"
     return resp
-
-
-# ---------------------------------------------------------------- Discord integration
-@app.post("/api/discord/queue")
-def discord_queue():
-    """Legacy shim: the bot now uses /api/playback/command."""
-    from auth import is_bot_request, _auth_uid
-    if not is_bot_request() and _auth_uid() is None:
-        return jsonify(error="login required"), 401
-    d = request.get_json(silent=True) or {}
-    url = str(d.get("url", "")).strip()
-    if not url:
-        return jsonify(error="url required"), 400
-    uid = _auth_uid()
-    c = _db()
-    cur = c.execute(
-        "insert into requests(url,user_id,status,created) values(?,?,'approved',?)",
-        (url, uid, time.time()),
-    )
-    c.commit()
-    from routes.system_routes import dl_q
-    dl_q.put(cur.lastrowid)
-    return jsonify(ok=True, request_id=cur.lastrowid)
 
 
 # ---------------------------------------------------------------- PWA static routes
@@ -739,26 +712,9 @@ def boot():
     import follows as _follows
     _follows.start_watch(app)
 
-    if DISCORD_BOT_TOKEN:
-        import subprocess as _sp
-        env = os.environ.copy()
-        env["MCMUSIC_BASE"] = os.environ.get(
-            "MCMUSIC_BASE", PUBLIC_URL or DEFAULT_PUBLIC_URL,
-        )
-        if DISCORD_ADMIN_TOKEN:
-            env["DISCORD_ADMIN_TOKEN"] = DISCORD_ADMIN_TOKEN
-        if DISCORD_GUILD_ID:
-            env["DISCORD_GUILD_ID"] = DISCORD_GUILD_ID
-        bot_path = os.path.join(HERE, "discord_bot.py")
-        logp = os.path.join(DATA_DIR, "discord_bot.log")
-        if os.path.exists(bot_path) and not os.environ.get("MCMUSIC_NO_BOT"):
-            print(f"[discord] starting bot from {bot_path}", flush=True)
-            # Fixed interpreter plus a path inside this package; argv list,
-            # never a shell string.
-            _sp.Popen([sys.executable, bot_path], env=env,  # nosec B603
-                      stdout=open(logp, "ab"), stderr=open(logp, "ab"))
-
-
+    import originchats
+    if originchats.configured():
+        originchats.start_in_background()
 from routes import (
     auth_bp, library_bp, personal_bp, system_bp, channel_bp, video_bp,
     ideas_bp, terminal_bp, wrapped_bp, follows_bp,

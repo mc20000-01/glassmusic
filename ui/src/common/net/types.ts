@@ -155,21 +155,6 @@ export type RoturStatus = {
     };
 };
 
-/** Response from GET /api/auth/discord/status. */
-export type DiscordStatus = {
-    linked: boolean;
-    configured: boolean;
-    missing: string[];
-    discord_id: string | null;
-    discord_username: string | null;
-    session_valid: boolean;
-    presence: {
-        configured?: boolean;
-        available?: boolean;
-        [key: string]: any;
-    } | null;
-};
-
 // request specific
 export type SearchFilter = ("artist" | "set" | "track")[];
 export type SearchItem = {

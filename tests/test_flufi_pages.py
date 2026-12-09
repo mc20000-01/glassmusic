@@ -41,14 +41,12 @@ class FlufiPageTests(unittest.TestCase):
         self.assertIn('class="table box"', page)
 
     def test_oauth_pages_use_flufi(self):
-        import discord_link
         import rotur
-        for module in (discord_link, rotur):
-            page = module._html("Done", "All set").get_data(as_text=True)
-            self.assertIn(f'href="{FLUFI_CSS}"', page)
-            self.assertIn('class="container box"', page)
-            self.assertIn('class="button variant-accent"', page)
-            self.assertNotIn("/static/css/link.css", page)
+        page = rotur._html("Done", "All set").get_data(as_text=True)
+        self.assertIn(f'href="{FLUFI_CSS}"', page)
+        self.assertIn('class="container box"', page)
+        self.assertIn('class="button variant-accent"', page)
+        self.assertNotIn("/static/css/link.css", page)
 
     def test_widget_script_uses_flufi_tokens_and_flat_surfaces(self):
         path = os.path.join(ROOT, "web", "embed", "widgets.js")

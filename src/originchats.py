@@ -7,7 +7,7 @@ message API instead of guessing at a protocol. Configure:
   ORIGINCHATS_BASE     https://chat.example.com/api
   ORIGINCHATS_TOKEN    bearer token with read/write/delete on the channel
   ORIGINCHATS_CHANNEL  channel id to bind
-  MCMUSIC_BOT_TOKEN    credential for mcmusic (shared with the Discord bot)
+  MCMUSIC_BOT_TOKEN    credential for mcmusic
 
 Expected endpoints (all JSON, Authorization: Bearer <ORIGINCHATS_TOKEN>):
 
@@ -35,7 +35,7 @@ from config import DEFAULT_PUBLIC_URL, PUBLIC_URL
 MCMUSIC_BASE = os.environ.get(
     "MCMUSIC_BASE", PUBLIC_URL or DEFAULT_PUBLIC_URL,
 ).rstrip("/")
-BOT_TOKEN = os.environ.get("MCMUSIC_BOT_TOKEN") or os.environ.get("DISCORD_ADMIN_TOKEN", "")
+BOT_TOKEN = os.environ.get("MCMUSIC_BOT_TOKEN", "")
 BASE = os.environ.get("ORIGINCHATS_BASE", "").rstrip("/")
 TOKEN = os.environ.get("ORIGINCHATS_TOKEN", "")
 CHANNEL = os.environ.get("ORIGINCHATS_CHANNEL", "")
@@ -325,7 +325,7 @@ async def _main():
 
 
 def start_in_background():
-    """Run the bridge on its own event loop thread (used by discord_bot)."""
+    """Run the bridge on its own event loop thread."""
     if not configured():
         return None
 

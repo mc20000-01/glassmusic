@@ -49,7 +49,6 @@ export const hideExplicit = signal(false);
 export const offlineAudio = signal(false);
 /** Mirrors the server flags the player needs to publish listening activity. */
 export const roturActivity = signal(false);
-export const discordActivity = signal(false);
 /** Autoplay is on by default; a local choice (queue toggle/repeat) wins over
  *  the server default so a reload doesn't silently turn it back on. */
 function localAutoplayValue(): string | null {
@@ -104,7 +103,6 @@ export async function loadPrefs(): Promise<Settings | null> {
         hideExplicit.value = !!s.hide_explicit;
         offlineAudio.value = s.offline_audio === true;
         roturActivity.value = !!s.rotur_activity;
-        discordActivity.value = !!s.discord_activity;
         setPalettePreference(typeof s.theme === "string" ? s.theme : DEFAULT_PALETTE);
         setAccentPreference(typeof s.accent === "string" ? s.accent : DEFAULT_ACCENT);
         setIconStrokePreference(s.iconStroke);
@@ -131,7 +129,6 @@ export function applyPrefs(s: Settings) {
     if (s.hide_explicit != null) hideExplicit.value = !!s.hide_explicit;
     if (s.offline_audio != null) offlineAudio.value = !!s.offline_audio;
     if (s.rotur_activity != null) roturActivity.value = !!s.rotur_activity;
-    if (s.discord_activity != null) discordActivity.value = !!s.discord_activity;
     if (s.theme != null) setPalettePreference(String(s.theme));
     if (s.accent != null) setAccentPreference(String(s.accent));
     if (s.iconStroke != null) setIconStrokePreference(s.iconStroke);

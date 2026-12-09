@@ -1,7 +1,7 @@
 # music_activity
 
-Publishes mcmusic's now-playing state as a live Rotur activity and (optionally)
-a Discord Rich Presence. Rotur is the sink that originChats can see.
+Publishes mcmusic's now-playing state as a live Rotur activity — the sink that
+originChats can see.
 
 ```
 music_activity/
@@ -9,7 +9,6 @@ music_activity/
   manager.py      # 500 ms debounce, fan-out, per-sink error isolation
   sinks/base.py   # Sink protocol, backoff
   sinks/rotur.py  # status websocket, one long-lived connection
-  sinks/discord.py# local Discord IPC, 15 s minimum interval
   config.py       # env only; never prints ROTUR_TOKEN
   demo.py         # fake player + live acceptance checks
   bridge.py       # watches the mcmusic playback table
@@ -18,7 +17,7 @@ music_activity/
 ## Install
 
 ```bash
-.venv/bin/pip install websockets pypresence
+.venv/bin/pip install websockets
 ```
 
 Config (env):
@@ -28,7 +27,6 @@ Config (env):
 | `ROTUR_TOKEN` | Rotur **sub-token** with `account:profile` (never the password) |
 | `ROTUR_ROOMS` | comma separated rooms, default `originChats` |
 | `ROTUR_ACTIVITY_ID` | activity id, default `mcmusic` |
-| `DISCORD_APP_ID` | Discord application id (local IPC only) |
 | `MCMUSIC_BASE` | public server, default `https://mcmusic.sdisk.us` |
 | `MCMUSIC_USER_ID` | account whose playback `bridge.py` watches |
 | `DATA_DIR` | where `mcmusic.db` lives (default `<repo>/data`) |
@@ -74,9 +72,9 @@ Run: `.venv/bin/python -m music_activity.demo --selftest` → **PASS (0 failed c
 - Status strings: `🔂 One · 🔀 · 2/3 · ▰▱▱▱▱▱▱▱ 0:30/3:34`.
 
 Not verified: a forced socket drop/reconnect (the sink reconnects with backoff
-and resends the last state, but the network failure was not simulated), a dead
-sink while others continue (the manager isolates exceptions, not exercised), and
-any Discord IPC behaviour (see below).
+and resends the last state, but the network failure was not simulated) and a
+dead sink while others continue (the manager isolates exceptions, not
+exercised).
 
 ## originChats
 
@@ -123,26 +121,3 @@ transport (POST → PATCH same id, 404 → one new POST) and the rendered markdo
 `ORIGINCHATS_BASE`/`TOKEN`/`CHANNEL` are not in `mcmusic.env`, so the sink is
 skipped until those are set.
 
-## Discord
-
-`pypresence 4.6.2` is installed; `Presence.update()` accepts `activity_type`,
-`start`, `end` and `ActivityType.LISTENING` exists (value 2). The sink uses it,
-falls back to a plain "Playing" presence if the field is rejected, throttles to
-one update per 15 s, and retries every 30 s when Discord is not running.
-
-The same sink powers the web/Android setting: `POST /api/auth/discord/activity`
-(`src/discord_activity.py`) keeps one presence session per signed-in account, so
-clients never import pypresence — including Android, which posts the same body
-as the Rotur activity. It preflights the IPC socket and answers `503` “Discord
-is not running on this server” when there is nothing to publish to, which is the
-case here.
-
-The activity links back to mcmusic: **Listen along** (the room URL, when the
-account shares it) and **mcmusic profile** (the public profile), capped at
-Discord's two buttons and dropped entirely if the client rejects them, because a
-presence without links is better than none.
-
-**Not verified visually:** this host has no Discord desktop client, so the
-Listening type, the elapsed-time bar and the uploaded art assets were not seen in
-the UI. The code path is exercised only up to the IPC call. Discord must run on
-the same machine as the script; it cannot work from the server.

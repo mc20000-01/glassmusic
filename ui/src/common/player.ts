@@ -1,7 +1,7 @@
 import { effect, signal } from "@preact/signals";
 import { API } from "./net/api";
 import { peekAuth } from "./auth";
-import { autoplay, discordActivity, offlineAudio, roturActivity, setAutoplayPreference, volume } from "./prefs";
+import { autoplay, offlineAudio, roturActivity, setAutoplayPreference, volume } from "./prefs";
 import { cacheForBrowse } from "./downloads";
 
 // One <audio> for the whole app, driven by signals so any track row and the
@@ -185,7 +185,7 @@ function restoreSnapshot() {
  */
 let lastActivitySignature = "";
 async function publishActivity() {
-    if (!peekAuth() || (!roturActivity.value && !discordActivity.value)) {
+    if (!peekAuth() || !roturActivity.value) {
         activityError.value = null;
         return;
     }
@@ -207,10 +207,7 @@ async function publishActivity() {
     if (roturActivity.value) {
         jobs.push(API.roturActivity(body).catch(e => { errors.push(`Rotur: ${message(e)}`); }));
     }
-    if (discordActivity.value) {
-        jobs.push(API.discordActivity(body).catch(e => { errors.push(`Discord: ${message(e)}`); }));
-    }
-    // Activity is best effort; a dead Discord client must not break playback.
+    // Activity is best effort; a failed publish must not break playback.
     await Promise.allSettled(jobs);
     activityError.value = errors.length ? errors.join(" · ") : null;
 }

@@ -21,11 +21,9 @@ from auth import (
 )
 import mailer
 import app_links
-import discord_link
 from database import _db
 from auth_throttle import throttled, json_field, session_account
 import rotur
-import discord_activity as discord_presence
 import status_lyrics
 
 bp = Blueprint("auth_api", __name__)
@@ -181,7 +179,6 @@ def logout():
     uid = _auth_uid()
     if uid is not None:
         rotur.close_activity(uid)
-        discord_presence.close(uid)
     session.clear()
     return jsonify(ok=True)
 
@@ -212,7 +209,7 @@ def _status_lyrics_payload(uid):
 @bp.get("/api/auth/status/lyrics")
 @login_required
 def status_lyrics_get():
-    """Persisted lyric toggles for the Discord/Rotur status activities."""
+    """Persisted lyric toggles for Rotur status activities."""
     return jsonify(ok=True, **_status_lyrics_payload(_auth_uid()))
 
 
@@ -351,13 +348,6 @@ def rotur_link_ticket():
     return jsonify(code=app_links.mint(session["uid"]))
 
 
-@bp.post("/api/auth/discord/link-ticket")
-@login_required
-def discord_link_ticket():
-    """One-use ticket so the Android browser flow can link Discord to this account."""
-    return jsonify(code=app_links.mint(session["uid"]))
-
-
 # --------------------------------------------------------------------------- RoturLink
 @bp.get("/api/auth/rotur/authorize")
 def rotur_authorize():
@@ -438,7 +428,7 @@ def _listening_activity(uid, row, position, sink=None):
 
 
 def _activity_payload(activity):
-    """The small activity echo the clients get back from both publish routes."""
+    """The small activity echo the client gets back from the publish route."""
     out = {
         "type": "listening",
         "details": activity.track.title,
@@ -492,77 +482,6 @@ def rotur_unlink():
     return rotur.unlink_route()
 
 
-# --------------------------------------------------------------------------- Discord link
-@bp.get("/api/auth/discord/authorize")
-def discord_authorize():
-    """Start the Discord OAuth hand-off."""
-    return discord_link.authorize_route()
-
-
-@bp.get("/api/auth/discord/callback")
-def discord_callback():
-    """Discord redirect target; stores the tokens on the account."""
-    return discord_link.callback_route()
-
-
-@bp.get("/api/auth/discord/status")
-def discord_status():
-    """Whether the account has a linked Discord id."""
-    data = discord_link.status_route()
-    # Settings shows why the activity toggle cannot deliver anything yet: no
-    # application id, or no Discord client on this host.
-    data["presence"] = discord_presence.state()
-    uid = _auth_uid()
-    data["status_lyrics"] = (
-        status_lyrics.enabled(status_lyrics.load(uid), "discord")
-        if uid is not None else False
-    )
-    return jsonify(data)
-
-
-@bp.post("/api/auth/discord/unlink")
-@login_required
-def discord_unlink():
-    """Remove the Discord link and stop presence updates."""
-    return jsonify(discord_link.unlink_route())
-
-
-@bp.post("/api/auth/discord/activity")
-@login_required
-def discord_activity_push():
-    """Stream the current track as a Discord Rich Presence activity.
-
-    Presence can only be set by a Discord client, so the desktop app has to be
-    running on this host; when it is not, say so instead of reporting success
-    on a queued update that will never arrive.
-    """
-    uid = session["uid"]
-    d = request.get_json(silent=True) or {}
-    playing = bool(d.get("playing", True))
-    tid = d.get("track_id")
-    if not playing or tid in (None, ""):
-        discord_presence.clear(uid)
-        return jsonify(ok=True, activity=None)
-    try:
-        tid = int(tid)
-    except (TypeError, ValueError):
-        return jsonify(error="track_id must be a number"), 400
-    row = _db().execute("select * from tracks where id=?", (tid,)).fetchone()
-    if not row:
-        return jsonify(error="no such track"), 404
-
-    usable, why = discord_presence.available()
-    if not usable:
-        return jsonify(ok=False, error=why), 503
-    activity = _listening_activity(uid, row, float(d.get("position", 0) or 0), sink="discord")
-    ok, err = discord_presence.publish(uid, activity)
-    return jsonify(
-        ok=ok,
-        error=err or None,
-        activity=_activity_payload(activity),
-    ), (200 if ok else 502)
-
-
 # --------------------------------------------------------------------------- bot login handoff
 @bp.post("/api/bot/rotur-ticket")
 def bot_rotur_ticket():
@@ -570,7 +489,7 @@ def bot_rotur_ticket():
     if not is_bot_request():
         return jsonify(error="bot credential required"), 403
     d = request.get_json(silent=True) or {}
-    platform = str(d.get("platform", "discord")).strip()[:32]
+    platform = str(d.get("platform", "originchats")).strip()[:32]
     platform_user = str(d.get("platform_user", "")).strip()[:64]
     if not platform_user:
         return jsonify(error="platform_user required"), 400

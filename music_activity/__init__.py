@@ -1,4 +1,4 @@
-"""Publish mcmusic's now-playing state to Rotur and Discord."""
+"""Publish mcmusic's now-playing state to Rotur and OriginChats."""
 from music_activity.state import PlayerState, Track
 from music_activity.manager import Manager
 

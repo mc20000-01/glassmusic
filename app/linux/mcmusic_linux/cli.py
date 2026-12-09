@@ -181,9 +181,6 @@ def _run_selftest() -> int:
             def rotur_activity(self, *args, **kwargs) -> None:
                 pass
 
-            def discord_activity(self, *args, **kwargs) -> None:
-                pass
-
         app = QApplication.instance() or QApplication([])
         app.setApplicationName("mcmusic")
         theme.set_appearance("violet-dark", "#9f7eff")

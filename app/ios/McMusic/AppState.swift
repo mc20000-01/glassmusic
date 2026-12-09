@@ -235,9 +235,6 @@ final class AppState: ObservableObject {
         if settings?["rotur_activity"]?.bool == true {
             await client.roturActivity(trackID: trackID, position: pos, playing: playing)
         }
-        if settings?["discord_activity"]?.bool == true {
-            await client.discordActivity(trackID: trackID, position: pos, playing: playing)
-        }
     }
 
     private func pollCommands() async {

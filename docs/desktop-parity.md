@@ -53,7 +53,7 @@ No files were changed by the audit itself.
 
 ### 2.1 Preserve full server preference schema
 - **Status:** Broken/partial. `models.py:Settings` lacks `material`,
-  `rotur_activity`, `discord_activity`, `show_room_url`, `real_glass`.
+  `rotur_activity`, `show_room_url`, `real_glass`.
   `Settings.to_json` sends only 12 keys, so desktop saves revert flags managed
   by web/Android.
 - **Do:** Extend `Settings` with all `src/mcmusic.py:DEFAULT_SETTINGS` keys
@@ -71,14 +71,9 @@ No files were changed by the audit itself.
 ### 2.3 Private listening and activity toggles
 - **Status:** Partial. Covers, autoplay, explicit, YouTube stats, remember
   volume, prefetch and offline cache exist; `private`, `rotur_activity`,
-  `discord_activity`, `show_room_url` do not.
+  `show_room_url` do not.
 - **Do:** Add missing switches to Playback/Account panels and emit activity
   changes to playback code.
-
-### 2.4 Discord link/status/unlink
-- **Status:** Absent. `Repo` has Rotur status/unlink only.
-- **Do:** Add `Repo.discord_status/unlink/authorize_url/activity`, Settings rows,
-  browser open action, and activity publishing.
 
 ### 2.5 Server/self-host metadata and builds
 - **Status:** Minimal account panel only. No `version`, `ping`, `builds`,
@@ -120,7 +115,7 @@ No files were changed by the audit itself.
 - **Do:** Add `Repo.playback(device_hash)` and a poll timer applying play/pause,
   next/prev, seek and enqueue commands to `PlayerEngine`.
 
-### 3.6 Rotur/Discord activity publishing and cleanup
+### 3.6 Rotur activity publishing and cleanup
 - **Status:** Absent. `closeEvent` stops audio but publishes no
   `playing: false`.
 - **Do:** Add Repo activity methods, dedupe/throttle signature, publish on

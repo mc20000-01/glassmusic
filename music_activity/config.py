@@ -14,7 +14,6 @@ ROTUR_ACTIVITY_ID = os.environ.get("ROTUR_ACTIVITY_ID", "mcmusic")
 ORIGINCHATS_BASE = os.environ.get("ORIGINCHATS_BASE", "").rstrip("/")
 ORIGINCHATS_TOKEN = os.environ.get("ORIGINCHATS_TOKEN", "")
 ORIGINCHATS_CHANNEL = os.environ.get("ORIGINCHATS_CHANNEL", "")
-DISCORD_APP_ID = os.environ.get("DISCORD_APP_ID", "").strip()
 
 DEFAULT_PUBLIC_URL = "https://mcmusic.sdisk.us"
 MCMUSIC_BASE = os.environ.get(
