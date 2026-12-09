@@ -1177,7 +1177,9 @@ def _run_download_command(rid, row, cmd, logp, conn):
                 if now - last_scan > 30:
                     last_scan = now
                     try:
-                        scan_library(conn)
+                        # Interim scan only: dedupe/enrich run once when the
+                        # request finishes, not every 30s under the write lock.
+                        scan_library(conn, dedupe=False, enrich=False)
                     except Exception as e:
                         fh.write(f"[scan warning] {e}\n")
                         fh.flush()

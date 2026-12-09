@@ -95,7 +95,8 @@ off as they land. Every change gets a line in [CHANGELOG.md](CHANGELOG.md).
 - [x] 11.5 Persist MV resolution metadata (`resolved` / alias / `n/a` with reason) so bad matches are not retried blindly.
 - [x] 11.6 When a later explicit prepare finds a valid MV (or search resolves one), cache it and record resolved metadata; `n/a` entries retry on explicit prepare. Admin `POST /api/videos/<vid>/source` attaches a manually chosen MV URL. Android plays the resolved URL (alias-safe), shows `n/a` without looping, and can retry.
 - [x] 11.7 Add offline tests for MV candidate selection, `n/a` fallback and downloader path fallback (`tests/test_video_cache.py`, `tests/test_download_paths.py`).
-- [ ] 11.8 Push fix and confirm CI.
+- [x] 11.8 Keep interim request scans cheap: `scan_library(dedupe=False, enrich=False)` while a download runs, so dedupe/enrichment no longer run every 30s (which made finished requests look stuck and held the DB write lock). Added `tests/test_library_scan.py`.
+- [ ] 11.9 Push fix and confirm CI (macOS hosted runner has been failing to provision; retry the job).
 - [x] 9.8 Fix the iOS CI compile error: use `contentModificationDateKey` with an explicit `Set<URLResourceKey>` in `OfflineLibrary.swift`.
 - [x] 9.9 Update the stale iOS HTTPS-normalization test, responsive e2e route and server docs after the `/offline` move.
 - [x] 9.10 Re-run GitHub Actions CI/Release builds on the fixed SHA and publish the 4.3.3 release.

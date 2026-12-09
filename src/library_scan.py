@@ -120,8 +120,18 @@ def read_yt_id(full):
 scan_lock = threading.Lock()
 
 
-def scan_library(conn):
-    """Walk MUSIC_DIR, upsert tracks, remove deleted files, optionally enqueue YT enrichment."""
+def scan_library(conn, dedupe=None, enrich=None):
+    """Walk MUSIC_DIR, upsert tracks, remove deleted files, optionally enqueue YT enrichment.
+
+    The request worker scans during a long download so finished songs appear
+    early. Those interim scans must stay cheap: folding duplicates and
+    queueing enrichment every 30 seconds made requests look stuck and held the
+    database write lock. Pass ``dedupe=False, enrich=False`` for those.
+    """
+    if dedupe is None:
+        dedupe = DEDUPE_AFTER_SCAN
+    if enrich is None:
+        enrich = YT_ENRICH
     with scan_lock:
         known = {r["path"]: r for r in conn.execute(
             "select path, mtime, themes, yt_id, artist from tracks")}
@@ -216,13 +226,13 @@ def scan_library(conn):
         conn.commit()
     # Folding duplicates here (not just at the end of a downloader run) keeps
     # the library clean after admin scans, startup scans and interrupted runs.
-    if DEDUPE_AFTER_SCAN:
+    if dedupe:
         try:
             import dedupe_library
             dedupe_library.run(dry_run=False, quiet=True)
         except Exception as e:
             print(f"[dedupe warn] {e}", file=sys.stderr)
-    if YT_ENRICH:
+    if enrich:
         queue_enrich(conn)
 
 
