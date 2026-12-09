@@ -142,12 +142,21 @@ off as they land. Every change gets a line in [CHANGELOG.md](CHANGELOG.md).
 - [x] 15.6 Player bar internals: 3-column layout, 40px play disc, 4px progress with buffered fill, buffering pulse, tier folding.
 - [x] 15.7 Lyrics/queue/devices as one panel with a single tab group; a real grid column on wide shells, an overlay below 1100px.
 - [x] 15.8 Home: cover-collage hero, shelf tabs that switch (not play), play-all on the section header, album column in rows, shelf/song skeletons.
-- [x] 15.9 Artists: strip profile links/handles at ingestion (v3 re-index) and on display, merge name variants, uniform cards with a clamped name.
+- [x] 15.9 Artists: strip profile links/handles at ingestion (v3 re-index) and on display, merge name variants, uniform cards with a clamped name, A–Z filter with disabled empty letters.
 - [x] 15.10 Devices page: boolean render guards (no stray "0"), loopback IPs read as "Local network", empty state, loading state.
-- [ ] 15.11 Ideas form: 720px measure, implementation-free copy.
-- [ ] 15.12 Mobile: bottom tab bar, mini player, bottom-sheet panel.
+- [x] 15.11 Ideas form: 720px measure, implementation-free copy.
+- [x] 15.12 Mobile: bottom tab bar, mini player, bottom-sheet panel.
+- [x] 15.13 Full-screen lyrics view (`/lyrics`): flat sandUI styling that passes the no-gradient guard, working transport/scrubber, real cover, Escape + scroll lock, phone layout, entry point from the lyrics panel.
 
-## 15. Android mobile client: Wrapped and Following — done (awaiting CI)
+## 16. Full-screen Lyrics pane and CI stabilization — done
+
+- [x] 16.1 Web: `/lyrics` route with a full-screen pane (header, Up next / Lyrics / Details tabs, active-line highlight, bottom transport and scrubber).
+- [x] 16.2 Keep the pane flat (no gradients/blur/shadows) so the design gate stays green.
+- [x] 16.3 Fix the font-CDN stripper truncating URLs at internal semicolons, which corrupted the built stylesheet and broke every Playwright layout check.
+- [x] 16.4 Make the playful morph and palette-contrast checks wait for their CSS transitions before asserting.
+- [x] 16.5 CI and Release builds green on `fbd0738`.
+
+## 15. Android mobile client: Wrapped and Following — done
 
 - [x] 15.1 `Api.kt`: data classes and endpoints for Wrapped (opt-in, list, detail, share/unshare) and Follows (list, create artist/playlist/link, delete, updates, mark read).
 - [x] 15.2 `WrappedScreen`: opt-in toggle, recap list, detail with top tracks/artists and share link.
