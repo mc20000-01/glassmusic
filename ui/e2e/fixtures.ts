@@ -50,7 +50,6 @@ const SETTINGS = {
     hide_explicit: false,
     offline_audio: false,
     rotur_activity: false,
-    discord_activity: false,
     theme: "",
     accent: "",
     autoplay: false,

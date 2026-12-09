@@ -375,7 +375,7 @@ test("text keeps readable contrast in the light and dark palettes", async ({ sig
 
     const settings = {
         volume: 0.8, covers: true, hide_explicit: false, offline_audio: false,
-        rotur_activity: false, discord_activity: false, theme: "violet-dark",
+        rotur_activity: false, theme: "violet-dark",
         accent: "", autoplay: false,
     };
 
