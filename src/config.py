@@ -116,6 +116,6 @@ PUBLIC_URL = os.environ.get("PUBLIC_URL", "").rstrip("/")
 # ---------------------------------------------------------------------- assets
 # Bump when the offline cache contract changes (audio/art caches are separate
 # from the shell cache so an update never discards downloaded media). Shell 16
-# ships the 4.3.3 theme/URL changes; older cached shells are invalidated.
-SHELL_VERSION = os.environ.get("SHELL_VERSION", "16")
+# ships the 4.3.4 theme/URL changes; older cached shells are invalidated.
+SHELL_VERSION = os.environ.get("SHELL_VERSION", "17")
 MEDIA_CACHE = "mcmusic-media-v1"

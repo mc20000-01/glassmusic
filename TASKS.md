@@ -78,6 +78,23 @@ off as they land. Every change gets a line in [CHANGELOG.md](CHANGELOG.md).
 - [x] 9.5 Commit all changes with a descriptive message and push to `origin`; CI verifies the pushed SHA.
 - [x] 9.6 Fix SPA `/downloads` collision with the public client-build page; move grouped offline Downloads to `/offline`.
 - [x] 9.7 Install dev preview dependencies in `.venv`, exercise `tools/screenshot_ascii.py` against the fixture server, and remove its Pillow deprecation warning.
+
+## 10. Release hygiene (4.3.4) — in progress
+
+- [x] 10.1 Bump app/web version carriers to 4.3.4 (desktop, Android, iOS, web UI, iOS UA).
+- [x] 10.2 Bump shell/service-worker cache versions for the new release.
+- [x] 10.3 Add changelog line and push to `origin/main`.
+- [ ] 10.4 Confirm GitHub Actions CI passes for the pushed SHA.
+
+## 11. Music video / download reliability — in progress
+
+- [ ] 11.1 Diagnose why download requests stopped working and fix the request/import path.
+- [ ] 11.2 Make video caching verify the downloaded file is a real video; log failures.
+- [ ] 11.3 When a cached/requested MV is missing or invalid, search YouTube (yt-dlp) by track name/artist for a matching video candidate.
+- [ ] 11.4 Persist MV resolution metadata (resolved source / `n/a` when no close match) so bad matches are not retried blindly.
+- [ ] 11.5 When a later request finds a valid MV (or a manual source is added), replace `n/a`/missing metadata and cache the video.
+- [ ] 11.6 Add offline tests for MV candidate selection and `n/a` fallback behavior.
+- [ ] 11.7 Push fix and confirm CI.
 - [x] 9.8 Fix the iOS CI compile error: use `contentModificationDateKey` with an explicit `Set<URLResourceKey>` in `OfflineLibrary.swift`.
 - [x] 9.9 Update the stale iOS HTTPS-normalization test, responsive e2e route and server docs after the `/offline` move.
 - [x] 9.10 Re-run GitHub Actions CI/Release builds on the fixed SHA and publish the 4.3.3 release.
