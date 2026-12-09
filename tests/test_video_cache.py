@@ -52,6 +52,36 @@ class VideoCacheTests(unittest.TestCase):
                 video_cache.shutil.which = old_which
                 video_cache.subprocess.run = old_run
 
+    def test_is_video_file_rejects_cover_art(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "v.mp4")
+            self._mkfile(p)
+            old_which, old_run = video_cache.shutil.which, video_cache.subprocess.run
+            try:
+                video_cache.shutil.which = lambda name: "/usr/bin/ffprobe" if name == "ffprobe" else None
+                video_cache.subprocess.run = lambda *a, **k: _Proc(
+                    0, "codec_type=video\nattached_pic=1\n")
+                self.assertFalse(video_cache._is_video_file(p))
+            finally:
+                video_cache.shutil.which, video_cache.subprocess.run = old_which, old_run
+
+    def test_clear_partials_removes_only_part_files(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            old = video_cache.CACHE_DIR
+            try:
+                video_cache.CACHE_DIR = d
+                for name in ("abcdefghijk.part.mp4", "abcdefghijk.part.f401.mp4.part",
+                             "abcdefghijk.mp4", "abcdefghijk.meta.json"):
+                    with open(os.path.join(d, name), "wb") as fh:
+                        fh.write(b"x")
+                video_cache._clear_partials("abcdefghijk")
+                left = sorted(os.listdir(d))
+            finally:
+                video_cache.CACHE_DIR = old
+        self.assertEqual(left, ["abcdefghijk.meta.json", "abcdefghijk.mp4"])
+
     def test_search_mv_candidate_picks_close_match(self):
         payload = {
             "entries": [

@@ -90,7 +90,7 @@ off as they land. Every change gets a line in [CHANGELOG.md](CHANGELOG.md).
 
 - [x] 11.1 Diagnose request failures: the server env file still pointed `DL_SCRIPT` at the pre-move `/home/server/mcmusic/src/...` path, so every request died with "No such file or directory". Corrected the live env file and added `resolve_dl_script()` so a stale/missing `DL_SCRIPT` falls back to the copy beside the running source tree.
 - [x] 11.2 Treat "all requested videos already known/downloaded" as a no-op success so request workers rescan instead of failing; keep real "no videos found" as an error.
-- [x] 11.3 Make video caching verify the downloaded file is a real video (ffprobe/ftyp check); log and reject invalid files.
+- [x] 11.3 Make video caching verify the downloaded file is a real video (ffprobe/ftyp check, rejects embedded cover art classified as video); log and reject invalid files. Cap MV downloads at 720p so a 4K source cannot trip the size limit, and clean up yt-dlp partial files after failures.
 - [x] 11.4 When a cached/requested MV is missing or invalid, search YouTube (yt-dlp) by track name/artist for an "official music video" candidate.
 - [x] 11.5 Persist MV resolution metadata (`resolved` / alias / `n/a` with reason) so bad matches are not retried blindly.
 - [x] 11.6 When a later explicit prepare finds a valid MV (or search resolves one), cache it and record resolved metadata; `n/a` entries retry on explicit prepare. Admin `POST /api/videos/<vid>/source` attaches a manually chosen MV URL.

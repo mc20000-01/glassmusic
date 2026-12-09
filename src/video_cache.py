@@ -40,6 +40,22 @@ def _norm_text(value: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", str(value or "").lower()).strip()
 
 
+def _clear_partials(vid: str) -> None:
+    """Remove yt-dlp leftovers for one id (main partial and per-format parts)."""
+    if not os.path.isdir(CACHE_DIR):
+        return
+    prefix = f"{vid}."
+    for name in os.listdir(CACHE_DIR):
+        if not name.startswith(prefix):
+            continue
+        if ".part" not in name:
+            continue
+        try:
+            os.remove(os.path.join(CACHE_DIR, name))
+        except OSError:
+            pass
+
+
 def _is_video_file(path: str) -> bool:
     """Return True only when the file looks like a real video container/stream."""
     if not path or not os.path.isfile(path) or os.path.getsize(path) < 1024:
@@ -49,14 +65,17 @@ def _is_video_file(path: str) -> bool:
         try:
             proc = subprocess.run(
                 [ffprobe, "-v", "error", "-select_streams", "v:0",
-                 "-show_entries", "stream=codec_type", "-of", "csv=p=0", path],
+                 "-show_entries", "stream=codec_type:stream_disposition=attached_pic",
+                 "-of", "default=noprint_wrappers=1", path],
                 capture_output=True, text=True, timeout=20,
             )  # nosec B603
             out = (proc.stdout or "").strip().lower()
-            if proc.returncode == 0 and "video" in out:
-                return True
+            # An audio file with embedded cover art exposes an attached_pic
+            # video stream; that is not a playable music video.
+            has_video = "codec_type=video" in out or out.strip() == "video"
+            attached = "attached_pic=1" in out
             if proc.returncode == 0:
-                return False
+                return has_video and not attached
         except Exception:
             pass
     # Fallback: mp4/mov files should contain an ftyp box near the start.
@@ -429,11 +448,17 @@ def _download(vid: str, url: str, *, title: str = "", artist: str = "", allow_se
             if os.path.exists(stale):
                 os.remove(stale)
         target = url or f"https://www.youtube.com/watch?v={vid}"
+        # Cap the video height so a 4K "official video" cannot blow past the
+        # size limit and leave only an audio stream behind. A real MV at 720p
+        # still looks right on phones/desktops and downloads quickly.
         cmd = [
             sys.executable, "-m", "yt_dlp",
             "--no-playlist", "--no-warnings", "--socket-timeout", "20",
             "--retries", "2", "--max-filesize", str(MAX_BYTES),
-            "-f", "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best",
+            "-f",
+            "bestvideo[ext=mp4][height<=720]+bestaudio[ext=m4a]/"
+            "bestvideo[height<=720]+bestaudio/"
+            "best[ext=mp4][height<=720]/best[height<=720]/best",
             "--merge-output-format", "mp4",
             "-o", temp, target,
         ]
@@ -489,11 +514,7 @@ def _download(vid: str, url: str, *, title: str = "", artist: str = "", allow_se
     finally:
         with _lock:
             _inflight.discard(vid)
-        if os.path.exists(temp):
-            try:
-                os.remove(temp)
-            except OSError:
-                pass
+        _clear_partials(vid)
 
 
 def _try_search_fallback(vid: str, *, title: str = "", artist: str = "", reason: str = "") -> None:
