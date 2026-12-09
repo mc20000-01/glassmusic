@@ -1,3 +1,51 @@
+/* A–Z strip: one scrollable row of letter chips, disabled letters dimmed. */
+.artists .artist-az {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    margin-bottom: 14px;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border: 1px solid var(--sand-border-subtle);
+    border-radius: 12px;
+    background: var(--sand-surface);
+}
+
+.artists .artist-az::-webkit-scrollbar {
+    display: none;
+}
+
+.artists .az-chip {
+    flex: none;
+    min-width: 34px;
+    min-height: 34px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--sand-text-secondary);
+    font: inherit;
+    font-size: var(--type-label-size);
+    cursor: pointer;
+}
+
+.artists .az-chip:hover:not(:disabled) {
+    background: var(--sand-surface-hover);
+    color: var(--sand-text-primary);
+}
+
+.artists .az-chip[aria-pressed="true"] {
+    background: rgba(var(--theme-primary-rgb), 0.14);
+    color: var(--sand-text-primary);
+    font-weight: 600;
+}
+
+.artists .az-chip:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
 /* One card shape for every artist: square-ish avatar on top, two-line name
    underneath, equal outer size so rows never go ragged. */
 .artists .artist-grid {

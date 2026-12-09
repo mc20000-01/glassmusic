@@ -12,13 +12,18 @@ import { API } from "../../common/net/api";
 import {
     duration,
     formatTime,
+    isPlaying,
     nowPlaying,
+    playNext,
+    playPrev,
     playQueueIndex,
     position,
     queue,
     queueIndex,
     seekTo,
+    togglePlay,
 } from "../../common/player";
+import { TrackCover } from "../Library/Image";
 import "./style.css";
 
 type LrcLine = { time: number; text: string };
@@ -94,6 +99,20 @@ export function LyricsPane({ onClose }: { onClose: () => void }) {
         setActiveIndex(idx);
     }, [tab, lines, position.value]);
 
+    // Close on Escape and keep the page behind the overlay from scrolling.
+    useEffect(() => {
+        function onKey(e: KeyboardEvent) {
+            if (e.key === "Escape") onClose();
+        }
+        window.addEventListener("keydown", onKey);
+        const previous = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        return () => {
+            window.removeEventListener("keydown", onKey);
+            document.body.style.overflow = previous;
+        };
+    }, [onClose]);
+
     // auto-scroll to active
     useEffect(() => {
         if (tab !== "lyrics" || activeIndex < 0) return;
@@ -109,7 +128,7 @@ export function LyricsPane({ onClose }: { onClose: () => void }) {
         window.setTimeout(() => { programmaticRef.current = false; }, 600);
     }, [activeIndex]);
 
-    const playing = false; // placeholder; player state not subscribed here for simplicity
+    const playing = isPlaying.value;
     const pos = position.value;
     const dur = duration.value || 0;
     const pct = dur > 0 ? Math.min(100, (pos / dur) * 100) : 0;
@@ -198,17 +217,24 @@ export function LyricsPane({ onClose }: { onClose: () => void }) {
 
             <footer class="lyrics-pane-bar">
                 <div class="lyrics-pane-track">
-                    <div class="lyrics-pane-thumb" />
-                    <div class="lyrics-pane-title">{track?.title ?? "Cicada"}</div>
+                    <div class="lyrics-pane-thumb">
+                        {trackId ? <TrackCover uuid={trackId} lazy /> : null}
+                    </div>
+                    <div class="lyrics-pane-title">{track?.title ?? "Nothing playing"}</div>
                 </div>
                 <div class="lyrics-pane-transport">
-                    <button type="button" class="lyrics-pane-btn" onClick={() => { /* prev */ }} aria-label="Previous">
+                    <button type="button" class="lyrics-pane-btn" onClick={() => playPrev()} aria-label="Previous">
                         <SkipBack size={18} />
                     </button>
-                    <button type="button" class="lyrics-pane-btn primary" aria-label="Play/Pause">
+                    <button
+                        type="button"
+                        class="lyrics-pane-btn primary"
+                        aria-label={playing ? "Pause" : "Play"}
+                        onClick={() => togglePlay()}
+                    >
                         {playing ? <Pause size={18} /> : <Play size={18} />}
                     </button>
-                    <button type="button" class="lyrics-pane-btn" onClick={() => { /* next */ }} aria-label="Next">
+                    <button type="button" class="lyrics-pane-btn" onClick={() => playNext()} aria-label="Next">
                         <SkipForward size={18} />
                     </button>
                 </div>
