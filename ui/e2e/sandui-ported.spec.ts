@@ -388,6 +388,9 @@ test("text keeps readable contrast in the light and dark palettes", async ({ sig
             body: JSON.stringify({ ...settings, theme: "violet-light" }),
         }));
         await openRoute(page, route);
+        // The palette swap animates button colours for 160ms; measure once the
+        // transition has settled so a mid-fade colour cannot read as a failure.
+        await page.waitForTimeout(300);
         const light = await measure();
         expect(light, `light contrast on ${route}:\n${light.join("\n")}`).toEqual([]);
 
@@ -398,6 +401,7 @@ test("text keeps readable contrast in the light and dark palettes", async ({ sig
             body: JSON.stringify(settings),
         }));
         await openRoute(page, route);
+        await page.waitForTimeout(300);
         const dark = await measure();
         expect(dark, `dark contrast on ${route}:\n${dark.join("\n")}`).toEqual([]);
     }
