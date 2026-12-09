@@ -34,9 +34,31 @@ START_TIME = time.time()
 
 # --------------------------------------------------------------------------- config refs
 from config import (
-    MUSIC_DIR, DL_SCRIPT, DL_ARGS, STAGING_DIR, AUTO_APPROVE, LOG_DIR, PUBLIC_URL,
-    AUDIO_EXTS,
+    HERE, MUSIC_DIR, DL_SCRIPT, DL_ARGS, STAGING_DIR, AUTO_APPROVE, LOG_DIR,
+    PUBLIC_URL, AUDIO_EXTS,
 )
+
+
+def resolve_dl_script() -> str:
+    """Locate the downloader, tolerating a stale DL_SCRIPT from an env file.
+
+    The downloader path is read from the environment once at startup. A checkout
+    that moved, or an env file that still points at the old tree, otherwise
+    makes every request fail with "No such file or directory". Fall back to the
+    copy beside the running source tree before giving up.
+    """
+    candidates = [
+        DL_SCRIPT,
+        os.path.join(HERE, "yt_playlist_to_mp3.py"),
+        os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "yt_playlist_to_mp3.py")),
+    ]
+    for path in candidates:
+        if path and os.path.isfile(path):
+            if path != DL_SCRIPT:
+                logging.getLogger(__name__).warning(
+                    "DL_SCRIPT %s is missing; using %s instead", DL_SCRIPT, path)
+            return path
+    return DL_SCRIPT
 
 @bp.get("/health")
 def health():
@@ -1189,7 +1211,7 @@ def worker():
         conn.commit()
         ext = direct_file_ext(row["url"])
         cmd = [] if ext else [
-            __import__("sys").executable, DL_SCRIPT, row["url"], "-o", MUSIC_DIR,
+            __import__("sys").executable, resolve_dl_script(), row["url"], "-o", MUSIC_DIR,
             "--staging", STAGING_DIR,
         ] + shlex.split(DL_ARGS)
         logp = req_log_path(rid)
