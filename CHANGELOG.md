@@ -3,6 +3,7 @@
 Every landed change gets a line here. Newest first.
 
 - Bumped app/web version carriers to 4.3.4 (desktop, Android versionCode/name, iOS marketing/build version and User-Agent, web package version) and bumped shell/service-worker cache versions so clients pick up the new release shell.
+- Download/MV reliability: yt-dlp requests now treat "all already known/downloaded" as a no-op success (rescan instead of false failure). Video caching verifies downloaded files are real videos (ffprobe/ftyp), logs invalid files, falls back to a YouTube name/artist "official music video" search when close, and records `n/a` MV metadata when no close match exists so bad IDs are not retried blindly (explicit prepare can retry later, and admins can attach a manual MV source via `POST /api/videos/<vid>/source`). Added offline `tests/test_video_cache.py`.
 
 - Full-screen Lyrics pane is now reachable from the player bar (a dedicated control on wide docks, folded into More below 1200px) and from the now-playing sheet's "Full screen" link. Added `ui/e2e/lyrics-pane.spec.ts`: both entry points, the active-line highlight, transport controls, and screenshots at 800/1024/1280 with a viewport-bounds check. Added `maximize-2` to the generated icon registry for every client.
 

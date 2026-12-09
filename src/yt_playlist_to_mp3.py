@@ -1255,6 +1255,7 @@ def download_playlists(urls, out_dir, split_artist, quality, workers, ffmpeg_thr
     # The archive file lives in staging and can be lost or repaired; the DB is
     # the other half of "already have this song". Filter here so a reupload or
     # a second playlist link never triggers a second download.
+    found_count = len(all_jobs)
     if not retry_failed_only:
         known = known_video_ids(archive_path)
         before = len(all_jobs)
@@ -1264,6 +1265,10 @@ def download_playlists(urls, out_dir, split_artist, quality, workers, ffmpeg_thr
                 f"already in the library.")
 
     if not all_jobs:
+        if found_count > 0:
+            # Entries existed but were all already known/downloaded.
+            log("No new videos to download (all already known/downloaded).")
+            return 0, 0
         raise RuntimeError("No videos found across the given URL(s).")
 
     if full_scan:

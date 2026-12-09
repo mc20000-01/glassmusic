@@ -1224,8 +1224,19 @@ def worker():
             try:
                 cached = video_cache.prepare_from_url(row["url"])
                 _log_line(logp, f"video cache: {cached.get('state', 'missing')}")
-            except Exception:
-                _log_line(logp, "video cache: could not start")
+                # A URL can be a playlist or a non-video item. If the direct
+                # video id cannot be cached, resolve the imported song by its
+                # title/artist so a real MV can still be attached.
+                if cached.get("state") in ("missing", "na"):
+                    song = conn.execute(
+                        "select title, artist from tracks where yt_id=? order by id desc limit 1",
+                        (cached.get("yt_id") or "",),
+                    ).fetchone()
+                    if song and (song["title"] or song["artist"]):
+                        found = video_cache.prepare_mv_by_name(song["title"], song["artist"])
+                        _log_line(logp, f"mv name lookup: {found.get('state', 'missing')}")
+            except Exception as e:
+                _log_line(logp, f"video cache: could not start ({e})")
         status = "cancelled" if cancelled else ("done" if ok else "failed")
         conn.execute(
             "update requests set status=?, log=?, finished=? where id=?",

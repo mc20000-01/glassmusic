@@ -6,7 +6,7 @@ last time they were viewed.
 """
 from flask import Blueprint, jsonify, request, send_file
 
-from auth import login_required
+from auth import admin_required, login_required
 import video_cache
 
 bp = Blueprint("video_api", __name__)
@@ -38,3 +38,17 @@ def videos_stream(vid):
     if not path:
         return jsonify(error="video not cached"), 404
     return send_file(path, conditional=True, mimetype="video/mp4")
+
+
+@bp.post("/api/videos/<vid>/source")
+@admin_required
+def videos_manual_source(vid):
+    """Attach a manually chosen MV to a track whose source was not a video."""
+    data = request.get_json(silent=True) or {}
+    url = str(data.get("url") or data.get("yt_id") or "").strip()
+    if not url:
+        return jsonify(error="url is required"), 400
+    result = video_cache.set_manual_source(vid, url)
+    if result.get("error"):
+        return jsonify(result), 400
+    return jsonify(result)

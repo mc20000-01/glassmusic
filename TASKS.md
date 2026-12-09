@@ -88,12 +88,12 @@ off as they land. Every change gets a line in [CHANGELOG.md](CHANGELOG.md).
 
 ## 11. Music video / download reliability — in progress
 
-- [ ] 11.1 Diagnose why download requests stopped working and fix the request/import path.
-- [ ] 11.2 Make video caching verify the downloaded file is a real video; log failures.
-- [ ] 11.3 When a cached/requested MV is missing or invalid, search YouTube (yt-dlp) by track name/artist for a matching video candidate.
-- [ ] 11.4 Persist MV resolution metadata (resolved source / `n/a` when no close match) so bad matches are not retried blindly.
-- [ ] 11.5 When a later request finds a valid MV (or a manual source is added), replace `n/a`/missing metadata and cache the video.
-- [ ] 11.6 Add offline tests for MV candidate selection and `n/a` fallback behavior.
+- [x] 11.1 Treat "all requested videos already known/downloaded" as a no-op success so request workers rescan instead of failing; keep real "no videos found" as an error.
+- [x] 11.2 Make video caching verify the downloaded file is a real video (ffprobe/ftyp check); log and reject invalid files.
+- [x] 11.3 When a cached/requested MV is missing or invalid, search YouTube (yt-dlp) by track name/artist for an "official music video" candidate.
+- [x] 11.4 Persist MV resolution metadata (`resolved` / alias / `n/a` with reason) so bad matches are not retried blindly.
+- [x] 11.5 When a later explicit prepare finds a valid MV (or search resolves one), cache it and record resolved metadata; `n/a` entries retry on explicit prepare. Admin `POST /api/videos/<vid>/source` attaches a manually chosen MV URL.
+- [x] 11.6 Add offline tests for MV candidate selection and `n/a` fallback behavior (`tests/test_video_cache.py`).
 - [ ] 11.7 Push fix and confirm CI.
 - [x] 9.8 Fix the iOS CI compile error: use `contentModificationDateKey` with an explicit `Set<URLResourceKey>` in `OfflineLibrary.swift`.
 - [x] 9.9 Update the stale iOS HTTPS-normalization test, responsive e2e route and server docs after the `/offline` move.
