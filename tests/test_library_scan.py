@@ -42,6 +42,18 @@ class ScanLibraryTests(unittest.TestCase):
         database.ensure_schema(conn)
         return conn
 
+    def test_interim_scan_does_not_wait_for_a_running_scan(self):
+        calls = self._track_calls()
+        conn = self._conn()
+        library_scan.scan_lock.acquire()
+        try:
+            result = library_scan.scan_library(
+                conn, dedupe=False, enrich=False, wait=False)
+        finally:
+            library_scan.scan_lock.release()
+        self.assertFalse(result)
+        self.assertEqual(calls, [])
+
     def test_interim_scan_skips_dedupe_and_enrich(self):
         calls = self._track_calls()
         library_scan.scan_library(self._conn(), dedupe=False, enrich=False)

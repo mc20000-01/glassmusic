@@ -120,7 +120,7 @@ def read_yt_id(full):
 scan_lock = threading.Lock()
 
 
-def scan_library(conn, dedupe=None, enrich=None):
+def scan_library(conn, dedupe=None, enrich=None, wait=True):
     """Walk MUSIC_DIR, upsert tracks, remove deleted files, optionally enqueue YT enrichment.
 
     The request worker scans during a long download so finished songs appear
@@ -132,6 +132,10 @@ def scan_library(conn, dedupe=None, enrich=None):
         dedupe = DEDUPE_AFTER_SCAN
     if enrich is None:
         enrich = YT_ENRICH
+    # A long full scan must never stall the request worker. Interim callers
+    # skip this pass instead of waiting for the running one to finish.
+    if not wait and scan_lock.locked():
+        return False
     with scan_lock:
         known = {r["path"]: r for r in conn.execute(
             "select path, mtime, themes, yt_id, artist from tracks")}
@@ -234,6 +238,7 @@ def scan_library(conn, dedupe=None, enrich=None):
             print(f"[dedupe warn] {e}", file=sys.stderr)
     if enrich:
         queue_enrich(conn)
+    return True
 
 
 # --------------------------------------------------------------------------- YouTube enrichment
