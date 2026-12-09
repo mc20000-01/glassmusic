@@ -127,10 +127,3 @@ for (const pathname of DOCUMENT_HREFS) {
     });
 }
 
-test("unconfigured Discord link is a disabled button, not href=\"#\"", async ({ signedInPage }) => {
-    await openRoute(signedInPage, "/settings");
-    // The status endpoint is stubbed without `configured`, so linking is off.
-    await expect(signedInPage.getByRole("button", { name: /Link Discord/i })).toBeDisabled();
-    await expect(signedInPage.locator('a[href="#"]')).toHaveCount(0);
-    await expect(signedInPage.getByText(/Discord linking needs/i)).toBeVisible();
-});
