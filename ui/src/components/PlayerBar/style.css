@@ -466,7 +466,8 @@ html[data-playful="false"] #player-bar .seek-wave { display: none; }
    the dock past the viewport; both move into the More popover. */
 @container shell (width < 1200px) {
     #player-bar .volume-wrap,
-    #player-bar .action-devices {
+    #player-bar .action-devices,
+    #player-bar .control-lyrics-full {
         display: none;
     }
 
@@ -556,7 +557,8 @@ html[data-playful="false"] #player-bar .seek-wave { display: none; }
         grid-template-columns: minmax(0, 1fr) auto;
     }
 
-    #player-bar .player-actions .control-lyrics {
+    #player-bar .player-actions .control-lyrics,
+    #player-bar .player-actions .control-lyrics-full {
         display: none;
     }
 

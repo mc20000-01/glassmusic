@@ -155,6 +155,8 @@ off as they land. Every change gets a line in [CHANGELOG.md](CHANGELOG.md).
 - [x] 16.3 Fix the font-CDN stripper truncating URLs at internal semicolons, which corrupted the built stylesheet and broke every Playwright layout check.
 - [x] 16.4 Make the playful morph and palette-contrast checks wait for their CSS transitions before asserting.
 - [x] 16.5 CI and Release builds green on `fbd0738`.
+- [x] 16.6 Link the pane from the player bar (wide control, folded into More below 1200px) and from the now-playing sheet.
+- [x] 16.7 Screenshot + wiring regression suite (`lyrics-pane.spec.ts`) at 800/1024/1280, plus the active-line and transport assertions.
 
 ## 17. Remove the Discord integration — done
 

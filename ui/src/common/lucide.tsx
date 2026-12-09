@@ -108,6 +108,7 @@ export const Lock = styled("Lock");
 export const LogIn = styled("LogIn");
 export const LogOut = styled("LogOut");
 export const Mail = styled("Mail");
+export const Maximize2 = styled("Maximize2");
 export const Menu = styled("Menu");
 export const MessageCircle = styled("MessageCircle");
 export const MicVocal = styled("MicVocal");

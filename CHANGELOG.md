@@ -2,6 +2,8 @@
 
 Every landed change gets a line here. Newest first.
 
+- Full-screen Lyrics pane is now reachable from the player bar (a dedicated control on wide docks, folded into More below 1200px) and from the now-playing sheet's "Full screen" link. Added `ui/e2e/lyrics-pane.spec.ts`: both entry points, the active-line highlight, transport controls, and screenshots at 800/1024/1280 with a viewport-bounds check. Added `maximize-2` to the generated icon registry for every client.
+
 - Removed the Discord integration end to end: the bot, OAuth account linking, Rich Presence and channel platform, their routes and settings in the web, Qt, Android and iOS clients, `DISCORD_*` env vars, `discord.py`/`pypresence`, tests and setup docs. Schema v4 drops `discord_links`; the OriginChats bridge now starts from server boot so it does not depend on the removed bot.
 
 - Ideas form: the form and its note now sit on a 720px measure, and the note describes the outcome in user terms instead of naming `userideas.md` or explaining that submissions are not executed.

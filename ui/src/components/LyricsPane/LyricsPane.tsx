@@ -164,7 +164,7 @@ export function LyricsPane({ onClose }: { onClose: () => void }) {
                 </button>
             </header>
 
-            <main class="lyrics-pane-body" ref={containerRef}>
+            <div class="lyrics-pane-body" ref={containerRef}>
                 {tab === "lyrics" && (
                     <>
                         {loading && <div class="lyrics-pane-state">Loading lyrics…</div>}
@@ -213,7 +213,7 @@ export function LyricsPane({ onClose }: { onClose: () => void }) {
                         <div class="lyrics-pane-line dim">{track?.album}</div>
                     </div>
                 )}
-            </main>
+            </div>
 
             <footer class="lyrics-pane-bar">
                 <div class="lyrics-pane-track">

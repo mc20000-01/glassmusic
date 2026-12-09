@@ -65,6 +65,7 @@ object Lucide {
     @DrawableRes val LogIn = R.drawable.ic_lucide_log_in
     @DrawableRes val LogOut = R.drawable.ic_lucide_log_out
     @DrawableRes val Mail = R.drawable.ic_lucide_mail
+    @DrawableRes val Maximize2 = R.drawable.ic_lucide_maximize_2
     @DrawableRes val MessageCircle = R.drawable.ic_lucide_message_circle
     @DrawableRes val MicVocal = R.drawable.ic_lucide_mic_vocal
     @DrawableRes val Monitor = R.drawable.ic_lucide_monitor

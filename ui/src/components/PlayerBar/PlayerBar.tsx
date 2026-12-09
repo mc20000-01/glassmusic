@@ -8,6 +8,7 @@ import {
     Ellipsis,
     Heart,
     ListMusic,
+    Maximize2,
     MicVocal,
     MonitorSmartphone,
     Pause,
@@ -365,6 +366,14 @@ export function PlayerBar() {
                         >
                             <MicVocal size={16} />
                         </button>
+                        <a
+                            class="button control-lyrics-full sand-icon-btn"
+                            href="/lyrics"
+                            title="Full-screen lyrics"
+                            aria-label="Full-screen lyrics"
+                        >
+                            <Maximize2 size={16} />
+                        </a>
                         <button
                             type="button"
                             title={showQueue ? "Hide up next" : "Up next"}
@@ -498,6 +507,15 @@ export function PlayerBar() {
                             >
                                 <MicVocal size={18} />
                             </button>
+                            <a
+                                class="button sand-icon-btn"
+                                href="/lyrics"
+                                title="Full-screen lyrics"
+                                aria-label="Full-screen lyrics"
+                                onClick={() => setMoreOpen(false)}
+                            >
+                                <Maximize2 size={18} />
+                            </a>
                             <button
                                 type="button"
                                 title={showQueue ? "Hide up next" : "Up next"}

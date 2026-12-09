@@ -13,6 +13,7 @@ import {
     AudioWaveform,
     ListMusic,
     LocateFixed,
+    Maximize2,
     ExternalLink,
     MicVocal,
     MonitorSmartphone,
@@ -425,6 +426,13 @@ export function NowPlayingPanel() {
                                 <LocateFixed size={14} /> Jump to current
                             </button>
                         )}
+                        <a
+                            class="button np-btn np-fullscreen-link"
+                            href="/lyrics"
+                            title="Open full-screen lyrics"
+                        >
+                            <Maximize2 size={14} /> Full screen
+                        </a>
                     </div>
 
                     {error && (
