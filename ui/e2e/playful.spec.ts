@@ -70,25 +70,27 @@ async function openLyrics(page: import("@playwright/test").Page) {
     }
 }
 
-test("Lyrics and Up next are peer tabs in one pill", async ({ signedInPage }) => {
+test("Lyrics, Up next and Devices share one panel and one tab group", async ({ signedInPage }) => {
     await signedInPage.setViewportSize({ width: 1280, height: 800 });
     await openRoute(signedInPage, "/");
     await openLyrics(signedInPage);
 
-    const lyricsTabs = signedInPage.locator(".lyrics-panel .sheet-tabs");
-    await expect(lyricsTabs).toBeVisible();
-    await expect(lyricsTabs.locator('.sheet-tab[aria-pressed="true"]')).toContainText("Lyrics");
-    await expect(signedInPage.locator(".lyrics-panel .sheet-actions")).toBeVisible();
+    const panel = signedInPage.locator(".now-playing-panel");
+    await expect(panel).toBeVisible();
 
-    await lyricsTabs.locator(".sheet-tab", { hasText: "Up next" }).click();
-    await expect(signedInPage.locator(".queue-drawer")).toBeVisible();
-    await expect(
-        signedInPage.locator('.queue-drawer .sheet-tab[aria-pressed="true"]'),
-    ).toContainText("Up next");
+    // One panel, one tab group — no second pill inside a separate drawer.
+    await expect(signedInPage.locator(".sheet-tabs")).toHaveCount(1);
+    const tabs = panel.locator(".sheet-tabs");
+    await expect(tabs.locator(".sheet-tab")).toHaveCount(3);
+    await expect(tabs.locator('.sheet-tab[aria-pressed="true"]')).toContainText("Lyrics");
 
-    await signedInPage.locator(".queue-drawer .sheet-tab", { hasText: "Lyrics" }).click();
-    await expect(signedInPage.locator(".lyrics-panel")).toBeVisible();
-    await expect(signedInPage.locator(".queue-drawer")).toHaveCount(0);
+    await tabs.locator(".sheet-tab", { hasText: "Up next" }).click();
+    await expect(panel.locator(".np-queue")).toBeVisible();
+    await expect(tabs.locator('.sheet-tab[aria-pressed="true"]')).toContainText("Up next");
+
+    await tabs.locator(".sheet-tab", { hasText: "Lyrics" }).click();
+    await expect(panel.locator(".lyrics-empty")).toBeVisible();
+    await expect(panel.locator(".np-queue")).toHaveCount(0);
 });
 
 for (const width of [800, 1024, 1280]) {
@@ -96,7 +98,7 @@ for (const width of [800, 1024, 1280]) {
         await signedInPage.setViewportSize({ width, height: 800 });
         await openRoute(signedInPage, "/");
         await openLyrics(signedInPage);
-        await expect(signedInPage.locator(".lyrics-panel .sheet-tabs")).toBeVisible();
+        await expect(signedInPage.locator(".now-playing-panel .sheet-tabs")).toBeVisible();
         await signedInPage.screenshot({
             path: testInfo.outputPath(`playful-sheet-${width}.png`),
             fullPage: true,

@@ -5,156 +5,233 @@
     justify-content: flex-start;
 }
 
-/* Two asymmetric hero cards: real shelves first, a second card that only
-   reports data that actually exists. Flat tonal fills, no elevation. */
-.home-hero-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    gap: 16px;
-    min-width: 0;
-}
+/* ── Hero: copy beside a 2×2 collage of real covers ─────────────────────── */
 
 .home-hero {
-    position: relative;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 28px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
+    padding: 24px;
     min-width: 0;
     border: 1px solid var(--sand-border-subtle);
-    border-radius: var(--sand-radius-lg);
+    border-radius: 12px;
     background: var(--sand-surface);
-    color: var(--sand-text-primary);
     overflow: hidden;
 }
 
-.home-hero.hero-secondary {
-    background: var(--sand-surface);
+.hero-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
 }
 
-.home-hero > .hero-blob {
-    position: absolute;
-    right: -12px;
-    bottom: -24px;
-    width: min(150px, 42%);
-    height: auto;
-    aspect-ratio: 1;
-    pointer-events: none;
-}
-
-.home-hero > *:not(.hero-blob) {
-    position: relative;
-    z-index: 1;
-}
-
-.home-hero .hero-badge {
+.hero-badge {
     display: inline-flex;
     align-items: center;
     gap: 8px;
     padding: 5px 10px;
     border: 1px solid var(--sand-border-subtle);
-    border-radius: var(--sand-radius-sm);
+    border-radius: var(--sand-radius-pill);
     background: var(--sand-surface-hover);
     color: var(--sand-text-primary);
     font-size: var(--type-label-size);
     font-weight: var(--type-label-weight);
 }
 
-.home-hero.hero-secondary .hero-badge {
-    background: var(--sand-surface-hover);
-    color: var(--sand-text-primary);
-}
-
-.home-hero .hero-title {
+.hero-title {
     margin: 0;
     max-width: 22ch;
     overflow-wrap: anywhere;
+    font-size: clamp(24px, 3vw, 34px);
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--sand-text-primary);
 }
 
-/* flufi's `.text.dim` loads after app css and ties at (0,2,0), so name the
-   text class too. Hero copy must use the container's on-colour in both
-   palettes, not the page-level dim ink. */
-.home-hero .text.dim,
-.home-hero .hero-actions .dim {
+.hero-sub {
+    margin: 0;
+    max-width: 48ch;
     color: var(--sand-text-secondary);
-    opacity: 1;
+    font-size: var(--type-body-size);
+    line-height: 1.5;
 }
 
-.home-hero.hero-secondary .text.dim {
-    color: var(--sand-text-secondary);
-}
-
-.home-hero .hero-actions {
+.hero-actions {
     display: flex;
     align-items: center;
     gap: 12px;
     flex-wrap: wrap;
-    margin-top: 8px;
+    margin-top: 4px;
 }
 
-.home-hero .hero-play {
+.hero-play {
     background: var(--sand-accent);
     color: var(--text-on-light);
-    border: 0;
+    border: 1px solid var(--sand-accent);
 }
+
+.hero-collage {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+    max-width: 360px;
+    margin-left: auto;
+    aspect-ratio: 1 / 1;
+    min-width: 0;
+}
+
+.collage-cell {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--sand-surface-hover);
+}
+
+.collage-cell .library-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 12px;
+}
+
+.collage-empty {
+    position: relative;
+    grid-column: 1 / -1;
+    grid-row: 1 / -1;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--sand-surface-hover);
+}
+
+.collage-empty .hero-blob {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 18%;
+}
+
+/* ── Shelves: one tab per section, play-all in the section header ────────── */
 
 .home-shelves {
-    gap: 12px;
-}
-
-.home-shelves .shelves-head {
-    justify-content: space-between;
-    gap: 12px;
-}
-
-/* Peer shelves read as one floating segmented pill, not loose buttons. */
-.shelf-chips {
     display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+}
+
+.shelf-tabs {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
     width: fit-content;
     max-width: 100%;
     min-width: 0;
-    margin-inline: auto;
-    padding: 3px;
+    overflow-x: auto;
+    scrollbar-width: none;
     border: 1px solid var(--sand-border-subtle);
-    border-radius: var(--sand-radius-md);
+    border-radius: 12px;
     background: var(--sand-surface);
 }
 
-.shelf-chips .shelf-chip {
+.shelf-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.shelf-tab {
     min-height: 40px;
-    border-radius: var(--sand-radius-sm);
+    padding: 0 14px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--sand-text-secondary);
+    font: inherit;
+    font-size: var(--type-label-size);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--sand-motion-fast) ease,
+                color var(--sand-motion-fast) ease;
+}
+
+.shelf-tab:hover {
+    background: var(--sand-surface-hover);
+    color: var(--sand-text-primary);
+}
+
+.shelf-tab[aria-selected="true"],
+.shelf-tab[aria-pressed="true"] {
+    background: rgba(var(--theme-primary-rgb), 0.14);
+    color: var(--sand-text-primary);
+    font-weight: 600;
 }
 
 .home-shelf {
-    padding: 16px;
+    padding: 12px 12px 6px;
     border: 1px solid var(--sand-border-subtle);
-    border-radius: var(--sand-radius-lg);
+    border-radius: 12px;
     background: var(--sand-surface);
+    min-width: 0;
 }
 
 .home-shelf .shelf-head {
+    display: flex;
+    align-items: center;
     gap: 10px;
-    margin-bottom: 6px;
+    flex-wrap: wrap;
+    padding: 0 6px 8px;
+    border-bottom: 1px solid var(--sand-border-subtle);
 }
 
-.home-shelf .shelf-head > :last-child {
+.home-shelf .shelf-head h3 {
+    margin: 0;
+}
+
+.home-shelf .shelf-play {
     margin-left: auto;
 }
 
+/* ── Album library ──────────────────────────────────────────────────────── */
+
+.home-library {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.home-library-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+
+.home-library-head h2 {
+    margin: 0;
+}
+
 .album-controls {
+    display: flex;
+    align-items: center;
     gap: 10px;
     flex-wrap: wrap;
-    margin: 10px 0 16px;
+    margin-left: auto;
 }
 
 .album-controls .album-filter {
-    width: 220px;
+    width: 200px;
     min-width: 0;
 }
 
 .album-controls .album-sort {
-    width: 170px;
+    width: 160px;
 }
 
 .control-with-icon {
@@ -170,10 +247,8 @@
     color: var(--sand-accent);
 }
 
-
 /* auto-fill keeps every column the same width, so the last card in a row can
-   never overflow the pane or get clipped. min-width: 0 on cards lets them
-   shrink below their content size inside grid cells. */
+   never overflow the pane or get clipped. */
 .album-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(clamp(140px, 12vw, 210px), 1fr));
@@ -192,7 +267,19 @@
     margin-top: 16px;
 }
 
-/* Skeleton cards shown while the first page of albums loads. */
+.home-songs {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.home-songs h2 {
+    margin: 0;
+}
+
+/* ── Skeletons ──────────────────────────────────────────────────────────── */
+
 .skeleton-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(clamp(140px, 12vw, 210px), 1fr));
@@ -211,36 +298,83 @@
 .skeleton-cover {
     width: 100%;
     aspect-ratio: 1 / 1;
-    border-radius: var(--sand-radius-md);
+    border-radius: 12px;
     background: var(--sand-surface-hover);
-    position: relative;
-    overflow: hidden;
+    animation: skeleton-pulse 1.5s infinite linear;
 }
 
-.skeleton-cover::before {
-    content: "";
-    position: absolute;
-    inset: 0;
+.skeleton-title,
+.skeleton-sub,
+.skeleton-line,
+.skeleton-tab,
+.skeleton-thumb {
     background: var(--sand-surface-hover);
     animation: skeleton-pulse 1.5s infinite linear;
 }
 
 .skeleton-title {
     margin-top: 8px;
-    height: 1.3em;
-    border-radius: var(--shape-xs);
-    background: var(--sand-surface-hover);
+    height: 1.1em;
+    border-radius: 6px;
     width: 70%;
-    animation: skeleton-pulse 1.5s infinite linear;
 }
 
 .skeleton-sub {
-    margin-top: 4px;
-    height: 1em;
-    border-radius: var(--shape-xs);
-    background: var(--sand-surface-hover);
+    margin-top: 6px;
+    height: 0.9em;
+    border-radius: 6px;
     width: 55%;
-    animation: skeleton-pulse 1.5s infinite linear;
+}
+
+.skeleton-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 3px;
+    width: fit-content;
+    max-width: 100%;
+    border: 1px solid var(--sand-border-subtle);
+    border-radius: 12px;
+}
+
+.skeleton-tab {
+    width: 86px;
+    height: 34px;
+    border-radius: 8px;
+}
+
+.skeleton-title-line {
+    width: 140px;
+    height: 1em;
+    border-radius: 6px;
+}
+
+.skeleton-pill {
+    width: 88px;
+    height: 32px;
+    border-radius: 8px;
+    margin-left: auto;
+}
+
+.skeleton-track {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 6px 6px;
+}
+
+.skeleton-thumb {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    flex: none;
+}
+
+.skeleton-row-line {
+    flex: 1;
+    max-width: 320px;
+    height: 0.9em;
+    border-radius: 6px;
 }
 
 @keyframes skeleton-pulse {
@@ -248,14 +382,18 @@
     50% { opacity: 0.8; }
 }
 
-/* Compact tiers stack the asymmetric pair instead of squeezing two cards. */
+/* ── Tiers ──────────────────────────────────────────────────────────────── */
+
 @container shell (width < 1100px) {
-    .home-hero-row {
+    .home-hero {
         grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+        padding: 20px;
     }
 
-    .home-hero {
-        padding: 20px;
+    .hero-collage {
+        max-width: 300px;
+        margin-left: 0;
     }
 }
 
@@ -266,26 +404,50 @@
         gap: 12px;
     }
 
+    .home-library-head {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .album-controls {
+        margin-left: 0;
+        width: 100%;
+    }
+
     .album-controls .album-filter,
     .album-controls .album-sort {
         flex: 1;
         width: auto;
-    }
-
-    .home-hero > .hero-blob {
-        width: min(110px, 36%);
-        right: -8px;
-        bottom: -16px;
     }
 }
 
 @container shell (width < 600px) {
     .home-hero {
         padding: 16px;
-        gap: 8px;
     }
 
-    .home-hero .hero-actions {
-        gap: 8px;
+    .hero-collage {
+        max-width: 220px;
+    }
+
+    .home-shelf {
+        padding: 10px 8px 4px;
+    }
+
+    .shelf-tab {
+        padding: 0 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skeleton-cover,
+    .skeleton-title,
+    .skeleton-sub,
+    .skeleton-line,
+    .skeleton-tab,
+    .skeleton-thumb {
+        animation: none;
+        opacity: 0.5;
     }
 }

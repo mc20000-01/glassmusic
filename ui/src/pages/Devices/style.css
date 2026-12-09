@@ -26,6 +26,11 @@
     gap: 8px;
 }
 
+.content-devices .devices-empty {
+    margin: 12px 0;
+    border-style: solid;
+}
+
 /* Device cards: icon, name, online dot, actions on one line; IP/track below. */
 .content-devices .device {
     display: flex;

@@ -139,8 +139,13 @@ off as they land. Every change gets a line in [CHANGELOG.md](CHANGELOG.md).
 - [x] 15.3 Search field: one border, borderless input, focus ring.
 - [x] 15.4 Sidebar nav rows (40px flex, hover, active indicator, 240px rail).
 - [x] 15.5 Full-width, left-aligned 56px track rows.
-- [ ] 15.6 Player bar internals: 3-column layout, 40px play button, 4px progress, buffering.
-- [ ] 15.7 Lyrics/queue/devices as one panel with a single tab group (no overlapping tabs).
+- [x] 15.6 Player bar internals: 3-column layout, 40px play disc, 4px progress with buffered fill, buffering pulse, tier folding.
+- [x] 15.7 Lyrics/queue/devices as one panel with a single tab group; a real grid column on wide shells, an overlay below 1100px.
+- [x] 15.8 Home: cover-collage hero, shelf tabs that switch (not play), play-all on the section header, album column in rows, shelf/song skeletons.
+- [x] 15.9 Artists: strip profile links/handles at ingestion (v3 re-index) and on display, merge name variants, uniform cards with a clamped name.
+- [x] 15.10 Devices page: boolean render guards (no stray "0"), loopback IPs read as "Local network", empty state, loading state.
+- [ ] 15.11 Ideas form: 720px measure, implementation-free copy.
+- [ ] 15.12 Mobile: bottom tab bar, mini player, bottom-sheet panel.
 
 ## 15. Android mobile client: Wrapped and Following — done (awaiting CI)
 

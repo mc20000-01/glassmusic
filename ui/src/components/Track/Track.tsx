@@ -31,6 +31,8 @@ export type TrackContext = {
     albumArtist?: string;
     /** Show a right-aligned duration column. */
     showDuration?: boolean;
+    /** Show the track's album as its own column. */
+    showAlbum?: boolean;
     /** Fired on right-click; the parent opens a context menu. */
     onContextMenu?: (track: TrackWithOptionalUuid, event: MouseEvent) => void;
 };
@@ -52,7 +54,7 @@ export function TrackElem(props: {
     playing?: boolean,
     class?: string
 } & TrackContext) {
-    const { track, index, albumArtist, showDuration, onContextMenu } = props;
+    const { track, index, albumArtist, showDuration, showAlbum, onContextMenu } = props;
     const active = track.uuid != null && currentId.value === track.uuid;
     const playing = active && isPlaying.value;
     const name = track.name.value;
@@ -117,6 +119,9 @@ export function TrackElem(props: {
                         <Text class="artist" dim content={artists} />
                     )}
                 </Container>
+                {showAlbum && track.album ? (
+                    <Text class="album" dim content={track.album} />
+                ) : null}
                 {showDuration && dur > 0 && (
                     <Text class="duration" content={formatTime(dur)} />
                 )}

@@ -29,11 +29,13 @@ import { ArtistPage } from "./pages/Artist/Artist";
 import { ArtistsPage } from "./pages/Artists/Artists";
 import { SetPage } from "./pages/Set/Set";
 import { PlayerBar } from "./components/PlayerBar/PlayerBar";
+import { NowPlayingPanel } from "./components/Lyrics/NowPlayingPanel";
 import { SearchPage } from "./pages/Search/Search";
 import { LikesPage } from "./pages/Likes/Likes";
 import { DownloadsPage } from "./pages/Downloads/Downloads";
 import { IdeasPage } from "./pages/Ideas/Ideas";
 import { WrappedPage } from "./pages/Wrapped/Wrapped";
+import { LyricsPage } from "./pages/Lyrics/Lyrics";
 import { ListenersPage, ProfilePage } from "./pages/Profile/Profile";
 import {
     activateUpdate, bootPlaybackSync, bootPwa, installPwa,
@@ -152,6 +154,7 @@ export function Main() {
                     <Route path="/offline" component={DownloadsPage} />
                     <Route path="/ideas" component={IdeasPage} />
                     <Route path="/wrapped" component={WrappedPage} />
+                    <Route path="/lyrics" component={LyricsPage} />
                     <Route path="/listeners" component={ListenersPage} />
                     <Route path="/u/:username" component={ProfilePage} />
                     <Route path="/upload" component={UploadPage} />
@@ -167,6 +170,7 @@ export function Main() {
 
                     <Route default component={NotFoundPage} />
                 </Router>
+                {showTopbar && <NowPlayingPanel />}
             </main>
             {showTopbar && <PlayerBar />}
         </div>

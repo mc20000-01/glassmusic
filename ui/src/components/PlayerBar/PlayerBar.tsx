@@ -1,7 +1,7 @@
-/** Bottom player bar: artwork, transport (prev / play-pause / next / shuffle /
- *  repeat / volume / queue), a seek bar with filled progress, the track title
- *  and artist as links, and the lyrics toggle. Also installs Media Session and
- *  the full set of legacy keyboard shortcuts. Rebuilt on sandUI primitives.
+/** Bottom player bar: three columns on one 84px dock. Left is artwork, the
+ *  track title and the like action; the middle is transport plus a seek bar
+ *  with buffered/played fill; the right is lyrics / queue / devices / volume.
+ *  Also installs Media Session and the legacy keyboard shortcuts.
  */
 import { useEffect, useRef, useState } from "preact/hooks";
 import {
@@ -9,9 +9,9 @@ import {
     Heart,
     ListMusic,
     MicVocal,
+    MonitorSmartphone,
     Pause,
     Play,
-    Radio,
     Repeat,
     Shuffle,
     SkipBack,
@@ -21,28 +21,26 @@ import {
     X,
 } from "lucide-preact";
 import {
-    autoplay,
+    buffered,
+    buffering,
     currentId,
     currentLiked,
     duration,
     formatTime,
     isPlaying,
     nowPlaying,
+    nowPlayingTab,
     playError,
     playNext,
     playPrev,
-    playQueueIndex,
-    queue,
-    queueIndex,
-    queueOpen,
     repeatMode,
     seekTo,
-    setAutoplay,
     setShuffle,
     setVolume,
     shuffleEnabled,
     cycleRepeat,
     toggleCurrentLike,
+    toggleNowPlayingTab,
     togglePlay,
     toggleMute,
     position,
@@ -51,7 +49,6 @@ import { API } from "../../common/net/api";
 import { playfulMotion, prefersReducedMotion, volume } from "../../common/prefs";
 import { useCoverColour } from "../../common/dynamic-colour";
 import { CoverArt } from "../Library/CoverArt";
-import { LyricsPanel } from "../Lyrics/LyricsPanel";
 
 import "./style.css";
 
@@ -63,12 +60,9 @@ export function PlayerBar() {
     const track = nowPlaying.value;
     const coverSrc = track ? API.getTrackCoverUrl(String(currentId.value ?? track.id)) : "";
     useCoverColour(coverSrc);
-    const [showLyrics, setShowLyrics] = useState(() => {
-        const v = localStorage.getItem("mcmusic:lyricsOpen");
-        return v === "true";
-    });
+    const lyricsOpen = nowPlayingTab.value === "lyrics";
+    const showQueue = nowPlayingTab.value === "queue";
     const [muted, setMuted] = useState(false);
-    const showQueue = queueOpen;
     const [seekHover, setSeekHover] = useState<number | null>(null);
     const [seekDragging, setSeekDragging] = useState(false);
     const [volumeHover, setVolumeHover] = useState<number | null>(null);
@@ -80,13 +74,7 @@ export function PlayerBar() {
     if (!track) return null;
 
     const setUuid = (track as any).setUuid ?? null;
-    const artistUuid = (track as any).artistUuid ?? null;
     const album = (track as any).album ?? "";
-
-    // Persist lyrics open/closed.
-    useEffect(() => {
-        localStorage.setItem("mcmusic:lyricsOpen", showLyrics ? "true" : "false");
-    }, [showLyrics]);
 
     // A drag can end outside the thin slider tracks; always release it.
     useEffect(() => {
@@ -144,8 +132,7 @@ export function PlayerBar() {
 
             if (e.key === "Escape") {
                 if (editing) target?.blur?.();
-                queueOpen.value = false;
-                setShowLyrics(false);
+                nowPlayingTab.value = null;
                 setMoreOpen(false);
                 return;
             }
@@ -178,13 +165,17 @@ export function PlayerBar() {
             const k = e.key.toLowerCase();
             if (k === "m") { toggleMute(); return; }
             if (k === "l") { void toggleCurrentLike(); return; }
-            if (k === "q") { queueOpen.value = !queueOpen.value; return; }
+            if (k === "q") { toggleNowPlayingTab("queue"); return; }
         }
         window.addEventListener("keydown", onKey);
         return () => window.removeEventListener("keydown", onKey);
     }, [position.value, duration.value]);
 
     const playedPct = duration.value > 0 ? (position.value / duration.value) * 100 : 0;
+    const bufferPct = duration.value > 0
+        ? Math.min(100, Math.max(playedPct, (buffered.value / duration.value) * 100))
+        : 0;
+    const waiting = buffering.value && isPlaying.value;
     const isMutedEffective = muted || volume.value <= 0;
     const wavePlaying = isPlaying.value && playfulMotion.value && !prefersReducedMotion();
 
@@ -226,228 +217,228 @@ export function PlayerBar() {
         toggleMute();
     }
 
-    const queueTracks = queue.value;
-
     return (
         <>
-            <LyricsPanel
-                trackId={track.id}
-                open={showLyrics}
-                onOpen={() => setShowLyrics(true)}
-                onClose={() => setShowLyrics(false)}
-                onQueue={() => { setShowLyrics(false); queueOpen.value = true; }}
-            />
             <footer id="player-bar">
                 <div class="player">
-                    <div class="art-wrap">
-                        <CoverArt
-                            class="art"
-                            src={coverSrc}
-                            name={track.title}
-                            kind="track"
-                            alt=""
-                            onClick={() => { if (setUuid) window.location.href = setLinkHref(setUuid); }}
-                        />
-                    </div>
-
-                    <div class="transport">
-                        <button type="button" class="button sand-icon-btn" title="Previous" aria-label="Previous" onClick={playPrev}>
-                            <SkipBack size={17} />
-                        </button>
-                        <button
-                            type="button"
-                            title={isPlaying.value ? "Pause" : "Play"}
-                            aria-label={isPlaying.value ? "Pause" : "Play"}
-                            onClick={togglePlay}
-                            class={isPlaying.value ? "button play-pause sand-icon-btn playing" : "button play-pause sand-icon-btn"}
-                        >
-                            {isPlaying.value ? <Pause size={19} /> : <Play size={19} />}
-                        </button>
-                        <button type="button" class="button sand-icon-btn" title="Next" aria-label="Next" onClick={() => playNext()}>
-                            <SkipForward size={17} />
-                        </button>
-                        <button
-                            type="button"
-                            title={shuffleEnabled.value ? "Shuffle on" : "Shuffle off"}
-                            aria-label={shuffleEnabled.value ? "Shuffle on" : "Shuffle off"}
-                            class={shuffleEnabled.value ? "button control-shuffle sand-icon-btn accent" : "button control-shuffle sand-icon-btn"}
-                            onClick={() => setShuffle(!shuffleEnabled.value)}
-                        >
-                            <Shuffle size={16} />
-                        </button>
-                        <button
-                            type="button"
-                            title={repeatMode.value === "one" ? "Repeat one" : repeatMode.value === "all" ? "Repeat all" : "Repeat off"}
-                            aria-label={repeatMode.value === "one" ? "Repeat one" : repeatMode.value === "all" ? "Repeat all" : "Repeat off"}
-                            class={repeatMode.value !== "off" ? "button control-repeat sand-icon-btn accent" : "button control-repeat sand-icon-btn"}
-                            onClick={() => cycleRepeat()}
-                        >
-                            <Repeat size={16} />
-                        </button>
-                    </div>
-
-                    <div class="meta">
-                        <div class="title-row">
-                            <a
-                                href={setUuid ? setLinkHref(setUuid) : "/"}
-                                class="title-link"
-                                title={track.title}
-                                onClick={(e) => {
-                                    if (setUuid) { e.preventDefault(); window.location.href = setLinkHref(setUuid); }
-                                }}
-                            >
-                                {track.title}
-                            </a>
+                    <section class="now-playing" aria-label="Now playing">
+                        <div class="art-wrap">
+                            <CoverArt
+                                class="art"
+                                src={coverSrc}
+                                name={track.title}
+                                kind="track"
+                                alt=""
+                                onClick={() => { if (setUuid) window.location.href = setLinkHref(setUuid); }}
+                            />
                         </div>
-                        <div class="artist-row">
-                            {artistUuid ? (
-                                <a
-                                    href={`/artist/${artistUuid}`}
-                                    class="artist-link"
-                                    title={track.artist}
-                                    onClick={(e) => { e.preventDefault(); window.location.href = `/artist/${artistUuid}`; }}
-                                >
-                                    {track.artist}
-                                </a>
-                            ) : (
-                                <span class="artist-link">{track.artist}</span>
-                            )}
-                        </div>
+                        <a
+                            href={setUuid ? setLinkHref(setUuid) : "/"}
+                            class="meta"
+                            title={`${track.title} — ${track.artist}`}
+                            onClick={(e) => {
+                                if (setUuid) { e.preventDefault(); window.location.href = setLinkHref(setUuid); }
+                            }}
+                        >
+                            <span class="title-text">{track.title}</span>
+                            <span class="artist-text">{track.artist}</span>
+                        </a>
+                        <button
+                            type="button"
+                            title={currentLiked.value ? "Unlike" : "Like"}
+                            aria-label={currentLiked.value ? "Unlike" : "Like"}
+                            aria-pressed={currentLiked.value}
+                            class={currentLiked.value
+                                ? "button sand-icon-btn like-btn accent"
+                                : "button sand-icon-btn like-btn"}
+                            onClick={() => void toggleCurrentLike()}
+                        >
+                            <Heart size={16} fill={currentLiked.value ? "currentColor" : "none"} />
+                        </button>
                         {playError.value && (
                             <span class="play-error" role="status">{playError.value}</span>
                         )}
-                    </div>
+                    </section>
 
-                    <div class="seek-wrap">
-                        <div
-                            class="seek-track"
-                            ref={seekRef}
-                            onMouseMove={(e) => onSeekMove(e.clientX)}
-                            onMouseLeave={() => { setSeekHover(null); setSeekDragging(false); }}
-                            onMouseDown={(e) => {
-                                const t = seekAt(e.clientX);
-                                if (t == null) return;
-                                seekTo(t);
-                                setSeekHover(t);
-                                setSeekDragging(true);
-                            }}
-                            onMouseUp={() => setSeekDragging(false)}
-                            role="slider"
-                            aria-label="Seek"
-                            aria-valuenow={position.value}
-                            aria-valuemin={0}
-                            aria-valuemax={duration.value}
-                            aria-valuetext={`${formatTime(position.value)} of ${formatTime(duration.value)}`}
-                            tabIndex={0}
-                            onKeyDown={(e) => {
-                                const max = duration.value;
-                                if (e.key === "ArrowLeft") { e.preventDefault(); seekTo(Math.max(0, position.value - 5)); }
-                                else if (e.key === "ArrowRight") { e.preventDefault(); seekTo(Math.min(max, position.value + 5)); }
-                                else if (e.key === "Home") { e.preventDefault(); seekTo(0); }
-                                else if (e.key === "End") { e.preventDefault(); seekTo(max); }
-                            }}
-                        >
-                            <div class="seek-fill" style={{ width: `${playedPct}%` }}>
-                                {wavePlaying && (
-                                    <svg class="seek-wave" viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true">
-                                        <path d="M0 6 Q3 3 6 6 T12 6 T18 6 T24 6 T30 6 T36 6 T42 6 T48 6 T54 6 T60 6 T66 6 T72 6 T78 6 T84 6 T90 6 T96 6 T102 6 T108 6 T114 6 T120 6" />
-                                    </svg>
-                                )}
-                            </div>
-                            {seekHover != null && !seekDragging && duration.value > 0 && (
-                                <div class="seek-preview" style={{ left: `${(seekHover / duration.value) * 100}%` }}>
-                                    {formatTime(seekHover)}
+                    <div class={waiting ? "deck buffering" : "deck"} aria-busy={waiting}>
+                        <div class="transport">
+                            <button
+                                type="button"
+                                title={shuffleEnabled.value ? "Shuffle on" : "Shuffle off"}
+                                aria-label={shuffleEnabled.value ? "Shuffle on" : "Shuffle off"}
+                                aria-pressed={shuffleEnabled.value}
+                                class={shuffleEnabled.value
+                                    ? "button control-shuffle sand-icon-btn accent"
+                                    : "button control-shuffle sand-icon-btn"}
+                                onClick={() => setShuffle(!shuffleEnabled.value)}
+                            >
+                                <Shuffle size={16} />
+                            </button>
+                            <button type="button" class="button sand-icon-btn" title="Previous" aria-label="Previous" onClick={playPrev}>
+                                <SkipBack size={18} />
+                            </button>
+                            <button
+                                type="button"
+                                title={isPlaying.value ? "Pause" : "Play"}
+                                aria-label={isPlaying.value ? "Pause" : "Play"}
+                                onClick={togglePlay}
+                                class={isPlaying.value ? "button play-pause playing" : "button play-pause"}
+                            >
+                                <span class="play-disc" aria-hidden="true">
+                                    {isPlaying.value ? <Pause size={18} /> : <Play size={18} />}
+                                </span>
+                            </button>
+                            <button type="button" class="button sand-icon-btn" title="Next" aria-label="Next" onClick={() => playNext()}>
+                                <SkipForward size={18} />
+                            </button>
+                            <button
+                                type="button"
+                                title={repeatMode.value === "one" ? "Repeat one" : repeatMode.value === "all" ? "Repeat all" : "Repeat off"}
+                                aria-label={repeatMode.value === "one" ? "Repeat one" : repeatMode.value === "all" ? "Repeat all" : "Repeat off"}
+                                aria-pressed={repeatMode.value !== "off"}
+                                class={repeatMode.value !== "off"
+                                    ? "button control-repeat sand-icon-btn accent"
+                                    : "button control-repeat sand-icon-btn"}
+                                onClick={() => cycleRepeat()}
+                            >
+                                <Repeat size={16} />
+                            </button>
+                        </div>
+
+                        <div class="seek-wrap">
+                            <span class="seek-time">{formatTime(position.value)}</span>
+                            <div
+                                class={waiting ? "seek-track buffering" : "seek-track"}
+                                ref={seekRef}
+                                onMouseMove={(e) => onSeekMove(e.clientX)}
+                                onMouseLeave={() => { setSeekHover(null); setSeekDragging(false); }}
+                                onMouseDown={(e) => {
+                                    const t = seekAt(e.clientX);
+                                    if (t == null) return;
+                                    seekTo(t);
+                                    setSeekHover(t);
+                                    setSeekDragging(true);
+                                }}
+                                onMouseUp={() => setSeekDragging(false)}
+                                role="slider"
+                                aria-label="Seek"
+                                aria-valuenow={position.value}
+                                aria-valuemin={0}
+                                aria-valuemax={duration.value}
+                                aria-valuetext={`${formatTime(position.value)} of ${formatTime(duration.value)}`}
+                                tabIndex={0}
+                                onKeyDown={(e) => {
+                                    const max = duration.value;
+                                    if (e.key === "ArrowLeft") { e.preventDefault(); seekTo(Math.max(0, position.value - 5)); }
+                                    else if (e.key === "ArrowRight") { e.preventDefault(); seekTo(Math.min(max, position.value + 5)); }
+                                    else if (e.key === "Home") { e.preventDefault(); seekTo(0); }
+                                    else if (e.key === "End") { e.preventDefault(); seekTo(max); }
+                                }}
+                            >
+                                <div class="seek-buffer" style={{ width: `${bufferPct}%` }} />
+                                <div class="seek-fill" style={{ width: `${playedPct}%` }}>
+                                    {wavePlaying && (
+                                        <svg class="seek-wave" viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true">
+                                            <path d="M0 6 Q3 3 6 6 T12 6 T18 6 T24 6 T30 6 T36 6 T42 6 T48 6 T54 6 T60 6 T66 6 T72 6 T78 6 T84 6 T90 6 T96 6 T102 6 T108 6 T114 6 T120 6" />
+                                        </svg>
+                                    )}
                                 </div>
-                            )}
-                            <div class="seek-thumb" style={{ left: `${playedPct}%` }} />
+                                {seekHover != null && !seekDragging && duration.value > 0 && (
+                                    <div class="seek-preview" style={{ left: `${(seekHover / duration.value) * 100}%` }}>
+                                        {formatTime(seekHover)}
+                                    </div>
+                                )}
+                                <div class="seek-thumb" style={{ left: `${playedPct}%` }} />
+                            </div>
+                            <span class="seek-time">{formatTime(duration.value)}</span>
                         </div>
-                        <div class="seek-times">
-                            <span class="dim">{formatTime(position.value)}</span>
-                            <span class="dim">{formatTime(duration.value)}</span>
-                        </div>
-                    </div>
-
-                    <div class="volume-wrap">
-                        <button
-                            type="button"
-                            title={isMutedEffective ? "Unmute" : "Mute"}
-                            aria-label={isMutedEffective ? "Unmute" : "Mute"}
-                            class="button sand-icon-btn"
-                            onClick={toggleMuteButton}
-                        >
-                            {isMutedEffective ? <VolumeX size={16} /> : <Volume2 size={16} />}
-                        </button>
-                        <div
-                            class="volume-track"
-                            ref={volRef}
-                            role="slider"
-                            aria-label="Volume"
-                            aria-valuemin={0}
-                            aria-valuemax={100}
-                            aria-valuenow={Math.round(Math.max(0, volume.value) * 100)}
-                            tabIndex={0}
-                            onKeyDown={(e) => {
-                                if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
-                                    e.preventDefault();
-                                    setVolume(Math.max(0, volume.value - 0.05));
-                                } else if (e.key === "ArrowRight" || e.key === "ArrowUp") {
-                                    e.preventDefault();
-                                    setVolume(Math.min(1, volume.value + 0.05));
-                                } else if (e.key === "Home") {
-                                    e.preventDefault();
-                                    setVolume(0);
-                                } else if (e.key === "End") {
-                                    e.preventDefault();
-                                    setVolume(1);
-                                }
-                            }}
-                            onMouseMove={(e) => onVolumeMove(e.clientX)}
-                            onMouseLeave={() => setVolumeHover(null)}
-                            onMouseDown={(e) => {
-                                const v = volumeAt(e.clientX);
-                                if (v == null) return;
-                                setVolume(v);
-                                setVolumeHover(v);
-                                setVolumeDragging(true);
-                            }}
-                            onMouseUp={() => setVolumeDragging(false)}
-                        >
-                            <div class="volume-fill" style={{ width: `${Math.max(0, volume.value) * 100}%` }} />
-                            <div class="volume-thumb" style={{ left: `${Math.max(0, volume.value) * 100}%` }} />
-                        </div>
-                        {volumeHover != null && (
-                            <span class="volume-preview dim">{Math.round(volumeHover * 100)}%</span>
-                        )}
                     </div>
 
                     <div class="player-actions">
                         <button
                             type="button"
-                            title={currentLiked.value ? "Unlike" : "Like"}
-                            aria-label={currentLiked.value ? "Unlike" : "Like"}
-                            class={currentLiked.value ? "button sand-icon-btn accent" : "button sand-icon-btn"}
-                            onClick={() => void toggleCurrentLike()}
+                            title={lyricsOpen ? "Hide lyrics" : "Lyrics"}
+                            aria-label={lyricsOpen ? "Hide lyrics" : "Lyrics"}
+                            aria-pressed={lyricsOpen}
+                            class={lyricsOpen ? "button control-lyrics sand-icon-btn accent" : "button control-lyrics sand-icon-btn"}
+                            onClick={() => toggleNowPlayingTab("lyrics")}
                         >
-                            <Heart size={16} fill={currentLiked.value ? "currentColor" : "none"} />
+                            <MicVocal size={16} />
                         </button>
                         <button
                             type="button"
-                            title={showQueue.value ? "Hide up next" : "Up next"}
-                            aria-label={showQueue.value ? "Hide up next" : "Up next"}
-                            class={showQueue.value ? "button sand-icon-btn accent" : "button sand-icon-btn"}
-                            onClick={() => { queueOpen.value = !queueOpen.value; }}
+                            title={showQueue ? "Hide up next" : "Up next"}
+                            aria-label={showQueue ? "Hide up next" : "Up next"}
+                            aria-pressed={showQueue}
+                            class={showQueue ? "button control-queue sand-icon-btn accent" : "button control-queue sand-icon-btn"}
+                            onClick={() => toggleNowPlayingTab("queue")}
                         >
                             <ListMusic size={16} />
                         </button>
                         <button
                             type="button"
-                            title={showLyrics ? "Hide lyrics" : "Lyrics"}
-                            aria-label={showLyrics ? "Hide lyrics" : "Lyrics"}
-                            class={showLyrics ? "button control-lyrics sand-icon-btn accent" : "button control-lyrics sand-icon-btn"}
-                            onClick={() => setShowLyrics(!showLyrics)}
+                            title="Devices"
+                            aria-label="Devices"
+                            aria-pressed={nowPlayingTab.value === "devices"}
+                            class={nowPlayingTab.value === "devices"
+                                ? "button control-devices action-devices sand-icon-btn accent"
+                                : "button control-devices action-devices sand-icon-btn"}
+                            onClick={() => toggleNowPlayingTab("devices")}
                         >
-                            <MicVocal size={16} />
+                            <MonitorSmartphone size={16} />
                         </button>
+                        <div class="volume-wrap">
+                            <button
+                                type="button"
+                                title={isMutedEffective ? "Unmute" : "Mute"}
+                                aria-label={isMutedEffective ? "Unmute" : "Mute"}
+                                class="button sand-icon-btn"
+                                onClick={toggleMuteButton}
+                            >
+                                {isMutedEffective ? <VolumeX size={16} /> : <Volume2 size={16} />}
+                            </button>
+                            <div
+                                class="volume-track"
+                                ref={volRef}
+                                role="slider"
+                                aria-label="Volume"
+                                aria-valuemin={0}
+                                aria-valuemax={100}
+                                aria-valuenow={Math.round(Math.max(0, volume.value) * 100)}
+                                tabIndex={0}
+                                onKeyDown={(e) => {
+                                    if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+                                        e.preventDefault();
+                                        setVolume(Math.max(0, volume.value - 0.05));
+                                    } else if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+                                        e.preventDefault();
+                                        setVolume(Math.min(1, volume.value + 0.05));
+                                    } else if (e.key === "Home") {
+                                        e.preventDefault();
+                                        setVolume(0);
+                                    } else if (e.key === "End") {
+                                        e.preventDefault();
+                                        setVolume(1);
+                                    }
+                                }}
+                                onMouseMove={(e) => onVolumeMove(e.clientX)}
+                                onMouseLeave={() => setVolumeHover(null)}
+                                onMouseDown={(e) => {
+                                    const v = volumeAt(e.clientX);
+                                    if (v == null) return;
+                                    setVolume(v);
+                                    setVolumeHover(v);
+                                    setVolumeDragging(true);
+                                }}
+                                onMouseUp={() => setVolumeDragging(false)}
+                            >
+                                <div class="volume-fill" style={{ width: `${Math.max(0, volume.value) * 100}%` }} />
+                                <div class="volume-thumb" style={{ left: `${Math.max(0, volume.value) * 100}%` }} />
+                            </div>
+                            {volumeHover != null && (
+                                <span class="volume-preview dim">{Math.round(volumeHover * 100)}%</span>
+                            )}
+                        </div>
                         <button
                             type="button"
                             title="More player controls"
@@ -500,12 +491,21 @@ export function PlayerBar() {
                             </button>
                             <button
                                 type="button"
-                                title={showLyrics ? "Hide lyrics" : "Lyrics"}
-                                aria-label={showLyrics ? "Hide lyrics" : "Lyrics"}
-                                class={showLyrics ? "button sand-icon-btn accent" : "button sand-icon-btn"}
-                                onClick={() => { setShowLyrics(!showLyrics); setMoreOpen(false); }}
+                                title={lyricsOpen ? "Hide lyrics" : "Lyrics"}
+                                aria-label={lyricsOpen ? "Hide lyrics" : "Lyrics"}
+                                class={lyricsOpen ? "button sand-icon-btn accent" : "button sand-icon-btn"}
+                                onClick={() => { toggleNowPlayingTab("lyrics"); setMoreOpen(false); }}
                             >
                                 <MicVocal size={18} />
+                            </button>
+                            <button
+                                type="button"
+                                title={showQueue ? "Hide up next" : "Up next"}
+                                aria-label={showQueue ? "Hide up next" : "Up next"}
+                                class={showQueue ? "button sand-icon-btn accent" : "button sand-icon-btn"}
+                                onClick={() => { toggleNowPlayingTab("queue"); setMoreOpen(false); }}
+                            >
+                                <ListMusic size={18} />
                             </button>
                             <a class="button variant-panel" href="/devices" onClick={() => setMoreOpen(false)}>
                                 Devices
@@ -514,63 +514,6 @@ export function PlayerBar() {
                     </div>
                 )}
 
-                {showQueue.value && (
-                    <div class="queue-drawer">
-                        <div class="queue-head">
-                            <div class="sheet-tabs" role="group" aria-label="Player panel">
-                                <button
-                                    type="button"
-                                    class="sheet-tab"
-                                    aria-pressed={false}
-                                    onClick={() => { queueOpen.value = false; setShowLyrics(true); }}
-                                >
-                                    <MicVocal size={16} /> Lyrics
-                                </button>
-                                <button type="button" class="sheet-tab" aria-pressed={true}>
-                                    <ListMusic size={16} /> Up next
-                                </button>
-                            </div>
-                            <span class="dim">{`${queueTracks.length} track${queueTracks.length == 1 ? "" : "s"}`}</span>
-                            <button type="button" class="button sand-icon-btn" title="Close queue" aria-label="Close queue" onClick={() => { queueOpen.value = false; }}>
-                                <X size={14} />
-                            </button>
-                        </div>
-                        {queueTracks.length === 0 && (
-                            <div class="queue-empty">Nothing queued — play an album to fill this up.</div>
-                        )}
-                        <div class="queue-list">
-                            {queueTracks.map((t, i) => (
-                                <button
-                                    type="button"
-                                    key={`${t.id}-${i}`}
-                                    class={`queue-row${i === queueIndex.value ? " queue-row-active" : ""}`}
-                                    onClick={() => playQueueIndex(i)}
-                                >
-                                    <span class="queue-num dim">{i + 1}</span>
-                                    <span class="queue-info">
-                                        <span class="queue-title-text">{t.title}</span>
-                                        <span class="queue-artist-text">{t.artist}</span>
-                                    </span>
-                                    {i === queueIndex.value && <span class="dim">{formatTime(position.value)}</span>}
-                                </button>
-                            ))}
-                            <button
-                                type="button"
-                                class={`queue-row queue-autoplay${autoplay.value ? " queue-row-active" : ""}`}
-                                title={autoplay.value ? "Autoplay on — similar tracks are added at the end" : "Autoplay off"}
-                                onClick={() => setAutoplay(!autoplay.value)}
-                            >
-                                <Radio size={15} />
-                                <span class="queue-info">
-                                    <span class="queue-title-text">Autoplay</span>
-                                    <span class="queue-artist-text">
-                                        {autoplay.value ? "On — keep the music going" : "Off"}
-                                    </span>
-                                </span>
-                            </button>
-                        </div>
-                    </div>
-                )}
             </footer>
         </>
     );

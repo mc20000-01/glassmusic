@@ -1,27 +1,31 @@
+/* The dock is one 84px grid row: now playing | transport + seek | actions.
+   Left and right columns take the leftover space, the deck keeps a readable
+   width, and nothing here stacks vertically by accident. */
 #player-bar {
     position: relative;
     grid-row: 3;
     z-index: 3;
     width: 100%;
     height: var(--player-h);
-    padding: 6px 16px calc(6px + var(--sand-safe-bottom, 0px));
+    padding: 0 20px;
     background: var(--sand-surface);
     border-top: 1px solid var(--sand-border-subtle);
     border-radius: 0;
-    display: flex;
-    align-items: center;
     overflow: visible;
 }
 
 #player-bar .player {
-    display: flex;
+    display: grid;
+    /* Real minimums: equal 1fr columns let the now-playing block spill into
+       the deck's seek rail at 800px. */
+    grid-template-columns: minmax(216px, 1fr) minmax(280px, 480px) minmax(136px, 1fr);
     align-items: center;
-    gap: 12px;
+    column-gap: 16px;
     width: 100%;
     max-width: 100%;
     min-width: 0;
     height: 100%;
-    flex-wrap: nowrap;
+    overflow: visible;
 }
 
 #player-bar .player > * {
@@ -33,19 +37,32 @@
     min-height: var(--touch-target);
 }
 
+#player-bar .button:active {
+    transform: scale(0.97);
+}
+
+/* ── left: artwork, title, like ─────────────────────────────────────────── */
+
+#player-bar .now-playing {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
 #player-bar .art-wrap {
     position: relative;
     flex: none;
     cursor: pointer;
-    border-radius: var(--sand-radius-md);
+    border-radius: 12px;
     overflow: hidden;
     background: var(--sand-surface-hover);
 }
 
 #player-bar .art,
 #player-bar .art-wrap .cover-art {
-    width: 52px;
-    height: 52px;
+    width: 48px;
+    height: 48px;
     border-radius: 12px;
     object-fit: cover;
     background: var(--sand-surface-hover);
@@ -55,112 +72,60 @@
     color: var(--sand-accent);
 }
 
-/* Root cause of the "stacked vertical controls": .transport is a flufi
-   .container, which is a column. The dock needs one row. */
-#player-bar .transport {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 2px;
-    flex: 0 0 auto;
-}
-
-#player-bar .button:active {
-    transform: scale(0.97);
-}
-
-/* Small transport primitives, not the heavy primary CTA: a quiet icon button
-   with a hairline, a 40px hit target and one accent state while playing. */
-#player-bar .play-pause {
-    min-width: var(--touch-target);
-    min-height: var(--touch-target);
-    padding: 0;
-    justify-content: center;
-    background: transparent;
-    color: var(--sand-text-primary);
-    border: 1px solid var(--sand-border-default);
-    border-radius: var(--sand-radius-md);
-    transition: background-color var(--sand-motion-fast) ease,
-                border-color var(--sand-motion-fast) ease,
-                color var(--sand-motion-fast) ease;
-}
-
-@media (hover: hover) {
-    #player-bar .play-pause:hover {
-        background: var(--sand-surface-hover);
-        border-color: var(--sand-border-hover);
-    }
-}
-
-#player-bar .play-pause.playing {
-    background: rgba(var(--theme-primary-rgb), 0.12);
-    border-color: rgba(var(--theme-primary-rgb), 0.45);
-    color: var(--sand-accent);
-    border-radius: var(--blob-2-radius);
-}
-
+/* One link for title + artist: the whole block is a 44px target, so the two
+   text lines never add height the dock cannot spend. */
 #player-bar .meta {
-    min-width: 0;
-    flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    overflow: hidden;
-}
-
-#player-bar .title-row {
-    display: flex;
-    align-items: center;
-    min-width: 0;
-}
-
-#player-bar .title-link {
-    display: block;
-    min-width: 0;
-    max-width: 100%;
+    justify-content: center;
+    gap: 1px;
     flex: 1;
+    min-width: 96px;
     min-height: var(--touch-target);
+    overflow: hidden;
+    color: inherit;
+    text-decoration: none;
+}
+
+#player-bar .title-text {
+    display: block;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--sand-text-primary);
-    text-decoration: none;
     font-size: 14px;
     font-weight: 600;
-    line-height: var(--touch-target);
+    line-height: 1.3;
 }
 
-#player-bar .title-link:hover {
+#player-bar .meta:hover .title-text {
     text-decoration: underline;
 }
 
-#player-bar .artist-row {
-    display: flex;
-    align-items: center;
-    min-width: 0;
-}
-
-#player-bar .artist-link {
+#player-bar .artist-text {
     display: block;
-    min-width: 0;
-    max-width: 100%;
-    flex: 1;
-    min-height: var(--touch-target);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--sand-text-secondary);
-    text-decoration: none;
     font-size: 12.5px;
-    line-height: var(--touch-target);
+    line-height: 1.3;
 }
 
-#player-bar .artist-link:hover {
-    text-decoration: underline;
+#player-bar .like-btn {
+    flex: none;
+    padding: 0;
+}
+
+#player-bar .like-btn.accent {
+    color: var(--sand-accent);
 }
 
 #player-bar .play-error {
-    display: block;
+    position: absolute;
+    left: 20px;
+    bottom: 4px;
+    max-width: min(360px, 60%);
     color: var(--md-error);
     font-size: var(--font-size-small);
     overflow: hidden;
@@ -168,13 +133,86 @@
     white-space: nowrap;
 }
 
-/* Seek bar: filled progress in the accent color. */
+/* ── middle: transport, then the seek line ──────────────────────────────── */
+
+#player-bar .deck {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-width: 0;
+}
+
+#player-bar .transport {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    flex: none;
+    height: 52px;
+}
+
+/* A filled 40px disc inside a full 44px hit target. The button owns the
+   radius so the playful language still morphs it into a blob on play. */
+#player-bar .play-pause {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-on-light);
+    border-radius: 50%;
+    transition: border-radius 160ms var(--spring-ease);
+}
+
+#player-bar .play-pause.playing {
+    border-radius: var(--blob-2-radius);
+}
+
+#player-bar .play-disc {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: inherit;
+    background: var(--sand-accent);
+    color: var(--text-on-light);
+    transition: background-color var(--sand-motion-fast) ease,
+                transform var(--sand-motion-fast) ease;
+}
+
+@media (hover: hover) {
+    #player-bar .play-pause:hover .play-disc {
+        background: var(--accent-hover);
+    }
+}
+
+#player-bar .play-pause.playing .play-disc {
+    background: var(--sand-accent);
+    color: var(--text-on-light);
+}
+
 #player-bar .seek-wrap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 2px;
     display: flex;
     align-items: center;
     gap: 8px;
     min-width: 0;
-    flex: 2 1 0;
+    height: 44px;
+}
+
+#player-bar .seek-time {
+    flex: none;
+    min-width: 36px;
+    font-size: 11.5px;
+    line-height: 1;
+    color: var(--sand-text-secondary);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
 }
 
 #player-bar .seek-track {
@@ -187,6 +225,7 @@
     cursor: pointer;
 }
 
+/* 4px rail: buffered behind, played in front. */
 #player-bar .seek-track::before {
     content: "";
     position: absolute;
@@ -195,6 +234,15 @@
     height: 4px;
     border-radius: var(--sand-radius-pill);
     background: var(--sand-border-default);
+}
+
+#player-bar .seek-buffer {
+    position: absolute;
+    left: 0;
+    height: 4px;
+    border-radius: var(--sand-radius-pill);
+    background: var(--sand-border-hover);
+    transition: width 0.2s linear;
 }
 
 #player-bar .seek-fill {
@@ -206,8 +254,17 @@
     transition: width 0.1s linear;
 }
 
-/* The wave only exists while playing and playful motion is on; the whole
-   filled capsule carries a 3px, 0.55Hz wave instead of a bobbing badge. */
+/* Waiting on data: the played line breathes instead of a spinner. */
+#player-bar .seek-track.buffering .seek-fill {
+    animation: seek-buffering 1.1s ease-in-out infinite;
+}
+
+@keyframes seek-buffering {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+}
+
+/* The wave only exists while playing and playful motion is on. */
 #player-bar .seek-wave {
     position: absolute;
     inset: 0;
@@ -233,46 +290,31 @@
 }
 
 html[data-playful="false"] #player-bar .seek-wave { display: none; }
-html[data-playful="false"] #player-bar .play-pause,
-html[data-playful="false"] #player-bar .play-pause.playing {
-    border-radius: var(--sand-radius-md);
-    transition: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    #player-bar .seek-wave { display: none; }
-    #player-bar .seek-wave path { animation: none; }
-    #player-bar .play-pause,
-    #player-bar .play-pause.playing {
-        border-radius: var(--sand-radius-md);
-        transition: none;
-    }
-}
 
 #player-bar .seek-thumb {
     position: absolute;
     left: 0%;
     top: 50%;
-    width: 14px;
-    height: 14px;
-    margin-top: -7px;
-    margin-left: -7px;
+    width: 12px;
+    height: 12px;
+    margin-top: -6px;
+    margin-left: -6px;
     border-radius: 50%;
     background: var(--sand-accent);
     transition: left 0.1s linear, width 0.1s, height 0.1s, margin-top 0.1s, margin-left 0.1s;
 }
 
-#player-bar .seek-track:hover .seek-thumb {
-    width: 18px;
-    height: 18px;
-    margin-top: -9px;
-    margin-left: -9px;
-    background: var(--sand-accent);
+#player-bar .seek-track:hover .seek-thumb,
+#player-bar .seek-track:focus-visible .seek-thumb {
+    width: 14px;
+    height: 14px;
+    margin-top: -7px;
+    margin-left: -7px;
 }
 
 #player-bar .seek-preview {
     position: absolute;
-    top: -20px;
+    top: -8px;
     transform: translateX(-50%);
     padding: 2px 6px;
     border-radius: var(--sand-radius-sm);
@@ -285,24 +327,21 @@ html[data-playful="false"] #player-bar .play-pause.playing {
     white-space: nowrap;
 }
 
-#player-bar .seek-times {
+/* ── right: lyrics, queue, devices, volume ──────────────────────────────── */
+
+#player-bar .player-actions {
     display: flex;
-    gap: 10px;
-    flex: 0 1 auto;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    min-width: 0;
 }
 
-#player-bar .seek-times > * {
-    font-size: var(--font-size-small);
-    color: var(--sand-text-secondary);
-    font-variant-numeric: tabular-nums;
-}
-
-/* Volume bar. */
 #player-bar .volume-wrap {
     display: flex;
     align-items: center;
     gap: 6px;
-    flex: 0 1 110px;
+    flex: 0 1 138px;
     min-width: 0;
 }
 
@@ -339,164 +378,39 @@ html[data-playful="false"] #player-bar .play-pause.playing {
     position: absolute;
     left: 0%;
     top: 50%;
-    width: 12px;
-    height: 12px;
-    margin-top: -6px;
-    margin-left: -6px;
+    width: 10px;
+    height: 10px;
+    margin-top: -5px;
+    margin-left: -5px;
     border-radius: 50%;
     background: var(--sand-accent);
     transition: left 0.1s linear, width 0.1s, height 0.1s, margin-top 0.1s, margin-left 0.1s;
 }
 
 #player-bar .volume-track:hover .volume-thumb {
-    width: 14px;
-    height: 14px;
-    margin-top: -7px;
-    margin-left: -7px;
-    background: var(--sand-accent);
+    width: 12px;
+    height: 12px;
+    margin-top: -6px;
+    margin-left: -6px;
 }
 
 #player-bar .volume-preview {
+    flex: none;
     font-size: var(--font-size-small);
     font-variant-numeric: tabular-nums;
-    flex-shrink: 0;
 }
 
-#player-bar .queue-drawer {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 100%;
-    margin-bottom: 6px;
-    z-index: 46;
-    background: var(--sand-surface);
-    border: 1px solid var(--sand-border-default);
-    border-radius: var(--sand-radius-lg);
-    width: min(460px, calc(100vw - 24px));
-    margin-left: auto;
-    margin-right: auto;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    animation: queue-slide-in 0.2s ease-out;
-}
-
-@keyframes queue-slide-in {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-#player-bar .queue-head {
-    gap: 8px;
-    padding: 8px 10px;
-    flex-wrap: wrap;
-    border-bottom: 1px solid var(--sand-border-subtle);
-}
-
-#player-bar .queue-head .sheet-tabs {
-    flex: 1 1 auto;
-}
-
-/* The queue drawer is a peer sheet, not a floating card with elevation. */
-#player-bar .queue-drawer {
-    border-radius: var(--sand-radius-lg);
-}
-
-#player-bar .queue-list {
-    max-height: 260px;
-    overflow: auto;
-    overscroll-behavior: contain;
-}
-
-#player-bar .queue-row {
-    display: flex;
-    align-items: center;
-    width: 100%;
-    min-height: var(--touch-target);
-    padding: 8px 12px;
-    gap: 10px;
-    cursor: pointer;
-    background: transparent;
-    border: 0;
-    border-radius: var(--sand-radius-md);
-    color: inherit;
-    font: inherit;
-    text-align: left;
-}
-
-#player-bar .queue-row:hover {
-    background: var(--sand-surface-hover);
-}
-
-#player-bar .queue-row-active {
-    background: rgba(var(--theme-primary-rgb), 0.12);
-    color: var(--sand-text-primary);
-    border-radius: var(--sand-radius-md);
-}
-
-#player-bar .queue-num {
-    flex: none;
-    min-width: 20px;
-    text-align: right;
-    color: var(--sand-text-muted);
-}
-
-/* Autoplay is the last queue row; a separator makes it read as a setting
-   rather than another track. */
-#player-bar .queue-autoplay {
-    border-top: 1px solid var(--sand-border-subtle);
-    color: var(--sand-text-secondary);
-}
-
-#player-bar .queue-autoplay.queue-row-active {
+/* Filled when the sheet it opens is open. */
+#player-bar .accent:not(.play-pause) {
     color: var(--sand-accent);
 }
 
-#player-bar .queue-autoplay > svg {
-    flex: none;
-    min-width: 20px;
-}
-
-#player-bar .queue-empty {
-    padding: 20px 16px 24px;
-    text-align: center;
-    color: var(--sand-text-secondary);
-    font-size: var(--font-size-small);
-}
-
-#player-bar .queue-info {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-#player-bar .queue-title-text {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-#player-bar .queue-artist-text {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: var(--font-size-small);
-    color: var(--sand-text-secondary);
-}
-
-#player-bar .player-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex: 0 1 auto;
-}
-
-/* Shuffle/repeat/volume/lyrics/devices move here in the compact tier. */
+/* Hidden in the widest tier where every control fits. */
 #player-bar .control-more {
     display: none;
 }
+
+/* ── More popover: the secondary controls folded away on smaller docks ──── */
 
 #player-bar .player-more-menu {
     position: absolute;
@@ -544,140 +458,161 @@ html[data-playful="false"] #player-bar .play-pause.playing {
     accent-color: var(--sand-accent);
 }
 
-/* Compact (800-1100): two rows so the seek times survive, with volume and
-   secondary transport controls collapsed into the More popover. */
-@container shell (width >= 800px) and (width < 1100px) {
-    #player-bar {
-        padding: 8px 14px calc(8px + var(--sand-safe-bottom, 0px));
+/* ── Tiers ─────────────────────────────────────────────────────────────── */
+
+/* Below 1200 the right column cannot hold volume + devices without pushing
+   the dock past the viewport; both move into the More popover. */
+@container shell (width < 1200px) {
+    #player-bar .volume-wrap,
+    #player-bar .action-devices {
+        display: none;
     }
 
-    /* One compact row at 84px: the two-row layout needed 92px and spilled
-       the seek line under the viewport. */
+    #player-bar .control-more {
+        display: inline-flex;
+    }
+}
+
+/* Compact: shuffle and repeat join the popover, seek times stay. */
+@container shell (width < 1100px) {
+    #player-bar {
+        padding: 0 16px;
+    }
+
+    #player-bar .player {
+        grid-template-columns: minmax(216px, 1fr) minmax(240px, 440px) minmax(136px, 1fr);
+        column-gap: 12px;
+    }
+
+    #player-bar .transport .control-shuffle,
+    #player-bar .transport .control-repeat {
+        display: none;
+    }
+
+    #player-bar .seek-time {
+        min-width: 32px;
+    }
+}
+
+/* Tablet / phone: now playing and actions on the first row, transport beside
+   the seek line on the second. The dock grows via --player-h in app.css. */
+@container shell (width < 800px) {
+    #player-bar {
+        padding: 0 12px;
+    }
+
+    #player-bar .player {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            "np actions"
+            "deck deck";
+        grid-template-rows: 44px 44px;
+        align-content: center;
+        row-gap: 6px;
+        column-gap: 8px;
+    }
+
+    #player-bar .now-playing { grid-area: np; gap: 10px; }
+    #player-bar .player-actions { grid-area: actions; gap: 2px; }
+    #player-bar .deck {
+        grid-area: deck;
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+    }
+
+    #player-bar .transport {
+        height: auto;
+        justify-content: flex-start;
+        flex: none;
+    }
+
+    #player-bar .seek-wrap {
+        position: static;
+        flex: 1;
+        height: 44px;
+    }
+
+    #player-bar .seek-time {
+        display: none;
+    }
+
+    #player-bar .art,
+    #player-bar .art-wrap .cover-art {
+        width: 40px;
+        height: 40px;
+    }
+
+    #player-bar .meta {
+        min-width: 0;
+    }
+}
+
+/* Phone: lyrics moves into the popover so the row stays inside 320px. */
+@container shell (width < 600px) {
+    #player-bar .player {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    #player-bar .player-actions .control-lyrics {
+        display: none;
+    }
+
+    #player-bar .transport { gap: 0; }
+}
+
+@container shell (width < 360px) {
+    #player-bar .art-wrap {
+        display: none;
+    }
+}
+
+/* Short viewports (landscape phones): one compact row. The seek rail and
+   volume fold into the More popover, matching the 72px shell row. */
+@media (max-height: 500px) {
+    #player-bar {
+        padding: 0 10px;
+    }
+
     #player-bar .player {
         display: flex;
         flex-direction: row;
         align-items: center;
         gap: 8px;
-        min-height: 0;
     }
 
-    #player-bar .art { width: 48px; height: 48px; }
-
-    #player-bar .seek-wrap {
-        flex: 2 1 0;
-        min-width: 80px;
+    #player-bar .now-playing {
+        flex: 1 1 0;
+        min-width: 0;
     }
 
-    #player-bar .seek-times {
-        display: none;
+    #player-bar .meta {
+        min-width: 0;
     }
 
-    #player-bar .volume-wrap,
-    #player-bar .transport .control-shuffle,
-    #player-bar .transport .control-repeat,
-    #player-bar .player-actions .control-lyrics {
-        display: none;
-    }
-
-    #player-bar .control-more {
-        display: inline-flex;
-    }
-
-    #player-bar .transport .button,
-    #player-bar .player-actions .button {
-        min-width: var(--touch-target);
-        min-height: var(--touch-target);
-        padding: 0 6px;
-    }
-}
-
-/* Tablet / phone: art / title / transport / actions, then a full seek line. */
-@container shell (width < 800px) {
-    #player-bar {
-        padding: 8px 12px calc(8px + var(--sand-safe-bottom, 0px));
-    }
-
-    #player-bar .player {
-        display: grid;
-        grid-template-columns: 42px minmax(0, 1fr) auto auto;
-        grid-template-areas:
-            "art meta transport actions"
-            "seek seek seek seek";
-        column-gap: 8px;
-        row-gap: 4px;
-    }
-
-    #player-bar .art-wrap { grid-area: art; }
-    #player-bar .art { width: 42px; height: 42px; }
-    #player-bar .meta { grid-area: meta; }
-    #player-bar .transport { grid-area: transport; }
-    #player-bar .player-actions { grid-area: actions; }
-    #player-bar .seek-wrap { grid-area: seek; width: 100%; flex: none; }
-
-    #player-bar .volume-wrap,
-    #player-bar .transport .control-shuffle,
-    #player-bar .transport .control-repeat,
-    #player-bar .player-actions .control-lyrics {
-        display: none;
-    }
-
-    #player-bar .control-more {
-        display: inline-flex;
-    }
-
-    #player-bar .seek-times {
-        display: none;
-    }
-
-    #player-bar .transport .button,
-    #player-bar .player-actions .button {
-        min-width: var(--touch-target);
-        min-height: var(--touch-target);
-        padding: 0 6px;
-    }
-}
-
-/* Phone: secondary actions move into the More popover so the transport,
-   title and seek line all stay reachable without horizontal scrolling. */
-@container shell (width < 600px) {
-    #player-bar .player {
-        grid-template-columns: 40px minmax(44px, 1fr) auto 44px;
-        column-gap: 8px;
-    }
-
-    #player-bar .art { width: 40px; height: 40px; }
-
-    #player-bar .transport { gap: 0; }
-
-    #player-bar .transport .button,
-    #player-bar .player-actions .button {
-        min-width: 44px;
-        min-height: 44px;
-        width: 44px;
-        height: 44px;
-        padding: 0;
-    }
-
-    #player-bar .player-actions > *:not(.control-more) {
-        display: none;
-    }
-
-    #player-bar .player-more-menu {
-        right: 8px;
-        width: min(304px, calc(100vw - 16px));
-    }
-}
-
-@container shell (width < 360px) {
-    #player-bar .player {
-        grid-template-columns: minmax(0, 1fr) auto auto;
-        grid-template-areas:
-            "meta transport actions"
-            "seek seek seek";
-    }
-
+    #player-bar .like-btn,
     #player-bar .art-wrap,
-    #player-bar .player-actions .button:first-child {
+    #player-bar .volume-wrap,
+    #player-bar .seek-wrap {
         display: none;
     }
+
+    #player-bar .deck,
+    #player-bar .transport {
+        flex: none;
+        height: auto;
+    }
+}
+
+/* Playful motion is opt-out and always yields to the platform setting. */
+html[data-playful="false"] #player-bar .play-pause,
+html[data-playful="false"] #player-bar .play-pause.playing {
+    transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #player-bar .seek-wave { display: none; }
+    #player-bar .seek-wave path { animation: none; }
+    #player-bar .seek-track.buffering .seek-fill { animation: none; }
+    #player-bar .play-pause { transition: none; }
 }

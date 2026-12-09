@@ -97,14 +97,10 @@ body {
     overflow: visible;
 }
 
+/* The dock is a grid; never a horizontal scroll container, or the seek rail
+   and its hover preview get clipped. */
 #player-bar .player {
-    overflow-x: auto;
-    scrollbar-width: none;
-    overscroll-behavior-x: contain;
-}
-
-#player-bar .player::-webkit-scrollbar {
-    display: none;
+    overflow: visible;
 }
 
 /* Every page's Content renders <main class="content-*"> with no padding of
@@ -496,8 +492,16 @@ html[data-playful="false"] :where(button, a).button:hover {
 }
 
 /* Popouts, menus and panels stay inside the viewport at every zoom level. */
-:where(.popout, .search-popout, .flufi-context-menu, .lyrics-panel, .queue-drawer) {
+:where(.popout, .search-popout, .flufi-context-menu, .now-playing-panel) {
     max-width: min(460px, calc(100vw - 24px));
+}
+
+/* Phones stack the dock (now playing / transport + seek): 44 + 6 + 44 plus
+   the gutters needs 112px, so the shell row grows with it. */
+@media (max-width: 799px) {
+    :root {
+        --player-h: 112px;
+    }
 }
 
 /* Short viewports (landscape phones, tiled windows): shrink the chrome and
@@ -512,26 +516,6 @@ html[data-playful="false"] :where(button, a).button:hover {
         height: var(--topbar-h);
         min-height: var(--topbar-h);
         padding-inline: max(8px, env(safe-area-inset-left));
-    }
-
-    #player-bar {
-        padding-block: 4px;
-    }
-
-    #player-bar .player {
-        display: flex;
-        flex-wrap: nowrap;
-    }
-
-    #player-bar .seek-wrap {
-        min-width: 0;
-        flex: 1;
-    }
-
-    #player-bar .seek-times,
-    #player-bar .volume-wrap,
-    #player-bar .art-wrap {
-        display: none;
     }
 
     main[class^="content-"] {

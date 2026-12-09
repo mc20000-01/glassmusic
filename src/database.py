@@ -424,6 +424,12 @@ def ensure_schema(c):
         from artists import reindex_all
         reindex_all(c)
         c.execute("pragma user_version=2")
+    if version < 3:
+        # v3 drops profile links/handles from artist names so "@name (url)"
+        # collapses into "name" on one artist page instead of several.
+        from artists import reindex_all
+        reindex_all(c)
+        c.execute("pragma user_version=3")
     # Index the address only after _ensure_cols has added the column, or a
     # pre-existing database fails to boot on the missing column.
     c.execute("create index if not exists users_email on users(lower(email))")

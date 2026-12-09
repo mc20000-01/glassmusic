@@ -117,6 +117,18 @@
         white-space: nowrap;
     }
 
+    /* Album column; middle-priority information that can shrink. */
+    > .album {
+        flex: 0 1 200px;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: var(--font-size-small);
+        color: var(--sand-text-secondary);
+        text-align: left;
+    }
+
     /* Duration column, right-aligned. */
     > .duration {
         flex: 0 0 64px;

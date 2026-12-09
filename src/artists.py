@@ -22,6 +22,14 @@ SPLIT_RE = re.compile(
 FEAT_TITLE_RE = re.compile(r"\b(?:feat\.?|ft\.?|featuring)\s+([^()\[\]{}]+)", re.I)
 EDGE_RE = re.compile(r"^[\s\-–—,;:]+|[\s\-–—,;:]+$")
 
+# Tags copied from social profiles often carry the link with the name, e.g.
+# "@juniya (https://twitter.com/juniya_vt)". None of that is part of the name,
+# and leaving it in split one artist into several rows with different URLs.
+URL_PARENS_RE = re.compile(r"\s*\([^()]*?(?:https?://|www\.|\.[a-z]{2,}/)[^()]*\)", re.I)
+HANDLE_PARENS_RE = re.compile(r"\s*\([^()]*@[^()]*\)", re.I)
+BARE_URL_RE = re.compile(r"https?://\S+|www\.\S+", re.I)
+LEADING_HANDLE_RE = re.compile(r"^@+")
+
 # Hiragana -> romaji, one row per consonant group. Katakana folds onto these.
 _KANA_ROWS = (
     "あいうえお:a i u e o",
@@ -71,15 +79,25 @@ def _romaji(text):
 
 
 def norm_key(name):
-    """Matching key: case-, spacing-, width- and kana-insensitive."""
-    text = unicodedata.normalize("NFKC", str(name or ""))
+    """Matching key: case-, spacing-, width- and kana-insensitive.
+
+    Runs through _clean() first, so a handle/link suffix cannot put the same
+    artist into a second bucket.
+    """
+    text = unicodedata.normalize("NFKC", _clean(name))
     text = _romaji(text.casefold())
     text = re.sub(r"[^a-z0-9]+", " ", text)
     return re.sub(r"\s+", " ", text).strip()
 
 
 def _clean(part):
-    name = re.sub(r"\s+", " ", str(part or "")).strip()
+    """Canonical display name: no handles, profile links or stray brackets."""
+    name = str(part or "")
+    name = URL_PARENS_RE.sub("", name)
+    name = HANDLE_PARENS_RE.sub("", name)
+    name = BARE_URL_RE.sub("", name)
+    name = re.sub(r"\s+", " ", name).strip()
+    name = LEADING_HANDLE_RE.sub("", name).strip()
     name = EDGE_RE.sub("", name)
     return name
 

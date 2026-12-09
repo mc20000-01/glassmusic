@@ -12,6 +12,8 @@ export function TrackList(props: {
     albumArtist?: string;
     /** Show a right-aligned duration column. */
     showDuration?: boolean;
+    /** Show the track's album as its own column. */
+    showAlbum?: boolean;
     /** Right-click handler that opens a context menu. */
     onContextMenu?: (track: Track, event: MouseEvent) => void;
 }) {
@@ -26,6 +28,7 @@ export function TrackList(props: {
     const ctx: TrackContext = {
         albumArtist: props.albumArtist,
         showDuration: props.showDuration,
+        showAlbum: props.showAlbum,
         onContextMenu: props.onContextMenu
             ? (t: Track, e: MouseEvent) => props.onContextMenu!(t, e)
             : undefined,

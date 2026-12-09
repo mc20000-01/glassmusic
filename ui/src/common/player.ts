@@ -33,12 +33,31 @@ export const nowPlaying = signal<NowPlaying | null>(null);
 export const isPlaying = signal(false);
 export const position = signal(0);
 export const duration = signal(0);
+/** True while the stream is waiting on data, so the seek bar can say so. */
+export const buffering = signal(false);
+/** Furthest buffered time in seconds, drawn as the quiet part of the seek bar. */
+export const buffered = signal(0);
 /** Set when the stream fails, so the bar can say so instead of sitting silent. */
 export const playError = signal<string | null>(null);
 /** Last listening-activity delivery failure, surfaced in Settings. */
 export const activityError = signal<string | null>(null);
-/** Whether the queue drawer is open; shared with the global keyboard shortcuts. */
-export const queueOpen = signal(false);
+/** The single now-playing panel: one surface, one tab group. */
+export type NowPlayingTab = "lyrics" | "queue" | "devices";
+
+function readNowPlayingTab(): NowPlayingTab | null {
+    try {
+        return localStorage.getItem("mcmusic:lyricsOpen") === "true" ? "lyrics" : null;
+    } catch {
+        return null;
+    }
+}
+
+export const nowPlayingTab = signal<NowPlayingTab | null>(readNowPlayingTab());
+
+/** Open the requested tab, or close the panel when it is already showing. */
+export function toggleNowPlayingTab(tab: NowPlayingTab) {
+    nowPlayingTab.value = nowPlayingTab.value === tab ? null : tab;
+}
 /** Like state of the current track, kept in sync with the Likes view. */
 export const currentLiked = signal(false);
 
@@ -234,6 +253,15 @@ audio.addEventListener("timeupdate", () => {
     saveSnapshot();
 });
 audio.addEventListener("loadedmetadata", () => { duration.value = audio.duration || 0; });
+audio.addEventListener("waiting", () => { buffering.value = true; });
+audio.addEventListener("stalled", () => { buffering.value = true; });
+audio.addEventListener("playing", () => { buffering.value = false; });
+audio.addEventListener("canplay", () => { buffering.value = false; });
+audio.addEventListener("pause", () => { buffering.value = false; });
+audio.addEventListener("progress", () => {
+    const b = audio.buffered;
+    buffered.value = b.length ? b.end(b.length - 1) : 0;
+});
 
 // Safari refuses a zero-volume autoplay, so clamp to a whisper, not silence.
 effect(() => { audio.volume = Math.max(0.001, Math.min(1, volume.value)); });
@@ -284,6 +312,7 @@ export function playTrack(id: string, meta?: Omit<NowPlaying, "id"> & { setUuid?
         currentId.value = id;
         playError.value = null;
         audio.src = API.streamUrl(id);
+        buffered.value = 0;
     }
     if (meta) {
         nowPlaying.value = { id, ...meta };

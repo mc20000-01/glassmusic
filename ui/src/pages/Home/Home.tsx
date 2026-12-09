@@ -1,11 +1,13 @@
-/** Home: a bold, flat greeting, real personalised shelves, then the library.
- *  Rebuilt on native sandUI primitives.
+/** Home: a cover collage that reflects the library, one tab per personalised
+ *  shelf (with a play-all on the section header), then the album library and
+ *  recent songs. Rebuilt on native sandUI primitives.
  */
 import { useEffect, useState } from "preact/hooks";
 import { ArrowDownUp, Disc3, ListFilter, Play, Sparkles } from "lucide-preact";
 import { BlobAccent } from "../../components/Playful/BlobAccent";
 import { EmptyState } from "../../components/EmptyState/EmptyState";
 import { SetCard } from "../../components/Library/Card";
+import { SetCover } from "../../components/Library/Image";
 import { TrackList } from "../../components/TrackList/TrackList";
 import { API, parseArtistUuid } from "../../common/net/api";
 import type { HomeSection, Set, Track } from "../../common/net/types";
@@ -14,6 +16,7 @@ import { playQueue } from "../../common/player";
 import "./style.css";
 
 const PAGE = 60;
+const COLLAGE = 4;
 
 const SORTS = [
     { value: "name", label: "A–Z" },
@@ -42,6 +45,29 @@ function queueFor(section: HomeSection) {
     }));
 }
 
+/** Placeholder shelf while /api/home is in flight: same shape, no jumping. */
+function ShelfSkeleton() {
+    return (
+        <section class="home-shelves" aria-hidden="true">
+            <div class="shelf-tabs skeleton-tabs">
+                {[0, 1, 2].map(i => <span key={i} class="skeleton-tab" />)}
+            </div>
+            <div class="home-shelf">
+                <div class="shelf-head">
+                    <span class="skeleton-line skeleton-title-line" />
+                    <span class="skeleton-line skeleton-pill" />
+                </div>
+                {[0, 1, 2, 3, 4].map(i => (
+                    <div key={i} class="skeleton-track">
+                        <span class="skeleton-thumb" />
+                        <span class="skeleton-line skeleton-row-line" />
+                    </div>
+                ))}
+            </div>
+        </section>
+    );
+}
+
 export function HomePage() {
     const [albums, setAlbums] = useState<Set[]>([]);
     const [total, setTotal] = useState(0);
@@ -54,13 +80,14 @@ export function HomePage() {
     const [count, setCount] = useState(PAGE);
 
     const [tracks, setTracks] = useState<Track[] | null>(null);
-    const [shelves, setShelves] = useState<HomeSection[]>([]);
+    const [shelves, setShelves] = useState<HomeSection[] | null>(null);
+    const [activeShelf, setActiveShelf] = useState(0);
 
     useEffect(() => {
         API.listTracks(50).then(setTracks).catch(() => setTracks([]));
         API.home()
             .then(d => setShelves(d.sections.filter(s => s.tracks.length > 0).slice(0, 4)))
-            .catch(() => { /* personalised shelves are optional */ });
+            .catch(() => { /* personalised shelves are optional */ setShelves([]); });
     }, []);
 
     useEffect(() => {
@@ -137,183 +164,174 @@ export function HomePage() {
         if (list.length) playQueue(list, 0);
     }
 
-    const [hero, second, ...otherShelves] = shelves;
+    const shelfIndex = shelves && shelves.length > 0
+        ? Math.min(activeShelf, shelves.length - 1)
+        : 0;
+    const hero = shelves?.[0] ?? null;
+    const active = shelves?.[shelfIndex] ?? null;
+    const collage = albums.slice(0, COLLAGE);
     const skeletonCount = loading && albums.length === 0 ? Math.min(total || PAGE, PAGE) : 0;
-    const secondaryAlbum = albums[0] ?? null;
 
     return (
         <main class="content-home home">
             <div class="container">
-                <div class="home-hero-row">
-                    {hero ? (
-                        <div class="container home-hero hero-primary">
-                            <BlobAccent id="blob-3" class="hero-blob blob-tertiary" />
-                            <div class="hero-badge"><Sparkles size={18} /> Your music</div>
-                            <h2 class="hero-title">{hero.title}</h2>
-                            <span class="sand-text dim">A real shelf from your listening history — press play whenever you're ready.</span>
-                            <div class="hero-actions">
-                                <button type="button" class="button sand-btn sand-btn--primary hero-play" onClick={() => playShelf(hero)}>
-                                    <Play size={18} /> Play {hero.title}
-                                </button>
-                                <span class="sand-text dim">{`${hero.tracks.length} tracks`}</span>
-                            </div>
-                        </div>
-                    ) : (
-                        <div class="container home-hero hero-primary">
-                            <BlobAccent id="blob-3" class="hero-blob blob-tertiary" />
-                            <div class="hero-badge"><Sparkles size={18} /> Your library</div>
-                            <h2 class="hero-title">Start with your music</h2>
-                            <span class="sand-text dim">Add music and real shelves built from plays and likes appear here.</span>
-                            <div class="hero-actions">
-                                <a class="button sand-btn sand-btn--primary hero-play" href="/upload">Add music</a>
-                            </div>
-                        </div>
-                    )}
-
-                    <div class="container home-hero hero-secondary">
-                        <BlobAccent id="blob-5" class="hero-blob blob-secondary" />
-                        {second ? (
-                            <>
-                                <div class="hero-badge"><Disc3 size={16} /> From your listening</div>
-                                <h3 class="hero-title">{second.title}</h3>
-                                <span class="sand-text dim">Built from plays and likes on this server.</span>
-                                <div class="hero-actions">
-                                    <button type="button" class="button sand-btn sand-btn--secondary hero-play" onClick={() => playShelf(second)}>
-                                        <Play size={16} /> Play
-                                    </button>
-                                    <span class="sand-text dim">{`${second.tracks.length} tracks`}</span>
-                                </div>
-                            </>
-                        ) : secondaryAlbum ? (
-                            <>
-                                <div class="hero-badge"><Disc3 size={16} /> From your library</div>
-                                <h3 class="hero-title">{artistNames(secondaryAlbum) || secondaryAlbum.name.value}</h3>
-                                <span class="sand-text dim">{`${secondaryAlbum.tracks.value.length} tracks in this album.`}</span>
-                                <div class="hero-actions">
-                                    <button type="button" class="button sand-btn sand-btn--secondary hero-play" onClick={() => void playAlbum(secondaryAlbum)}>
-                                        <Play size={16} /> Play album
-                                    </button>
-                                </div>
-                            </>
-                        ) : (
-                            <>
-                                <div class="hero-badge"><Disc3 size={16} /> Your library</div>
-                                <h3 class="hero-title">Albums live here</h3>
-                                <span class="sand-text dim">Nothing is invented while your library is empty.</span>
-                                <div class="hero-actions">
-                                    <a class="button sand-btn sand-btn--secondary hero-play" href="/playlists">Open library</a>
-                                </div>
-                            </>
-                        )}
-                    </div>
-                </div>
-
-                {otherShelves.length > 0 && (
-                    <div class="container home-shelves">
-                        <div class="container shelves-head">
-                            <h3>From your listening</h3>
-                            <span class="sand-text dim">Built from plays and likes on this server</span>
-                        </div>
-                        <div class="shelf-chips">
-                            {otherShelves.map(section => (
+                <section class="home-hero" aria-label="Your music">
+                    <div class="hero-copy">
+                        <span class="hero-badge"><Sparkles size={16} /> Your music</span>
+                        <h2 class="hero-title">
+                            {hero ? hero.title : "Start with your music"}
+                        </h2>
+                        <p class="hero-sub">
+                            {hero
+                                ? `${hero.tracks.length} track${hero.tracks.length === 1 ? "" : "s"} picked from your plays and likes on this server.`
+                                : "Add music and real shelves built from plays and likes appear here."}
+                        </p>
+                        <div class="hero-actions">
+                            {hero ? (
                                 <button
                                     type="button"
-                                    key={section.title}
-                                    class="button sand-btn sand-btn--secondary shelf-chip"
-                                    title={`Play ${section.title}`}
-                                    onClick={() => playShelf(section)}
+                                    class="button sand-btn sand-btn--primary hero-play"
+                                    onClick={() => playShelf(hero)}
                                 >
-                                    <Play size={14} /> {section.title}
+                                    <Play size={18} /> Play all
+                                </button>
+                            ) : (
+                                <a class="button sand-btn sand-btn--primary hero-play" href="/upload">
+                                    Add music
+                                </a>
+                            )}
+                        </div>
+                    </div>
+                    <div class="hero-collage" aria-hidden="true">
+                        {collage.length > 0 ? (
+                            collage.map(a => (
+                                <div key={a.uuid} class="collage-cell">
+                                    <SetCover set={a} lazy />
+                                </div>
+                            ))
+                        ) : (
+                            <div class="collage-empty">
+                                <BlobAccent id="blob-3" class="hero-blob blob-tertiary" />
+                            </div>
+                        )}
+                    </div>
+                </section>
+
+                {shelves == null ? (
+                    <ShelfSkeleton />
+                ) : active ? (
+                    <section class="home-shelves" aria-label="From your listening">
+                        <div class="shelf-tabs" role="tablist" aria-label="Personalised shelves">
+                            {shelves.map((section, i) => (
+                                <button
+                                    key={section.title}
+                                    type="button"
+                                    role="tab"
+                                    class="shelf-tab"
+                                    aria-selected={i === shelfIndex}
+                                    aria-pressed={i === shelfIndex}
+                                    onClick={() => setActiveShelf(i)}
+                                >
+                                    {section.title}
                                 </button>
                             ))}
                         </div>
-                        {otherShelves.map(section => (
-                            <div key={section.title} class="container home-shelf">
-                                <div class="container shelf-head">
-                                    <h3>{section.title}</h3>
-                                    <button type="button" class="button sand-btn sand-btn--secondary" title={`Play ${section.title}`} onClick={() => playShelf(section)}>
-                                        <Play size={14} /> Play
-                                    </button>
-                                </div>
-                                <TrackList tracks={section.tracks.slice(0, 8)} showDuration={true} />
+                        <div class="home-shelf">
+                            <div class="shelf-head">
+                                <h3>{active.title}</h3>
+                                <span class="sand-text dim">
+                                    {`${active.tracks.length} track${active.tracks.length === 1 ? "" : "s"}`}
+                                </span>
+                                <button
+                                    type="button"
+                                    class="button sand-btn sand-btn--secondary shelf-play"
+                                    title={`Play ${active.title}`}
+                                    onClick={() => playShelf(active)}
+                                >
+                                    <Play size={15} /> Play all
+                                </button>
                             </div>
-                        ))}
-                    </div>
-                )}
-
-                <div class="container home-library">
-                    <h2>Albums</h2>
-                    <div class="container album-controls">
-                        <label class="control-with-icon">
-                            <ListFilter size={15} aria-hidden="true" />
-                            <input
-                                class="sand-input album-filter"
-                                placeholder="Filter albums"
-                                value={query}
-                                onInput={(e) => changeQuery((e.target as HTMLInputElement).value)}
+                            <TrackList
+                                tracks={active.tracks.slice(0, 8)}
+                                showDuration={true}
+                                showAlbum={true}
                             />
-                        </label>
-                        <label class="control-with-icon">
-                            <ArrowDownUp size={15} aria-hidden="true" />
-                            <select
-                                class="sand-select album-sort"
-                                value={sort}
-                                onChange={(e) => changeSort((e.target as HTMLSelectElement).value)}
+                        </div>
+                    </section>
+                ) : null}
+
+                <section class="home-library" aria-labelledby="home-albums">
+                    <div class="home-library-head">
+                        <h2 id="home-albums">Albums</h2>
+                        <div class="album-controls">
+                            <label class="control-with-icon">
+                                <ListFilter size={15} aria-hidden="true" />
+                                <input
+                                    class="sand-input album-filter"
+                                    placeholder="Filter albums"
+                                    value={query}
+                                    onInput={(e) => changeQuery((e.target as HTMLInputElement).value)}
+                                />
+                            </label>
+                            <label class="control-with-icon">
+                                <ArrowDownUp size={15} aria-hidden="true" />
+                                <select
+                                    class="sand-select album-sort"
+                                    value={sort}
+                                    onChange={(e) => changeSort((e.target as HTMLSelectElement).value)}
+                                >
+                                    {SORTS.map(o => (
+                                        <option key={o.value} value={o.value}>{o.label}</option>
+                                    ))}
+                                </select>
+                            </label>
+                            <button
+                                type="button"
+                                class={singles ? "button sand-btn sand-btn--primary" : "button sand-btn sand-btn--secondary"}
+                                title="Include one-song albums"
+                                aria-pressed={singles}
+                                onClick={toggleSingles}
                             >
-                                {SORTS.map(o => (
-                                    <option key={o.value} value={o.value}>{o.label}</option>
-                                ))}
-                            </select>
-                        </label>
-                        <button
-                            type="button"
-                            class={singles ? "button sand-btn sand-btn--primary" : "button sand-btn sand-btn--secondary"}
-                            title="Include one-song albums"
-                            onClick={toggleSingles}
-                        >
-                            <Disc3 size={15} /> Singles
-                        </button>
-                        {!loading && (
-                            <span class="sand-text dim">{`${total} album${total == 1 ? "" : "s"}`}</span>
-                        )}
+                                <Disc3 size={15} /> Singles
+                            </button>
+                            {!loading && (
+                                <span class="sand-text dim">{`${total} album${total == 1 ? "" : "s"}`}</span>
+                            )}
+                        </div>
                     </div>
 
                     {error && <span class="sand-text error">{error}</span>}
 
-                    {loading && albums.length === 0
-                        ? (
-                            <div class="album-grid skeleton-grid">
-                                {[...Array(skeletonCount)].map((_, i) => (
-                                    <div key={i} class="skeleton-card">
-                                        <div class="skeleton-cover" />
-                                        <div class="skeleton-title" />
-                                        <div class="skeleton-sub" />
-                                    </div>
-                                ))}
-                            </div>
-                        )
-                        : albums.length === 0
-                            ? (
-                                <EmptyState
-                                    icon={<Disc3 size={22} />}
-                                    title={query ? "No matching albums" : "No albums yet"}
-                                    body={query
-                                        ? `Nothing matches “${query}”. Try a different filter.`
-                                        : "Add music from the top bar and it will show up here."}
-                                />
-                            )
-                            : (
-                                <div class="album-grid">
-                                    {albums.map(a => (
-                                        <SetCard
-                                            key={a.uuid}
-                                            set={a}
-                                            subtitle={artistNames(a) || a.artistName}
-                                            onPlay={() => playAlbum(a)}
-                                        />
-                                    ))}
+                    {loading && albums.length === 0 ? (
+                        <div class="album-grid skeleton-grid" aria-hidden="true">
+                            {[...Array(skeletonCount)].map((_, i) => (
+                                <div key={i} class="skeleton-card">
+                                    <div class="skeleton-cover" />
+                                    <div class="skeleton-title" />
+                                    <div class="skeleton-sub" />
                                 </div>
-                            )}
+                            ))}
+                        </div>
+                    ) : albums.length === 0 ? (
+                        <EmptyState
+                            icon={<Disc3 size={22} />}
+                            title={query ? "No matching albums" : "No albums yet"}
+                            body={query
+                                ? `Nothing matches “${query}”. Try a different filter.`
+                                : "Add music from the top bar and it will show up here."}
+                        />
+                    ) : (
+                        <div class="album-grid">
+                            {albums.map(a => (
+                                <SetCard
+                                    key={a.uuid}
+                                    set={a}
+                                    subtitle={artistNames(a) || a.artistName}
+                                    onPlay={() => playAlbum(a)}
+                                />
+                            ))}
+                        </div>
+                    )}
 
                     {!loading && albums.length > 0 && albums.length < total && (
                         <button
@@ -324,12 +342,23 @@ export function HomePage() {
                             Load more
                         </button>
                     )}
-                </div>
+                </section>
 
-                <div class="container home-songs">
-                    <h2>Songs</h2>
-                    {tracks != null && <TrackList tracks={tracks} />}
-                </div>
+                <section class="home-songs" aria-labelledby="home-songs">
+                    <h2 id="home-songs">Songs</h2>
+                    {tracks == null ? (
+                        <div class="song-skeleton" aria-hidden="true">
+                            {[0, 1, 2, 3, 4].map(i => (
+                                <div key={i} class="skeleton-track">
+                                    <span class="skeleton-thumb" />
+                                    <span class="skeleton-line skeleton-row-line" />
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
+                        <TrackList tracks={tracks} showDuration={true} showAlbum={true} />
+                    )}
+                </section>
             </div>
         </main>
     );

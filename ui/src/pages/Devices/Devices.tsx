@@ -5,6 +5,7 @@
 import { useEffect, useState, useRef } from "preact/hooks";
 import { Check, Circle, Copy, KeyRound, MonitorSmartphone, RefreshCw, Trash2, X } from "lucide-preact";
 import { API } from "../../common/net/api";
+import { EmptyState } from "../../components/EmptyState/EmptyState";
 
 import "./style.css";
 
@@ -232,15 +233,27 @@ export function DevicesPage() {
                             Forget all
                         </button>
                     </div>
+                    {devices == null && (
+                        <span class="sand-text dim">Loading devices…</span>
+                    )}
                     {devices != null && (
                         devices.length === 0
-                            ? <span class="sand-text dim">No devices yet.</span>
+                            ? (
+                                <EmptyState
+                                    class="devices-empty"
+                                    icon={<MonitorSmartphone size={22} />}
+                                    title="No devices yet"
+                                    body="Pair a phone, a desktop app or another browser to control playback from it."
+                                />
+                            )
                             : (
                                 <>
                                     {devices.map(d => {
                                         const { label, title } = when(d.last_seen);
-                                        const online = d.last_seen && (Date.now() / 1000 - d.last_seen) < 60;
-                                        const isActive = d.is_active;
+                                        // Coerce to real booleans: `0 && <span>` renders a stray "0".
+                                        const isActive = Boolean(d.is_active);
+                                        const online = Boolean(d.last_seen) &&
+                                            (Date.now() / 1000 - d.last_seen) < 60;
                                         const track = d.track_title ? ` · ${d.track_title}` : "";
                                         const displayName = d.name || d.user_agent || "Unknown device";
                                         return (
@@ -267,16 +280,15 @@ export function DevicesPage() {
                                                                 <span class="sand-text device-name">
                                                                     {`${displayName}${isActive ? " · active speaker" : ""}`}
                                                                 </span>
-                                                                {isActive && (
+                                                                {isActive ? (
                                                                     <span class="online-dot" title="Online (seen in the last minute)" aria-label="Online">
                                                                         <Circle size={7} fill="currentColor" />
                                                                     </span>
-                                                                )}
-                                                                {!isActive && online && (
+                                                                ) : online ? (
                                                                     <span class="online-dot" title={title} aria-label="Online recently">
                                                                         <Circle size={7} fill="currentColor" />
                                                                     </span>
-                                                                )}
+                                                                ) : null}
                                                             </>
                                                         )}
                                                     </div>
@@ -290,7 +302,7 @@ export function DevicesPage() {
                                                     >
                                                         <X size={13} />
                                                     </button>
-                                                    {!isActive && (
+                                                    {!isActive ? (
                                                         <button
                                                             type="button"
                                                             class={btn("panel")}
@@ -300,7 +312,7 @@ export function DevicesPage() {
                                                         >
                                                             {activating === d.id ? "Activating…" : <MonitorSmartphone size={15} />}
                                                         </button>
-                                                    )}
+                                                    ) : null}
                                                     <button
                                                         type="button"
                                                         class={btn("danger")}
@@ -335,7 +347,7 @@ export function DevicesPage() {
                                 <span class="sand-text dim device-meta">
                                     {`created ${when(t.created).label} · last used ${when(t.last_used).label}${t.revoked ? " · revoked" : ""}`}
                                 </span>
-                                {!t.revoked && (
+                                {!t.revoked ? (
                                     <button
                                         type="button"
                                         class={btn("danger")}
@@ -348,7 +360,7 @@ export function DevicesPage() {
                                     >
                                         <Trash2 size={15} />
                                     </button>
-                                )}
+                                ) : null}
                             </div>
                         ))}
                 </div>
@@ -357,7 +369,11 @@ export function DevicesPage() {
     );
 }
 
+/** Loopback/proxy addresses say nothing useful about a device. */
+const LOOPBACK_IPS = new Set(["", "0.0.0.0", "127.0.0.1", "::1", "::", "localhost"]);
+
 function deviceIp(d: any): string {
-    const ip = d.ip ?? "unknown IP";
+    const ip = String(d.ip ?? "").trim();
+    if (LOOPBACK_IPS.has(ip.toLowerCase())) return "Local network";
     return ip;
 }
