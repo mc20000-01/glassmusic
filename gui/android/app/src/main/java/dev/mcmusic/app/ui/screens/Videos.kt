@@ -24,6 +24,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -140,7 +141,11 @@ fun VideosScreen(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Muted(video.artist.ifBlank { "Saved on this server" }, size = 11)
-                    Muted("Expires ${formatExpiry(video.expires)}", size = 10)
+                    if (video.state == "na") {
+                        Muted("No music video found yet", size = 10)
+                    } else {
+                        Muted("Expires ${formatExpiry(video.expires)}", size = 10)
+                    }
                 }
                 IconButton(Lucide.Play, tint = design.accentText) { onPlay(video.ytId, 0L) }
             }
@@ -165,16 +170,21 @@ private fun VideoPlaybackScreen(
     val design = LocalDesign.current
     var info by remember(ytId) { mutableStateOf<VideoInfo?>(null) }
     var error by remember(ytId) { mutableStateOf<String?>(null) }
+    var retry by remember(ytId) { mutableIntStateOf(0) }
 
-    LaunchedEffect(ytId) {
+    LaunchedEffect(ytId, retry) {
         Playback.duckForVideo()
+        info = null
+        error = null
         while (true) {
-            val result = Api.video(ytId, prepare = info == null)
+            val result = Api.video(ytId, prepare = true)
             if (result.isSuccess) {
                 val found = result.getOrThrow()
                 info = found
                 error = null
-                if (found.state == "ready") break
+                // "na" means the server searched and found no close match; it
+                // records that so we do not hammer YouTube on every open.
+                if (found.state == "ready" || found.state == "na") break
             } else {
                 error = result.exceptionOrNull()?.message ?: "could not reach the server"
             }
@@ -192,12 +202,21 @@ private fun VideoPlaybackScreen(
             item { ScreenTitle("Video", info?.title ?: ytId) }
             error?.let { item { ErrorLine(it) } }
             item {
-                Loading(
-                    when (info?.state) {
-                        "preparing" -> "Saving this video for offline playback…"
-                        else -> "Looking for this video…"
-                    },
-                )
+                if (info?.state == "na") {
+                    Muted("No music video found for this song yet. Play it again later to search again, or ask an admin to attach one.", size = 12)
+                } else {
+                    Loading(
+                        when (info?.state) {
+                            "preparing" -> "Saving this video for offline playback…"
+                            else -> "Looking for this video…"
+                        },
+                    )
+                }
+            }
+            if (info?.state == "na") {
+                item {
+                    IconButton(Lucide.RefreshCw, size = 18.dp) { retry++ }
+                }
             }
         }
         return
@@ -211,7 +230,9 @@ private fun VideoPlaybackScreen(
             .setMediaSourceFactory(DefaultMediaSourceFactory(source))
             .build()
             .apply {
-                setMediaItem(MediaItem.fromUri(Api.videoUrl(ytId)))
+                // Use the URL the server resolved: a name-searched MV may be
+                // cached under a different id than the requested track.
+                setMediaItem(MediaItem.fromUri(Api.url(url)))
                 prepare()
                 if (startMs > 0) seekTo(startMs)
                 playWhenReady = true

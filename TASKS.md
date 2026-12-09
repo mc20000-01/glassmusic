@@ -93,7 +93,7 @@ off as they land. Every change gets a line in [CHANGELOG.md](CHANGELOG.md).
 - [x] 11.3 Make video caching verify the downloaded file is a real video (ffprobe/ftyp check, rejects embedded cover art classified as video); log and reject invalid files. Cap MV downloads at 720p so a 4K source cannot trip the size limit, and clean up yt-dlp partial files after failures.
 - [x] 11.4 When a cached/requested MV is missing or invalid, search YouTube (yt-dlp) by track name/artist for an "official music video" candidate.
 - [x] 11.5 Persist MV resolution metadata (`resolved` / alias / `n/a` with reason) so bad matches are not retried blindly.
-- [x] 11.6 When a later explicit prepare finds a valid MV (or search resolves one), cache it and record resolved metadata; `n/a` entries retry on explicit prepare. Admin `POST /api/videos/<vid>/source` attaches a manually chosen MV URL.
+- [x] 11.6 When a later explicit prepare finds a valid MV (or search resolves one), cache it and record resolved metadata; `n/a` entries retry on explicit prepare. Admin `POST /api/videos/<vid>/source` attaches a manually chosen MV URL. Android plays the resolved URL (alias-safe), shows `n/a` without looping, and can retry.
 - [x] 11.7 Add offline tests for MV candidate selection, `n/a` fallback and downloader path fallback (`tests/test_video_cache.py`, `tests/test_download_paths.py`).
 - [ ] 11.8 Push fix and confirm CI.
 - [x] 9.8 Fix the iOS CI compile error: use `contentModificationDateKey` with an explicit `Set<URLResourceKey>` in `OfflineLibrary.swift`.
