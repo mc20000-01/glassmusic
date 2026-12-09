@@ -219,7 +219,7 @@ data class FollowUpdate(
 
 data class FollowUpdates(val updates: List<FollowUpdate>, val unseen: Int)
 
-/** Linked-account state shown in Settings for Rotur and Discord. */
+/** Linked-account state shown in Settings for Rotur. */
 data class LinkStatus(
     val linked: Boolean,
     val configured: Boolean,
@@ -1032,7 +1032,7 @@ object Api {
         return LinkStatus(
             linked = j.optBoolean("linked"),
             configured = j.optBoolean("configured"),
-            username = j.optString("rotur_username", j.optString("discord_username"))
+            username = j.optString("rotur_username")
                 .takeIf { it.isNotBlank() },
             sessionValid = j.optBoolean("session_valid"),
             reason = j.optJSONObject("activity")?.optString("reason").orEmpty(),

@@ -2,10 +2,10 @@
 
 A bound channel holds exactly one sticky dashboard message. The bot owns the
 platform side (posting/editing/deleting); this module owns the state and the
-markup so Discord and OriginChats can never drift apart.
+rendered text.
 
 Platform contract (OriginChats / generic REST bridges) is documented in
-originchats.py; Discord uses the same payload through discord.py embeds.
+originchats.py.
 """
 import time
 
@@ -19,7 +19,7 @@ LEGEND = [
     ("/pause", "pause / resume"),
 ]
 
-PLATFORMS = ("discord", "originchats")
+PLATFORMS = ("originchats",)
 
 
 def _track_row(c, tid):
@@ -172,7 +172,7 @@ def dashboard_state(c, ch):
 
 
 def render_text(state):
-    """Plain-text dashboard used by OriginChats and as a Discord fallback."""
+    """Plain-text dashboard used by OriginChats."""
     lines = []
     if state["now"]:
         t = state["now"]
@@ -197,36 +197,3 @@ def render_text(state):
     for item in state["legend"]:
         lines.append(f"  {item['command']}   {item['hint']}")
     return "\n".join(lines)
-
-
-def render_embed(state):
-    """Discord embed description + fields."""
-    t = state["now"]
-    if t:
-        title = f"{'▶' if state['playing'] else '❚❚'} {t['title']}"
-        desc = (
-            f"**{t['artist']}**"
-            + (f" · *{t['album']}*" if t["album"] else "")
-            + f"\n`{_clock(state['position'])}` {_bar(state['progress'], 16)} "
-              f"`{_clock(state['duration'])}`"
-        )
-    else:
-        title = "Nothing playing"
-        desc = "Queue something with `/addtoqueue`."
-
-    fields = []
-    if state["queue"]:
-        fields.append({
-            "name": "Up next",
-            "value": "\n".join(
-                f"`{i}.` {q['title']} — {q['artist']}"
-                for i, q in enumerate(state["queue"][:8], 1)
-            )[:1024],
-            "inline": False,
-        })
-    fields.append({
-        "name": "Commands",
-        "value": " · ".join(f"`{i['command']}`" for i in state["legend"]),
-        "inline": False,
-    })
-    return {"title": title[:256], "description": desc[:4000], "fields": fields}

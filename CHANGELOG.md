@@ -2,6 +2,8 @@
 
 Every landed change gets a line here. Newest first.
 
+- Removed the Discord integration end to end: the bot, OAuth account linking, Rich Presence and channel platform, their routes and settings in the web, Qt, Android and iOS clients, `DISCORD_*` env vars, `discord.py`/`pypresence`, tests and setup docs. Schema v4 drops `discord_links`; the OriginChats bridge now starts from server boot so it does not depend on the removed bot.
+
 - Ideas form: the form and its note now sit on a 720px measure, and the note describes the outcome in user terms instead of naming `userideas.md` or explaining that submissions are not executed.
 
 - Phone shell: the desktop dock is replaced below 600px by a 64px mini player over a five-slot bottom tab bar (Home, Search, Artists, Playlists, More opens the drawer). The mini player shows artwork, title/artist, a 2px played rail, play/pause and next; tapping it expands the now-playing panel into a bottom sheet with its own grabber, transport and progress rail, a dimming scrim, Escape/close handling and a page scroll lock. The `PlayerBar` stays mounted at phone tier so Media Session and keyboard shortcuts keep working.

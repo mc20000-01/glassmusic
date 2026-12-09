@@ -114,7 +114,6 @@ class MainActivity : ComponentActivity() {
         if (!linked.isNullOrBlank()) {
             val label = when (linked) {
                 "rotur" -> "Rotur"
-                "discord" -> "Discord"
                 else -> linked.replaceFirstChar { it.uppercase() }
             }
             Toast.makeText(this, "$label linked to your mcmusic account", Toast.LENGTH_LONG).show()

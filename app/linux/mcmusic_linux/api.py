@@ -59,7 +59,7 @@ CACHEABLE = [
     re.compile(r"^(me|settings|home|tracks|search|albums|album|artists|artist|likes|playlists|requests|devices|builds|version|ping)(/.*)?$"),
     re.compile(r"^tracks/\d+/(lyrics|sources)$"),
     re.compile(r"^public/(now/[^/]+|listening)$"),
-    re.compile(r"^auth/(rotur|discord)/status$"),
+    re.compile(r"^auth/rotur/status$"),
 ]
 CACHE_TTL = {
     "settings": 300, "home": 120, "tracks": 300, "albums": 600, "artists": 600,
@@ -842,7 +842,7 @@ class Repo:
                 pass
             self.api.clear_token()
 
-    # Rotur / Discord -------------------------------------------------------
+    # Rotur ----------------------------------------------------------------
     def rotur_status(self) -> dict:
         return self.api.get("auth/rotur/status")
 
@@ -858,21 +858,6 @@ class Repo:
     def rotur_activity(self, track_id: Optional[int], position: float,
                        playing: bool) -> None:
         self.api.post("auth/rotur/activity", {
-            "track_id": track_id, "position": position, "playing": playing,
-        })
-
-    def discord_status(self) -> dict:
-        return self.api.get("auth/discord/status")
-
-    def discord_authorize_url(self) -> str:
-        return self.api.web_url("api/auth/discord/authorize")
-
-    def discord_unlink(self) -> None:
-        self.api.post("auth/discord/unlink")
-
-    def discord_activity(self, track_id: Optional[int], position: float,
-                         playing: bool) -> None:
-        self.api.post("auth/discord/activity", {
             "track_id": track_id, "position": position, "playing": playing,
         })
 

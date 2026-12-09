@@ -66,7 +66,7 @@ class ThrowawayServer:
         port = free_port()
         env = {
             k: v for k, v in os.environ.items()
-            if not k.lower().startswith(("discord_", "rotur_"))
+            if not k.lower().startswith("rotur_")
         }
         env.update({
             "DATA_DIR": str(self.data_dir),

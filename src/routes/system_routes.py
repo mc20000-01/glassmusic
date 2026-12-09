@@ -122,7 +122,7 @@ def _public_account(username):
 
 @bp.get("/u/<username>")
 def public_profile(username):
-    """A no-login profile card suitable for a Discord/Rotur status link."""
+    """A no-login profile card suitable for a Rotur status link."""
     account, now = _public_account(username)
     if not account:
         return flufi_page(

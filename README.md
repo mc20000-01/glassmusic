@@ -21,7 +21,7 @@ setup, backups and troubleshooting.
 | `gui/android/` | Native Kotlin/Compose Android client, built and signed from `keystore/` |
 | `app/linux/` | Qt 6 desktop client, shared with the macOS and Windows launch scripts |
 | `app/3ds/` | Nintendo 3DS homebrew scaffold (pairing and library browsing) |
-| `music_activity/` | Presence sinks the server uses for Rotur/Discord/originChats |
+| `music_activity/` | Presence sinks the server uses for Rotur/originChats |
 | `src/mix.py` | Deterministic mix scoring (artist, album, genre, tags/themes, playlists); no ranking model |
 | `scripts/` | Publish builds, cut a GitHub Release |
 | `docs/` | Roadmap, platform notes, design research, self-hosting guide |
@@ -69,9 +69,7 @@ Configuration is environment-only. The names that matter:
 - `PUBLIC_URL`, `MUSIC_DIR`, `DATA_DIR`
 - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`
 - `ROTUR_APP`, `ROTUR_SECRET`, `INVITE_CODE`
-- `DISCORD_CLIENT_ID` (or existing `DISCORD_APPLICATION_ID`), `DISCORD_CLIENT_SECRET`, `DISCORD_REDIRECT_URI`
-- `DISCORD_BOT_TOKEN`, `DISCORD_GUILD_ID`, `DISCORD_ADMIN_TOKEN`, `MCMUSIC_BOT_TOKEN`
-- `DISCORD_APP_ID` (optional override for Discord presence; `DISCORD_CLIENT_ID` is used otherwise)
+- `MCMUSIC_BOT_TOKEN`, `MCMUSIC_BOT_USER`
 
 Nothing under `data/` (database, cookies, session key) or `mcmusic.env` is in
 this repository, and `.gitignore` keeps it that way.
@@ -87,85 +85,15 @@ python src/dedupe_library.py --dry-run           # duplicate songs, what would m
 python src/dedupe_library.py                     # merge them, keep both links
 ```
 
-### Discord account linking
+### Rotur activity
 
-Create an application in the Discord Developer Portal, then add its OAuth2
-client ID and client secret to `mcmusic.env` (the ID is also accepted as
-`DISCORD_APPLICATION_ID`). Register this exact redirect URI under OAuth2:
+Settings → Rotur status has a **Share as Rotur activity** toggle. It posts the
+current track to `POST /api/auth/rotur/activity` (and clears it with
+`playing: false`) and the server publishes it as a Rotur activity.
 
-```
-<PUBLIC_URL>/api/auth/discord/callback
-```
-
-`DISCORD_CLIENT_SECRET` is the only required value that cannot be derived from
-the bot token. The bot itself also needs **Message Content Intent** enabled
-under Bot → Privileged Gateway Intents, otherwise Discord refuses the login.
-
-### Discord presence
-
-Settings → Discord has a **Share as Discord activity** toggle, the counterpart
-of the Rotur one. It posts the current track to
-`POST /api/auth/discord/activity` (same body as the Rotur route, plus a
-`playing: false` clear) and the server publishes it as a Listening presence.
-
-Presence can only be set by a Discord client, so this needs an application id —
-`DISCORD_APP_ID`, or the `DISCORD_CLIENT_ID` / `DISCORD_APPLICATION_ID` you
-already set for linking (same application) — and the Discord desktop app running
-**on the server host**. That is why the route answers `503` with the reason
-(“Discord is not running on this server”) instead of pretending to succeed, and
-why Settings → Discord states the same thing under the toggle: `GET
-/api/auth/discord/status` reports `presence: {configured, available, reason}`.
-The activity carries a **Listen along** button when the room link is shared and
-a **mcmusic profile** button, so a listener can jump from Discord to the track.
-On a shared server the local client has one presence, so the last account to
-publish wins.
-
-Both activity toggles (Rotur and Discord) describe the server state in Settings
-and re-check it every 10 s while the page is open, so starting or quitting the
-Discord client — or a Rotur session expiring — shows up without a reload.
-`GET /api/auth/rotur/status` reports the Rotur equivalent as
-`activity: {ready, reason}`.
-
-#### Running Discord on the server
-
-This host has no monitor, so the client runs on a virtual X display that also
-serves VNC. Two systemd units, enabled at boot:
-
-| Unit | What it does |
-| --- | --- |
-| `mcmusic-discord-display.service` | `Xvnc :99`, VNC on `127.0.0.1:5901` only |
-| `mcmusic-discord.service` | `/usr/local/bin/discord-headless` on `DISPLAY=:99` |
-
-The IPC socket only appears **after** the client is signed in, so the account
-has to log in once through that display:
-
-```bash
-ssh -L 5901:127.0.0.1:5901 server@<host>     # then point a VNC viewer at localhost:5901
-```
-
-Sign in with a password, or scan the QR code the client shows, in the client
-itself — do not inject a user token. After that
-`/run/user/1000/discord-ipc-0` exists, and presence publishes on the account
-signed in there for every listener who enables the toggle. Keep expectations
-straight: it is **one** account's profile, not each user's.
-
-Host-specific details worth keeping:
-
-- `/usr/local/bin/discord-headless` runs the newest `~/.config/discord/app-*/Discord`
-  directly with `--disable-gpu --disable-dev-shm-usage --enable-low-end-device-mode`.
-  The `/usr/bin/discord` updater wrapper stalls forever on its update check here,
-  and without low-end mode the web app never finishes loading on this CPU.
-- Both `mcmusic-discord.service` and `mcmusic.service` set
-  `XDG_RUNTIME_DIR=/run/user/1000` so they agree on where the IPC socket lives;
-  `loginctl enable-linger server` keeps that directory alive across reboots.
-- The client starts at `Nice=-5` with `MemoryHigh=900M` / `MemoryMax=1.5G`:
-  startup needs the CPU to beat the 60 s web-app watchdog, but once loaded it
-  idles around 200–800 MB. Raise the caps rather than the priority if the
-  client starts getting OOM-killed.
-- A client that sits on "Starting…" for minutes with memory flat near 200 MB
-  usually has a bad Chromium disk cache: stop the unit, delete `Cache`,
-  `Code Cache` and `GPUCache` in `~/.config/discord` (login data is kept), and
-  start it again.
+The toggle re-checks the server every 10 s while the page is open, so a Rotur
+session expiring shows up without a reload: `GET /api/auth/rotur/status`
+reports `activity: {ready, reason}`.
 
 ## Builds
 

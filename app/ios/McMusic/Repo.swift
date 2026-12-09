@@ -83,17 +83,6 @@ extension APIClient {
         ])
     }
 
-    func discordStatus() async throws -> JSON { try await get("auth/discord/status") }
-    func discordAuthorize() async throws -> JSON { try await get("auth/discord/authorize") }
-    func unlinkDiscord() async throws { try await post("auth/discord/unlink") }
-    func discordActivity(trackID: Int?, position: Double, playing: Bool) async {
-        try? await post("auth/discord/activity", json: [
-            "track_id": trackID as Any,
-            "position": position,
-            "playing": playing
-        ])
-    }
-
     // MARK: - settings
 
     func settings() async throws -> JSON { try await get("settings") }

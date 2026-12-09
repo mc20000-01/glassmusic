@@ -86,7 +86,7 @@ player, not a client for admin/rooms/Rotur.
 
 ## 5. Presence and integrations
 
-- Rotur activity is live (`music_activity/`), Discord Rich Presence optional.
+- Rotur activity is live (`music_activity/`).
 - Add a “what the room is playing” card to the web home when a room is active.
 - Keep tokens server-side; no client gets the Rotur password.
 

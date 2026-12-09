@@ -58,7 +58,7 @@ def channels_bind():
     if guard:
         return guard
     d = request.get_json(silent=True) or {}
-    platform = str(d.get("platform", "discord")).strip().lower()
+    platform = str(d.get("platform", "originchats")).strip().lower()
     if platform not in mc.PLATFORMS:
         return jsonify(error=f"platform must be one of {', '.join(mc.PLATFORMS)}"), 400
     channel_id = str(d.get("channel_id", "")).strip()
@@ -104,7 +104,6 @@ def channel_state(cid):
         return jsonify(error="not found"), 404
     state = mc.dashboard_state(c, ch)
     state["text"] = mc.render_text(state)
-    state["embed"] = mc.render_embed(state)
     return jsonify(state)
 
 
@@ -128,7 +127,7 @@ def bot_enqueue():
     if not is_bot_request():
         return jsonify(error="bot credential required"), 403
     d = request.get_json(silent=True) or {}
-    platform = str(d.get("platform", "discord"))[:32]
+    platform = str(d.get("platform", "originchats"))[:32]
     platform_user = str(d.get("platform_user", ""))[:64]
     c = _db()
     link = c.execute(
@@ -182,7 +181,7 @@ def bot_context():
     """Everything a bot needs to execute a command as one chat user."""
     if not is_bot_request():
         return jsonify(error="bot credential required"), 403
-    platform = str(request.args.get("platform", "discord"))[:32]
+    platform = str(request.args.get("platform", "originchats"))[:32]
     platform_user = str(request.args.get("platform_user", ""))[:64]
     c = _db()
 

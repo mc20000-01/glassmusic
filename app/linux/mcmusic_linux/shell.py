@@ -2309,7 +2309,7 @@ class McWindow(QMainWindow):
         track = self.player.current
         playing = self.player.playing
         bucket = int(self.player.position // 5)
-        if not (settings.rotur_activity or settings.discord_activity):
+        if not settings.rotur_activity:
             if self._activity_sig == "off":
                 return
             self._activity_sig = "off"
@@ -2324,36 +2324,27 @@ class McWindow(QMainWindow):
             self._activity_at = now
             self._activity_sig = sig
 
-        track_id = sig[0] if settings.rotur_activity or settings.discord_activity else None
+        track_id = sig[0] if settings.rotur_activity else None
         position = self.player.position if sig[1] else 0.0
-        is_playing = bool(sig[1]) if settings.rotur_activity or settings.discord_activity else False
+        is_playing = bool(sig[1]) if settings.rotur_activity else False
 
         def job() -> None:
-            if settings.rotur_activity or not is_playing:
-                try:
-                    self.repo.rotur_activity(track_id, position, is_playing)
-                except ApiError:
-                    pass
-            if settings.discord_activity or not is_playing:
-                try:
-                    self.repo.discord_activity(track_id, position, is_playing)
-                except ApiError:
-                    pass
+            try:
+                self.repo.rotur_activity(track_id, position, is_playing)
+            except ApiError:
+                pass
 
         self.run(job, lambda _: None, lambda _exc: None)
 
     def _clear_activity(self, *, sync: bool = False) -> None:
         self._activity_sig = ""
         if sync:
-            for send in (self.repo.rotur_activity, self.repo.discord_activity):
-                try:
-                    send(None, 0.0, False)
-                except Exception:
-                    pass
+            try:
+                self.repo.rotur_activity(None, 0.0, False)
+            except Exception:
+                pass
         else:
             self.run(lambda: self.repo.rotur_activity(None, 0.0, False),
-                     lambda _: None, lambda _exc: None)
-            self.run(lambda: self.repo.discord_activity(None, 0.0, False),
                      lambda _: None, lambda _exc: None)
 
     def _poll_remote(self) -> None:

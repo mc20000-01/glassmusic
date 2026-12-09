@@ -34,7 +34,7 @@ CREDENTIAL_NAME = re.compile(
     re.IGNORECASE,
 )
 # Only locale/path basics reach a child process. In particular no MCMUSIC_*,
-# ROTUR_*, DISCORD_* or other credential-bearing environment variables.
+# ROTUR_* or other credential-bearing environment variables.
 SAFE_ENV_KEYS = ("PATH", "LANG", "LC_ALL", "HOME", "TMPDIR", "PYTHONIOENCODING")
 AUDIT_PATH = os.path.join(DATA_DIR, "admin-terminal.log")
 ALLOWED_COMMANDS = ("scan", "import-status", "requests-status", "stats")

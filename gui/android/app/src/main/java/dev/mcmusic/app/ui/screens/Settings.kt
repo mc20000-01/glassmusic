@@ -99,7 +99,6 @@ fun SettingsScreen(onAdmin: () -> Unit, onSignedOut: () -> Unit) {
     var updateError by remember { mutableStateOf<String?>(null) }
 
     var roturStatus by remember { mutableStateOf<LinkStatus?>(null) }
-    var discordStatus by remember { mutableStateOf<LinkStatus?>(null) }
     var linking by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(me?.id) { email = me?.email.orEmpty() }
@@ -107,7 +106,6 @@ fun SettingsScreen(onAdmin: () -> Unit, onSignedOut: () -> Unit) {
     fun loadLinkStatus() {
         scope.launch {
             roturStatus = Api.linkStatus("rotur").getOrNull()
-            discordStatus = Api.linkStatus("discord").getOrNull()
         }
     }
 
@@ -134,10 +132,7 @@ fun SettingsScreen(onAdmin: () -> Unit, onSignedOut: () -> Unit) {
         scope.launch {
             Api.unlink(provider).fold(
                 onSuccess = {
-                    notice = when (provider) {
-                        "rotur" -> "Rotur account unlinked."
-                        else -> "Discord account unlinked."
-                    }
+                    notice = "Rotur account unlinked."
                     loadLinkStatus()
                 },
                 onFailure = { error = it.message ?: "could not unlink" },
@@ -451,43 +446,19 @@ fun SettingsScreen(onAdmin: () -> Unit, onSignedOut: () -> Unit) {
                 )
                 SettingDivider()
                 SwitchRow(
-                    "Discord activity",
-                    icon = Lucide.MessageCircle,
-                    checked = Prefs.discordActivity,
-                    onChange = { enabled ->
-                        Prefs.saveDiscordActivity(enabled)
-                        Playback.activitySettingChanged()
-                    },
-                )
-                SettingDivider()
-                SwitchRow(
                     "Rotur status lyrics",
                     "Adds a short lyric excerpt to the Rotur status text",
                     icon = Lucide.Music,
                     checked = Prefs.roturLyrics,
                     onChange = { enabled ->
-                        Prefs.saveStatusLyrics(enabled, Prefs.discordLyrics)
+                        Prefs.saveStatusLyrics(enabled)
                         scope.launch {
-                            saveStatusLyricsOnServer(Prefs.roturLyrics, Prefs.discordLyrics)
+                            saveStatusLyricsOnServer(enabled)
                                 .onFailure { error = it.message ?: "could not save status lyrics" }
                         }
                     },
                 )
-                SettingDivider()
-                SwitchRow(
-                    "Discord status lyrics",
-                    "Adds a short lyric excerpt to Discord activity details",
-                    icon = Lucide.MessageCircle,
-                    checked = Prefs.discordLyrics,
-                    onChange = { enabled ->
-                        Prefs.saveStatusLyrics(Prefs.roturLyrics, enabled)
-                        scope.launch {
-                            saveStatusLyricsOnServer(Prefs.roturLyrics, Prefs.discordLyrics)
-                                .onFailure { error = it.message ?: "could not save status lyrics" }
-                        }
-                    },
-                )
-                if (Prefs.roturLyrics || Prefs.discordLyrics) {
+                if (Prefs.roturLyrics) {
                     SettingDivider()
                     SettingRow(
                         "Status preview",
@@ -513,33 +484,10 @@ fun SettingsScreen(onAdmin: () -> Unit, onSignedOut: () -> Unit) {
                 )
                 SettingDivider()
                 SettingRow(
-                    "Discord account",
-                    linkSubtitle(discordStatus),
-                    icon = Lucide.Link,
-                    trailing = {
-                        GhostButton(
-                            if (linking == "discord") "Working…"
-                            else if (discordStatus?.linked == true) "Unlink"
-                            else "Connect",
-                            danger = discordStatus?.linked == true,
-                        ) {
-                            if (discordStatus?.linked == true) finishUnlink("discord") else beginLink("discord")
-                        }
-                    },
-                )
-                SettingDivider()
-                SettingRow(
                     "Rotur on the web",
                     "rotur.dev",
                     icon = Lucide.Compass,
                     onClick = { openUrl("https://rotur.dev") },
-                )
-                SettingDivider()
-                SettingRow(
-                    "Discord on the web",
-                    "discord.com",
-                    icon = Lucide.MessageCircle,
-                    onClick = { openUrl("https://discord.com") },
                 )
             }
         }
@@ -737,7 +685,6 @@ private suspend fun loadStatusLyricsFromServer(): Result<Unit> = withContext(Dis
             val effective = data.optJSONObject("effective")
             Prefs.saveStatusLyrics(
                 effective?.optBoolean("rotur") ?: data.optBoolean("rotur_lyrics"),
-                effective?.optBoolean("discord") ?: data.optBoolean("discord_lyrics"),
             )
         } finally {
             conn.disconnect()
@@ -747,16 +694,15 @@ private suspend fun loadStatusLyricsFromServer(): Result<Unit> = withContext(Dis
 
 /**
  * Keep the server's status toggles in step with the local switches. This
- * endpoint only touches the three lyric keys in settings.data, so saving
- * cannot wipe unrelated preferences (as a full PUT /api/settings would).
+ * endpoint only touches the lyric keys in settings.data, so saving cannot
+ * wipe unrelated preferences (as a full PUT /api/settings would).
  */
-private suspend fun saveStatusLyricsOnServer(rotur: Boolean, discord: Boolean): Result<Unit> =
+private suspend fun saveStatusLyricsOnServer(rotur: Boolean): Result<Unit> =
     withContext(Dispatchers.IO) {
         runCatching {
             val body = JSONObject()
-                .put("status_lyrics", rotur && discord)
+                .put("status_lyrics", rotur)
                 .put("rotur_lyrics", rotur)
-                .put("discord_lyrics", discord)
                 .toString()
             val conn = (URL("${Prefs.server}/api/auth/status/lyrics").openConnection()
                 as HttpURLConnection).apply {

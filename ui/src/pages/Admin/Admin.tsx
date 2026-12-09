@@ -591,7 +591,7 @@ function Channels() {
     const [rows, setRows] = useState<any[]>([]);
     const [configured, setConfigured] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [platform, setPlatform] = useState("discord");
+    const [platform, setPlatform] = useState("originchats");
     const [channelId, setChannelId] = useState("");
     const [guildId, setGuildId] = useState("");
     const [mode, setMode] = useState("control");
@@ -630,7 +630,7 @@ function Channels() {
             <SectionHead title="Music control channels" refreshLabel="Refresh channels" onRefresh={load} />
             <span class="sand-text dim">
                 {configured
-                    ? "The bot is configured. Run /setmusicchannel in Discord or bind a channel below."
+                    ? "The bot is configured. Bind a channel below."
                     : "The bot token is not configured on this server."}
             </span>
             {error && <span class="sand-text error">{error}</span>}

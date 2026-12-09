@@ -120,20 +120,12 @@ object Prefs {
     var roturActivity by mutableStateOf(true)
         private set
 
-    /** Share listening with the account's Discord presence. */
-    var discordActivity by mutableStateOf(false)
-        private set
-
-    /** Shared fallback for status lyrics; the per-sink keys win when present. */
+    /** Shared fallback for status lyrics; the Rotur key wins when present. */
     var statusLyrics by mutableStateOf(false)
         private set
 
     /** Include a short lyric excerpt in the Rotur status text. */
     var roturLyrics by mutableStateOf(false)
-        private set
-
-    /** Include a short lyric excerpt in the Discord activity details. */
-    var discordLyrics by mutableStateOf(false)
         private set
 
     /** Covers in lists and tiles. */
@@ -167,10 +159,8 @@ object Prefs {
         dynamicColour = p.getBoolean("dynamic_colour", true)
         autoplay = p.getBoolean("autoplay", true)
         roturActivity = p.getBoolean("rotur_activity", true)
-        discordActivity = p.getBoolean("discord_activity", false)
         statusLyrics = p.getBoolean("status_lyrics", false)
         roturLyrics = p.getBoolean("rotur_lyrics", statusLyrics)
-        discordLyrics = p.getBoolean("discord_lyrics", statusLyrics)
         showCovers = p.getBoolean("show_covers", true)
         hideExplicit = p.getBoolean("hide_explicit", false)
     }
@@ -286,20 +276,13 @@ object Prefs {
         sp?.edit()?.putBoolean("rotur_activity", enabled)?.apply()
     }
 
-    fun saveDiscordActivity(enabled: Boolean) {
-        discordActivity = enabled
-        sp?.edit()?.putBoolean("discord_activity", enabled)?.apply()
-    }
-
-    /** Store all three keys at once so the shared fallback stays consistent. */
-    fun saveStatusLyrics(rotur: Boolean, discord: Boolean) {
-        statusLyrics = rotur && discord
+    /** Store the shared fallback and the Rotur override together. */
+    fun saveStatusLyrics(rotur: Boolean) {
+        statusLyrics = rotur
         roturLyrics = rotur
-        discordLyrics = discord
         sp?.edit()?.apply {
             putBoolean("status_lyrics", statusLyrics)
             putBoolean("rotur_lyrics", rotur)
-            putBoolean("discord_lyrics", discord)
         }?.apply()
     }
 

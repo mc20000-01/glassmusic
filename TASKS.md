@@ -156,6 +156,13 @@ off as they land. Every change gets a line in [CHANGELOG.md](CHANGELOG.md).
 - [x] 16.4 Make the playful morph and palette-contrast checks wait for their CSS transitions before asserting.
 - [x] 16.5 CI and Release builds green on `fbd0738`.
 
+## 17. Remove the Discord integration — done
+
+- [x] 17.1 Server: delete the bot, account-linking and presence modules plus their routes; drop `discord_links` on schema v4.
+- [x] 17.2 Clients: remove Discord linking, activity and lyric settings from web, Qt, Android and iOS.
+- [x] 17.3 Config/docs: remove `DISCORD_*`, `discord.py`/`pypresence`, and the Discord setup sections; OriginChats now starts from server boot.
+- [x] 17.4 Tests: the status-lyrics suite covers Rotur only and passes locally.
+
 ## 15. Android mobile client: Wrapped and Following — done
 
 - [x] 15.1 `Api.kt`: data classes and endpoints for Wrapped (opt-in, list, detail, share/unshare) and Follows (list, create artist/playlist/link, delete, updates, mark read).

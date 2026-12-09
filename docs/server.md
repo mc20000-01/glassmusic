@@ -60,8 +60,8 @@ they do not exist.
 | `TRUST_PROXY` | Set `1` only behind a proxy that overwrites `X-Forwarded-*`; enables `ProxyFix` so auth throttles see the real client IP. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_STARTTLS`, `RESET_TTL` | Password-reset and build emails. With `SMTP_HOST` empty, reset endpoints still answer normally but send nothing. |
 | `ROTUR_APP`, `ROTUR_SECRET`, `ROTUR_REDIRECT_URI`, `ROTUR_*` | Optional Rotur sign-in and Rich Activity. Callback is `<PUBLIC_URL>/api/auth/rotur/callback`. |
-| `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_REDIRECT_URI`, `DISCORD_BOT_TOKEN`, `DISCORD_GUILD_ID`, `DISCORD_ADMIN_TOKEN`, `DISCORD_APP_ID`, `MCMUSIC_BOT_TOKEN`, `MCMUSIC_BOT_USER`, `ORIGINCHATS_*`, `MCMUSIC_BASE` | Optional Discord link/bot/presence, shared bot credential and OriginChats bridge. See `README.md` and `docs/rotur-api.md` for the external setup. |
-| `API_RATE_*`, `API_AUTH_*`, `API_BAN_*`, `AUTH_THROTTLE_*`, `DASHBOARD_INTERVAL`, `ROTUR_BASE_URL`, `ROTUR_SCOPE`, `DISCORD_SCOPE`, `SHELL_VERSION` | Less commonly changed tuning/defaults defined in `src/config.py`. |
+| `MCMUSIC_BOT_TOKEN`, `MCMUSIC_BOT_USER`, `ORIGINCHATS_*`, `MCMUSIC_BASE` | Optional shared bot credential and OriginChats bridge. See `docs/rotur-api.md` for the external setup. |
+| `API_RATE_*`, `API_AUTH_*`, `API_BAN_*`, `AUTH_THROTTLE_*`, `DASHBOARD_INTERVAL`, `ROTUR_BASE_URL`, `ROTUR_SCOPE`, `SHELL_VERSION` | Less commonly changed tuning/defaults defined in `src/config.py`. |
 
 Other paths worth knowing: `web/` is served at `/static` (resolved by
 `WEB_DIR` in `src/mcmusic.py`); `web/ui/index.html` is the one web app shell,
@@ -81,9 +81,8 @@ At the bottom of `src/mcmusic.py`, blueprints are imported and registered, then
    ids on the in-memory `dl_q`.
 3. `boot()` starts daemon threads for the download worker, YouTube enrichment
    worker, request stall watchdog and GitHub build cache sync.
-4. If `DISCORD_BOT_TOKEN` is set and `MCMUSIC_NO_BOT` is not, it launches
-   `src/discord_bot.py` as a subprocess with `sys.executable` (never a shell
-   string), logging to `DATA_DIR/discord_bot.log`.
+4. If `ORIGINCHATS_BASE`, `ORIGINCHATS_TOKEN` and `ORIGINCHATS_CHANNEL` are set,
+   it starts the OriginChats bridge on its own thread.
 
 `app.secret_key` is read from `DATA_DIR/secret.key`, created once with
 `secrets.token_hex(32)` and `chmod 600`. Losing that file invalidates web
@@ -130,7 +129,7 @@ Table groups (see `src/database.py` for the exact DDL):
   actions with `origin`/`target`), `devices`, `device_codes`, `device_tokens`.
 - **Identity/integrations:** `password_resets`, `invite_codes`, `auth_failures`,
   `rotur_sessions`, `rotur_pending`, `login_tickets`, `channel_links`,
-  `discord_links`, `music_channels`.
+  `music_channels`.
 - **Wrapped:** `wrapped_snapshots` stores one frozen JSON recap per user, kind
   (`month`/`year`) and period key, with its local-time window and an optional
   `share_token`/`published` pair. A unique `(user_id, kind, period_key)` index
@@ -297,7 +296,7 @@ manually into `MUSIC_DIR` are picked up by the next scan.
 `src/auth.py:_auth_uid()` resolves credentials in this order:
 
 1. `session["uid"]` — the **web** credential, set by `POST /api/register`,
-   `POST /api/login` and the Rotur/Discord OAuth callbacks.
+   `POST /api/login` and the Rotur OAuth callback.
 2. `Authorization: Bearer mcd_...` or `X-MCMUSIC-BOT: <MCMUSIC_BOT_TOKEN>`.
    A `mcd_` token is a **device token**: only its SHA-256 hash and a short
    prefix are stored in `device_tokens`; raw values are never stored or listed.
@@ -305,7 +304,7 @@ manually into `MUSIC_DIR` are picked up by the next scan.
 Decorators: `@login_required` returns 401 when no identity resolves;
 `@admin_required` additionally reads `users.is_admin` on every request and
 returns 403. Keep admin checks on the server — UI checks are not sufficient.
-The Discord/Discord-style channel endpoints use
+The OriginChats channel endpoints use
 `_require_bot_or_admin()` or a bot-only check in
 `src/routes/channel_routes.py`.
 
@@ -360,13 +359,13 @@ registered in `src/mcmusic.py`. A few app-level routes live directly in
 
 | File / blueprint | Endpoints | Purpose |
 | --- | --- | --- |
-| `src/mcmusic.py` (app) | `GET /api`, `/api/docs`, `/api/version`; `GET|PUT /api/settings`; `POST /api/discord/queue` | API index, build fingerprint, per-user settings, legacy bot enqueue shim. |
+| `src/mcmusic.py` (app) | `GET /api`, `/api/docs`, `/api/version`; `GET|PUT /api/settings` | API index, build fingerprint, per-user settings. |
 | `src/mcmusic.py` (app) | `GET /`, `/auth`, `/upload`, `/artists`, `/artist/<path>`, `/set/<path>`, `/playlists`, `/playlist/<path>`, `/search`, `/likes`, `/offline`, `/ideas`, `/listeners`, `/not-allowed`, `/settings`, `/devices`, `/admin`, `/reset`, `/forgot`; `/static/*`, `/manifest.webmanifest`, `/sw.js`, icons | Web client shell (sandUI-forked components), PWA assets and static files. Every SPA deep link returns the same `web/ui/index.html`. |
 | `src/mcmusic.py` (app) | `GET /apps/<path>`, `/downloads`, `/get` | Published client binaries; `/get` redirects to the newest Android build, with GitHub Release fallback via `src/github_builds.py`. |
 | `src/routes/auth_routes.py` (`auth_api`) | `POST /api/register`, `/api/login`, `/api/logout`, `/api/auth/app/login`, `/api/auth/app/token`, `/api/auth/app/logout`; `GET /api/me`; `POST /api/password`, `/api/auth/email`, `/api/auth/reset/{request,check,confirm}` | Password/bootstrap and device-token sign-in, account basics, email resets. |
-| same | `GET /api/auth/rotur/{authorize,callback,status,key}`; `POST /api/auth/rotur/{claim,link,activity,live,unlink,link-ticket}`; `GET /api/auth/discord/{authorize,callback,status}`; `POST /api/auth/discord/{activity,unlink,link-ticket}`; `POST /api/bot/rotur-ticket` | RoturLink (OAuth 2 + PKCE), Discord linking, activity publishing, bot login handoff. |
+| same | `GET /api/auth/rotur/{authorize,callback,status,key}`; `POST /api/auth/rotur/{claim,link,activity,live,unlink,link-ticket}`; `POST /api/bot/rotur-ticket` | RoturLink (OAuth 2 + PKCE), activity publishing, bot login handoff. |
 | same | `GET /api/builds`; `POST /api/apk-email`, `/api/auth/apk-email`, `/api/builds/email` | Build registry and public build-email form. |
-| same | `GET|POST /api/auth/status/lyrics` | Persisted per-status lyric excerpt toggles for Discord/Rotur activity. |
+| same | `GET|POST /api/auth/status/lyrics` | Persisted per-status lyric excerpt toggle for Rotur activity. |
 | `src/routes/library_routes.py` (`library_api`) | `GET /api/tracks`, `/api/search`, `/api/albums`, `/api/album`, `/api/artists`, `/api/artist`; `GET /api/tracks/<id>/{stream,sources,lyrics,cover}` | Paginated library, album/artist views, audio stream, source links, lyrics, cover art. |
 | same | `PATCH /api/tracks/<id>` (admin), `DELETE /api/tracks/<id>` (admin) | Explicit-flag override; permanent delete of row/file and references. |
 | `src/routes/personal_routes.py` (`personal_api`) | `POST /api/plays`, `/api/metrics`; `POST /api/like/<id>`, `GET /api/likes`; `GET|POST /api/playlists`, `GET|PATCH|DELETE /api/playlists/<id>`, `POST|DELETE /api/playlists/<id>/tracks[/<track>]` | Personal listening history, Faves/Likes, user playlists. |
@@ -475,8 +474,8 @@ Other asynchronous work:
   `POST /api/admin/lyrics`.
 - `src/yt_playlist_to_mp3.py` uses its own thread pool while a download request
   is running, including a maintenance/repair pass when asked.
-- `src/discord_bot.py` is a separate subprocess when `DISCORD_BOT_TOKEN` is set;
-  it also starts the OriginChats poller when `ORIGINCHATS_BASE` is set.
+- `src/originchats.py` starts a bridge thread from `boot()` when its three
+  `ORIGINCHATS_*` values are set.
 - Similar tracks are ordered by `src/mix.py`, a deterministic scorer using
   artist, album, genre, tags/themes and playlist co-occurrence. No ranking model
   or network call is involved. `/api/mix/<id>` and `/api/radio/<id>` expose it;
@@ -485,8 +484,8 @@ Other asynchronous work:
 
 Per-user settings live in `settings.data` as JSON. `GET|PUT /api/settings` in
 `src/mcmusic.py` whitelists keys against `DEFAULT_SETTINGS` (theme, accent,
-density, covers, autoplay, volume, prefetch, offline audio, Rotur/Discord
-activity toggles, `wrapped_enabled`, `timezone`, and so on), clamps
+density, covers, autoplay, volume, prefetch, offline audio, the Rotur activity
+toggle, `wrapped_enabled`, `timezone`, and so on), clamps
 `iconStroke`, validates `timezone` with `zoneinfo.ZoneInfo` (falling back to
 UTC) and adds a computed `room_url` to the GET response. Only keys present in
 the PUT body are stored. Wrapped writes merge instead of replacing the blob so
@@ -530,4 +529,4 @@ not by these per-user settings.
 | `src/video_cache.py`, `src/lyrics.py`, `src/mix.py` | Cached videos, lyrics lookup/backfill, deterministic mix scoring. |
 | `src/wrapped.py` | Wrapped period math, aggregation, retention, server-rendered pages and PNG/GIF/MP4 exports. |
 | `src/github_builds.py`, `src/builds.py` | Release cache and published-client registry. |
-| `src/discord_bot.py`, `src/originchats.py`, `src/music_channels.py` | Chat control bridges and channel bindings. |
+| `src/originchats.py`, `src/music_channels.py` | Chat control bridge and channel bindings. |

@@ -270,17 +270,6 @@ create table if not exists channel_links(
   created real,
   primary key(platform, platform_user)
 );
-create table if not exists discord_links(
-  user_id integer primary key references users(id) on delete cascade,
-  discord_id text unique,
-  discord_username text,
-  access_token text,
-  refresh_token text,
-  expires_at real,
-  created real,
-  updated real
-);
-create index if not exists discord_links_id on discord_links(discord_id);
 create table if not exists music_channels(
   id integer primary key,
   platform text,
@@ -430,6 +419,10 @@ def ensure_schema(c):
         from artists import reindex_all
         reindex_all(c)
         c.execute("pragma user_version=3")
+    if version < 4:
+        # v4 removes Discord account linking; linked OAuth tokens go with it.
+        c.execute("drop table if exists discord_links")
+        c.execute("pragma user_version=4")
     # Index the address only after _ensure_cols has added the column, or a
     # pre-existing database fails to boot on the missing column.
     c.execute("create index if not exists users_email on users(lower(email))")

@@ -503,12 +503,6 @@ export const API = {
     roturActivity: (body: { track_id: number | string | null; playing: boolean; position?: number }) =>
         send("auth/rotur/activity", "POST", body),
 
-    discordStatus: () => get("auth/discord/status"),
-    discordUnlink: () => send("auth/discord/unlink", "POST"),
-    discordAuthorizeUrl: (next = "/settings") =>
-        `${BASE}/auth/discord/authorize?next=${encodeURIComponent(next)}`,
-    discordActivity: (body: { track_id: number | string | null; playing: boolean; position?: number }) =>
-        send("auth/discord/activity", "POST", body),
 
     // -------------------------------------------------------- control channels
     channels: (state = false) => get(`channels${state ? "?state=1" : ""}`),

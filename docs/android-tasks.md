@@ -66,7 +66,7 @@ release verification.
 
 ## 3.3.7 round
 
-- [x] **Account links:** Settings shows Rotur/Discord linked state, connect and
+- [x] **Account links:** Settings shows Rotur linked state, connect and
       unlink controls. Native browser flows use one-use server tickets so the
       OAuth callback can bind the account without an `Authorization` header.
 - [x] **Videos:** the Videos tab lists locally cached MP4s from request imports;

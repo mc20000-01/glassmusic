@@ -22,16 +22,12 @@ struct SettingsView: View {
     @State private var prefetch = true
     @State private var offlineAudio = true
     @State private var roturActivity = false
-    @State private var discordActivity = false
     @State private var roturLyrics = false
-    @State private var discordLyrics = false
     @State private var showRoomURL = false
     @State private var volume = 0.8
 
     @State private var rotur: JSON?
-    @State private var discord: JSON?
     @State private var roturURL = ""
-    @State private var discordURL = ""
     @State private var roturCode = ""
     @State private var showingPassword = false
     @State private var oldPassword = ""
@@ -137,26 +133,6 @@ struct SettingsView: View {
                         .disabled(roturCode.isEmpty)
                     Button("Unlink Rotur", role: .destructive) { Task { await run { try await app.client.unlinkRotur() } } }
 
-                    Toggle("Discord activity", isOn: $discordActivity)
-                    Toggle("Discord status lyrics", isOn: $discordLyrics)
-                    Text("Adds a short lyric excerpt to your Discord activity; off keeps the plain status.")
-                        .font(.caption).foregroundStyle(.secondary)
-                    if discordLyrics {
-                        Text("Preview: Artist — Song · ♫ first lyric line from this track…")
-                            .font(.caption).foregroundStyle(.secondary)
-                    }
-                    if let name = discord?["username"]?.string {
-                        LabeledContent("Discord", value: name)
-                    } else if let linked = discord?["linked"]?.bool {
-                        LabeledContent("Discord", value: linked ? "Linked" : "Not linked")
-                    }
-                    if let reason = discord?["presence"]?["reason"]?.string, discord?["presence"]?["available"]?.bool != true {
-                        Text(reason).font(.caption).foregroundStyle(.secondary)
-                    }
-                    if let url = URL(string: discordURL) {
-                        Link("Link Discord", destination: url)
-                    }
-                    Button("Unlink Discord", role: .destructive) { Task { await run { try await app.client.unlinkDiscord() } } }
                 }
 
                 Section {
@@ -245,17 +221,14 @@ struct SettingsView: View {
         prefetch = values?["prefetch"]?.bool ?? prefetch
         offlineAudio = values?["offline_audio"]?.bool ?? offlineAudio
         roturActivity = values?["rotur_activity"]?.bool ?? roturActivity
-        discordActivity = values?["discord_activity"]?.bool ?? discordActivity
         showRoomURL = values?["show_room_url"]?.bool ?? showRoomURL
-        // Older servers know only the shared key, newer ones keep per-sink
-        // keys; the status endpoint resolves both into an effective value.
+        // Older servers know only the shared key, newer ones keep the Rotur
+        // override; the status endpoint resolves both into an effective value.
         let sharedLyrics = values?["status_lyrics"]?.bool ?? false
         roturLyrics = values?["rotur_lyrics"]?.bool ?? sharedLyrics
-        discordLyrics = values?["discord_lyrics"]?.bool ?? sharedLyrics
         if let status = try? await app.client.request("GET", "auth/status/lyrics"),
            let effective = status["effective"] {
             roturLyrics = effective["rotur"]?.bool ?? roturLyrics
-            discordLyrics = effective["discord"]?.bool ?? discordLyrics
         }
         volume = values?["volume"]?.double ?? volume
         // Preserve the half a legacy server id implied; the picker displays its
@@ -267,15 +240,10 @@ struct SettingsView: View {
         }
         if let filled = values?["iconFilled"]?.bool { iconFilled = filled }
         async let roturStatus = try? await app.client.roturStatus()
-        async let discordStatus = try? await app.client.discordStatus()
         async let roturAuth = try? await app.client.roturAuthorize()
-        async let discordAuth = try? await app.client.discordAuthorize()
         rotur = await roturStatus
-        discord = await discordStatus
         let roturAuthValue = await roturAuth
-        let discordAuthValue = await discordAuth
         roturURL = roturAuthValue?["url"]?.string ?? ""
-        discordURL = discordAuthValue?["url"]?.string ?? ""
     }
 
     private func save() async {
@@ -298,18 +266,15 @@ struct SettingsView: View {
             "prefetch": prefetch,
             "offline_audio": offlineAudio,
             "rotur_activity": roturActivity,
-            "discord_activity": discordActivity,
-            "status_lyrics": roturLyrics && discordLyrics,
+            "status_lyrics": roturLyrics,
             "rotur_lyrics": roturLyrics,
-            "discord_lyrics": discordLyrics,
             "show_room_url": showRoomURL
         ])
         // Persist the same keys through the status endpoint too, so a server
         // whose settings whitelist predates these keys still remembers them.
         try? await app.client.request("POST", "auth/status/lyrics", json: [
-            "status_lyrics": roturLyrics && discordLyrics,
+            "status_lyrics": roturLyrics,
             "rotur_lyrics": roturLyrics,
-            "discord_lyrics": discordLyrics,
         ])
         app.player.volume = Float(volume)
         app.show("Settings saved")

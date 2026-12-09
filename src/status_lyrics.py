@@ -1,12 +1,11 @@
-"""Lyrics in Discord/Rotur status activities.
+"""Lyrics in Rotur status activities.
 
 The toggles live in the existing ``settings.data`` JSON (no schema change):
 
-``status_lyrics``   shared fallback for both sinks (bool, default False)
+``status_lyrics``   shared key, kept so older clients keep working
 ``rotur_lyrics``    Rotur override; falls back to the shared key
-``discord_lyrics``  Discord override; falls back to the shared key
 
-Clients send the three keys through ``/api/settings``; adding them to
+Clients send the two keys through ``/api/settings``; adding them to
 ``DEFAULT_SETTINGS`` in ``mcmusic.py`` makes that endpoint read/write them.
 ``/api/auth/status/lyrics`` in the auth blueprint offers the same persistence
 for clients that keep their own preference store (Android). Nothing in here
@@ -20,8 +19,8 @@ import re
 from typing import Any, Mapping
 
 SHARED_KEY = "status_lyrics"
-KEYS_BY_SINK = {"rotur": "rotur_lyrics", "discord": "discord_lyrics"}
-SETTING_KEYS = (SHARED_KEY, "rotur_lyrics", "discord_lyrics")
+KEYS_BY_SINK = {"rotur": "rotur_lyrics"}
+SETTING_KEYS = (SHARED_KEY, "rotur_lyrics")
 EXCERPT_LIMIT = 90
 
 # LRC files may repeat one timestamp per line and carry ID3-style metadata.
@@ -94,19 +93,15 @@ def excerpt(lyrics: Any, limit: int = EXCERPT_LIMIT) -> str:
 
 
 def decorate(state, sink: str, text: str):
-    """Put the excerpt in text the sink already shows, leaving it untouched if empty.
+    """Put the excerpt in the status line the sink already shows.
 
-    Discord uses ``details`` (built from the track title); Rotur uses the
-    status line (``extra``). The original excerpt is kept on the state so the
-    API response can expose it without a second lookup.
+    Rotur uses the status line (``extra``). The original excerpt is kept on
+    the state so the API response can expose it without a second lookup.
     """
     text = str(text or "").strip()
     if not text or state is None or state.track is None:
         return state
-    if sink == "discord":
-        state.track.title = f"{state.track.title} · {text}"[:128]
-    else:
-        state.extra = " · ".join(x for x in (state.extra, text) if x)
+    state.extra = " · ".join(x for x in (state.extra, text) if x)
     state.status_lyrics_excerpt = text
     return state
 

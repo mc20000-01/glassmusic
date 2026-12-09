@@ -319,21 +319,16 @@ object Playback {
         }
     }
 
-    /** Push (or clear) Rotur/Discord activity when the playing state changes. */
+    /** Push (or clear) Rotur activity when the playing state changes. */
     private fun pushActivity(track: Track?, playing: Boolean, positionMs: Long, force: Boolean = false) {
-        val sinks = buildList {
-            if (Prefs.roturActivity) add("rotur")
-            if (Prefs.discordActivity) add("discord")
-        }
-        val key = "${track?.id}:$playing:${sinks.joinToString()}"
+        val share = Prefs.roturActivity
+        val key = "${track?.id}:$playing:$share"
         if (!force && key == activitySignature) return
         activitySignature = key
         reportScope.launch {
-            sinks.forEach { sink ->
-                runCatching {
-                    if (track != null && playing) Api.pushActivity(sink, track.id, positionMs, true)
-                    else Api.pushActivity(sink, null, 0L, false)
-                }
+            runCatching {
+                if (track != null && playing) Api.pushActivity("rotur", track.id, positionMs, true)
+                else Api.pushActivity("rotur", null, 0L, false)
             }
         }
     }

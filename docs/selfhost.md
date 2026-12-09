@@ -5,7 +5,7 @@ the database, music files and sessions; the web, Android and desktop clients
 are only frontends. There is no account or sync service in the middle.
 
 This guide is the short path from a fresh machine to a working server. The
-root `README.md` has extra detail on Rotur/Discord presence, embeds and library
+root `README.md` has extra detail on Rotur presence, embeds and library
 maintenance.
 
 ## 1. What you need
@@ -234,10 +234,6 @@ All are optional and disabled when blank:
 - **Rotur** (`ROTUR_APP`, `ROTUR_SECRET`, `ROTUR_REDIRECT_URI`) — Rotur sign-in
   and now-playing activity. The redirect URI must be
   `<PUBLIC_URL>/api/auth/rotur/callback`.
-- **Discord** (`DISCORD_*`) — account linking, bot commands and Rich Presence.
-  The OAuth redirect URI must be
-  `<PUBLIC_URL>/api/auth/discord/callback`. Presence needs the Discord desktop
-  client running on the server host; see the README for the headless setup.
 
 ## 7. Backups and recovery
 
