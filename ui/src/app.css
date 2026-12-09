@@ -504,6 +504,30 @@ html[data-playful="false"] :where(button, a).button:hover {
     }
 }
 
+/* Phone shell: the bottom row grows with the mini player + tab bar instead of
+   the fixed dock. The PlayerBar stays mounted (Media Session and keyboard
+   shortcuts) but yields its pixels to the mobile dock. */
+#app > div[data-tier="phone"] {
+    grid-template-rows: var(--topbar-h) minmax(0, 1fr) auto;
+}
+
+#app > div[data-tier="phone"] #player-bar {
+    display: none;
+}
+
+/* A modal sheet owns the screen: the page behind it must not scroll. */
+#app > div[data-tier="phone"].sheet-open main[class^="content-"] {
+    overflow: hidden;
+}
+
+/* Scrim behind the phone bottom sheet, above the dock and below the panel. */
+.now-playing-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 44;
+    background: rgba(0, 0, 0, 0.55);
+}
+
 /* Short viewports (landscape phones, tiled windows): shrink the chrome and
    keep one compact player row so the content area does not collapse. */
 @media (max-height: 500px) {

@@ -44,7 +44,7 @@ export function LeftSidebar() {
         const drawer = document.querySelector<HTMLElement>("#left-sidebar .mobile-drawer");
         const trigger = document.querySelector<HTMLElement>('[title="Open menu"]');
         const previous = document.activeElement as HTMLElement | null;
-        const background = ["#topbar", "#player-bar", 'main[class^="content-"]']
+        const background = ["#topbar", "#player-bar", "#mobile-dock", 'main[class^="content-"]']
             .map(selector => document.querySelector<HTMLElement>(selector))
             .filter((el): el is HTMLElement => el != null);
         trigger?.setAttribute("aria-expanded", "true");

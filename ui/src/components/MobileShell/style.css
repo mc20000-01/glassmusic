@@ -1,0 +1,159 @@
+/* Phone chrome: mini player stacked on a five-slot tab bar. One flat surface,
+   a hairline above, no elevation. It is the third shell row at phone tier. */
+.mobile-dock {
+    grid-row: 3;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--sand-canvas);
+    border-top: 1px solid var(--sand-border-subtle);
+}
+
+/* ── mini player ────────────────────────────────────────────────────────── */
+
+.mini-player {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    height: 64px;
+    padding: 0 6px 0 10px;
+    background: var(--sand-surface);
+    border-bottom: 1px solid var(--sand-border-subtle);
+}
+
+/* Played fraction, drawn as a 2px line across the top edge. */
+.mini-progress {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--sand-border-subtle);
+}
+
+.mini-progress > span {
+    display: block;
+    height: 100%;
+    border-radius: 0 var(--sand-radius-pill) var(--sand-radius-pill) 0;
+    background: var(--sand-accent);
+    transition: width 0.1s linear;
+}
+
+.mini-open {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+    min-height: var(--touch-target);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.mini-player .cover-art,
+.mini-player .mini-art {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    object-fit: cover;
+    background: var(--sand-surface-hover);
+}
+
+.mini-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+}
+
+.mini-title,
+.mini-artist {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mini-title {
+    color: var(--sand-text-primary);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.mini-artist {
+    color: var(--sand-text-secondary);
+    font-size: 12.5px;
+    line-height: 1.3;
+}
+
+.mini-player .mini-btn {
+    flex: none;
+    width: var(--touch-target);
+    min-width: var(--touch-target);
+    height: var(--touch-target);
+    min-height: var(--touch-target);
+    padding: 0;
+}
+
+/* ── tab bar ────────────────────────────────────────────────────────────── */
+
+.mobile-tabbar {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    min-height: 56px;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--sand-canvas);
+}
+
+.mobile-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    min-height: 52px;
+    padding: 4px 2px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--sand-text-secondary);
+    font: inherit;
+    font-size: 11px;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color var(--sand-motion-fast) ease;
+}
+
+.mobile-tab > span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mobile-tab[aria-current="page"] {
+    color: var(--sand-accent);
+    font-weight: 600;
+}
+
+.mobile-tab:active {
+    transform: scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mobile-tab { transition: none; }
+    .mobile-tab:active { transform: none; }
+}

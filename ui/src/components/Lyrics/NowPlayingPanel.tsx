@@ -13,13 +13,20 @@ import {
     AudioWaveform,
     ListMusic,
     LocateFixed,
+    ExternalLink,
     MicVocal,
     MonitorSmartphone,
+    Pause,
+    Play,
     Radio,
+    SkipBack,
+    SkipForward,
     Sparkles,
     X,
 } from "lucide-preact";
 import { EmptyState } from "../EmptyState/EmptyState";
+import { CoverArt } from "../Library/CoverArt";
+import { tier } from "../../common/responsive";
 import {
     LyricVisualizer,
     VISUALIZER_LABELS,
@@ -32,15 +39,20 @@ import { API } from "../../common/net/api";
 import {
     autoplay,
     currentId,
+    duration,
     formatTime,
+    isPlaying,
     nowPlaying,
     nowPlayingTab,
+    playNext,
+    playPrev,
     playQueueIndex,
     position,
     queue,
     queueIndex,
     seekTo,
     setAutoplay,
+    togglePlay,
     type NowPlayingTab,
 } from "../../common/player";
 
@@ -103,6 +115,7 @@ function sourceLabel(source: string, synced: boolean): string {
 
 export function NowPlayingPanel() {
     const tab = nowPlayingTab.value;
+    const track = nowPlaying.value;
     const trackId = String(currentId.value ?? nowPlaying.value?.id ?? "");
     const [lines, setLines] = useState<LrcLine[]>([]);
     const [synced, setSynced] = useState(false);
@@ -233,15 +246,86 @@ export function NowPlayingPanel() {
 
     const missing = loading === false && lines.length === 0 && !error;
     const showLyrics = lines.length > 0 && !error && !loading;
+    const phone = tier.value === "phone";
+    const progressPct = duration.value > 0
+        ? Math.min(100, Math.max(0, (position.value / duration.value) * 100))
+        : 0;
 
     return (
         <aside
+            id="now-playing-panel"
             class="now-playing-panel"
             role="dialog"
+            aria-modal={phone ? "true" : undefined}
             aria-label="Now playing"
             ref={containerRef}
             onScroll={onContainerScroll}
         >
+            {phone && (
+                <div class="np-sheet-now">
+                    <span class="np-sheet-grabber" aria-hidden="true" />
+                    {track && (
+                        <>
+                            <div class="np-sheet-row">
+                                <CoverArt
+                                    class="np-sheet-art"
+                                    src={API.getTrackCoverUrl(String(currentId.value ?? track.id))}
+                                    name={track.title}
+                                    kind="track"
+                                    alt=""
+                                />
+                                <span class="np-sheet-meta">
+                                    <span class="np-sheet-title">{track.title}</span>
+                                    <span class="np-sheet-artist">{track.artist}</span>
+                                </span>
+                            </div>
+                            <div class="np-sheet-controls">
+                                <button
+                                    type="button"
+                                    class="button sand-icon-btn"
+                                    title="Previous"
+                                    aria-label="Previous"
+                                    onClick={playPrev}
+                                >
+                                    <SkipBack size={20} />
+                                </button>
+                                <button
+                                    type="button"
+                                    class="np-sheet-play"
+                                    title={isPlaying.value ? "Pause" : "Play"}
+                                    aria-label={isPlaying.value ? "Pause" : "Play"}
+                                    onClick={togglePlay}
+                                >
+                                    {isPlaying.value ? <Pause size={22} /> : <Play size={22} />}
+                                </button>
+                                <button
+                                    type="button"
+                                    class="button sand-icon-btn"
+                                    title="Next"
+                                    aria-label="Next"
+                                    onClick={() => playNext()}
+                                >
+                                    <SkipForward size={20} />
+                                </button>
+                            </div>
+                            <div class="np-sheet-progress">
+                                <span class="np-sheet-time">{formatTime(position.value)}</span>
+                                <span
+                                    class="np-sheet-rail"
+                                    role="progressbar"
+                                    aria-label="Track progress"
+                                    aria-valuemin={0}
+                                    aria-valuemax={Math.round(duration.value)}
+                                    aria-valuenow={Math.round(position.value)}
+                                >
+                                    <span style={{ width: `${progressPct}%` }} />
+                                </span>
+                                <span class="np-sheet-time">{formatTime(duration.value)}</span>
+                            </div>
+                        </>
+                    )}
+                </div>
+            )}
             <header class="np-head">
                 <div class="sheet-tabs" role="tablist" aria-label="Player panel">
                     {TABS.map(({ id, label, icon: Icon }) => (
@@ -303,6 +387,14 @@ export function NowPlayingPanel() {
                                 <MicVocal size={14} /> {singMode ? "Reading" : "Sing along"}
                             </button>
                         )}
+                        <a
+                            class="button sand-icon-btn"
+                            href="/lyrics"
+                            title="Open full-screen lyrics"
+                            aria-label="Open full-screen lyrics"
+                        >
+                            <ExternalLink size={14} />
+                        </a>
                         <button
                             type="button"
                             class="button sand-icon-btn"

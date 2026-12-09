@@ -1,3 +1,11 @@
+/* One readable column: the form and its note sit on a 720px measure, left
+   aligned with the page gutter on wide shells. */
+.content-ideas .idea-inner {
+    width: 100%;
+    max-width: 720px;
+    min-width: 0;
+}
+
 .content-ideas .idea-text {
     width: 100%;
     max-width: 100%;
@@ -19,6 +27,7 @@
 }
 
 .content-ideas .idea-note {
+    max-width: 60ch;
     line-height: 1.5;
 }
 

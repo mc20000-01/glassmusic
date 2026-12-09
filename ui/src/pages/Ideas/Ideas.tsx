@@ -53,7 +53,7 @@ export function IdeasPage() {
 
     return (
         <main class="content-ideas ideas">
-            <div class="container">
+            <div class="container idea-inner">
                 <h2>Ideas &amp; suggestions</h2>
                 <span class="sand-text dim">Have an idea for mcmusic? Tell us what would make it better.</span>
 
@@ -87,7 +87,7 @@ export function IdeasPage() {
                 {sent && <span class="status status-line" role="status">Thanks — your idea was saved.</span>}
 
                 <span class="sand-text dim idea-note">
-                    Ideas are stored locally on the server in userideas.md. They are not public, and nothing you write is executed.
+                    Your idea goes privately to the person who runs mcmusic. Keep it to a few sentences.
                 </span>
             </div>
         </main>

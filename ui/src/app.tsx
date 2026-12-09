@@ -29,7 +29,9 @@ import { ArtistPage } from "./pages/Artist/Artist";
 import { ArtistsPage } from "./pages/Artists/Artists";
 import { SetPage } from "./pages/Set/Set";
 import { PlayerBar } from "./components/PlayerBar/PlayerBar";
+import { MobileDock } from "./components/MobileShell/MobileShell";
 import { NowPlayingPanel } from "./components/Lyrics/NowPlayingPanel";
+import { nowPlayingTab } from "./common/player";
 import { SearchPage } from "./pages/Search/Search";
 import { LikesPage } from "./pages/Likes/Likes";
 import { DownloadsPage } from "./pages/Downloads/Downloads";
@@ -133,7 +135,9 @@ export function Main() {
         <div
             key="app"
             data-tier={tier.value}
-            class={`container tier-${tier.value}${mobileChrome.value ? " mobile" : ""}`}
+            class={`container tier-${tier.value}${mobileChrome.value ? " mobile" : ""}${
+                tier.value === "phone" && nowPlayingTab.value != null ? " sheet-open" : ""
+            }`}
         >
             <SystemBanners />
             {showTopbar && (
@@ -173,6 +177,15 @@ export function Main() {
                 {showTopbar && <NowPlayingPanel />}
             </main>
             {showTopbar && <PlayerBar />}
+            {showTopbar && tier.value === "phone" && loc.path !== "/lyrics" && <MobileDock />}
+            {showTopbar && tier.value === "phone" && loc.path !== "/lyrics" &&
+                nowPlayingTab.value != null && (
+                    <div
+                        class="now-playing-scrim"
+                        aria-hidden="true"
+                        onClick={() => { nowPlayingTab.value = null; }}
+                    />
+                )}
         </div>
     )
 }

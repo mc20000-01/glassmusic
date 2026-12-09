@@ -83,6 +83,60 @@ for (const [width, expected] of [
     });
 }
 
+test("phone shell swaps the dock for a mini player and bottom tabs", async ({ signedInPage: page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openRoute(page, "/");
+
+    const dock = page.locator("#mobile-dock");
+    await expect(dock).toBeVisible();
+    await expect(page.locator("#player-bar")).toBeHidden();
+    await expect(page.locator(".mobile-tabbar a")).toHaveCount(4);
+    await expect(page.locator('.mobile-tabbar a[aria-current="page"]')).toHaveAttribute("href", "/");
+
+    const mini = page.locator(".mini-player");
+    await expect(mini).toBeVisible();
+    await expect(mini).toContainText("E2E Track");
+
+    // The dock owns the bottom edge and never spills past the viewport.
+    const box = await dock.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.y + box!.height).toBeLessThanOrEqual(844 + 1);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(390 + 1);
+
+    // Tapping the mini player raises the bottom sheet as a modal.
+    await page.locator(".mini-open").click();
+    const sheet = page.locator("#now-playing-panel");
+    await expect(sheet).toBeVisible();
+    await expect(sheet).toHaveAttribute("aria-modal", "true");
+    await expect(page.locator(".now-playing-scrim")).toBeVisible();
+    await expect(page.locator('.np-sheet-row')).toContainText("E2E Track");
+    const mainOverflow = await page.evaluate(() =>
+        getComputedStyle(document.querySelector('main[class^="content-"]')!).overflow);
+    expect(mainOverflow).toBe("hidden");
+
+    // Escape closes the sheet and releases the page scroll.
+    await page.keyboard.press("Escape");
+    await expect(sheet).toHaveCount(0);
+    await expect(page.locator(".now-playing-scrim")).toHaveCount(0);
+    await expect(page.locator("#mobile-dock")).toBeVisible();
+});
+
+test("phone tab bar fits at 320px", async ({ signedInPage: page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await openRoute(page, "/search");
+
+    const tabs = page.locator(".mobile-tabbar .mobile-tab");
+    await expect(tabs).toHaveCount(5);
+    for (const tab of await tabs.all()) {
+        const box = await tab.boundingBox();
+        expect(box).not.toBeNull();
+        expect(box!.width).toBeGreaterThan(0);
+        expect(box!.x).toBeGreaterThanOrEqual(-1);
+        expect(box!.x + box!.width).toBeLessThanOrEqual(320 + 1);
+    }
+    await expect(page.locator('.mobile-tabbar a[aria-current="page"]')).toHaveAttribute("href", "/search");
+});
+
 test("player bar stays in view and content scrolls at 1280x600", async ({ signedInPage }) => {
     await signedInPage.setViewportSize({ width: 1280, height: 600 });
     await openRoute(signedInPage, "/");
