@@ -11,9 +11,11 @@ import path from "node:path";
 
 const ROOT = process.argv[2] || process.cwd();
 const allowedFontHosts = /(?:fonts\.googleapis\.com|fonts\.gstatic\.com)/i;
-// Vite minifies `@import "..."` to `@import"..."`; allow zero whitespace so a
-// bundled CDN import cannot slip through in either form.
-const remoteImport = /@import\s*(?:url\(\s*)?["']?https?:\/\/[^"')]+["']?\s*\)?\s*;/gi;
+// Vite minifies `@import "..."` to `@import"..."` and may append a cascade
+// layer, e.g. `..."layer(flufi);`. Keep the closing quote in the match: the
+// font URL itself contains semicolons (wght ranges), so a pattern that stops
+// at the first `;` truncates the URL and leaves the rest of the CSS broken.
+const remoteImport = /@import\s*(?:url\(\s*["']?https?:\/\/[^"')]+["']?\s*\)|["']https?:\/\/[^"']+["'])\s*(?:layer\([^)]*\))?\s*;/gi;
 
 function walk(dir) {
   if (!fs.existsSync(dir)) return [];
