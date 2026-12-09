@@ -2,6 +2,8 @@
 
 Every landed change gets a line here. Newest first.
 
+- Phone sheet: the now-playing panel now spans the full viewport width on phones and narrow tablets instead of stopping 24px short of the right edge; the mini player, tab bar and scrim stay behind it.
+
 - Ideas form: the form and its note now sit on a 720px measure, and the note describes the outcome in user terms instead of naming `userideas.md` or explaining that submissions are not executed.
 
 - Phone shell: the desktop dock is replaced below 600px by a 64px mini player over a five-slot bottom tab bar (Home, Search, Artists, Playlists, More opens the drawer). The mini player shows artwork, title/artist, a 2px played rail, play/pause and next; tapping it expands the now-playing panel into a bottom sheet with its own grabber, transport and progress rail, a dimming scrim, Escape/close handling and a page scroll lock. The `PlayerBar` stays mounted at phone tier so Media Session and keyboard shortcuts keep working.
