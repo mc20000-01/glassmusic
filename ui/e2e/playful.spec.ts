@@ -42,6 +42,8 @@ test("play morphs the button into a blob and starts the progress wave", async ({
     const pausedRadius = await play.evaluate(el => getComputedStyle(el).borderRadius);
     await play.click();
     await expect(play).toHaveClass(/playing/);
+    // The blob morph animates border-radius for 160ms; read the settled value.
+    await signedInPage.waitForTimeout(250);
 
     const playingRadius = await play.evaluate(el => getComputedStyle(el).borderRadius);
     expect(playingRadius).not.toBe(pausedRadius);
