@@ -505,6 +505,9 @@
     .now-playing-panel {
         left: 0;
         width: auto;
+        /* The shared popout cap would otherwise hold the full-width overlay
+           (and the phone sheet) 24px short of the right edge. */
+        max-width: none;
         border-radius: 12px 12px 0 0;
     }
 }
