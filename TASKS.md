@@ -192,3 +192,10 @@ off as they land. Every change gets a line in [CHANGELOG.md](CHANGELOG.md).
 - [x] 15.3 `FollowsScreen`: followed list with status, inbox of new items, follow artist/playlist/link, unfollow.
 - [x] 15.4 Shell wiring plus Home and Downloads entry points.
 - [x] 15.5 Docs/changelog; CI remains the final build gate (local Android SDK incomplete).
+
+## 18. GitHub Actions off deprecated Node 20 runtimes — done
+
+- [x] 18.1 `actions/setup-node` v4 -> v7, `actions/setup-python` v5 -> v7, `actions/setup-java` v4 -> v6 in `ci.yml` and `release.yml`.
+- [x] 18.2 `actions/upload-artifact` v4 -> v7 and `actions/download-artifact` v4 -> v8; `android-actions/setup-android` v3 -> v4.
+- [x] 18.3 `gradle/actions/setup-gradle` v4 -> v5 (Node 24 without v6's commercial caching component).
+- [x] 18.4 Workflows still parse; CI remains the final gate for the hosted runners.

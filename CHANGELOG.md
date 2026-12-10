@@ -2,6 +2,8 @@
 
 Every landed change gets a line here. Newest first.
 
+- CI/Release workflows: moved every action off its deprecated Node 20 runtime — `setup-node` v4→v7, `setup-python` v5→v7, `setup-java` v4→v6, `upload-artifact` v4→v7, `download-artifact` v4→v8, `android-actions/setup-android` v3→v4 and `gradle/actions/setup-gradle` v4→v5 (v5 rather than v6, which moves Gradle caching to a commercially licensed component).
+
 - Request worker: the downloader's output now goes straight to the request log instead of through a pipe the worker read line by line. A child process that outlived the downloader kept the pipe's write end open, so the read blocked forever and a finished request sat at "running"; the worker now polls the process. Added `tests/test_request_worker.py` (a grandchild that inherits stdout must not delay completion).
 - Bumped app/web version carriers to 4.3.4 (desktop, Android versionCode/name, iOS marketing/build version and User-Agent, web package version) and bumped shell/service-worker cache versions so clients pick up the new release shell.
 - Fixed "downloads stopped working": the live service env file still pointed `DL_SCRIPT` at the pre-move `/home/server/mcmusic/src/...` path, so every request failed immediately with "No such file or directory". Corrected the env paths and added `resolve_dl_script()` so a stale `DL_SCRIPT` falls back to the downloader beside the running source tree (tested end-to-end with a real request URL).

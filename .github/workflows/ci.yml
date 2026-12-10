@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
       - name: Validate service worker is parseable
@@ -32,12 +32,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: npm
           cache-dependency-path: ui/package-lock.json
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Install UI dependencies for generation
@@ -64,7 +64,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: npm
@@ -80,14 +80,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
         with:
           packages: "platforms;android-36 build-tools;36.0.0"
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
       - name: Compile and package the debug APK
         run: (cd gui/android && ./gradlew :app:assembleDebug --no-daemon --stacktrace)
       - name: Run Android JVM unit tests
@@ -115,7 +115,7 @@ jobs:
             exit 1
           fi
       - name: Upload APKs
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mcmusic-apks
           path: |
@@ -128,12 +128,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       # Generated-freshness and icon-pref tests invoke Node against the UI
       # sources, so this job needs the same pinned dependencies as design-checks.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: npm
@@ -233,7 +233,7 @@ jobs:
       XDG_CONFIG_HOME: ${{ github.workspace }}/.mcmusic-config
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Install Qt runtime libraries
@@ -271,7 +271,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Build native Qt .app and .dmg
@@ -291,7 +291,7 @@ jobs:
             exit 1
           fi
           echo "verified: native Qt bundle, no HTML/WebView"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: mcmusic-macos
           path: |
@@ -305,7 +305,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Build native Qt .exe and .zip
@@ -324,7 +324,7 @@ jobs:
           $meta = Get-Content "app/windows/dist/mcmusic/version.json" -Raw | ConvertFrom-Json
           if ($meta.name -ne 'mcmusic') { throw "unexpected version metadata" }
           Write-Host "verified: native Qt exe, no HTML/WebView"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: mcmusic-windows
           path: |
@@ -379,7 +379,7 @@ jobs:
             exit 1
           fi
           echo "verified: native SwiftUI app, no HTML/WebView/test frameworks"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: mcmusic-ios-simulator
           path: build/ios/Build/Products/Release-iphonesimulator/McMusic.app
@@ -391,7 +391,7 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: npm
@@ -408,7 +408,7 @@ jobs:
         run: npm --prefix ui run test:e2e
       - name: Upload Playwright results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-results
           path: ui/test-results/**
