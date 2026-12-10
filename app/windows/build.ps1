@@ -1,7 +1,7 @@
 # Build the Windows build from the shared Qt client in app\linux.
 #
 #   .\build.ps1                 -> dist\mcmusic\mcmusic.exe
-#   .\build.ps1 -Zip            -> also dist\mcmusic-windows-x64.zip
+#   .\build.ps1 -Zip            -> also dist\glassmusic-windows-x64.zip
 #   .\build.ps1 -Version 1.2    -> override the bundle version
 #
 # Everything is written under app\windows\{.venv-windows,build,dist}, none of
@@ -113,7 +113,7 @@ if ($SmokeOutput.Trim()) { Write-Host $SmokeOutput.Trim() }
 
 if ($Zip) {
     Write-Host "==> Zip"
-    $out = "dist\mcmusic-windows-x64.zip"
+    $out = "dist\glassmusic-windows-x64.zip"
     Remove-Item -Force $out -ErrorAction SilentlyContinue
     Compress-Archive -Path "dist\mcmusic\*" -DestinationPath $out
     Write-Host "wrote $out"
@@ -124,12 +124,12 @@ if (-not $NoPublish) {
     $Target = Join-Path $Root "apps\windows"
     New-Item -ItemType Directory -Force -Path $Target | Out-Null
     if (-not $Zip) {
-        $out = "dist\mcmusic-windows-x64.zip"
+        $out = "dist\glassmusic-windows-x64.zip"
         Compress-Archive -Force -Path "dist\mcmusic\*" -DestinationPath $out
     }
-    Copy-Item -Force "dist\mcmusic-windows-x64.zip" `
-        (Join-Path $Target "mcmusic-$Version-windows-x64.zip")
-    Copy-Item -Force "dist\mcmusic-windows-x64.zip" `
+    Copy-Item -Force "dist\glassmusic-windows-x64.zip" `
+        (Join-Path $Target "glassmusic-$Version-windows-x64.zip")
+    Copy-Item -Force "dist\glassmusic-windows-x64.zip" `
         (Join-Path $Target "mainbuild.zip")
 }
 

@@ -51,9 +51,9 @@ Priority: optional
 Architecture: all
 Depends: python3 (>= 3.10), python3-pyside6.qtcore, python3-pyside6.qtgui, python3-pyside6.qtwidgets, python3-pyside6.qtmultimedia, python3-pyside6.qtsvg, python3-pyside6.qtdbus
 Installed-Size: ${size}
-Maintainer: mcmusic <mcmusic-support@sdisk.us>
+Maintainer: glassmusic <glassmusic-support@sdisk.us>
 Homepage: https://github.com/mc20000-01/glassmusic
-Description: Native desktop client for a self-hosted mcmusic server
+Description: Native desktop client for a self-hosted glassmusic server
  Your library, your room, your rules. Streams from the server you own, with
  one speaker at a time and every other signed-in device acting as a remote.
  .

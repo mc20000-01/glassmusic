@@ -107,7 +107,7 @@ static int http_start(httpcContext *ctx, const char *method, const char *path,
     if (strcmp(method, "POST") == 0) verb = HTTPC_METHOD_POST;
 
     if (R_FAILED(httpcOpenContext(ctx, verb, url, 1))) return 0;
-    httpcAddRequestHeaderField(ctx, "User-Agent", "mcmusic-3ds/0.1");
+    httpcAddRequestHeaderField(ctx, "User-Agent", "glassmusic-3ds/0.1");
     httpcAddRequestHeaderField(ctx, "Accept", "application/json");
     if (strncmp(url, "https://", 8) == 0) httpcSetSSLOpt(ctx, SSLCOPT_ENTROPY);
     if (auth && g_token[0]) {

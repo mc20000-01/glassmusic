@@ -131,8 +131,8 @@ jobs:
             exit 1
           fi
           mkdir -p builds
-          cp "$apk" "builds/mcmusic-${version}.apk"
-          echo "built builds/mcmusic-${version}.apk (signed, v$version)"
+          cp "$apk" "builds/glassmusic-${version}.apk"
+          echo "built builds/glassmusic-${version}.apk (signed, v$version)"
 
       - name: Build Linux deb
         run: ./scripts/build_deb.sh
@@ -179,8 +179,8 @@ jobs:
           version=$(sed -n 's/^FALLBACK_VERSION[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' app/linux/mcmusic_linux/version.py | head -1)
           MAKE_DMG=1 VERSION="$version" ./app/macos/build.sh
           mkdir -p artifacts
-          ditto -c -k --sequesterRsrc --keepParent app/macos/dist/mcmusic.app "artifacts/mcmusic-macos-${version}.app.zip"
-          cp app/macos/dist/mcmusic-*.dmg artifacts/
+          ditto -c -k --sequesterRsrc --keepParent app/macos/dist/mcmusic.app "artifacts/glassmusic-macos-${version}.app.zip"
+          cp app/macos/dist/glassmusic-*.dmg artifacts/
       - name: Verify no web engine or HTML
         run: |
           set -euo pipefail
@@ -203,7 +203,7 @@ jobs:
           set -euo pipefail
           tmp=$(mktemp -d)
           trap 'hdiutil detach "$tmp/mount" -force >/dev/null 2>&1 || true; rm -rf "$tmp"' EXIT
-          zip=$(ls artifacts/mcmusic-macos-*.app.zip)
+          zip=$(ls artifacts/glassmusic-macos-*.app.zip)
           ditto -x -k "$zip" "$tmp"
           codesign --verify --deep --strict --verbose=2 "$tmp/mcmusic.app"
           codesign -d --verbose=4 "$tmp/mcmusic.app" 2>&1 | \
@@ -211,14 +211,14 @@ jobs:
           # Same headless smoke test as Windows: builds the real Qt window and
           # refreshes its theme, without sign-in, network or audio devices.
           "$tmp/mcmusic.app/Contents/MacOS/mcmusic" --selftest
-          dmg=$(ls artifacts/mcmusic-*.dmg)
+          dmg=$(ls artifacts/glassmusic-*.dmg)
           mkdir -p "$tmp/mount"
           hdiutil attach "$dmg" -mountpoint "$tmp/mount" -nobrowse -readonly >/dev/null
           codesign --verify --deep --strict --verbose=2 "$tmp/mount/mcmusic.app"
           hdiutil detach "$tmp/mount" -force >/dev/null
       - uses: actions/upload-artifact@v7
         with:
-          name: mcmusic-macos-release
+          name: glassmusic-macos-release
           path: artifacts/
           if-no-files-found: error
 
@@ -241,7 +241,7 @@ jobs:
           # build.ps1 leaves PowerShell in app/windows; restore the workspace root.
           Set-Location $root
           New-Item -ItemType Directory -Force -Path artifacts | Out-Null
-          Copy-Item (Join-Path $root 'app/windows/dist/mcmusic-windows-x64.zip') (Join-Path $root "artifacts/mcmusic-windows-$version.zip")
+          Copy-Item (Join-Path $root 'app/windows/dist/glassmusic-windows-x64.zip') (Join-Path $root "artifacts/glassmusic-windows-$version.zip")
       - name: Verify no web engine or HTML
         shell: pwsh
         run: |
@@ -252,7 +252,7 @@ jobs:
           if ($web) { throw "Windows build contains a web engine or HTML: $($web.FullName -join ', ')" }
       - uses: actions/upload-artifact@v7
         with:
-          name: mcmusic-windows-release
+          name: glassmusic-windows-release
           path: artifacts/
           if-no-files-found: error
 
@@ -300,7 +300,7 @@ jobs:
             exit 1
           fi
           mkdir -p artifacts
-          ditto -c -k --sequesterRsrc --keepParent "$app" "artifacts/mcmusic-ios-simulator-${version}.app.zip"
+          ditto -c -k --sequesterRsrc --keepParent "$app" "artifacts/glassmusic-ios-simulator-${version}.app.zip"
       - uses: actions/upload-artifact@v7
         with:
           name: mcmusic-ios-release
@@ -328,7 +328,7 @@ jobs:
           set -euo pipefail
           mkdir -p builds
           cp -R artifacts/mcmusic-core-release/. builds/
-          for f in artifacts/mcmusic-macos-release/* artifacts/mcmusic-windows-release/* artifacts/mcmusic-ios-release/*; do
+          for f in artifacts/glassmusic-macos-release/* artifacts/glassmusic-windows-release/* artifacts/mcmusic-ios-release/*; do
             [ -f "$f" ] || continue
             cp "$f" builds/
           done

@@ -32,7 +32,7 @@ Output:
 
 ```
 dist\mcmusic\mcmusic.exe        # portable folder
-dist\mcmusic-windows-x64.zip    # zip the folder for sharing
+dist\glassmusic-windows-x64.zip    # zip the folder for sharing
 apps\windows\mainbuild.zip      # published for /api/builds unless -NoPublish
 ```
 

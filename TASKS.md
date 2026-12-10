@@ -229,5 +229,13 @@ off as they land. Every change gets a line in [CHANGELOG.md](CHANGELOG.md).
 
 - [x] 22.1 URLs: default server `https://glassmusic.sdisk.us` (server, Qt, TUI, Android, iOS, music_activity) and every GitHub/self-host guide link points at `mc20000-01/glassmusic`.
 - [x] 22.2 Brand text: web pages/manifest/topbar, Android app name, brand, widget and dialog copy, iOS display name and sign-in title, Qt window titles/desktop entry, User-Agent strings, README and client doc headings.
-- [x] 22.3 Deliberately kept so existing installs keep working: `dev.mcmusic.app` / `dev.mcmusic.ios` ids, `mcmusic_linux` package and `mcmusic-desktop` command, `mcmusic://` deep-link scheme, `mcmusic_session` cookie, prefs/local-storage keys and the `mcmusic-*.apk|.dmg|.deb|.AppImage` artifact names.
+- [x] 22.3 Deliberately kept so existing installs keep working: `dev.mcmusic.app` / `dev.mcmusic.ios` ids, `mcmusic_linux` package and `mcmusic-desktop` command, `mcmusic://` deep-link scheme, `mcmusic_session` cookie and prefs/local-storage keys. (Artifact filenames followed in 23; the deb package name stays for upgrade continuity.)
 - [x] 22.4 Local suite green; CI and the release build remain the final gate.
+
+## 23. Release artifacts renamed to glassmusic-* — done
+
+- [x] 23.1 Built names: `glassmusic-<v>.apk`, `glassmusic-<v>.dmg`, `glassmusic-macos-<v>.app.zip`, `glassmusic-windows-<v>.zip`, `glassmusic-ios-simulator-<v>.app.zip`, `glassmusic-linux-source.zip`, `glassmusic-x86_64.AppImage`.
+- [x] 23.2 Build/publish tooling: macOS and Windows build scripts, AppImage/deb scripts, `collect_builds.sh`, `publish_apps.sh`, `publish-release.sh` expected-assets list, and the CI/release workflow paths and globs.
+- [x] 23.3 Registry and fallback: `builds.py` stable AppImage name and `_named()` now emit glassmusic while still recognising existing `mcmusic-*` files; `github_builds.py` regexes accept both prefixes so a release or `apps/` cache from before the rename keeps working.
+- [x] 23.4 Clients: Android updater/feed cache files and every test fixture use the new names. The deb package stays `mcmusic-desktop` (renaming it would be a different package, not an upgrade).
+- [x] 23.5 Local shell/python checks green; the release build publishes the new asset names and is the final gate.

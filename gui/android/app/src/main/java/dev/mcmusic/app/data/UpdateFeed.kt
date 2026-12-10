@@ -73,7 +73,7 @@ object UpdateFeed {
                 val expected = header.optString("sha256").lowercase(Locale.ROOT)
                 val file = File(
                     File(context.cacheDir, "updates").apply { mkdirs() },
-                    "mcmusic-${update.version}.apk",
+                    "glassmusic-${update.version}.apk",
                 )
                 val digest = MessageDigest.getInstance("SHA-256")
                 var written = 0L

@@ -62,7 +62,7 @@ final class McMusicTests: XCTestCase {
 
     func testAbsoluteURLAcceptsServerBuildPaths() throws {
         let client = APIClient(baseURL: "https://music.example.com")
-        let url = try XCTUnwrap(URL(string: client.baseURL + "/apps/macos/mcmusic-4.0.1.dmg"))
+        let url = try XCTUnwrap(URL(string: client.baseURL + "/apps/macos/glassmusic-4.0.1.dmg"))
         XCTAssertEqual(url.host, "music.example.com")
     }
 

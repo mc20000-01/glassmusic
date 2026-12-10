@@ -53,18 +53,18 @@ setup_case() {
 
   local file
   for file in \
-    mcmusic-4.1.0.apk mcmusic-4.0.1.apk mcmusic-desktop_4.1.0_all.deb \
-    mcmusic-x86_64.AppImage mcmusic-macos-4.1.0.app.zip mcmusic-4.1.0.dmg \
-    mcmusic-windows-4.1.0.zip mcmusic-ios-simulator-4.1.0.app.zip \
-    mcmusic-linux-source.zip; do
+    glassmusic-4.1.0.apk glassmusic-4.0.1.apk mcmusic-desktop_4.1.0_all.deb \
+    glassmusic-x86_64.AppImage glassmusic-macos-4.1.0.app.zip glassmusic-4.1.0.dmg \
+    glassmusic-windows-4.1.0.zip glassmusic-ios-simulator-4.1.0.app.zip \
+    glassmusic-linux-source.zip; do
     printf 'fixture\n' > "$dir/builds/$file"
   done
   (
     cd "$dir/builds"
-    sha256sum mcmusic-4.1.0.apk mcmusic-desktop_4.1.0_all.deb \
-      mcmusic-x86_64.AppImage mcmusic-macos-4.1.0.app.zip mcmusic-4.1.0.dmg \
-      mcmusic-windows-4.1.0.zip mcmusic-ios-simulator-4.1.0.app.zip \
-      mcmusic-linux-source.zip > SHA256SUMS
+    sha256sum glassmusic-4.1.0.apk mcmusic-desktop_4.1.0_all.deb \
+      glassmusic-x86_64.AppImage glassmusic-macos-4.1.0.app.zip glassmusic-4.1.0.dmg \
+      glassmusic-windows-4.1.0.zip glassmusic-ios-simulator-4.1.0.app.zip \
+      glassmusic-linux-source.zip > SHA256SUMS
   )
 
   cat > "$dir/check-versions.sh" <<'CHECK'
@@ -249,7 +249,7 @@ remote_tags() {
 
 # (a) missing artifact aborts before any create, tag push or gh call.
 missing_case="$(setup_case missing)"
-rm "$missing_case/builds/mcmusic-x86_64.AppImage"
+rm "$missing_case/builds/glassmusic-x86_64.AppImage"
 set +e
 run_case "$missing_case"
 status=$?
@@ -306,7 +306,7 @@ contains "$upload_fail_case/gh.log" 'release delete v4.1.0 -y --cleanup-tag'
 # (f) a missing uploaded asset fails the name check and cleans up the draft.
 asset_case="$(setup_case asset-check)"
 set +e
-run_case "$asset_case" env SHIM_HIDE_ASSET=mcmusic-4.1.0.apk
+run_case "$asset_case" env SHIM_HIDE_ASSET=glassmusic-4.1.0.apk
 status=$?
 set -e
 [[ $status -ne 0 ]] || fail 'incomplete asset list was accepted'

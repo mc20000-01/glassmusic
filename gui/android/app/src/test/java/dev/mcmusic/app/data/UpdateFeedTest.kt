@@ -38,16 +38,16 @@ class UpdateFeedTest {
         val update = parseBuilds(REGISTRY, current = "4.3.4", fromFeed = true)
         assertEquals("9.9.9", update?.version)
         assertTrue(update?.fromFeed == true)
-        assertEquals("/apps/android/mcmusic-9.9.9.apk?v=abc", update?.path)
+        assertEquals("/apps/android/glassmusic-9.9.9.apk?v=abc", update?.path)
         assertEquals(42L, update?.bytes)
     }
 
     @Test
     fun `non-apk entries and older builds are ignored`() {
         val json = """{"builds":[
-            {"kind":"macos","file":"mcmusic-macos-99.0.0.zip","version":"99.0.0","url":"/apps/macos/x.zip"},
-            {"kind":"android","file":"mcmusic-4.3.4.apk","version":"4.3.4","url":"/apps/android/old.apk"},
-            {"kind":"android","file":"mcmusic-4.2.0.apk","version":"4.2.0","url":"/apps/android/older.apk"}
+            {"kind":"macos","file":"glassmusic-macos-99.0.0.zip","version":"99.0.0","url":"/apps/macos/x.zip"},
+            {"kind":"android","file":"glassmusic-4.3.4.apk","version":"4.3.4","url":"/apps/android/old.apk"},
+            {"kind":"android","file":"glassmusic-4.2.0.apk","version":"4.2.0","url":"/apps/android/older.apk"}
         ]}"""
         assertNull(parseBuilds(json, current = "4.3.4", fromFeed = true))
     }
@@ -61,7 +61,7 @@ class UpdateFeedTest {
     private companion object {
         const val REGISTRY = """{"type":"builds","generated":1,"builds":[
             {"kind":"linux-deb","file":"mcmusic_4.6.0_amd64.deb","version":"4.6.0","url":"/apps/linux/x.deb"},
-            {"kind":"android","file":"mcmusic-9.9.9.apk","version":"9.9.9","url":"/apps/android/mcmusic-9.9.9.apk?v=abc","bytes":42,"note":"Android 14 and newer."}
+            {"kind":"android","file":"glassmusic-9.9.9.apk","version":"9.9.9","url":"/apps/android/glassmusic-9.9.9.apk?v=abc","bytes":42,"note":"Android 14 and newer."}
         ]}"""
     }
 }

@@ -122,7 +122,7 @@ object Updater {
         }
         runCatching {
             val dir = File(context.cacheDir, "updates").apply { mkdirs() }
-            val file = File(dir, "mcmusic-${update.version}.apk")
+            val file = File(dir, "glassmusic-${update.version}.apk")
             val conn = CheckedHttp.open(
                 update.url, connectTimeout = 15_000, readTimeout = 60_000,
                 headers = mapOf("Accept" to "application/vnd.android.package-archive"),

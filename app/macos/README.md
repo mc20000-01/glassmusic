@@ -45,7 +45,7 @@ Output:
 
 ```
 dist/mcmusic.app        # drag to /Applications
-dist/mcmusic-4.0.1.dmg  # with MAKE_DMG=1, from the shared version
+dist/glassmusic-4.0.1.dmg  # with MAKE_DMG=1, from the shared version
 ```
 
 The script creates `.venv-macos/`, installs `app/linux` in editable mode plus
@@ -84,7 +84,7 @@ xattr -cr /Applications/mcmusic.app
 ```
 
 If the app is still inside the DMG, clear that first:
-`xattr -c ~/Downloads/mcmusic-4.1.0.dmg`. The signature is verified in CI
+`xattr -c ~/Downloads/glassmusic-4.1.0.dmg`. The signature is verified in CI
 after the version metadata is written, so a stale signature cannot ship.
 
 For distribution to other people, set `CODESIGN_ID` to a Developer ID

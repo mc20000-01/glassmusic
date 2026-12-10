@@ -50,14 +50,14 @@ set -e
 contains "$big_case/out.txt" 'tracked file over 0 MiB: large.bin'
 
 binary_case="$(setup_case binary)"
-printf 'fake\n' > "$binary_case/mcmusic-9.9.9.apk"
-git -C "$binary_case" add mcmusic-9.9.9.apk
+printf 'fake\n' > "$binary_case/glassmusic-9.9.9.apk"
+git -C "$binary_case" add glassmusic-9.9.9.apk
 set +e
 run_case "$binary_case" env
 status=$?
 set -e
 [[ $status -ne 0 ]] || fail 'tracked APK was accepted'
-contains "$binary_case/out.txt" 'tracked binary: mcmusic-9.9.9.apk'
+contains "$binary_case/out.txt" 'tracked binary: glassmusic-9.9.9.apk'
 
 tree_case="$(setup_case tree)"
 for n in 1 2 3; do

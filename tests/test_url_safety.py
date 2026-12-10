@@ -53,7 +53,7 @@ class GithubUrlTest(unittest.TestCase):
     def test_asset_download_does_not_open_plaintext_urls(self):
         with tempfile.TemporaryDirectory() as tmp:
             asset = {
-                "name": "mcmusic-linux-source.zip",
+                "name": "glassmusic-linux-source.zip",
                 "url": "http://example.invalid/asset",
                 "size": 10,
                 "digest": "0" * 64,

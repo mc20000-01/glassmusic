@@ -30,7 +30,7 @@ class FeedTestCase(unittest.TestCase):
     def setUp(self) -> None:
         tmp = tempfile.mkdtemp(prefix="mcmusic-feed-")
         self.addCleanup(shutil.rmtree, tmp, True)
-        with open(os.path.join(tmp, "mcmusic-9.9.9.apk"), "wb") as fh:
+        with open(os.path.join(tmp, "glassmusic-9.9.9.apk"), "wb") as fh:
             fh.write(self.PAYLOAD)
         table = {"android": dict(builds.BUILDS["android"], dir=tmp)}
         patcher = mock.patch.object(builds, "BUILDS", table)

@@ -43,7 +43,7 @@ BUILDS = {
         "name": "mcmusic for Linux",
         "dir": os.path.join(APPS, "linux"),
         "pattern": ".AppImage",
-        "latest": "mcmusic-x86_64.AppImage",
+        "latest": "glassmusic-x86_64.AppImage",
         "hint": "Runs anywhere without installing. Mark it executable, then open it.",
         "ext": "AppImage",
         "maintype": "application",
@@ -172,7 +172,7 @@ def _pick(spec):
 
 
 def _named(spec, path):
-    """The friendly name we show and attach, e.g. mcmusic-2.0.apk. The file on
+    """The friendly name we show and attach, e.g. glassmusic-2.0.apk. The file on
     disk under that name is the same bytes as the stable link."""
     ext = spec["ext"]
     folder = spec["dir"]
@@ -180,7 +180,7 @@ def _named(spec, path):
         found = [
             os.path.join(folder, f)
             for f in os.listdir(folder)
-            if f.startswith("mcmusic-") and f.endswith(f".{ext}")
+            if f.startswith(("mcmusic-", "glassmusic-")) and f.endswith(f".{ext}")
         ]
         if found:
             return os.path.basename(max(found, key=os.path.getmtime))
@@ -191,11 +191,11 @@ def _version_from_filename(name):
     """Extract a dotted client version from any published artifact name.
 
     Names vary by platform (``mcmusic-desktop_4.1.0_all.deb``,
-    ``mcmusic-ios-simulator-4.1.0.app.zip``), so a single suffix regex used to
+    ``glassmusic-ios-simulator-4.1.0.app.zip``), so a single suffix regex used to
     return the whole middle of the name. Updaters need the real version.
     """
     base = os.path.basename(name)
-    if base == "mcmusic-x86_64.AppImage":
+    if base in ("glassmusic-x86_64.AppImage", "mcmusic-x86_64.AppImage"):
         # The stable AppImage name carries no release number. Claiming
         # "x86_64" as a version made updaters treat it as newer than 4.1.0.
         return None

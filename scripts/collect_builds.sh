@@ -36,8 +36,8 @@ if [ -f "$apk" ]; then
       exit 1
     fi
   fi
-  cp "$apk" "builds/mcmusic-${android_version}.apk"
-  echo "collected builds/mcmusic-${android_version}.apk"
+  cp "$apk" "builds/glassmusic-${android_version}.apk"
+  echo "collected builds/glassmusic-${android_version}.apk"
 else
   echo "no release APK at $apk (build gui/android with ./gradlew :app:assembleRelease)" >&2
 fi
@@ -52,29 +52,29 @@ else
 fi
 
 if [ -f apps/linux/mainbuild.zip ]; then
-  cp apps/linux/mainbuild.zip builds/mcmusic-linux-source.zip
-  echo "collected builds/mcmusic-linux-source.zip"
+  cp apps/linux/mainbuild.zip builds/glassmusic-linux-source.zip
+  echo "collected builds/glassmusic-linux-source.zip"
 fi
 
 # CI builds a fresh AppImage directly into builds/ (build_appimage.sh). Only
 # use a locally built copy at the repository root when CI did not make one.
-if [ ! -f builds/mcmusic-x86_64.AppImage ] && [ -f mcmusic-x86_64.AppImage ]; then
-  cp mcmusic-x86_64.AppImage builds/mcmusic-x86_64.AppImage
-  echo "collected builds/mcmusic-x86_64.AppImage"
+if [ ! -f builds/glassmusic-x86_64.AppImage ] && [ -f glassmusic-x86_64.AppImage ]; then
+  cp glassmusic-x86_64.AppImage builds/glassmusic-x86_64.AppImage
+  echo "collected builds/glassmusic-x86_64.AppImage"
 fi
 
 (
   cd builds
   current_files=()
   for name in \
-    "mcmusic-${android_version}.apk" \
+    "glassmusic-${android_version}.apk" \
     "mcmusic-desktop_${desktop_version}_all.deb" \
-    "mcmusic-x86_64.AppImage" \
-    "mcmusic-linux-source.zip" \
-    "mcmusic-macos-${desktop_version}.app.zip" \
-    "mcmusic-${desktop_version}.dmg" \
-    "mcmusic-windows-${desktop_version}.zip" \
-    "mcmusic-ios-simulator-${desktop_version}.app.zip"; do
+    "glassmusic-x86_64.AppImage" \
+    "glassmusic-linux-source.zip" \
+    "glassmusic-macos-${desktop_version}.app.zip" \
+    "glassmusic-${desktop_version}.dmg" \
+    "glassmusic-windows-${desktop_version}.zip" \
+    "glassmusic-ios-simulator-${desktop_version}.app.zip"; do
     if [ -f "$name" ]; then
       current_files+=("$name")
     fi

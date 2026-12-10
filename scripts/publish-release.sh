@@ -73,14 +73,14 @@ tag="v${version}"
 BUILD_DIR="$BUILD_DIR" "$VERSION_CHECK"
 
 declare -a expected=(
-  "mcmusic-${version}.apk"
+  "glassmusic-${version}.apk"
   "mcmusic-desktop_${version}_all.deb"
-  "mcmusic-x86_64.AppImage"
-  "mcmusic-macos-${version}.app.zip"
-  "mcmusic-${version}.dmg"
-  "mcmusic-windows-${version}.zip"
-  "mcmusic-ios-simulator-${version}.app.zip"
-  "mcmusic-linux-source.zip"
+  "glassmusic-x86_64.AppImage"
+  "glassmusic-macos-${version}.app.zip"
+  "glassmusic-${version}.dmg"
+  "glassmusic-windows-${version}.zip"
+  "glassmusic-ios-simulator-${version}.app.zip"
+  "glassmusic-linux-source.zip"
   SHA256SUMS
 )
 declare -a assets=()

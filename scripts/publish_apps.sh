@@ -54,7 +54,7 @@ fi
 
 hash=$(sha256sum "$apk" | cut -c1-16)
 cp "$apk" apps/android/mainbuild.apk
-cp "$apk" "apps/android/mcmusic-${version}.apk"
+cp "$apk" "apps/android/glassmusic-${version}.apk"
 cp "$apk" "apps/android/mainbuild-${hash}.apk"
 
 # Keep the publish folder from turning into a museum: the ten newest
@@ -65,7 +65,9 @@ newest() {
     | sort -nr | tail -n "+$2" | cut -d' ' -f2- | xargs -r rm -f
 }
 newest 'mainbuild-*.apk' 11
-newest 'mcmusic-*.apk' 3
+newest 'glassmusic-*.apk' 3
+# Pre-rename copies are superseded by the glassmusic-named ones.
+find apps/android -maxdepth 1 -type f -name 'mcmusic-*.apk' -delete 2>/dev/null || true
 
 printf 'published apps/android/mainbuild.apk  (%s, v%s, %s)\n' \
   "$(du -h apps/android/mainbuild.apk | cut -f1)" "$version" "$hash"

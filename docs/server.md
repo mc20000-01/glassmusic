@@ -401,7 +401,7 @@ when a build changes instead of polling `/api/builds`:
 {"op": "ping"}
 // server -> client
 {"type": "builds", "generated": 1700000000, "builds": [...]}
-{"type": "file", "kind": "android", "file": "mcmusic-4.3.4.apk",
+{"type": "file", "kind": "android", "file": "glassmusic-4.3.4.apk",
  "bytes": 13245678, "sha256": "…"}       // then binary frames
 {"type": "pong"} / {"type": "error", "error": "…"}
 ```

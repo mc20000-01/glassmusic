@@ -132,24 +132,24 @@ if [ "$MAKE_DMG" = "1" ]; then
   # ditto keeps symlinks, permissions and extended attributes intact.
   ditto "$APP" build/dmg/mcmusic.app
   ln -s /Applications build/dmg/Applications
-  hdiutil create -volname "mcmusic" -srcfolder build/dmg \
-    -ov -format UDZO "dist/mcmusic-$VERSION.dmg" >/dev/null
+  hdiutil create -volname "glassmusic" -srcfolder build/dmg \
+    -ov -format UDZO "dist/glassmusic-$VERSION.dmg" >/dev/null
   rm -rf build/dmg
   if [ -n "${CODESIGN_ID:-}" ]; then
-    codesign --force --timestamp --sign "$CODESIGN_ID" "dist/mcmusic-$VERSION.dmg"
+    codesign --force --timestamp --sign "$CODESIGN_ID" "dist/glassmusic-$VERSION.dmg"
   fi
-  echo "wrote dist/mcmusic-$VERSION.dmg"
+  echo "wrote dist/glassmusic-$VERSION.dmg"
 fi
 
 if [ "$PUBLISH_APPS" = "1" ]; then
   echo "==> Publishing to apps/macos (PUBLISH_APPS=0 to skip)"
   mkdir -p "$ROOT/apps/macos"
-  ditto -c -k --keepParent "$APP" "$ROOT/apps/macos/mcmusic-$VERSION-macos.zip"
-  cp "$ROOT/apps/macos/mcmusic-$VERSION-macos.zip" \
+  ditto -c -k --keepParent "$APP" "$ROOT/apps/macos/glassmusic-$VERSION-macos.zip"
+  cp "$ROOT/apps/macos/glassmusic-$VERSION-macos.zip" \
     "$ROOT/apps/macos/mainbuild.zip"
   if [ "$MAKE_DMG" = "1" ]; then
-    cp "dist/mcmusic-$VERSION.dmg" "$ROOT/apps/macos/mcmusic-$VERSION.dmg"
-    cp "dist/mcmusic-$VERSION.dmg" "$ROOT/apps/macos/mainbuild.dmg"
+    cp "dist/glassmusic-$VERSION.dmg" "$ROOT/apps/macos/glassmusic-$VERSION.dmg"
+    cp "dist/glassmusic-$VERSION.dmg" "$ROOT/apps/macos/mainbuild.dmg"
   fi
 fi
 

@@ -21,7 +21,7 @@ _VERSION = re.compile(r"(?<!\d)(\d+(?:\.\d+)+)(?!\d)")
 def version_tuple(value: str) -> tuple[int, ...]:
     """Numeric components of a dotted version; () means 'not a version'.
 
-    Build names such as ``mcmusic-x86_64.AppImage`` contain numbers but no
+    Build names such as ``glassmusic-x86_64.AppImage`` contain numbers but no
     dotted client version. Treating those as 86.64 would make every AppImage
     look perpetually newer than 4.1.0, so they are deliberately unversioned.
     """

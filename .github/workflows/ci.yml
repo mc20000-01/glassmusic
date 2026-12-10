@@ -296,7 +296,7 @@ jobs:
           name: mcmusic-macos
           path: |
             app/macos/dist/mcmusic.app
-            app/macos/dist/mcmusic-*.dmg
+            app/macos/dist/glassmusic-*.dmg
           if-no-files-found: error
 
   windows-checks:
@@ -329,7 +329,7 @@ jobs:
           name: mcmusic-windows
           path: |
             app/windows/dist/mcmusic
-            app/windows/dist/mcmusic-windows-*.zip
+            app/windows/dist/glassmusic-windows-*.zip
           if-no-files-found: error
 
   ios-checks:

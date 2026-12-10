@@ -41,23 +41,26 @@ _sync_started = False
 ASSETS: dict[str, tuple[str, str]] = {
     "android": ("android", "mainbuild.apk"),
     "ios": ("ios", "mainbuild.zip"),
-    "linux-appimage": ("linux", "mcmusic-x86_64.AppImage"),
+    "linux-appimage": ("linux", "glassmusic-x86_64.AppImage"),
     "linux-deb": ("linux", "mainbuild.deb"),
     "macos": ("macos", "mainbuild.zip"),
     "macos-dmg": ("macos", "mainbuild.dmg"),
     "windows": ("windows", "mainbuild.zip"),
     "windows-zip": ("windows", "mainbuild.zip"),
-    "linux-source": ("linux", "mcmusic-linux-source.zip"),
+    "linux-source": ("linux", "glassmusic-linux-source.zip"),
 }
 
-_APK = re.compile(r"^mcmusic-\d[\w.-]*\.apk$", re.I)
-_IOS_ZIP = re.compile(r"^mcmusic-ios-simulator-.+\.app\.zip$", re.I)
-_APPIMAGE = re.compile(r"^mcmusic-x86_64\.AppImage$", re.I)
+# Both brands match: released and cached artifacts predate the rename, and a
+# server that still holds old files must keep serving them.
+_PREFIX = r"^(?:mcmusic|glassmusic)-"
+_APK = re.compile(_PREFIX + r"\d[\w.-]*\.apk$", re.I)
+_IOS_ZIP = re.compile(_PREFIX + r"ios-simulator-.+\.app\.zip$", re.I)
+_APPIMAGE = re.compile(_PREFIX + r"x86_64\.AppImage$", re.I)
 _DEB = re.compile(r"^mcmusic-desktop_.+_all\.deb$", re.I)
-_MACOS_ZIP = re.compile(r"^mcmusic-macos-.+\.zip$", re.I)
-_MACOS_DMG = re.compile(r"^mcmusic-.+\.dmg$", re.I)
-_WINDOWS_ZIP = re.compile(r"^mcmusic-windows-.+\.zip$", re.I)
-_SOURCE_ZIP = re.compile(r"^mcmusic-linux-source\.zip$", re.I)
+_MACOS_ZIP = re.compile(_PREFIX + r"macos-.+\.zip$", re.I)
+_MACOS_DMG = re.compile(r"^(?:mcmusic|glassmusic)-.+\.dmg$", re.I)
+_WINDOWS_ZIP = re.compile(_PREFIX + r"windows-.+\.zip$", re.I)
+_SOURCE_ZIP = re.compile(_PREFIX + r"linux-source\.zip$", re.I)
 
 
 def _request(url: str, timeout: int = 20, accept: str = "application/json") -> bytes:
@@ -161,7 +164,7 @@ def match_path(rel: str) -> dict | None:
     for asset in assets():
         if kind_for(asset["name"]) != kind:
             continue
-        if re.match(r"^mcmusic-\d[\w.-]*\.apk$", name) or _IOS_ZIP.match(name) \
+        if _APK.match(name) or _IOS_ZIP.match(name) \
                 or _MACOS_ZIP.match(name) or _WINDOWS_ZIP.match(name) \
                 or _MACOS_DMG.match(name) or _DEB.match(name):
             if asset["name"] != name:

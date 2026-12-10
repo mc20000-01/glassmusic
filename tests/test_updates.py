@@ -13,8 +13,8 @@ from mcmusic_linux import updates  # noqa: E402
 
 def build(**changes) -> BuildInfo:
     values = dict(kind="windows-zip", label="Windows", name="mcmusic for Windows",
-                  available=True, file="mcmusic-windows-4.2.0.zip",
-                  version="4.2.0", url="/apps/windows/mcmusic-windows-4.2.0.zip",
+                  available=True, file="glassmusic-windows-4.2.0.zip",
+                  version="4.2.0", url="/apps/windows/glassmusic-windows-4.2.0.zip",
                   bytes=0)
     values.update(changes)
     return BuildInfo(**values)
@@ -48,7 +48,7 @@ class SelectionTests(unittest.TestCase):
     def test_finds_newest_platform_build_and_skips_unversioned(self) -> None:
         rows = [
             build(kind="android", version="9.9.9"),
-            build(kind="linux-appimage", version="", file="mcmusic-x86_64.AppImage"),
+            build(kind="linux-appimage", version="", file="glassmusic-x86_64.AppImage"),
             build(kind="linux-deb", version="4.2.0", url="/apps/linux/a.deb"),
             build(kind="linux-deb", version="4.1.0", url="/apps/linux/old.deb"),
         ]

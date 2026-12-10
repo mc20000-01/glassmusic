@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build the Linux desktop client as an AppImage.
 #
-#   ./scripts/build_appimage.sh                 # -> builds/mcmusic-x86_64.AppImage
+#   ./scripts/build_appimage.sh                 # -> builds/glassmusic-x86_64.AppImage
 #   APPIMAGETOOL=/path/to/tool ./scripts/build_appimage.sh
 #
 # Like the .deb, this ships the Python sources and uses the host's Python and
@@ -57,6 +57,6 @@ help_output=$(PYTHONPATH="$appdir/usr/lib" python3 -m mcmusic_linux --help)
 }
 
 mkdir -p builds
-out="builds/mcmusic-x86_64.AppImage"
+out="builds/glassmusic-x86_64.AppImage"
 ARCH=x86_64 "$tool" "$appdir" "$out"
 echo "built $out for mcmusic $version"

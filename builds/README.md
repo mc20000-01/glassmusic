@@ -18,11 +18,11 @@ are cached in the server's ignored `apps/` directory:
 | --- | --- |
 | `mcmusic-<version>.apk` | Signed Android client |
 | `mcmusic-desktop_<version>_all.deb` | Debian/Ubuntu desktop client |
-| `mcmusic-x86_64.AppImage` | Portable Linux desktop client |
-| `mcmusic-linux-source.zip` | Desktop sources, ready to run |
-| `mcmusic-macos-<version>.app.zip` / `mcmusic-<version>.dmg` | macOS client |
-| `mcmusic-windows-<version>.zip` | Windows client |
-| `mcmusic-ios-simulator-<version>.app.zip` | iOS Simulator build |
+| `glassmusic-x86_64.AppImage` | Portable Linux desktop client |
+| `glassmusic-linux-source.zip` | Desktop sources, ready to run |
+| `glassmusic-macos-<version>.app.zip` / `mcmusic-<version>.dmg` | macOS client |
+| `glassmusic-windows-<version>.zip` | Windows client |
+| `glassmusic-ios-simulator-<version>.app.zip` | iOS Simulator build |
 
 `https://<server>/get` redirects to the newest signed Android build, and
 `/downloads` lists the builds that are currently available. Both read the
