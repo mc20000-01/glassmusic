@@ -17,8 +17,32 @@ data class AppUpdate(
     val path: String,
     val bytes: Long,
     val note: String,
+    /** Listed by the loopback build feed, so its APK streams over that socket. */
+    val fromFeed: Boolean = false,
 ) {
     val url: String get() = Api.url(path)
+}
+
+/** Newest Android build in a registry body, or null when this app is current. */
+internal fun parseBuilds(json: String, current: String, fromFeed: Boolean): AppUpdate? {
+    val builds = JSONObject(json).optJSONArray("builds") ?: return null
+    var newest: AppUpdate? = null
+    for (i in 0 until builds.length()) {
+        val entry = builds.optJSONObject(i) ?: continue
+        if (!entry.optString("file", "").endsWith(".apk")) continue
+        val version = entry.optString("version")
+        val path = entry.optString("url")
+        if (version.isBlank() || path.isBlank() || !isNewerVersion(version, current)) continue
+        val candidate = AppUpdate(
+            version = version,
+            path = path,
+            bytes = entry.optLong("bytes"),
+            note = entry.optString("note"),
+            fromFeed = fromFeed,
+        )
+        if (newest == null || isNewerVersion(candidate.version, newest.version)) newest = candidate
+    }
+    return newest
 }
 
 
@@ -67,6 +91,14 @@ object Updater {
     val currentVersion: String get() = BuildConfig.VERSION_NAME
 
     suspend fun check(): Result<AppUpdate?> = withContext(Dispatchers.IO) {
+        // A server on this machine also serves the build feed, which lists the
+        // registry and streams the APK over one socket. A remote server has no
+        // feed, so it keeps using the HTTP registry.
+        val feed = UpdateFeed.url(Prefs.server)
+        if (feed != null) {
+            val viaFeed = UpdateFeed.list(feed)
+            if (viaFeed.isSuccess) return@withContext viaFeed
+        }
         runCatching {
             val conn = CheckedHttp.open(
                 Api.url("/api/builds"), headers = mapOf("Accept" to "application/json"),
@@ -76,23 +108,7 @@ object Updater {
             } finally {
                 conn.disconnect()
             }
-            val builds = JSONObject(text).optJSONArray("builds") ?: return@runCatching null
-            var newest: AppUpdate? = null
-            for (i in 0 until builds.length()) {
-                val entry = builds.optJSONObject(i) ?: continue
-                if (!entry.optString("file", "").endsWith(".apk")) continue
-                val version = entry.optString("version")
-                val path = entry.optString("url")
-                if (version.isBlank() || path.isBlank() || !isNewerVersion(version, currentVersion)) continue
-                val candidate = AppUpdate(
-                    version = version,
-                    path = path,
-                    bytes = entry.optLong("bytes"),
-                    note = entry.optString("note"),
-                )
-                if (newest == null || isNewerVersion(candidate.version, newest.version)) newest = candidate
-            }
-            newest
+            parseBuilds(text, currentVersion, fromFeed = false)
         }
     }
 
@@ -101,6 +117,9 @@ object Updater {
         update: AppUpdate,
         onProgress: (Int) -> Unit,
     ): Result<File> = withContext(Dispatchers.IO) {
+        if (update.fromFeed) {
+            return@withContext UpdateFeed.download(context, update, onProgress)
+        }
         runCatching {
             val dir = File(context.cacheDir, "updates").apply { mkdirs() }
             val file = File(dir, "mcmusic-${update.version}.apk")

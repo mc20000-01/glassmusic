@@ -216,3 +216,11 @@ off as they land. Every change gets a line in [CHANGELOG.md](CHANGELOG.md).
 - [x] 20.3 Local-only: `builds.describe()`/`attachment()` grew a `remote=False` path so the feed never advertises or downloads somebody else's release.
 - [x] 20.4 Change detection is stat-based (`builds.local_signature()`), so watching does not re-hash multi-gigabyte artifacts.
 - [x] 20.5 `tests/test_build_feed.py`: loopback refusal, registry payload, ping/list errors, and a full artifact stream verified by sha256.
+
+## 21. Android pulls updates from the feed — done
+
+- [x] 21.1 Minimal RFC 6455 client (`data/WebSocket.kt`): masked client frames, text/binary in, ping answered, fragments reassembled, no new dependency.
+- [x] 21.2 `data/UpdateFeed.kt`: maps a loopback server (including the emulator's `10.0.2.2`) to `ws://…:8765`, and speaks `list`/`file`; remote servers get no feed.
+- [x] 21.3 `Updater.check()` prefers the feed and falls back to `/api/builds`; a feed-offered build downloads over the socket with its sha256 verified.
+- [x] 21.4 `CleartextPolicy` now applies the same private-host rules to `ws://` (and leaves `wss://` to the OS).
+- [x] 21.5 JVM tests: frame round-trips at every length form, feed URL mapping, registry parsing, and ws cleartext rules.

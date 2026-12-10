@@ -56,6 +56,23 @@ class CleartextPolicyTest {
     }
 
     @Test
+    fun websocketCleartextFollowsTheSameHostRules() {
+        // The loopback build feed is ws://, which is cleartext just like http.
+        for (url in listOf("ws://127.0.0.1:8765/", "ws://10.0.2.2:8765/", "ws://192.168.1.5:8765/")) {
+            CleartextPolicy.requireAllowed(url)
+        }
+        for (url in listOf("ws://example.com/feed", "ws://8.8.8.8:8765/")) {
+            try {
+                CleartextPolicy.requireAllowed(url)
+                fail("cleartext feed URL was accepted: $url")
+            } catch (_: SecurityException) {
+                // expected
+            }
+        }
+        CleartextPolicy.requireAllowed("wss://example.com/feed")
+    }
+
+    @Test
     fun checkReturnsTheSameUrl() {
         val url = "http://100.64.1.1/api/tracks/1/stream"
         assertEquals(url, CleartextPolicy.check(url))

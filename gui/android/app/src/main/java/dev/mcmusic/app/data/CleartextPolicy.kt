@@ -24,11 +24,14 @@ object CleartextPolicy {
      */
     fun requireAllowed(url: String) {
         val uri = URI(url)
-        if (!uri.scheme.equals("http", ignoreCase = true)) return
-        val host = uri.host ?: throw SecurityException("HTTP URL without a host: $url")
+        val scheme = uri.scheme ?: return
+        // ws is the same cleartext channel as http (the loopback build feed),
+        // so it gets the same host rules. wss/TLS is left to the system.
+        if (!scheme.equals("http", ignoreCase = true) && !scheme.equals("ws", ignoreCase = true)) return
+        val host = uri.host ?: throw SecurityException("Cleartext URL without a host: $url")
         if (isAllowedHost(host)) return
         throw SecurityException(
-            "Cleartext HTTP is only allowed on localhost, *.local and private networks: $url"
+            "Cleartext ${scheme.lowercase(Locale.ROOT)} is only allowed on localhost, *.local and private networks: $url"
         )
     }
 

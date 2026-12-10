@@ -413,6 +413,12 @@ artifacts in `apps/` on this machine — `builds.describe(remote=False)` skips t
 GitHub Release fallback, so the feed never offers bytes it did not build. It is
 not started by `boot()`; run it beside the server when you want it.
 
+The Android client uses it automatically: when the configured server is
+loopback (`127.0.0.1`, `localhost`, `::1`, or `10.0.2.2` from an emulator) the
+updater asks the feed first and streams the APK over the same socket, checking
+the header's sha256 itself; a remote server has no feed and keeps using
+`/api/builds` over HTTPS/HTTP.
+
 ## 7. Playback, covers, lyrics, video cache
 
 **Streaming.** The browser/native client owns the audio element. It calls
