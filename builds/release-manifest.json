@@ -2,7 +2,7 @@
   "version": "4.3.4",
   "tag": "latest",
   "release": "mcmusic latest (4.3.4)",
-  "source": "https://api.github.com/repos/mc20000-01/mcmusic/releases/latest",
+  "source": "https://api.github.com/repos/mc20000-01/glassmusic/releases/latest",
   "assets": [
     {
       "name": "README.md",
@@ -12,50 +12,50 @@
     },
     {
       "name": "mcmusic-4.3.4.apk",
-      "size": 7782888,
-      "sha256": "82d8fde803ff56e8cc963f946050f5b30ddcefbf19e4ddd6e84fc2e3cd7b6e2a",
+      "size": 7782892,
+      "sha256": "ef893f1c85d18070be770374c888e9a0b388c4d6c98363cd0314f6bc79f3b3a4",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/mcmusic-4.3.4.apk"
     },
     {
       "name": "mcmusic-4.3.4.dmg",
-      "size": 58728159,
-      "sha256": "088d60dfd4c8eba9eba10951ee1a66ca5701d5f84666456d62f1afb26a6a3295",
+      "size": 58729104,
+      "sha256": "860ef241249f662458e8f7af871a8520120bf7ab582f08bc1833033167705fae",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/mcmusic-4.3.4.dmg"
     },
     {
       "name": "mcmusic-desktop_4.3.4_all.deb",
-      "size": 102300,
-      "sha256": "29debcc5a1c26a4dc098889aacbceecb54846a78cdb7042bafa377183bc565c2",
+      "size": 102360,
+      "sha256": "83cc27e5ba80b08016c47a77fab246893874699fd8be35050cb6d784e34ce29e",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/mcmusic-desktop_4.3.4_all.deb"
     },
     {
       "name": "mcmusic-ios-simulator-4.3.4.app.zip",
-      "size": 2751078,
-      "sha256": "3e7dcd6fdf411bafbf10ab56a2d7bab2fa996acbf48ecbacb914973efb3996d6",
+      "size": 2751134,
+      "sha256": "c3dbb5eb02b2ef238625d30262dbde0a060c722b5b4591d7ef410e7a508f30c7",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/mcmusic-ios-simulator-4.3.4.app.zip"
     },
     {
       "name": "mcmusic-linux-source.zip",
-      "size": 140583,
-      "sha256": "7bf87ed9d616a71acfe7f21718415be2d4187ea0d5b85503521ac89d5bc50470",
+      "size": 140615,
+      "sha256": "070987b0354a687f3c1803e925302ddf174ed0502eb59d405876193c733de78a",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/mcmusic-linux-source.zip"
     },
     {
       "name": "mcmusic-macos-4.3.4.app.zip",
-      "size": 51603838,
-      "sha256": "92dff301b16f74a2ee6eef0e8c4ed83a0545787cef3a921cc813042e6706bf27",
+      "size": 51605016,
+      "sha256": "c39b3240a50b3ccc0e8b76798ea27d118af3b4a022f25ccd11b9a76fc84c215a",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/mcmusic-macos-4.3.4.app.zip"
     },
     {
       "name": "mcmusic-windows-4.3.4.zip",
-      "size": 77074401,
-      "sha256": "7f6fa2ff9967a526ebded9aa1130970a97e8f57fa982ae6ab74ecfcec6a71ab7",
+      "size": 77074889,
+      "sha256": "be69ba04b24f861851f38867ea0b17eef1b87f760f17b3dc479eeafb8bafd48f",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/mcmusic-windows-4.3.4.zip"
     },
     {
       "name": "mcmusic-x86_64.AppImage",
       "size": 323560,
-      "sha256": "cfbd404be3ce92a409e00f61a9c1faf6863cb0d4f63321d104a9a299be253b8e",
+      "sha256": "35068daa1ad8d855941e57cffb87b591e10a7696ebb684cb53c6588039e9413b",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/mcmusic-x86_64.AppImage"
     }
   ]
