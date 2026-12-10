@@ -205,7 +205,13 @@ def _version_from_filename(name):
     return matches[0] if matches else None
 
 
-def describe(kind):
+def describe(kind, remote=True):
+    """One registry entry.
+
+    ``remote=False`` reports only what this machine has actually built. The
+    loopback build feed uses it: a local feed should never advertise — let
+    alone download — an artifact somebody else's release produced.
+    """
     spec = BUILDS.get(kind)
     if not spec:
         return None
@@ -213,8 +219,6 @@ def describe(kind):
     if not path:
         # A self-hosted server may have no build output at all. The public
         # GitHub Release is the fallback; /apps/... pulls it in on demand.
-        import github_builds
-        remote = github_builds.match(kind)
         if not remote:
             return {
                 "kind": kind,
@@ -224,9 +228,20 @@ def describe(kind):
                 "note": spec["note"],
                 "available": False,
             }
-        file = remote["name"]
+        import github_builds
+        remote_build = github_builds.match(kind)
+        if not remote_build:
+            return {
+                "kind": kind,
+                "label": spec["label"],
+                "name": spec["name"],
+                "hint": spec["hint"],
+                "note": spec["note"],
+                "available": False,
+            }
+        file = remote_build["name"]
         folder = os.path.basename(spec["dir"])
-        digest = (remote.get("digest") or "")[:16] or "latest"
+        digest = (remote_build.get("digest") or "")[:16] or "latest"
         return {
             "kind": kind,
             "label": spec["label"],
@@ -237,8 +252,8 @@ def describe(kind):
             "file": file,
             "version": _version_from_filename(file),
             "url": f"/apps/{folder}/{file}?v={digest}",
-            "bytes": remote["size"],
-            "built": github_builds.built_stamp(remote),
+            "bytes": remote_build["size"],
+            "built": github_builds.built_stamp(remote_build),
             "mimetype": f"{spec['maintype']}/{spec['subtype']}",
             "source": "github",
         }
@@ -264,21 +279,42 @@ def describe(kind):
     }
 
 
-def all_builds():
-    return [describe(kind) for kind in BUILDS]
+def local_signature():
+    """Cheap change marker for the builds present on this machine.
+
+    Stat only, no hashing: a watcher compares this every few seconds, and the
+    published artifacts here run to gigabytes.
+    """
+    rows = []
+    for kind, spec in BUILDS.items():
+        path = _pick(spec)
+        if not path:
+            continue
+        st = os.stat(path)
+        rows.append((kind, os.path.basename(path), st.st_size, int(st.st_mtime)))
+    return tuple(rows)
 
 
-def available_builds():
-    return [b for b in all_builds() if b.get("available")]
+def all_builds(remote=True):
+    return [describe(kind, remote=remote) for kind in BUILDS]
 
 
-def attachment(kind):
-    """(path, filename, mimetype) for the build, or None when it isn't built."""
+def available_builds(remote=True):
+    return [b for b in all_builds(remote=remote) if b.get("available")]
+
+
+def attachment(kind, remote=True):
+    """(path, filename, mimetype) for the build, or None when it isn't built.
+
+    ``remote=False`` never fetches a build this server did not make itself.
+    """
     spec = BUILDS.get(kind)
     if not spec:
         return None
     path = _pick(spec)
     if not path:
+        if not remote:
+            return None
         import github_builds
         if not github_builds.ensure(kind):
             return None

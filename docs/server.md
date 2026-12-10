@@ -387,6 +387,32 @@ registered in `src/mcmusic.py`. A few app-level routes live directly in
 `GET /api/docs` (`api_docs()` in `src/mcmusic.py`) is a hand-maintained index of
 these endpoints. Update it when adding or removing an API route.
 
+### Loopback build feed
+
+`python src/build_feed.py` (or `PYTHONPATH=.:src python -m build_feed`) starts a
+WebSocket on `ws://127.0.0.1:8765` (`MCMUSIC_BUILD_FEED_PORT`) that hands out
+the builds this server made itself. It exists for clients that want to be told
+when a build changes instead of polling `/api/builds`:
+
+```jsonc
+// client -> server
+{"op": "list"}                          // registry entries
+{"op": "file", "kind": "android"}      // stream one artifact
+{"op": "ping"}
+// server -> client
+{"type": "builds", "generated": 1700000000, "builds": [...]}
+{"type": "file", "kind": "android", "file": "mcmusic-4.3.4.apk",
+ "bytes": 13245678, "sha256": "…"}       // then binary frames
+{"type": "pong"} / {"type": "error", "error": "…"}
+```
+
+A connected client gets a fresh `builds` message when the files change (checked
+every five seconds by stat, not by hashing). It is deliberately local-only: it
+refuses any bind other than `127.0.0.1`/`::1`/`localhost`, and only advertises
+artifacts in `apps/` on this machine — `builds.describe(remote=False)` skips the
+GitHub Release fallback, so the feed never offers bytes it did not build. It is
+not started by `boot()`; run it beside the server when you want it.
+
 ## 7. Playback, covers, lyrics, video cache
 
 **Streaming.** The browser/native client owns the audio element. It calls

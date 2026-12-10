@@ -208,3 +208,11 @@ off as they land. Every change gets a line in [CHANGELOG.md](CHANGELOG.md).
 - [x] 19.3 "Later" remembers the skipped build (never nagging twice for the same one) and a newer build prompts again.
 - [x] 19.4 Install permission handled: without the per-app "install unknown apps" switch the app opens that settings page instead of failing silently.
 - [x] 19.5 `UpdaterVersionTest` covers patches, minors, missing versions and numeric (not string) ordering.
+
+## 20. Loopback WebSocket build feed — done
+
+- [x] 20.1 `src/build_feed.py` serves the registry over WebSocket on `127.0.0.1:8765` (`MCMUSIC_BUILD_FEED_PORT`), refusing any non-loopback bind.
+- [x] 20.2 Ops: `list`, `ping`, `file` (JSON header with size and sha256, then binary chunks) and an unsolicited `builds` push when an artifact changes.
+- [x] 20.3 Local-only: `builds.describe()`/`attachment()` grew a `remote=False` path so the feed never advertises or downloads somebody else's release.
+- [x] 20.4 Change detection is stat-based (`builds.local_signature()`), so watching does not re-hash multi-gigabyte artifacts.
+- [x] 20.5 `tests/test_build_feed.py`: loopback refusal, registry payload, ping/list errors, and a full artifact stream verified by sha256.

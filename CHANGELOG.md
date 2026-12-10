@@ -2,6 +2,8 @@
 
 Every landed change gets a line here. Newest first.
 
+- Server: added a loopback WebSocket build feed (`python src/build_feed.py`, `ws://127.0.0.1:8765`, `MCMUSIC_BUILD_FEED_PORT`). Clients ask for `list` or `file` and get the same registry entries `/api/builds` returns plus the artifact's bytes (JSON header with size and sha256, then binary chunks); a connect also receives a fresh `builds` message when a build is replaced. It only advertises what this machine built (`builds.describe(remote=False)`) and only binds loopback, and change detection stats files instead of re-hashing multi-gigabyte artifacts.
+
 - Android: the app now updates itself from the server it already uses. A launch-time check asks `/api/builds` for a newer APK and offers Install, downloading the signed build and handing it to the system installer; "Later" remembers that version so the prompt only returns for a newer one, and without the per-app install permission the app opens that settings page instead of failing silently. Version comparison moved into a unit-tested `isNewerVersion()` that ignores missing or unparsable versions.
 
 - CI/Release workflows: `actions/checkout` v5→v7 and `gradle/actions/setup-gradle` v5→v6, both Node 24. Added `tests/test_workflow_actions.py`, which fails when a known action is pinned below its first Node 24 major (or to a floating ref), so the deprecated runtimes cannot creep back in.
