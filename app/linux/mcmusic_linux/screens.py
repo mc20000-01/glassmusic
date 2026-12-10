@@ -1210,7 +1210,7 @@ class SettingsScreen(Screen):
         self.add(panel, 16)
 
         about = Txt(
-            f"mcmusic desktop {VERSION} · native Qt 6 client. Same server API, "
+            f"glassmusic desktop {VERSION} · native Qt 6 client. Same server API, "
             "palette and icons as the web player and Android app.",
             size=14, token="on_surface_variant", wrap=True,
         )
@@ -1456,7 +1456,7 @@ class SettingsScreen(Screen):
 
     def _open_selfhost(self) -> None:
         QDesktopServices.openUrl(QUrl(
-            "https://github.com/mc20000-01/mcmusic/blob/main/docs/selfhost.md"
+            "https://github.com/mc20000-01/glassmusic/blob/main/docs/selfhost.md"
         ))
 
     def refresh_sync_state(self) -> None:
@@ -2107,7 +2107,7 @@ class DevicesScreen(Screen):
                 self.shell.after_login(me)
                 self.shell.toast("Device paired")
 
-            self.run(lambda: self.shell.repo.device_claim(value, "mcmusic desktop"),
+            self.run(lambda: self.shell.repo.device_claim(value, "glassmusic desktop"),
                      done, error=lambda _e: enter.setEnabled(True))
 
         enter.clicked.connect(claim)

@@ -79,7 +79,7 @@ fun AuthSplash() {
             ) {
                 Text("m", color = design.onAccent, fontSize = 24.sp, fontWeight = FontWeight.Bold)
             }
-            Text("mcmusic", color = design.fg, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+            Text("glassmusic", color = design.fg, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
             LinearProgressIndicator(
                 modifier = Modifier.width(120.dp).height(3.dp).clip(RoundedCornerShape(4.dp)),
                 color = design.accentText,
@@ -172,7 +172,7 @@ fun SignInScreen() {
                 }
                 Spacer(Modifier.width(10.dp))
                 Column {
-                    Text("mcmusic", color = design.fg, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+                    Text("glassmusic", color = design.fg, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
                     Text("your room, your rules", color = design.dim, fontSize = 10.sp)
                 }
             }

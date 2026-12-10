@@ -1,4 +1,4 @@
-# mcmusic for iOS
+# glassmusic for iOS
 
 A **native SwiftUI client** for the mcmusic server. There is no WebView, no
 HTML, no embedded website and no JavaScript bridge: every screen is drawn with

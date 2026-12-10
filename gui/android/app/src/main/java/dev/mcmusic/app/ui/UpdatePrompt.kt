@@ -50,7 +50,7 @@ fun UpdatePrompt() {
         // system installer would just dismiss, so send the user to the switch.
         if (!Updater.canInstall(context)) {
             runCatching { context.startActivity(Updater.installSettingsIntent(context)) }
-            error = "Allow mcmusic to install unknown apps, then tap Install again."
+            error = "Allow glassmusic to install unknown apps, then tap Install again."
             return
         }
         if (downloading) return
@@ -83,7 +83,7 @@ fun UpdatePrompt() {
         text = {
             Text(
                 buildString {
-                    append(found.note.ifBlank { "A newer mcmusic build is on this server." })
+                    append(found.note.ifBlank { "A newer glassmusic build is on this server." })
                     if (downloading) append("\n\nDownloading… $progress%")
                     append("\n\nYour library, downloads and sign-in stay as they are.")
                     error?.let { append("\n\n$it") }

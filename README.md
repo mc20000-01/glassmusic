@@ -1,4 +1,4 @@
-# mcmusic
+# glassmusic
 
 A self-hosted music room. Your library, your playlists, your rules — streamed
 from a server you own, with one speaker at a time and every other signed-in

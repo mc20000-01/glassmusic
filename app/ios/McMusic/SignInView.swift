@@ -17,7 +17,7 @@ struct SignInView: View {
             VStack(spacing: 20) {
                 Spacer(minLength: 40)
                 LucideIcon(name: "music-note", size: 52, color: tokens.accent)
-                Text("mcmusic").font(.largeTitle.bold())
+                Text("glassmusic").font(.largeTitle.bold())
                 Text("Your library, your playlists, your rules.")
                     .font(.subheadline).foregroundStyle(tokens.dim)
 

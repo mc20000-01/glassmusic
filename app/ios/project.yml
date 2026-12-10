@@ -29,7 +29,7 @@ targets:
     info:
       path: McMusic/Info.plist
       properties:
-        CFBundleDisplayName: mcmusic
+        CFBundleDisplayName: glassmusic
         CFBundleIdentifier: dev.mcmusic.ios
         CFBundleName: McMusic
         UILaunchScreen: {}

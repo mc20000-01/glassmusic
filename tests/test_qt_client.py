@@ -328,7 +328,7 @@ class QtApiIntegration(unittest.TestCase):
 
     def test_09_fresh_install_uses_the_hosted_default(self):
         from mcmusic_linux.api import DEFAULT_SERVER
-        self.assertEqual(DEFAULT_SERVER, "https://mcmusic.sdisk.us")
+        self.assertEqual(DEFAULT_SERVER, "https://glassmusic.sdisk.us")
 
         fresh = SessionStore()
         fresh._s.remove("base_url")

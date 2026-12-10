@@ -16,7 +16,7 @@ import java.net.URL
 
 /** Public guide linked from Settings and the sign-in screen. */
 const val SELFHOST_GUIDE_URL =
-    "https://github.com/mc20000-01/mcmusic/blob/main/docs/selfhost.md"
+    "https://github.com/mc20000-01/glassmusic/blob/main/docs/selfhost.md"
 
 data class Track(
     val id: Int,

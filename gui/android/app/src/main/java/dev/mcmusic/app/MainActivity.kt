@@ -116,7 +116,7 @@ class MainActivity : ComponentActivity() {
                 "rotur" -> "Rotur"
                 else -> linked.replaceFirstChar { it.uppercase() }
             }
-            Toast.makeText(this, "$label linked to your mcmusic account", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "$label linked to your glassmusic account", Toast.LENGTH_LONG).show()
             LinkEvents.changed()
             return
         }

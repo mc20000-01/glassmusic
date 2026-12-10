@@ -118,8 +118,8 @@ class SchemeTest(unittest.TestCase):
         # The HTTP exemption is deliberately narrow: it must not become a
         # blanket allowance just because older builds shipped a loopback default.
         from mcmusic_linux.tui import DEFAULT_SERVER
-        self.assertEqual(DEFAULT_SERVER, "https://mcmusic.sdisk.us")
-        self.assertEqual(urlsplit(DEFAULT_SERVER).hostname, "mcmusic.sdisk.us")
+        self.assertEqual(DEFAULT_SERVER, "https://glassmusic.sdisk.us")
+        self.assertEqual(urlsplit(DEFAULT_SERVER).hostname, "glassmusic.sdisk.us")
 
 
 if __name__ == "__main__":

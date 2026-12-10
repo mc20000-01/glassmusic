@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "mcmusic-desktop"
 dynamic = ["version"]
-description = "Native Linux desktop client for the mcmusic server"
+description = "Native Linux desktop client for the glassmusic server"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }

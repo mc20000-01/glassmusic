@@ -81,7 +81,7 @@ No files were changed by the audit itself.
 - **Do:** Add Repo methods and Settings panels: server/public URL, version,
   pending offline writes + “Sync now”, build list + email build, and a visible
   self-hosting guide link
-  (`https://github.com/mc20000-01/mcmusic/blob/main/docs/selfhost.md`).
+  (`https://github.com/mc20000-01/glassmusic/blob/main/docs/selfhost.md`).
 
 ## 3. Playback
 

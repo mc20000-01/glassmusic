@@ -22,7 +22,7 @@ maintenance.
 ## 2. Install
 
 ```bash
-git clone https://github.com/mc20000-01/mcmusic.git
+git clone https://github.com/mc20000-01/glassmusic.git
 cd mcmusic
 
 python3 -m venv .venv

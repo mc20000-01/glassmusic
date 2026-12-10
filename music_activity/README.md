@@ -27,7 +27,7 @@ Config (env):
 | `ROTUR_TOKEN` | Rotur **sub-token** with `account:profile` (never the password) |
 | `ROTUR_ROOMS` | comma separated rooms, default `originChats` |
 | `ROTUR_ACTIVITY_ID` | activity id, default `mcmusic` |
-| `MCMUSIC_BASE` | public server, default `https://mcmusic.sdisk.us` |
+| `MCMUSIC_BASE` | public server, default `https://glassmusic.sdisk.us` |
 | `MCMUSIC_USER_ID` | account whose playback `bridge.py` watches |
 | `DATA_DIR` | where `mcmusic.db` lives (default `<repo>/data`) |
 

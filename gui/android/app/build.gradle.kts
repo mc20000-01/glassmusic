@@ -14,7 +14,7 @@ android {
         targetSdk = 34
         versionCode = 60
         versionName = "4.3.4"
-        buildConfigField("String", "DEFAULT_SERVER", "\"https://mcmusic.sdisk.us\"")
+        buildConfigField("String", "DEFAULT_SERVER", "\"https://glassmusic.sdisk.us\"")
     }
 
     // Same key as every previous release, so an update installs over an existing

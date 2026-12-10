@@ -44,7 +44,7 @@ export function AuthPage() {
     return (
         <main class="content-auth auth centered">
             <div class="container auth-box">
-                <h1 class="auth-word">mcmusic</h1>
+                <h1 class="auth-word">glassmusic</h1>
                 <span class="sand-text dim">{mode == "login" ? "Sign in." : "Create an account."}</span>
                 {identityChanged.value && (
                     <span class="sand-text dim">

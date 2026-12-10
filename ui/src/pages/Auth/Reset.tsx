@@ -53,7 +53,7 @@ export function ResetPage() {
     return (
         <main class="content-auth auth centered">
             <div class="container auth-box">
-                <span class="sand-text auth-word">mcmusic</span>
+                <span class="sand-text auth-word">glassmusic</span>
                 <span class="sand-text dim">
                     {token ? "Choose a new password." : "Reset your password."}
                 </span>

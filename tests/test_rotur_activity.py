@@ -23,9 +23,9 @@ class RoturActivityTests(unittest.TestCase):
         state = rotur.listening_activity(
             track,
             position=12,
-            room_url="https://mcmusic.sdisk.us/#room=abc",
-            cover_url="https://mcmusic.sdisk.us/u/sandisk/A%20Song.png?track=42",
-            profile_url="https://mcmusic.sdisk.us/u/sandisk",
+            room_url="https://glassmusic.sdisk.us/#room=abc",
+            cover_url="https://glassmusic.sdisk.us/u/sandisk/A%20Song.png?track=42",
+            profile_url="https://glassmusic.sdisk.us/u/sandisk",
             status_room="",
         )
         return RoturSink("test").activity(state)
@@ -34,18 +34,18 @@ class RoturActivityTests(unittest.TestCase):
         activity = self._activity()
         self.assertEqual(
             activity["image"],
-            "https://mcmusic.sdisk.us/u/sandisk/A%20Song.png?track=42",
+            "https://glassmusic.sdisk.us/u/sandisk/A%20Song.png?track=42",
         )
 
     def test_heading_links_to_play_with_me(self):
         activity = self._activity()
-        self.assertEqual(activity["url"], "https://mcmusic.sdisk.us/#room=abc")
+        self.assertEqual(activity["url"], "https://glassmusic.sdisk.us/#room=abc")
 
     def test_buttons_include_play_with_me_and_profile(self):
         activity = self._activity()
         self.assertEqual(activity["buttons"], [
-            {"label": "Play with me", "url": "https://mcmusic.sdisk.us/#room=abc"},
-            {"label": "mcmusic profile", "url": "https://mcmusic.sdisk.us/u/sandisk"},
+            {"label": "Play with me", "url": "https://glassmusic.sdisk.us/#room=abc"},
+            {"label": "mcmusic profile", "url": "https://glassmusic.sdisk.us/u/sandisk"},
         ])
 
     def test_room_is_not_repeated_in_the_status_line(self):

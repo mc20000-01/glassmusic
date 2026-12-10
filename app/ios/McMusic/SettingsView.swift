@@ -39,7 +39,7 @@ struct SettingsView: View {
     @State private var resetToken = ""
     @State private var resetPassword = ""
 
-    private let guideURL = URL(string: "https://github.com/mc20000-01/mcmusic/blob/main/docs/selfhost.md")!
+    private let guideURL = URL(string: "https://github.com/mc20000-01/glassmusic/blob/main/docs/selfhost.md")!
 
     var body: some View {
         NavigationStack {

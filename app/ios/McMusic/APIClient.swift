@@ -20,7 +20,7 @@ enum APIError: LocalizedError {
 final class APIClient {
     static let shared = APIClient()
     /// Canonical hosted API address; matches the Android and desktop defaults.
-    static let defaultBaseURL = "https://mcmusic.sdisk.us"
+    static let defaultBaseURL = "https://glassmusic.sdisk.us"
     private static let legacyDefaultBaseURL = "http://127.0.0.1:8000"
 
     private let session: URLSession = {
@@ -122,7 +122,7 @@ final class APIClient {
         var request = URLRequest(url: url)
         request.httpMethod = method
         request.setValue("application/json", forHTTPHeaderField: "Accept")
-        request.setValue("mcmusic-ios/4.3.4", forHTTPHeaderField: "User-Agent")
+        request.setValue("glassmusic-ios/4.3.4", forHTTPHeaderField: "User-Agent")
         if let form {
             request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
             let pairs = form.map { key, value in

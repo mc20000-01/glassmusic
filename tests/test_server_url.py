@@ -16,7 +16,7 @@ from music_activity.config import DEFAULT_PUBLIC_URL as ACTIVITY_DEFAULT  # noqa
 
 class ServerUrlTests(unittest.TestCase):
     def test_all_python_defaults_agree(self):
-        expected = "https://mcmusic.sdisk.us"
+        expected = "https://glassmusic.sdisk.us"
         self.assertEqual(server_url.DEFAULT_SERVER, expected)
         self.assertEqual(TUI_DEFAULT, expected)
         self.assertEqual(DEFAULT_PUBLIC_URL, expected)
@@ -31,7 +31,7 @@ class ServerUrlTests(unittest.TestCase):
             server_url.normalize_server_url("  http://192.168.1.20:8000/api  "),
             "http://192.168.1.20:8000",
         )
-        self.assertEqual(server_url.normalize_server_url(""), "https://mcmusic.sdisk.us")
+        self.assertEqual(server_url.normalize_server_url(""), "https://glassmusic.sdisk.us")
 
     def test_bare_hosts_pick_the_right_scheme(self):
         self.assertEqual(

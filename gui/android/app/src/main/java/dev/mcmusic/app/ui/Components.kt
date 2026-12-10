@@ -566,7 +566,7 @@ fun TrackRow(
                 onSuccess = {
                     dev.mcmusic.app.playback.Playback.removeTrack(track.id)
                     LibraryState.changed()
-                    Toast.makeText(context, "Removed ${track.title} from mcmusic", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Removed ${track.title} from glassmusic", Toast.LENGTH_SHORT).show()
                 },
                 onFailure = {
                     Toast.makeText(context, it.message ?: "Could not remove track", Toast.LENGTH_SHORT).show()
@@ -669,7 +669,7 @@ fun TrackRow(
             title = { Text("Remove track?") },
             text = {
                 Text(
-                    "\"${track.title}\" will be deleted from mcmusic for everyone. " +
+                    "\"${track.title}\" will be deleted from glassmusic for everyone. " +
                         "Playlists, likes and queues pointing at it are updated too.",
                 )
             },
@@ -686,7 +686,7 @@ fun TrackRow(
 /**
  * Track actions: like, playlist, radio, artist and info. The playlists load
  * when the menu opens (also on a long press), so ordinary browsing makes no
- * extra requests. Admins also get Remove from mcmusic. [onOpenArtist] is only
+ * extra requests. Admins also get Remove from glassmusic. [onOpenArtist] is only
  * supplied from screens that can show an artist collection.
  */
 @Composable
@@ -801,7 +801,7 @@ fun TrackActionsMenu(
             )
             if (Account.isAdmin) {
                 DropdownMenuItem(
-                    text = { Text("Remove from mcmusic", color = design.palette.error, fontSize = 13.sp) },
+                    text = { Text("Remove from glassmusic", color = design.palette.error, fontSize = 13.sp) },
                     leadingIcon = { LucideIcon(Lucide.Trash, design.palette.error, size = 16.dp) },
                     onClick = { onExpandedChange(false); onRemove() },
                 )

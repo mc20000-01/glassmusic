@@ -2,4 +2,4 @@
  *  list and offline errors all point at the same self-hosting guide.
  */
 export const SELFHOST_GUIDE =
-    "https://github.com/mc20000-01/mcmusic/blob/main/docs/selfhost.md";
+    "https://github.com/mc20000-01/glassmusic/blob/main/docs/selfhost.md";

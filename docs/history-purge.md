@@ -15,13 +15,13 @@ Rewriting public history changed every commit SHA and every tag, including
 
 ## Before you start
 
-1. Freeze pushes to `mc20000-01/mcmusic` and tell every maintainer, fork owner
+1. Freeze pushes to `mc20000-01/glassmusic` and tell every maintainer, fork owner
    and open-PR author. Everyone must re-clone afterwards; `git pull` is not
    enough.
 2. Save a full backup outside the working repository:
 
    ```bash
-   git clone --mirror git@github.com:mc20000-01/mcmusic.git \
+   git clone --mirror git@github.com:mc20000-01/glassmusic.git \
      ~/mcmusic-history-backup.git
    du -sh ~/mcmusic-history-backup.git
    ```
@@ -30,9 +30,9 @@ Rewriting public history changed every commit SHA and every tag, including
 
    ```bash
    gh release list --limit 50
-   gh api repos/mc20000-01/mcmusic/releases/latest \
+   gh api repos/mc20000-01/glassmusic/releases/latest \
      -q '.assets[] | [.name, .digest, .size] | @tsv'
-   gh api repos/mc20000-01/mcmusic/releases --paginate \
+   gh api repos/mc20000-01/glassmusic/releases --paginate \
      -q '[.[].assets[].name] | unique | length'
    ```
 
@@ -45,7 +45,7 @@ Rewriting public history changed every commit SHA and every tag, including
    refuses dirty or non-fresh repositories unless forced.
 
    ```bash
-   git clone --no-local git@github.com:mc20000-01/mcmusic.git \
+   git clone --no-local git@github.com:mc20000-01/glassmusic.git \
      ~/mcmusic-history-purge
    cd ~/mcmusic-history-purge
    python3 -m pip install --user git-filter-repo
@@ -123,7 +123,7 @@ current release manifest against the GitHub API output from step 3.
 Only after verification and explicit approval:
 
 ```bash
-git remote set-url origin git@github.com:mc20000-01/mcmusic.git
+git remote set-url origin git@github.com:mc20000-01/glassmusic.git
 git push --force --all origin
 git push --force --tags origin
 ```

@@ -24,7 +24,7 @@ from url_safety import require_https as _require_https
 
 from config import PROJECT_DIR
 
-REPO = os.environ.get("MCMUSIC_GITHUB_REPO", "mc20000-01/mcmusic").strip("/")
+REPO = os.environ.get("MCMUSIC_GITHUB_REPO", "mc20000-01/glassmusic").strip("/")
 RELEASE = f"https://api.github.com/repos/{REPO}/releases/latest"
 DOWNLOADS = f"https://github.com/{REPO}/releases/download/latest"
 APPS = os.path.join(PROJECT_DIR, "apps")

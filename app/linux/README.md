@@ -1,4 +1,4 @@
-# mcmusic desktop (Linux)
+# glassmusic desktop (Linux)
 
 A **native Linux client** for the mcmusic server, written with Qt 6 Widgets and
 PySide6. It is not the web app in a window: there is no QWebEngine, no HTML and

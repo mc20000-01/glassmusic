@@ -1,4 +1,4 @@
-# mcmusic for Nintendo 2DS / 3DS
+# glassmusic for Nintendo 2DS / 3DS
 
 A homebrew player for old 3DS-family hardware: **one short code, no password,
 no browser**. It pairs with the same account as the web and Android apps and

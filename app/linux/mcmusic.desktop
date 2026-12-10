@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=mcmusic
+Name=glassmusic
 GenericName=Music Player
 Comment=Your library, your room, your rules
 Exec=mcmusic-desktop %U
@@ -8,6 +8,6 @@ TryExec=mcmusic-desktop
 Icon=mcmusic
 Terminal=false
 Categories=AudioVideo;Audio;Player;Qt;
-Keywords=music;player;stream;library;mcmusic;
+Keywords=music;player;stream;library;glassmusic;
 StartupNotify=true
 StartupWMClass=mcmusic

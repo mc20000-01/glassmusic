@@ -173,7 +173,7 @@ fun SettingsScreen(onAdmin: () -> Unit, onSignedOut: () -> Unit) {
         // the installer. Send the user straight to it instead of failing with
         // a generic "app not installed" dialog.
         if (!Updater.canInstall(context)) {
-            updateError = "Allow mcmusic to install unknown apps, then tap Install update again."
+            updateError = "Allow glassmusic to install unknown apps, then tap Install update again."
             runCatching { context.startActivity(Updater.installSettingsIntent(context)) }
             return
         }
@@ -654,7 +654,7 @@ fun SettingsScreen(onAdmin: () -> Unit, onSignedOut: () -> Unit) {
         item { SectionLabel("About") }
         item {
             SettingCard {
-                SettingRow("mcmusic Android", "Native client for the mcmusic server", icon = Lucide.Info)
+                SettingRow("glassmusic Android", "Native client for the glassmusic server", icon = Lucide.Info)
                 SettingDivider()
                 SettingRow("Server", Prefs.server.removePrefix("https://").removePrefix("http://"), icon = Lucide.Server)
                 SettingDivider()

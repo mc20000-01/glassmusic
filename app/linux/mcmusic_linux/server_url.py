@@ -10,7 +10,7 @@ from __future__ import annotations
 import ipaddress
 from urllib.parse import urlsplit
 
-DEFAULT_SERVER = "https://mcmusic.sdisk.us"
+DEFAULT_SERVER = "https://glassmusic.sdisk.us"
 """Canonical hosted API address used when nothing was configured."""
 
 LEGACY_LOOPBACK_SERVER = "http://127.0.0.1:8000"

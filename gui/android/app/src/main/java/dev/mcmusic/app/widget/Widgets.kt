@@ -128,9 +128,9 @@ object Widgets {
         views.setViewVisibility(R.id.widget_next, View.GONE)
         if (tall) {
             views.setViewVisibility(R.id.widget_cover, View.INVISIBLE)
-            views.setTextViewText(R.id.widget_kicker, "mcmusic")
+            views.setTextViewText(R.id.widget_kicker, "glassmusic")
             views.setTextViewText(R.id.widget_title, "No account yet")
-            views.setTextViewText(R.id.widget_sub, "Open mcmusic and sign in")
+            views.setTextViewText(R.id.widget_sub, "Open glassmusic and sign in")
             views.setTextViewText(R.id.widget_state, "")
             views.setTextColor(R.id.widget_kicker, palette.accentText.toArgb())
             views.setTextColor(R.id.widget_title, palette.fg.toArgb())
@@ -138,7 +138,7 @@ object Widgets {
             views.setTextColor(R.id.widget_state, palette.dim.toArgb())
         } else {
             views.setViewVisibility(R.id.widget_cover, View.GONE)
-            views.setTextViewText(R.id.widget_title, "mcmusic")
+            views.setTextViewText(R.id.widget_title, "glassmusic")
             views.setTextViewText(R.id.widget_sub, "Open the app and sign in")
             views.setInt(R.id.widget_dot, "setBackgroundColor", palette.dim.toArgb())
             views.setTextColor(R.id.widget_title, palette.fg.toArgb())
@@ -179,7 +179,7 @@ object Widgets {
         }
 
         if (cover != null) views.setImageViewBitmap(R.id.widget_cover, cover) else views.setViewVisibility(R.id.widget_cover, View.INVISIBLE)
-        views.setTextViewText(R.id.widget_kicker, local?.let { user ?: "mcmusic" } ?: (server?.username ?: user.orEmpty()))
+        views.setTextViewText(R.id.widget_kicker, local?.let { user ?: "glassmusic" } ?: (server?.username ?: user.orEmpty()))
         views.setTextViewText(R.id.widget_title, title)
         views.setTextViewText(R.id.widget_sub, sub)
         views.setTextViewText(R.id.widget_state, state)
@@ -211,8 +211,8 @@ object Widgets {
         val listening = local?.let { localPlaying } ?: (server?.listening == true)
         val title = track?.title?.takeIf { it.isNotBlank() }
             ?: (server?.username ?: user)?.let { "$it is quiet" }
-            ?: "mcmusic"
-        val sub = track?.artist?.takeIf { it.isNotBlank() } ?: "mcmusic"
+            ?: "glassmusic"
+        val sub = track?.artist?.takeIf { it.isNotBlank() } ?: "glassmusic"
 
         if (cover != null) views.setImageViewBitmap(R.id.widget_cover, cover) else views.setViewVisibility(R.id.widget_cover, View.GONE)
         views.setInt(R.id.widget_dot, "setBackgroundColor",

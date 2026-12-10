@@ -2,6 +2,8 @@
 
 Every landed change gets a line here. Newest first.
 
+- Rebrand to glassmusic (staging): the default server is `https://glassmusic.sdisk.us` in the server, Android, iOS, Qt/TUI and activity bridge, every GitHub/self-host guide link points at `mc20000-01/glassmusic`, and the user-facing name is glassmusic in the web pages, manifest, topbar, Android app name/brand/widgets/dialogs, iOS display name and sign-in, Qt window titles and desktop entry, and the User-Agent strings. Package identifiers, the `mcmusic://` scheme, the session cookie, preference keys and the published artifact filenames are deliberately unchanged so installed apps update in place and keep their data.
+
 - Android: when the configured server is on loopback (`127.0.0.1`, `localhost`, `::1`, or `10.0.2.2` from the emulator) the updater now lists builds and streams the APK from the loopback WebSocket feed, verifying the sha256 from its header, and falls back to `/api/builds` for any other server or a failed feed. Adds a small RFC 6455 client (masked frames, ping/pong, fragments) so no dependency is needed, extends `CleartextPolicy` to `ws://`, and covers the frame codec, URL mapping and registry parsing with JVM tests.
 
 - Server: added a loopback WebSocket build feed (`python src/build_feed.py`, `ws://127.0.0.1:8765`, `MCMUSIC_BUILD_FEED_PORT`). Clients ask for `list` or `file` and get the same registry entries `/api/builds` returns plus the artifact's bytes (JSON header with size and sha256, then binary chunks); a connect also receives a fresh `builds` message when a build is replaced. It only advertises what this machine built (`builds.describe(remote=False)`) and only binds loopback, and change detection stats files instead of re-hashing multi-gigabyte artifacts.

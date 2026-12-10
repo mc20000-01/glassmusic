@@ -27,7 +27,7 @@ struct RootView: View {
         }
         .mcmusicPalette()
         .mcmusicMotion()
-        .alert("mcmusic", isPresented: $app.showingMessage) {
+        .alert("glassmusic", isPresented: $app.showingMessage) {
             Button("OK", role: .cancel) {}
         } message: {
             Text(app.message ?? "")

@@ -97,7 +97,7 @@ private fun TopBar(onAccount: () -> Unit) {
             Text("m", color = design.onAccent, fontSize = 18.sp, fontWeight = FontWeight.Black)
         }
         Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Text("mcmusic", color = design.fg, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text("glassmusic", color = design.fg, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             Text(
                 Account.status ?: "your room, your rules",
                 color = if (Account.status != null) design.accentText else design.dim,

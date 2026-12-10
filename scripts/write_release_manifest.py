@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REPO = os.environ.get("GH_REPO", os.environ.get("GITHUB_REPOSITORY", "mc20000-01/mcmusic"))
+REPO = os.environ.get("GH_REPO", os.environ.get("GITHUB_REPOSITORY", "mc20000-01/glassmusic"))
 GH = os.environ.get("GH", "gh")
 BUILD_DIR = Path(os.environ.get("BUILD_DIR", ROOT / "builds"))
 _VERSION = re.compile(r"(?<!\d)(\d+(?:\.\d+){1,3})(?!\d)")

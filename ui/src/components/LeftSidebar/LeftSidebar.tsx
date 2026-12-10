@@ -137,7 +137,7 @@ function MobileContent() {
             aria-label="Navigation"
         >
             <div class="drawer-head" style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                <span class="mini-header">mcmusic</span>
+                <span class="mini-header">glassmusic</span>
                 <button type="button" class="sand-icon-btn" title="Close menu" aria-label="Close menu" onClick={closeMobileSidebar}>
                     <X size={18} />
                 </button>

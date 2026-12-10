@@ -271,9 +271,9 @@ def api_root():
 @app.get("/api/docs")
 def api_docs():
     return jsonify(
-        name="mcmusic API", version=3,
+        name="glassmusic API", version=3,
         self_hosting={
-            "guide": "https://github.com/mc20000-01/mcmusic/blob/main/docs/selfhost.md",
+            "guide": "https://github.com/mc20000-01/glassmusic/blob/main/docs/selfhost.md",
             "health": "GET /health (or GET /api/ping for token auth)",
             "version": "GET /api/version",
             "web_client_build": "./scripts/build_ui.sh",
@@ -557,7 +557,7 @@ def downloads_page():
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>mcmusic downloads</title>
+<title>glassmusic downloads</title>
 <style>
 :root{{color-scheme:dark;--ink:#171721;--ink2:#222130;--violet:#9F7EFF;--fg:#FFFFFF;--dim:#AAAAB7;--line:#35344B}}
 *{{box-sizing:border-box}}body{{margin:0;background:var(--ink);color:var(--fg);font:15px/1.5 system-ui,sans-serif;min-height:100vh}}
@@ -568,11 +568,11 @@ small{{display:block;color:var(--dim);font-size:12px}}li p{{margin:4px 0 0;font-
 .download{{flex:none;text-decoration:none;background:var(--violet);color:#08060D;font-weight:700;border-radius:999px;padding:10px 18px}}
 footer{{margin-top:30px;font-size:13px;color:var(--dim)}}
 </style></head><body><main>
-<h1>mcmusic downloads</h1>
+<h1>glassmusic downloads</h1>
 <p>Official clients for your phone, tablet and computer. No sign-in needed.</p>
 <ul>{listing}</ul>
 <p><a href="/get">/get</a> always opens the newest signed Android APK.</p>
-<footer>Builds are pulled from the public <a href="https://github.com/mc20000-01/mcmusic/releases/latest">GitHub Release</a> when this server has no local build. See the <a href="https://github.com/mc20000-01/mcmusic/blob/main/docs/selfhost.md">self-hosting guide</a>.</footer>
+<footer>Builds are pulled from the public <a href="https://github.com/mc20000-01/glassmusic/releases/latest">GitHub Release</a> when this server has no local build. See the <a href="https://github.com/mc20000-01/glassmusic/blob/main/docs/selfhost.md">self-hosting guide</a>.</footer>
 </main></body></html>"""
 
 
@@ -609,15 +609,15 @@ def _ui_response():
         from flufi_pages import flufi_page
         body = (
             '<section class="container box">'
-            '<h1 class="header">mcmusic</h1>'
+            '<h1 class="header">glassmusic</h1>'
             '<p class="text">The web client has not been built on this server.</p>'
             '<pre>./scripts/build_ui.sh</pre>'
             '<p class="text">Full setup and upgrade steps are in the '
-            '<a href="https://github.com/mc20000-01/mcmusic/blob/main/docs/selfhost.md">'
+            '<a href="https://github.com/mc20000-01/glassmusic/blob/main/docs/selfhost.md">'
             'self-hosting guide</a>.</p>'
             '</section>'
         )
-        return flufi_page("mcmusic", body, status=503)
+        return flufi_page("glassmusic", body, status=503)
     with open(path, encoding="utf-8") as fh:
         body = fh.read()
     return Response(body, mimetype="text/html",

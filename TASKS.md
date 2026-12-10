@@ -224,3 +224,10 @@ off as they land. Every change gets a line in [CHANGELOG.md](CHANGELOG.md).
 - [x] 21.3 `Updater.check()` prefers the feed and falls back to `/api/builds`; a feed-offered build downloads over the socket with its sha256 verified.
 - [x] 21.4 `CleartextPolicy` now applies the same private-host rules to `ws://` (and leaves `wss://` to the OS).
 - [x] 21.5 JVM tests: frame round-trips at every length form, feed URL mapping, registry parsing, and ws cleartext rules.
+
+## 22. Rebrand to glassmusic — staging done
+
+- [x] 22.1 URLs: default server `https://glassmusic.sdisk.us` (server, Qt, TUI, Android, iOS, music_activity) and every GitHub/self-host guide link points at `mc20000-01/glassmusic`.
+- [x] 22.2 Brand text: web pages/manifest/topbar, Android app name, brand, widget and dialog copy, iOS display name and sign-in title, Qt window titles/desktop entry, User-Agent strings, README and client doc headings.
+- [x] 22.3 Deliberately kept so existing installs keep working: `dev.mcmusic.app` / `dev.mcmusic.ios` ids, `mcmusic_linux` package and `mcmusic-desktop` command, `mcmusic://` deep-link scheme, `mcmusic_session` cookie, prefs/local-storage keys and the `mcmusic-*.apk|.dmg|.deb|.AppImage` artifact names.
+- [x] 22.4 Local suite green; CI and the release build remain the final gate.

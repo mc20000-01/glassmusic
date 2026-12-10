@@ -262,7 +262,7 @@ class Rail(QWidget):
         brand_line.setContentsMargins(10, 0, 10, 16)
         brand_line.setSpacing(9)
         brand_line.addWidget(Mark(26))
-        brand_line.addWidget(Txt("mcmusic", size=20, family="display", token="on_surface"))
+        brand_line.addWidget(Txt("glassmusic", size=20, family="display", token="on_surface"))
         brand_line.addStretch(1)
         brand_line.addWidget(Txt("LINUX", size=14, token="primary", weight=QFont.Weight.Bold))
         layout.addWidget(brand)
@@ -1181,7 +1181,7 @@ class McWindow(QMainWindow):
         self._notice = ""
         self._radio_busy = False
 
-        self.setWindowTitle("mcmusic")
+        self.setWindowTitle("glassmusic")
         self.resize(1280, 830)
         self.setMinimumSize(940, 620)
 
@@ -1865,9 +1865,9 @@ class McWindow(QMainWindow):
     def _update_window_title(self) -> None:
         track = self.player.current
         if track is None:
-            self.setWindowTitle("mcmusic")
+            self.setWindowTitle("glassmusic")
         else:
-            self.setWindowTitle(f"mcmusic — {track.title} · {track.artist}")
+            self.setWindowTitle(f"glassmusic — {track.title} · {track.artist}")
 
     def show_now_playing(self) -> None:
         self.drawer.hide()

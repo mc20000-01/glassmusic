@@ -14,7 +14,7 @@ set -euo pipefail
 
 DRY_RUN="${DRY_RUN:-0}"
 GH="${GH:-gh}"
-GH_REPO="${GITHUB_REPOSITORY:-${GH_REPO:-mc20000-01/mcmusic}}"
+GH_REPO="${GITHUB_REPOSITORY:-${GH_REPO:-mc20000-01/glassmusic}}"
 SHA="${GITHUB_SHA:-$(git rev-parse HEAD)}"
 REMOTE="${REMOTE:-origin}"
 

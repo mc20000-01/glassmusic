@@ -109,7 +109,7 @@ SMTP_STARTTLS = os.environ.get("SMTP_STARTTLS", "1") == "1"
 RESET_TTL = int(os.environ.get("RESET_TTL", "3600"))
 # Canonical hosted address. Used only where no request origin exists (bot
 # processes, queued mail, activity sinks) so those never fall back to loopback.
-DEFAULT_PUBLIC_URL = "https://mcmusic.sdisk.us"
+DEFAULT_PUBLIC_URL = "https://glassmusic.sdisk.us"
 # Absolute base for links in mail; falls back to the request's own origin.
 PUBLIC_URL = os.environ.get("PUBLIC_URL", "").rstrip("/")
 

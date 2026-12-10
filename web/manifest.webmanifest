@@ -1,6 +1,6 @@
 {
-  "name": "mcmusic",
-  "short_name": "mcmusic",
+  "name": "glassmusic",
+  "short_name": "glassmusic",
   "description": "A small, self-hosted music room for your library, your network, your rules.",
   "id": "/v1794628915",
   "start_url": "/",

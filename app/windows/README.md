@@ -1,4 +1,4 @@
-# mcmusic for Windows
+# glassmusic for Windows
 
 The Windows app is the **same native Qt client** as `app/linux` and the macOS
 build, packaged with PyInstaller. Only the platform glue differs:

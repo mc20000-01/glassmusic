@@ -13,10 +13,10 @@ export function Topbar() {
     return (
         <header id="topbar" class="topbar sand-topbar">
             <div class="topbar-middle middle">
-                <a href="/" class="brand-link icon-tip" title="mcmusic home">
+                <a href="/" class="brand-link icon-tip" title="glassmusic home">
                     <span class="brand-mark"><Music2 size={18} /></span>
-                    <span class="logo text">mcmusic</span>
-                    <span class="sr-only">mcmusic home</span>
+                    <span class="logo text">glassmusic</span>
+                    <span class="sr-only">glassmusic home</span>
                 </a>
                 {mobileChrome.value && (
                     <button

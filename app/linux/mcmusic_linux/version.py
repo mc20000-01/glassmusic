@@ -18,4 +18,4 @@ def app_version() -> str:
 
 
 VERSION = app_version()
-USER_AGENT = f"mcmusic-desktop/{VERSION} (Qt)"
+USER_AGENT = f"glassmusic-desktop/{VERSION} (Qt)"

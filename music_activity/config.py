@@ -15,7 +15,7 @@ ORIGINCHATS_BASE = os.environ.get("ORIGINCHATS_BASE", "").rstrip("/")
 ORIGINCHATS_TOKEN = os.environ.get("ORIGINCHATS_TOKEN", "")
 ORIGINCHATS_CHANNEL = os.environ.get("ORIGINCHATS_CHANNEL", "")
 
-DEFAULT_PUBLIC_URL = "https://mcmusic.sdisk.us"
+DEFAULT_PUBLIC_URL = "https://glassmusic.sdisk.us"
 MCMUSIC_BASE = os.environ.get(
     "MCMUSIC_BASE", os.environ.get("PUBLIC_URL") or DEFAULT_PUBLIC_URL,
 ).rstrip("/")

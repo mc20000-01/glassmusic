@@ -78,7 +78,7 @@ function SystemBanners() {
             {pwaInstallAvailable.value && (
                 <div class="system-banner" role="status">
                     <Download size={15} />
-                    <span>Install mcmusic for offline use.</span>
+                    <span>Install glassmusic for offline use.</span>
                     <button type="button" class="button sand-btn sand-btn--secondary" onClick={installPwa}>Install</button>
                 </div>
             )}

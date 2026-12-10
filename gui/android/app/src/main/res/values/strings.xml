@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">mcmusic</string>
+    <string name="app_name">glassmusic</string>
     <string name="widget_cover">Cover art</string>
     <string name="widget_now_label">Now playing</string>
     <string name="widget_now_description">Who is listening, with cover, track and state — the same card as the web embed.</string>

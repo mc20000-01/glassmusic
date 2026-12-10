@@ -1,4 +1,4 @@
-# mcmusic for macOS
+# glassmusic for macOS
 
 The macOS app is the **same native Qt client** as `app/linux`, packaged as a
 `.app`. There is no second codebase to keep in sync: the rail, deck, screens,

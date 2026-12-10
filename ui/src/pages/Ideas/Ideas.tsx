@@ -55,7 +55,7 @@ export function IdeasPage() {
         <main class="content-ideas ideas">
             <div class="container idea-inner">
                 <h2>Ideas &amp; suggestions</h2>
-                <span class="sand-text dim">Have an idea for mcmusic? Tell us what would make it better.</span>
+                <span class="sand-text dim">Have an idea for glassmusic? Tell us what would make it better.</span>
 
                 <label class="container sand-field">
                     <span class="label">Your idea</span>
@@ -87,7 +87,7 @@ export function IdeasPage() {
                 {sent && <span class="status status-line" role="status">Thanks — your idea was saved.</span>}
 
                 <span class="sand-text dim idea-note">
-                    Your idea goes privately to the person who runs mcmusic. Keep it to a few sentences.
+                    Your idea goes privately to the person who runs glassmusic. Keep it to a few sentences.
                 </span>
             </div>
         </main>

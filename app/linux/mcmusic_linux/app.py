@@ -45,7 +45,7 @@ def run_gui(argv: list[str] | None = None) -> int:
             qt_args.append(arg)
     app = QApplication(qt_args)
     app.setApplicationName("mcmusic")
-    app.setApplicationDisplayName("mcmusic")
+    app.setApplicationDisplayName("glassmusic")
     app.setApplicationVersion(VERSION)
     app.setOrganizationName("mcmusic")
     app.setOrganizationDomain("mcmusic.dev")

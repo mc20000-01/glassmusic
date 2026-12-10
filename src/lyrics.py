@@ -15,7 +15,7 @@ import requests
 from config import DB_PATH
 
 BASE = "https://lrclib.net/api"
-UA = {"User-Agent": "mcmusic/1.0 (https://mcmusic.sdisk.us)"}
+UA = {"User-Agent": "mcmusic/1.0 (https://glassmusic.sdisk.us)"}
 
 _state = {"running": False, "done": 0, "failed": 0, "total": 0}
 _lock = threading.Lock()
