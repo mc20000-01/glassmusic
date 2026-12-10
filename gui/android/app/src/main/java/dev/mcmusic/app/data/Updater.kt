@@ -22,9 +22,21 @@ data class AppUpdate(
 }
 
 
-/** Numeric parts of a dotted version; junk or missing segments count as zero. */
-internal fun versionParts(version: String?): List<Int> =
-    (version ?: "").split('.').map { it.filter(Char::isDigit).toIntOrNull() ?: 0 }
+/**
+ * Numeric parts of a dotted version, or null when [version] is not one.
+ *
+ * Each segment only counts by its leading digits, so a suffix such as
+ * "4.3.4-beta" still parses, while an architecture name ("x86_64", which the
+ * server sends when a filename carries no release number) is rejected instead
+ * of being read as the number 8664.
+ */
+internal fun versionParts(version: String?): List<Int>? {
+    val text = (version ?: "").trim()
+    if (text.isEmpty()) return null
+    return text.split('.').map { segment ->
+        segment.takeWhile { it.isDigit() }.toIntOrNull() ?: return null
+    }
+}
 
 /**
  * True when [remote] names a strictly newer build than [current].
@@ -34,9 +46,8 @@ internal fun versionParts(version: String?): List<Int> =
  * an update, so a client can never be talked into a downgrade loop.
  */
 internal fun isNewerVersion(remote: String?, current: String): Boolean {
-    val there = versionParts(remote)
-    if (there.all { it == 0 }) return false
-    val here = versionParts(current)
+    val there = versionParts(remote) ?: return false
+    val here = versionParts(current) ?: return false
     for (i in 0 until maxOf(here.size, there.size)) {
         val a = there.getOrElse(i) { 0 }
         val b = here.getOrElse(i) { 0 }

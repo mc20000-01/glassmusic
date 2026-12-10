@@ -29,6 +29,12 @@ class UpdaterVersionTest {
     }
 
     @Test
+    fun `a suffix after the digits still parses`() {
+        assertTrue(isNewerVersion("4.3.5-beta", "4.3.4"))
+        assertFalse(isNewerVersion("4.3.4-beta", "4.3.4"))
+    }
+
+    @Test
     fun `numeric parts compare as numbers, not strings`() {
         assertTrue(isNewerVersion("4.10.0", "4.9.9"))
         assertTrue(isNewerVersion("4.3.10", "4.3.9"))
