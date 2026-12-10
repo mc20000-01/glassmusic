@@ -8,55 +8,55 @@
       "name": "README.md",
       "size": 1790,
       "sha256": "13ef1c5e8af7d21fd24a0d0155f760cdea5daf21da492a7a71495f5099d45b23",
-      "url": "https://github.com/mc20000-01/mcmusic/releases/download/latest/README.md"
+      "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/README.md"
     },
     {
       "name": "mcmusic-4.3.4.apk",
       "size": 7782888,
-      "sha256": "62e51b6b236238a3cc953298c37bc007f17a4748cb1d4212a306d500f7f3ea5b",
-      "url": "https://github.com/mc20000-01/mcmusic/releases/download/latest/mcmusic-4.3.4.apk"
+      "sha256": "82d8fde803ff56e8cc963f946050f5b30ddcefbf19e4ddd6e84fc2e3cd7b6e2a",
+      "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/mcmusic-4.3.4.apk"
     },
     {
       "name": "mcmusic-4.3.4.dmg",
-      "size": 58728725,
-      "sha256": "52cdb2ef7251b3c0990572876f58c065be669046ebeea46324683463d76d0e96",
-      "url": "https://github.com/mc20000-01/mcmusic/releases/download/latest/mcmusic-4.3.4.dmg"
+      "size": 58728159,
+      "sha256": "088d60dfd4c8eba9eba10951ee1a66ca5701d5f84666456d62f1afb26a6a3295",
+      "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/mcmusic-4.3.4.dmg"
     },
     {
       "name": "mcmusic-desktop_4.3.4_all.deb",
-      "size": 102320,
-      "sha256": "7027094895e4808a9198a0fb02d07c2c6a5ada577ada2c879b8b91163966d2c1",
-      "url": "https://github.com/mc20000-01/mcmusic/releases/download/latest/mcmusic-desktop_4.3.4_all.deb"
+      "size": 102300,
+      "sha256": "29debcc5a1c26a4dc098889aacbceecb54846a78cdb7042bafa377183bc565c2",
+      "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/mcmusic-desktop_4.3.4_all.deb"
     },
     {
       "name": "mcmusic-ios-simulator-4.3.4.app.zip",
       "size": 2751078,
-      "sha256": "ab1c5219669353641f4a3b03a13145d58b4855b97c55719652327dbb9a1df626",
-      "url": "https://github.com/mc20000-01/mcmusic/releases/download/latest/mcmusic-ios-simulator-4.3.4.app.zip"
+      "sha256": "3e7dcd6fdf411bafbf10ab56a2d7bab2fa996acbf48ecbacb914973efb3996d6",
+      "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/mcmusic-ios-simulator-4.3.4.app.zip"
     },
     {
       "name": "mcmusic-linux-source.zip",
       "size": 140583,
-      "sha256": "681beb1937da4dcdd907660f7f6d6396b1fb815fc5f436fc6a6d7db4c59bde0d",
-      "url": "https://github.com/mc20000-01/mcmusic/releases/download/latest/mcmusic-linux-source.zip"
+      "sha256": "7bf87ed9d616a71acfe7f21718415be2d4187ea0d5b85503521ac89d5bc50470",
+      "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/mcmusic-linux-source.zip"
     },
     {
       "name": "mcmusic-macos-4.3.4.app.zip",
-      "size": 51605179,
-      "sha256": "bd3361bcc84e06f4571550741403c9bc1a59206c6a9c44bd33c8f6c5c47efe94",
-      "url": "https://github.com/mc20000-01/mcmusic/releases/download/latest/mcmusic-macos-4.3.4.app.zip"
+      "size": 51603838,
+      "sha256": "92dff301b16f74a2ee6eef0e8c4ed83a0545787cef3a921cc813042e6706bf27",
+      "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/mcmusic-macos-4.3.4.app.zip"
     },
     {
       "name": "mcmusic-windows-4.3.4.zip",
-      "size": 77074321,
-      "sha256": "0332aa3146ffdc08bbdc153d7ac8c8a2abf1ebc5f637614b3b4f4cebb60e6ebe",
-      "url": "https://github.com/mc20000-01/mcmusic/releases/download/latest/mcmusic-windows-4.3.4.zip"
+      "size": 77074401,
+      "sha256": "7f6fa2ff9967a526ebded9aa1130970a97e8f57fa982ae6ab74ecfcec6a71ab7",
+      "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/mcmusic-windows-4.3.4.zip"
     },
     {
       "name": "mcmusic-x86_64.AppImage",
       "size": 323560,
-      "sha256": "c400a9c4835725ab61358061e719483c05403c2f0cc628bfa1dee363a3952ad8",
-      "url": "https://github.com/mc20000-01/mcmusic/releases/download/latest/mcmusic-x86_64.AppImage"
+      "sha256": "cfbd404be3ce92a409e00f61a9c1faf6863cb0d4f63321d104a9a299be253b8e",
+      "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/mcmusic-x86_64.AppImage"
     }
   ]
 }
