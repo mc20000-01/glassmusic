@@ -91,4 +91,8 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     testImplementation("junit:junit:4.13.2")
+    // android.jar's org.json is a stub that throws in JVM unit tests, so the
+    // registry parsing tests need the real implementation on the test
+    // runtime classpath. It is test-only and never shipped in the app.
+    testImplementation("org.json:json:20240303")
 }
