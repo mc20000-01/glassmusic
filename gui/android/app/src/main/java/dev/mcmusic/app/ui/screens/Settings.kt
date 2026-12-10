@@ -169,6 +169,15 @@ fun SettingsScreen(onAdmin: () -> Unit, onSignedOut: () -> Unit) {
 
     fun installUpdate() {
         val found = update ?: return
+        // Android 8+ needs a per-app switch before any APK can be handed to
+        // the installer. Send the user straight to it instead of failing with
+        // a generic "app not installed" dialog.
+        if (!Updater.canInstall(context)) {
+            updateError = "Allow mcmusic to install unknown apps, then tap Install update again."
+            runCatching { context.startActivity(Updater.installSettingsIntent(context)) }
+            return
+        }
+        Prefs.saveUpdateSkippedVersion(null)
         downloading = true
         progress = 0
         updateError = null

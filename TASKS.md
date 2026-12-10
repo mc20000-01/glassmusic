@@ -197,5 +197,14 @@ off as they land. Every change gets a line in [CHANGELOG.md](CHANGELOG.md).
 
 - [x] 18.1 `actions/setup-node` v4 -> v7, `actions/setup-python` v5 -> v7, `actions/setup-java` v4 -> v6 in `ci.yml` and `release.yml`.
 - [x] 18.2 `actions/upload-artifact` v4 -> v7 and `actions/download-artifact` v4 -> v8; `android-actions/setup-android` v3 -> v4.
-- [x] 18.3 `gradle/actions/setup-gradle` v4 -> v5 (Node 24 without v6's commercial caching component).
-- [x] 18.4 Workflows still parse; CI remains the final gate for the hosted runners.
+- [x] 18.3 `gradle/actions/setup-gradle` v4 -> v6 and `actions/checkout` v5 -> v7 (both Node 24; v6's caching licence accepted).
+- [x] 18.4 `tests/test_workflow_actions.py` fails if any workflow pins a known action below its first Node 24 major, so a downgrade cannot come back quietly.
+- [x] 18.5 Workflows still parse; CI remains the final gate for the hosted runners.
+
+## 19. Android updates itself from the server — done
+
+- [x] 19.1 Version comparison extracted to `isNewerVersion()` so it is unit-testable; missing/unparsable server versions never count as an update.
+- [x] 19.2 Launch-time check in the shell: a newer APK on this server offers an Install prompt instead of waiting for Settings to be opened.
+- [x] 19.3 "Later" remembers the skipped build (never nagging twice for the same one) and a newer build prompts again.
+- [x] 19.4 Install permission handled: without the per-app "install unknown apps" switch the app opens that settings page instead of failing silently.
+- [x] 19.5 `UpdaterVersionTest` covers patches, minors, missing versions and numeric (not string) ordering.

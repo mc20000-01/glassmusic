@@ -2,6 +2,10 @@
 
 Every landed change gets a line here. Newest first.
 
+- Android: the app now updates itself from the server it already uses. A launch-time check asks `/api/builds` for a newer APK and offers Install, downloading the signed build and handing it to the system installer; "Later" remembers that version so the prompt only returns for a newer one, and without the per-app install permission the app opens that settings page instead of failing silently. Version comparison moved into a unit-tested `isNewerVersion()` that ignores missing or unparsable versions.
+
+- CI/Release workflows: `actions/checkout` v5→v7 and `gradle/actions/setup-gradle` v5→v6, both Node 24. Added `tests/test_workflow_actions.py`, which fails when a known action is pinned below its first Node 24 major (or to a floating ref), so the deprecated runtimes cannot creep back in.
+
 - CI/Release workflows: moved every action off its deprecated Node 20 runtime — `setup-node` v4→v7, `setup-python` v5→v7, `setup-java` v4→v6, `upload-artifact` v4→v7, `download-artifact` v4→v8, `android-actions/setup-android` v3→v4 and `gradle/actions/setup-gradle` v4→v5 (v5 rather than v6, which moves Gradle caching to a commercially licensed component).
 
 - Request worker: the downloader's output now goes straight to the request log instead of through a pipe the worker read line by line. A child process that outlived the downloader kept the pipe's write end open, so the read blocked forever and a finished request sat at "running"; the worker now polls the process. Added `tests/test_request_worker.py` (a grandchild that inherits stdout must not delay completion).

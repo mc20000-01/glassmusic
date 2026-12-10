@@ -407,5 +407,8 @@ fun McShell() {
                 BottomBar(tab = tab, onTab = open)
             }
         }
+        // Checked once per launch, after the sign-in gate: a newer APK on this
+        // server offers itself instead of waiting for Settings to be opened.
+        UpdatePrompt()
     }
 }

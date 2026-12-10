@@ -136,6 +136,13 @@ object Prefs {
     var hideExplicit by mutableStateOf(false)
         private set
 
+    /**
+     * The build the user chose to skip in the launch prompt. Remembered so a
+     * dismissed update does not reopen its dialog on every cold start.
+     */
+    var updateSkippedVersion by mutableStateOf<String?>(null)
+        private set
+
     fun init(context: Context) {
         if (sp != null) return
         val p = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
@@ -163,6 +170,15 @@ object Prefs {
         roturLyrics = p.getBoolean("rotur_lyrics", statusLyrics)
         showCovers = p.getBoolean("show_covers", true)
         hideExplicit = p.getBoolean("hide_explicit", false)
+        updateSkippedVersion = p.getString("update_skipped_version", null)?.takeIf { it.isNotBlank() }
+    }
+
+    fun saveUpdateSkippedVersion(version: String?) {
+        updateSkippedVersion = version?.takeIf { it.isNotBlank() }
+        sp?.edit()?.apply {
+            if (updateSkippedVersion == null) remove("update_skipped_version")
+            else putString("update_skipped_version", updateSkippedVersion)
+        }?.apply()
     }
 
     fun saveWidgetUser(name: String?) {

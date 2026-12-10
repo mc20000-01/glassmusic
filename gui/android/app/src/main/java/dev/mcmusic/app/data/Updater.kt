@@ -22,6 +22,29 @@ data class AppUpdate(
 }
 
 
+/** Numeric parts of a dotted version; junk or missing segments count as zero. */
+internal fun versionParts(version: String?): List<Int> =
+    (version ?: "").split('.').map { it.filter(Char::isDigit).toIntOrNull() ?: 0 }
+
+/**
+ * True when [remote] names a strictly newer build than [current].
+ *
+ * A missing or unparsable version (the server sends `null` for artifacts whose
+ * name carries no release number, such as the stable AppImage) never counts as
+ * an update, so a client can never be talked into a downgrade loop.
+ */
+internal fun isNewerVersion(remote: String?, current: String): Boolean {
+    val there = versionParts(remote)
+    if (there.all { it == 0 }) return false
+    val here = versionParts(current)
+    for (i in 0 until maxOf(here.size, there.size)) {
+        val a = there.getOrElse(i) { 0 }
+        val b = here.getOrElse(i) { 0 }
+        if (a != b) return a > b
+    }
+    return false
+}
+
 /**
  * In-app updates use the same registry the website downloads from, so the APK
  * offered here is byte-for-byte the one on the GitHub `latest` release. The
@@ -31,20 +54,6 @@ data class AppUpdate(
  */
 object Updater {
     val currentVersion: String get() = BuildConfig.VERSION_NAME
-
-    private fun parts(version: String): List<Int> =
-        version.split('.').map { it.filter(Char::isDigit).toIntOrNull() ?: 0 }
-
-    private fun isNewer(remote: String): Boolean {
-        val here = parts(currentVersion)
-        val there = parts(remote)
-        for (i in 0 until maxOf(here.size, there.size)) {
-            val a = there.getOrElse(i) { 0 }
-            val b = here.getOrElse(i) { 0 }
-            if (a != b) return a > b
-        }
-        return false
-    }
 
     suspend fun check(): Result<AppUpdate?> = withContext(Dispatchers.IO) {
         runCatching {
@@ -63,28 +72,17 @@ object Updater {
                 if (!entry.optString("file", "").endsWith(".apk")) continue
                 val version = entry.optString("version")
                 val path = entry.optString("url")
-                if (version.isBlank() || path.isBlank() || !isNewer(version)) continue
+                if (version.isBlank() || path.isBlank() || !isNewerVersion(version, currentVersion)) continue
                 val candidate = AppUpdate(
                     version = version,
                     path = path,
                     bytes = entry.optLong("bytes"),
                     note = entry.optString("note"),
                 )
-                if (newest == null || isNewer(candidate.version, newest.version)) newest = candidate
+                if (newest == null || isNewerVersion(candidate.version, newest.version)) newest = candidate
             }
             newest
         }
-    }
-
-    private fun isNewer(a: String, b: String): Boolean {
-        val left = parts(a)
-        val right = parts(b)
-        for (i in 0 until maxOf(left.size, right.size)) {
-            val x = left.getOrElse(i) { 0 }
-            val y = right.getOrElse(i) { 0 }
-            if (x != y) return x > y
-        }
-        return false
     }
 
     suspend fun download(
@@ -128,6 +126,17 @@ object Updater {
             file
         }
     }
+
+    /** Whether Android will let this app hand an APK to the installer. */
+    fun canInstall(context: Context): Boolean =
+        context.packageManager.canRequestPackageInstalls()
+
+    /** The per-app screen where the "install unknown apps" switch lives. */
+    fun installSettingsIntent(context: Context): Intent =
+        Intent(
+            android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+            Uri.parse("package:${context.packageName}"),
+        )
 
     @Suppress("DEPRECATION")
     fun install(context: Context, file: File) {
