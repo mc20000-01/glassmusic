@@ -1159,16 +1159,19 @@ def _run_download_command(rid, row, cmd, logp, conn):
     try:
         # Legacy downloader builds an argv list; the Python interpreter and
         # script path come from server config, not from request text.
-        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,  # nosec B603
-                                text=True, bufsize=1)
-        with running_lock:
-            running[rid] = {"pid": proc.pid, "started": time.time(), "proc": proc}
-        last_sync = 0.0
-        last_scan = 0.0
+        #
+        # Write the downloader's output straight to the log file instead of
+        # reading a pipe. A child process can outlive the downloader and keep
+        # the pipe's write end open, which made this read block forever and
+        # left finished requests stuck at "running".
         with open(logp, "a") as fh:
-            for line in proc.stdout:
-                fh.write(line)
-                fh.flush()
+            proc = subprocess.Popen(cmd, stdout=fh, stderr=subprocess.STDOUT)  # nosec B603
+            with running_lock:
+                running[rid] = {"pid": proc.pid, "started": time.time(), "proc": proc}
+            last_sync = 0.0
+            last_scan = 0.0
+            while proc.poll() is None:
+                time.sleep(1)
                 now = time.time()
                 if now - last_sync > 2:
                     last_sync = now
@@ -1183,10 +1186,10 @@ def _run_download_command(rid, row, cmd, logp, conn):
                     except Exception as e:
                         fh.write(f"[scan warning] {e}\n")
                         fh.flush()
-        rc = proc.wait()
-        ok = rc == 0
-        with open(logp, "a") as fh:
+            rc = proc.wait()
+            ok = rc == 0
             fh.write(f"\n[{time.strftime('%Y-%m-%d %H:%M:%S')}] exited with code {rc}\n")
+            fh.flush()
     except Exception as e:
         try:
             current_app.logger.exception("download request %s failed", rid)
