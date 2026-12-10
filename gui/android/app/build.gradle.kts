@@ -12,8 +12,8 @@ android {
         applicationId = "dev.mcmusic.app"
         minSdk = 34
         targetSdk = 34
-        versionCode = 60
-        versionName = "4.3.4"
+        versionCode = 61
+        versionName = "4.3.5"
         buildConfigField("String", "DEFAULT_SERVER", "\"https://glassmusic.sdisk.us\"")
     }
 

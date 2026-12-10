@@ -9,7 +9,14 @@ Living task list.
 - [x] 25.3 Keep existing data: schema init moves `wrapped_snapshots` rows into `rewind_snapshots`, and the old `wrapped_enabled` settings key is read once and written back as `rewind_enabled`.
 - [x] 25.4 Web polish: Rewind period tabs are a real tab group (arrow/Home/End keys, `aria-controls`, labelled tab panel).
 - [x] 25.5 Bump the service-worker shell cache so clients pick up the renamed routes.
-- [x] 25.6 Tests/docs: renamed suite passes, e2e route stub covers `/rewind` and `/following`, server docs and changelog updated. Keep this split into the smallest useful steps and tick items
+- [x] 25.6 Tests/docs: renamed suite passes, e2e route stub covers `/rewind` and `/following`, server docs and changelog updated.
+
+## 26. Release 4.3.5 — done
+
+- [x] 26.1 Bump the version carriers together (desktop, Android versionCode/name, iOS marketing/build version and User-Agent, web package version).
+- [ ] 26.2 CI and the release workflow build the APK and iOS simulator app on this commit and publish them.
+
+Keep this split into the smallest useful steps and tick items
 off as they land. Every change gets a line in [CHANGELOG.md](CHANGELOG.md).
 
 ## 1. Downloads grouped by source — done

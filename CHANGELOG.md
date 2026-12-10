@@ -2,6 +2,8 @@
 
 Every landed change gets a line here. Newest first.
 
+- Version 4.3.5 carries the Rewind rename, followed YouTube channels and the sandUI palette/shape work; the desktop, Android versionCode/name, iOS marketing/build version and User-Agent and the web package version are bumped together so the release workflow publishes them under one immutable tag.
+
 - Renamed the listening-recap feature from Wrapped to Rewind everywhere it is visible or addressable: the web page (`/rewind`), sidebar and mobile-drawer entries, Settings, the Android tab and Home shortcut, the iOS tab, and the API/share routes (`/api/rewind*`, `/rewind/<token>`). The modules moved to `src/rewind.py` and `src/routes/rewind_routes.py`, the table to `rewind_snapshots`, and the clients' types/screens to Rewind names. Schema init migrates existing `wrapped_snapshots` rows, and the old `wrapped_enabled` settings key is honoured once and then stored as `rewind_enabled`, so nobody loses recaps or their opt-in. Old share links keep their tokens but the old `/wrapped/...` URLs are gone. The Rewind period tabs are now a proper tab group (arrow/Home/End keys, labelled panel), and the service-worker shell cache is bumped for the new routes.
 
 - Colours: the cover-dominant pass now runs through the same HCT scheme as sandUI (`mixSeedsHct`, `paletteFromSeeds`). The family accent and the cover seed are blended on the colour wheel and the whole role set is generated from that one seed, so album tinting produces a valid sandUI palette instead of averaging hex bytes. With "Blend theme with cover colours" off, the selected family palette is used unchanged and no cover seed is applied. Added tests for seed blending and for a complete seeded palette.
