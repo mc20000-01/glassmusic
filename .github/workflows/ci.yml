@@ -374,6 +374,16 @@ jobs:
           test -f "$app/McMusic"
           plutil -lint "$app/Info.plist"
           /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Info.plist" | grep -qx 'dev.mcmusic.ios'
+          # The app reads CFBundleShortVersionString for its update check, so a
+          # plist that still says 1.0 would compare against the wrong version.
+          expected_version=$(sed -n 's/.*MARKETING_VERSION:[[:space:]]*"\([^"]*\)".*/\1/p' app/ios/project.yml | head -1)
+          expected_build=$(sed -n 's/.*CURRENT_PROJECT_VERSION:[[:space:]]*"\([^"]*\)".*/\1/p' app/ios/project.yml | head -1)
+          got_version=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$app/Info.plist")
+          got_build=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$app/Info.plist")
+          if [ "$got_version" != "$expected_version" ] || [ "$got_build" != "$expected_build" ]; then
+            echo "iOS bundle reports $got_version ($got_build), expected $expected_version ($expected_build)" >&2
+            exit 1
+          fi
           if find "$app" \( -iname '*WebView*' -o -iname 'index.html' -o -iname '*XCTest*' \) | grep -q .; then
             echo "iOS bundle contains a web view, HTML or test frameworks" >&2
             exit 1

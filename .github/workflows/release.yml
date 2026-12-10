@@ -295,6 +295,14 @@ jobs:
           app=build/ios/Build/Products/Release-iphonesimulator/McMusic.app
           test -f "$app/McMusic"
           /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Info.plist" | grep -qx 'dev.mcmusic.ios'
+          # Never publish an app whose plist reports a placeholder version.
+          build_number=$(sed -n 's/.*CURRENT_PROJECT_VERSION:[[:space:]]*"\([^"]*\)".*/\1/p' app/ios/project.yml | head -1)
+          got_version=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$app/Info.plist")
+          got_build=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$app/Info.plist")
+          if [ "$got_version" != "$version" ] || [ "$got_build" != "$build_number" ]; then
+            echo "refusing to publish iOS app $got_version ($got_build), expected $version ($build_number)" >&2
+            exit 1
+          fi
           if find "$app" \( -iname '*WebView*' -o -iname 'index.html' -o -iname '*XCTest*' \) | grep -q .; then
             echo "iOS bundle contains a web view, HTML or test frameworks" >&2
             exit 1

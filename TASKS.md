@@ -14,7 +14,12 @@ Living task list.
 ## 26. Release 4.3.5 — done
 
 - [x] 26.1 Bump the version carriers together (desktop, Android versionCode/name, iOS marketing/build version and User-Agent, web package version).
-- [ ] 26.2 CI and the release workflow build the APK and iOS simulator app on this commit and publish them.
+- [x] 26.2 CI and the release workflow built the APK and the iOS simulator app on this commit and published them as `latest` and `v4.3.5`.
+
+## 27. iOS packaged version — done
+
+- [x] 27.1 Map `CFBundleShortVersionString`/`CFBundleVersion` to `MARKETING_VERSION`/`CURRENT_PROJECT_VERSION` so the built app no longer reports `1.0`, and assert both in CI and before the release uploads the app.
+- [x] 27.2 Bump to 4.3.6 and publish the corrected Android and iOS builds through the release workflow.
 
 Keep this split into the smallest useful steps and tick items
 off as they land. Every change gets a line in [CHANGELOG.md](CHANGELOG.md).
