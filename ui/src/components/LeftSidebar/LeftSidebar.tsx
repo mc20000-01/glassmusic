@@ -10,8 +10,8 @@ import "./style.css";
 import { mobileChrome, tier } from "../../common/responsive";
 import {
     Download, Heart, Home, ListMusic, MessageCircle, MonitorSmartphone,
-    PanelLeftClose, PanelLeftOpen, Search, Settings, ShieldCheck, Sparkles, Upload,
-    UserRound, X,
+    PanelLeftClose, PanelLeftOpen, Radio, Search, Settings, ShieldCheck, Sparkles,
+    Upload, UserRound, X,
 } from "lucide-preact";
 import { LeftSidebarDesktopClosedContent, LeftSidebarDesktopOpenedContent } from "./Desktop";
 import { NavLink } from "./NavLink";
@@ -152,7 +152,8 @@ function MobileContent() {
             <MobileLink href="/offline" icon={<Download size={18} />}>Downloads</MobileLink>
             <MobileLink href="/upload" icon={<Upload size={18} />}>Add music</MobileLink>
             <MobileLink href="/ideas" icon={<MessageCircle size={18} />}>Ideas</MobileLink>
-            <MobileLink href="/wrapped" icon={<Sparkles size={18} />}>Wrapped</MobileLink>
+            <MobileLink href="/rewind" icon={<Sparkles size={18} />}>Rewind</MobileLink>
+            <MobileLink href="/following" icon={<Radio size={18} />}>Following</MobileLink>
 
             <span class="mini-header dim">Account</span>
             <MobileLink href="/settings" icon={<Settings size={18} />}>Settings</MobileLink>

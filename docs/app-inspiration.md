@@ -63,7 +63,7 @@ styles is three sets of bugs.
 - **Home / Charts / Podcasts / Moods.** A discovery feed is the thing mcmusic
   exists to not have. "No feed. No algorithm. Only the records you put here." is
   a promise, not marketing.
-- **A public listening feed or yearly "Wrapped".** Always-on metrics are kept
+- **A public listening feed or yearly "Rewind".** Always-on metrics are kept
   for the account owner and admins: they rank Faves and explain the library on
   admin pages. They never become a public chart, discovery feed or shareable
   recap.

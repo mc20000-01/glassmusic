@@ -36,7 +36,8 @@ import { SearchPage } from "./pages/Search/Search";
 import { LikesPage } from "./pages/Likes/Likes";
 import { DownloadsPage } from "./pages/Downloads/Downloads";
 import { IdeasPage } from "./pages/Ideas/Ideas";
-import { WrappedPage } from "./pages/Wrapped/Wrapped";
+import { RewindPage } from "./pages/Rewind/Rewind";
+import { FollowingPage } from "./pages/Following/Following";
 import { LyricsPage } from "./pages/Lyrics/Lyrics";
 import { ListenersPage, ProfilePage } from "./pages/Profile/Profile";
 import {
@@ -157,7 +158,8 @@ export function Main() {
                     <Route path="/likes" component={LikesPage} />
                     <Route path="/offline" component={DownloadsPage} />
                     <Route path="/ideas" component={IdeasPage} />
-                    <Route path="/wrapped" component={WrappedPage} />
+                    <Route path="/rewind" component={RewindPage} />
+                    <Route path="/following" component={FollowingPage} />
                     <Route path="/lyrics" component={LyricsPage} />
                     <Route path="/listeners" component={ListenersPage} />
                     <Route path="/u/:username" component={ProfilePage} />

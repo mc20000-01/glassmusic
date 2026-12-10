@@ -27,9 +27,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.mcmusic.app.data.Api
 import dev.mcmusic.app.data.Track
-import dev.mcmusic.app.data.WrappedDetail
-import dev.mcmusic.app.data.WrappedFeed
-import dev.mcmusic.app.data.WrappedSnapshot
+import dev.mcmusic.app.data.RewindDetail
+import dev.mcmusic.app.data.RewindFeed
+import dev.mcmusic.app.data.RewindSnapshot
 import dev.mcmusic.app.playback.Playback
 import dev.mcmusic.app.ui.EmptyState
 import dev.mcmusic.app.ui.ErrorLine
@@ -54,24 +54,24 @@ import kotlinx.coroutines.launch
  * opens into its top tracks, artists and share controls.
  */
 @Composable
-fun WrappedScreen(onBack: () -> Unit, onOpenPlayer: () -> Unit) {
+fun RewindScreen(onBack: () -> Unit, onOpenPlayer: () -> Unit) {
     val design = LocalDesign.current
     val scope = rememberCoroutineScope()
-    var feed by remember { mutableStateOf<WrappedFeed?>(null) }
+    var feed by remember { mutableStateOf<RewindFeed?>(null) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
-    var selected by remember { mutableStateOf<WrappedSnapshot?>(null) }
-    var detail by remember { mutableStateOf<WrappedDetail?>(null) }
+    var selected by remember { mutableStateOf<RewindSnapshot?>(null) }
+    var detail by remember { mutableStateOf<RewindDetail?>(null) }
     var detailLoading by remember { mutableStateOf(false) }
 
     fun load() {
         loading = true
         scope.launch {
-            Api.wrapped().fold(
+            Api.rewind().fold(
                 onSuccess = { feed = it; error = null },
-                onFailure = { error = it.message ?: "Could not load Wrapped." },
+                onFailure = { error = it.message ?: "Could not load Rewind." },
             )
             loading = false
         }
@@ -82,14 +82,14 @@ fun WrappedScreen(onBack: () -> Unit, onOpenPlayer: () -> Unit) {
     fun setEnabled(enabled: Boolean) {
         busy = true
         scope.launch {
-            Api.setWrappedEnabled(enabled).fold(
+            Api.setRewindEnabled(enabled).fold(
                 onSuccess = {
                     feed = it
                     error = null
                     notice = if (enabled) {
-                        "Wrapped is on. Your first recap appears after a full month."
+                        "Rewind is on. Your first recap appears after a full month."
                     } else {
-                        "Wrapped is off. Existing recaps stay until you delete your account."
+                        "Rewind is off. Existing recaps stay until you delete your account."
                     }
                 },
                 onFailure = { error = it.message ?: "Could not change the setting." },
@@ -98,12 +98,12 @@ fun WrappedScreen(onBack: () -> Unit, onOpenPlayer: () -> Unit) {
         }
     }
 
-    fun open(snapshot: WrappedSnapshot) {
+    fun open(snapshot: RewindSnapshot) {
         selected = snapshot
         detail = null
         detailLoading = true
         scope.launch {
-            Api.wrappedDetail(snapshot.id).fold(
+            Api.rewindDetail(snapshot.id).fold(
                 onSuccess = { detail = it },
                 onFailure = { error = it.message ?: "Could not open that recap." },
             )
@@ -111,10 +111,10 @@ fun WrappedScreen(onBack: () -> Unit, onOpenPlayer: () -> Unit) {
         }
     }
 
-    fun share(snapshot: WrappedSnapshot, share: Boolean) {
+    fun share(snapshot: RewindSnapshot, share: Boolean) {
         busy = true
         scope.launch {
-            Api.shareWrapped(snapshot.id, share).fold(
+            Api.shareRewind(snapshot.id, share).fold(
                 onSuccess = { url ->
                     feed = feed?.copy(
                         snapshots = feed!!.snapshots.map {
@@ -143,7 +143,7 @@ fun WrappedScreen(onBack: () -> Unit, onOpenPlayer: () -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 ScreenBack(onBack)
                 ScreenTitle(
-                    "Wrapped",
+                    "Rewind",
                     "Your listening, recapped monthly and yearly.",
                 )
             }
@@ -156,7 +156,7 @@ fun WrappedScreen(onBack: () -> Unit, onOpenPlayer: () -> Unit) {
             item {
                 SettingCard {
                     SwitchRow(
-                        "Wrapped",
+                        "Monthly and yearly recaps",
                         "Build a private recap at the end of each month and year.",
                         icon = Lucide.Sparkles,
                         checked = current.enabled,
@@ -177,9 +177,9 @@ fun WrappedScreen(onBack: () -> Unit, onOpenPlayer: () -> Unit) {
                     item {
                         EmptyState(
                             icon = Lucide.Sparkles,
-                            title = "Wrapped is off",
+                            title = "Rewind is off",
                             body = "Turn it on above. The server builds each recap once and keeps it private unless you share it.",
-                            actionLabel = "Turn on Wrapped",
+                            actionLabel = "Turn on Rewind",
                             onAction = { setEnabled(true) },
                         )
                     }
@@ -194,7 +194,7 @@ fun WrappedScreen(onBack: () -> Unit, onOpenPlayer: () -> Unit) {
                 } else {
                     item { SectionLabel("Your recaps") }
                     items(current.snapshots, key = { it.id }) { snapshot ->
-                        WrappedCard(snapshot) { open(snapshot) }
+                        RewindCard(snapshot) { open(snapshot) }
                     }
                 }
             } else {
@@ -304,7 +304,7 @@ fun WrappedScreen(onBack: () -> Unit, onOpenPlayer: () -> Unit) {
 }
 
 @Composable
-private fun WrappedCard(snapshot: WrappedSnapshot, onClick: () -> Unit) {
+private fun RewindCard(snapshot: RewindSnapshot, onClick: () -> Unit) {
     val design = LocalDesign.current
     Column(
         Modifier
@@ -357,7 +357,7 @@ private fun WrappedCard(snapshot: WrappedSnapshot, onClick: () -> Unit) {
 }
 
 @Composable
-private fun PersonaCard(data: WrappedDetail) {
+private fun PersonaCard(data: RewindDetail) {
     val design = LocalDesign.current
     Column(
         Modifier.fillMaxWidth().mcSurface().padding(16.dp),

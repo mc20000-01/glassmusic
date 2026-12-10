@@ -273,16 +273,21 @@ class McDesign(
     /** Retained so older call sites still compile. */
     val ios: Boolean get() = false
 
-    // 4.2.0 shape scale: 4/8/12/16/28/36 + pill. Large, friendly corners
-    // are structural, not decoration; covers stay inside the 20-28 range.
-    val cardRadius = 28.dp
-    val tileRadius = 28.dp
-    val heroRadius = 36.dp
-    val coverRadius = 28.dp
-    val chipRadius = 50
+    // sandUI shape scale, mirrored from `design/tokens.json` (DESIGN_SHAPE):
+    // 4/6/10/14/14/20 + pill, covers 12–18, 44dp touch targets. Native screens
+    // share the web's radii so every client reads as one product.
+    val radiusXs = 4.dp
+    val radiusSm = 6.dp
+    val radiusMd = 10.dp
+    val radiusLg = 14.dp
+    val cardRadius = 14.dp
+    val tileRadius = 14.dp
+    val heroRadius = 18.dp
+    val coverRadius = 14.dp
+    val chipRadius = 999
     val screenPadding = 16.dp
     val gap = 12.dp
-    val touchTarget = 48.dp
+    val touchTarget = 44.dp
 
     val displaySize = 36.sp
     val headlineSize = 28.sp

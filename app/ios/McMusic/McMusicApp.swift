@@ -60,7 +60,7 @@ struct MainTabs: View {
             SearchView().tabItem { tabLabel("Search", icon: "search") }
             LibraryView().tabItem { tabLabel("Library", icon: "library") }
             DownloadsView().tabItem { tabLabel("Downloads", icon: "download") }
-            WrappedView().tabItem { tabLabel("Wrapped", icon: "sparkles") }
+            RewindView().tabItem { tabLabel("Rewind", icon: "sparkles") }
             FollowsView().tabItem { tabLabel("Following", icon: "inbox") }
             PlaylistsView().tabItem { tabLabel("Playlists", icon: "list-music") }
             RequestsView().tabItem { tabLabel("Requests", icon: "inbox") }

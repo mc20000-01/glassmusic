@@ -8,6 +8,7 @@ import android.graphics.Color as FrameworkColor
 import android.os.Build
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import com.materialkolor.hct.Hct
 import com.materialkolor.scheme.SchemeTonalSpot
 import dev.mcmusic.app.data.Prefs
@@ -19,9 +20,10 @@ import kotlin.math.pow
  * The five family palettes remain the generated source of truth for stored ids
  * and legacy aliases. This layer only supplies an HCT seed: cover art and (when
  * chosen explicitly) the Android wallpaper generate a tonal-spot scheme with
- * the same 2021 spec used by the generator, and the resulting roles are mixed
- * half-and-half with the selected family. No bitmap is recoloured and no family
- * id is rewritten.
+ * the same spec the web client uses. A cover seed is blended with the family
+ * accent on the colour wheel first, so every role comes from one scheme rather
+ * than averaging two palettes. No bitmap is recoloured and no family id is
+ * rewritten.
  */
 object DynamicColour {
     const val WALLPAPER = "wallpaper"
@@ -103,7 +105,7 @@ object DynamicColour {
         return FrameworkColor.rgb(r.coerceIn(0, 255), g.coerceIn(0, 255), b.coerceIn(0, 255))
     }
 
-    /** Resolve the stored id, then mix an HCT tonal scheme into it when a seed exists. */
+    /** Resolve the stored id, then regenerate it from one HCT seed if there is one. */
     fun resolve(id: String, systemDark: Boolean): McPalette {
         val base = Palettes.resolve(if (id == WALLPAPER) Palettes.AUTO else id, systemDark)
         val seed = when {
@@ -112,12 +114,17 @@ object DynamicColour {
             else -> null
         } ?: return base
 
-        val scheme = SchemeTonalSpot(Hct.fromInt(seed), systemDark, 0.0)
-        val cover = schemePalette(base, scheme)
-        // Wallpaper is an explicit dynamic-colour choice, so it still replaces
-        // the family outright. Cover art only mixes into the selected family.
-        return if (id == WALLPAPER) cover else blend(base, cover)
+        // Wallpaper is an explicit dynamic-colour choice and replaces the family
+        // outright; a cover sleeve is blended into the selected family's accent.
+        val mixedSeed = if (id == WALLPAPER) seed else mixSeedsHct(base.accent.toArgb(), seed)
+        val scheme = SchemeTonalSpot(Hct.fromInt(mixedSeed), systemDark, 0.0)
+        return schemePalette(base, scheme).copy(
+            accent = Color(mixedSeed),
+            accentText = Color(scheme.primary),
+            accentFg = readableOn(Color(mixedSeed)),
+        )
     }
+
 
     private fun schemePalette(base: McPalette, scheme: SchemeTonalSpot): McPalette = base.copy(
         bg = Color(scheme.background),

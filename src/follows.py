@@ -10,8 +10,9 @@ into the inbox.
 Targets:
 
 * ``artist``   — every library track credited to that ``artist_key``.
-* ``playlist`` — a local playlist (``local:<playlist id>``) or a YouTube
-                 playlist URL (``yt:<list id>``), read with yt-dlp in flat mode.
+* ``playlist`` — a local playlist (``local:<playlist id>``), a YouTube playlist
+                 (``yt:<list id>``) or a YouTube channel/account
+                 (``ytc:<channel path>``), read with yt-dlp in flat mode.
                  Nothing is downloaded automatically: a check reports the new
                  entries and the listener decides what to fetch.
 
@@ -42,6 +43,10 @@ YT_HOSTS = {
     "youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com",
 }
 LIST_ID_RE = re.compile(r"^[0-9A-Za-z_-]{10,64}$")
+# /@handle, /channel/UC..., /c/name and /user/name are the four public channel
+# URL shapes; anything else is rejected before yt-dlp sees the link.
+CHANNEL_RE = re.compile(r"^/(?:@[A-Za-z0-9_.-]{2,80}|(?:channel|c|user)/[A-Za-z0-9_.-]{2,80})$")
+CHANNEL_TABS = ("/videos", "/featured", "/shorts", "/streams")
 
 log = logging.getLogger(__name__)
 
@@ -67,25 +72,48 @@ def is_due(follow, now: float, interval: float | None = None) -> bool:
 
 
 # --------------------------------------------------------------------------- targets
-def parse_playlist_url(url: str) -> str:
-    """YouTube playlist id from an https playlist link.
+def parse_youtube_target(url: str) -> tuple[str, str]:
+    """(kind, value) for a YouTube playlist or channel link.
 
-    Raises ``ValueError`` for anything that is not a YouTube playlist; the
-    caller turns that into a 400 instead of letting yt-dlp see arbitrary input.
+    ``kind`` is ``"list"`` (value = playlist id) or ``"channel"`` (value = the
+    canonical channel URL). Raises ``ValueError`` for anything else so the
+    route answers 400 instead of letting yt-dlp see arbitrary input.
     """
     parts = urlsplit(str(url or "").strip())
     if parts.scheme.lower() != "https":
-        raise ValueError("playlist link must be https")
+        raise ValueError("link must be https")
     if (parts.hostname or "").lower() not in YT_HOSTS:
-        raise ValueError("need a YouTube playlist link")
+        raise ValueError("need a YouTube playlist or channel link")
     list_id = (parse_qs(parts.query).get("list") or [""])[0].strip()
-    if not LIST_ID_RE.match(list_id):
-        raise ValueError("playlist link has no list id")
-    return list_id
+    if list_id:
+        if not LIST_ID_RE.match(list_id):
+            raise ValueError("playlist link has no list id")
+        return "list", list_id
+    path = "/" + (parts.path or "").strip("/")
+    for tab in CHANNEL_TABS:
+        if path.endswith(tab):
+            path = path[: -len(tab)]
+            break
+    if not CHANNEL_RE.match(path):
+        raise ValueError("need a YouTube playlist or channel link")
+    return "channel", "https://www.youtube.com" + path
+
+
+def parse_playlist_url(url: str) -> str:
+    """YouTube playlist id from an https playlist link (playlists only)."""
+    kind, value = parse_youtube_target(url)
+    if kind != "list":
+        raise ValueError("need a YouTube playlist link")
+    return value
 
 
 def playlist_url(list_id: str) -> str:
     return "https://www.youtube.com/playlist?list=" + list_id
+
+
+def channel_key(channel_url: str) -> str:
+    """Stable ``ytc:`` key for a channel; the path alone is unique per host."""
+    return "ytc:" + urlsplit(channel_url).path.strip("/")
 
 
 def artist_follow(c, name: str) -> tuple[str, str] | None:
@@ -225,8 +253,9 @@ def current_items(c, follow, listing=None) -> list[dict]:
             (pid,),
         ).fetchall()
         return [_track_item(r) for r in rows]
-    if key.startswith("yt:"):
-        items = (listing or yt_listing)(follow["source_url"] or playlist_url(key[3:]))
+    if key.startswith("yt:") or key.startswith("ytc:"):
+        fallback = playlist_url(key[3:]) if key.startswith("yt:") else ""
+        items = (listing or yt_listing)(follow["source_url"] or fallback)
         for item in items:
             if item.get("track_id") is None and item["item_key"].startswith("yt:"):
                 item["track_id"] = _library_track_id(c, item["item_key"][3:])

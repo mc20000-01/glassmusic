@@ -182,6 +182,23 @@ fun FollowsScreen(onBack: () -> Unit, onOpenPlayer: () -> Unit) {
         }
     }
 
+    fun downloadUpdate(update: FollowUpdate) {
+        if (busy) return
+        busy = true
+        scope.launch {
+            Api.requestFollowUpdate(update.id).fold(
+                onSuccess = {
+                    notice = "Queued ${update.title.ifBlank { "that song" }}. " +
+                        "It appears in the library when the download finishes."
+                    error = null
+                    load()
+                },
+                onFailure = { error = it.message ?: "Could not queue that download." },
+            )
+            busy = false
+        }
+    }
+
     LazyColumn(
         contentPadding = PaddingValues(design.screenPadding, 10.dp, design.screenPadding, 24.dp),
         verticalArrangement = Arrangement.spacedBy(9.dp),
@@ -209,11 +226,16 @@ fun FollowsScreen(onBack: () -> Unit, onOpenPlayer: () -> Unit) {
                     }
                 }
                 items(updates, key = { it.id }) { update ->
-                    UpdateRow(update, onOpenPlayer = onOpenPlayer, onOpenLink = { url ->
-                        Api.externalUrl(url)?.let { safe ->
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(safe)))
-                        }
-                    })
+                    UpdateRow(
+                        update,
+                        onOpenPlayer = onOpenPlayer,
+                        onDownload = { downloadUpdate(it) },
+                        onOpenLink = { url ->
+                            Api.externalUrl(url)?.let { safe ->
+                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(safe)))
+                            }
+                        },
+                    )
                 }
             }
 
@@ -273,14 +295,15 @@ fun FollowsScreen(onBack: () -> Unit, onOpenPlayer: () -> Unit) {
                     McField(
                         value = link,
                         onValueChange = { link = it; error = null },
-                        label = "YouTube playlist link",
+                        label = "YouTube playlist or channel link",
                     )
                     PrimaryButton(
                         text = if (busy) "Working…" else "Follow link",
                         enabled = link.isNotBlank() && !busy,
                     ) { followLink() }
                     Muted(
-                        "YouTube playlists are checked without downloading. New entries land in New.",
+                        "YouTube playlists and channels are checked without downloading. " +
+                            "New entries land in New, where you can add them to the library.",
                         size = 12,
                     )
                 }
@@ -342,6 +365,7 @@ fun FollowsScreen(onBack: () -> Unit, onOpenPlayer: () -> Unit) {
 private fun UpdateRow(
     update: FollowUpdate,
     onOpenPlayer: () -> Unit,
+    onDownload: (FollowUpdate) -> Unit,
     onOpenLink: (String) -> Unit,
 ) {
     val design = LocalDesign.current
@@ -378,8 +402,9 @@ private fun UpdateRow(
                 )
                 onOpenPlayer()
             }
-            update.url.isNotBlank() -> IconButton(Lucide.Link) {
-                onOpenLink(update.url)
+            update.url.isNotBlank() -> Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                IconButton(Lucide.Download, tint = design.accentText) { onDownload(update) }
+                IconButton(Lucide.Link) { onOpenLink(update.url) }
             }
         }
     }

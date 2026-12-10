@@ -1,4 +1,4 @@
-/** Wrapped: opt-in monthly and yearly listening recaps.
+/** Rewind: opt-in monthly and yearly listening recaps.
  *
  *  Everything is computed server-side and frozen in SQLite; this page only
  *  renders the JSON, manages the private share link and points at the
@@ -42,7 +42,7 @@ type ArtistRow = {
     minutes: number;
 };
 
-type WrappedSummary = {
+type RewindSummary = {
     id: number;
     kind: "month" | "year";
     period_key: string;
@@ -57,16 +57,16 @@ type WrappedSummary = {
     share_url: string;
 };
 
-type WrappedPayload = {
+type RewindPayload = {
     enabled: boolean;
     timezone: string;
-    snapshots: WrappedSummary[];
+    snapshots: RewindSummary[];
     windows: { monthly: string; yearly: string };
     retention: string;
 };
 
-type WrappedDetail = {
-    snapshot: WrappedSummary;
+type RewindDetail = {
+    snapshot: RewindSummary;
     data: {
         top_tracks?: TrackRow[];
         top_artists?: ArtistRow[];
@@ -107,9 +107,9 @@ function cover(track: TrackRow): string {
     return `/api/tracks/${track.id}/cover`;
 }
 
-export function WrappedPage() {
-    const [list, setList] = useState<WrappedPayload | null>(null);
-    const [detail, setDetail] = useState<WrappedDetail | null>(null);
+export function RewindPage() {
+    const [list, setList] = useState<RewindPayload | null>(null);
+    const [detail, setDetail] = useState<RewindDetail | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
     const [loadingDetail, setLoadingDetail] = useState(false);
@@ -118,7 +118,7 @@ export function WrappedPage() {
     const open = useCallback(async (id: number) => {
         setLoadingDetail(true);
         try {
-            setDetail(await API.wrappedDetail(id) as WrappedDetail);
+            setDetail(await API.rewindDetail(id) as RewindDetail);
             setError(null);
         } catch (e) {
             setError(e instanceof Error ? e.message : String(e));
@@ -129,7 +129,7 @@ export function WrappedPage() {
 
     const load = useCallback(async () => {
         try {
-            const payload = await API.wrapped() as WrappedPayload;
+            const payload = await API.rewind() as RewindPayload;
             setList(payload);
             setError(null);
             const first = payload.snapshots[0];
@@ -145,7 +145,7 @@ export function WrappedPage() {
     async function toggle(enabled: boolean) {
         setBusy(true);
         try {
-            const payload = await API.updateWrapped({ enabled }) as WrappedPayload;
+            const payload = await API.updateRewind({ enabled }) as RewindPayload;
             setList(payload);
             const first = payload.snapshots[0];
             if (first) await open(first.id);
@@ -162,7 +162,7 @@ export function WrappedPage() {
         if (!detail) return;
         setBusy(true);
         try {
-            await API.wrappedShare(detail.snapshot.id);
+            await API.rewindShare(detail.snapshot.id);
             await open(detail.snapshot.id);
             setCopied(false);
         } catch (e) {
@@ -174,10 +174,10 @@ export function WrappedPage() {
 
     async function unshare() {
         if (!detail) return;
-        if (!window.confirm("Stop sharing this Wrapped? The public link will stop working.")) return;
+        if (!window.confirm("Stop sharing this Rewind? The public link will stop working.")) return;
         setBusy(true);
         try {
-            await API.wrappedUnshare(detail.snapshot.id);
+            await API.rewindUnshare(detail.snapshot.id);
             await open(detail.snapshot.id);
             setCopied(false);
         } catch (e) {
@@ -203,19 +203,19 @@ export function WrappedPage() {
     const totals = detail?.snapshot.totals ?? {};
 
     return (
-        <main class="content-wrapped wrapped">
+        <main class="content-rewind rewind">
             <div class="container">
-                <div class="container wrapped-head">
-                    <span class="wrapped-head-icon"><Sparkles size={20} /></span>
-                    <div class="container wrapped-head-copy">
-                        <h2>Wrapped</h2>
+                <div class="container rewind-head">
+                    <span class="rewind-head-icon"><Sparkles size={20} /></span>
+                    <div class="container rewind-head-copy">
+                        <h2>Rewind</h2>
                         <span class="sand-text dim">Your listening, recapped every month and once a year.</span>
                     </div>
                     <button
                         type="button"
-                        class="button sand-btn sand-btn--secondary wrapped-refresh"
+                        class="button sand-btn sand-btn--secondary rewind-refresh"
                         onClick={() => void load()}
-                        aria-label="Refresh Wrapped"
+                        aria-label="Refresh Rewind"
                     >
                         <RefreshCw size={15} />
                     </button>
@@ -224,12 +224,12 @@ export function WrappedPage() {
                 {error && <span class="error status-line" role="status">{error}</span>}
 
                 {list == null ? (
-                    <span class="sand-text dim">Loading Wrapped…</span>
+                    <span class="sand-text dim">Loading Rewind…</span>
                 ) : (
-                    <div class="container wrapped-body">
-                        <div class="container wrapped-optin">
-                            <div class="container wrapped-optin-copy">
-                                <h3>{list.enabled ? "Wrapped is on" : "Turn on Wrapped"}</h3>
+                    <div class="container rewind-body">
+                        <div class="container rewind-optin">
+                            <div class="container rewind-optin-copy">
+                                <h3>{list.enabled ? "Rewind is on" : "Turn on Rewind"}</h3>
                                 <span class="sand-text dim">
                                     {list.enabled
                                         ? `Recaps use ${list.timezone}. ${list.retention}`
@@ -249,19 +249,19 @@ export function WrappedPage() {
                         </div>
 
                         {!list.enabled ? (
-                            <div class="container wrapped-empty">
+                            <div class="container rewind-empty">
                                 <Sparkles size={26} />
                                 <h3>Nothing is generated yet</h3>
                                 <span class="sand-text dim">
-                                    Turn Wrapped on and the server keeps the current recap plus the two previous ones. Your timezone is reported by this browser, not guessed from an IP.
+                                    Turn Rewind on and the server keeps the current recap plus the two previous ones. Your timezone is reported by this browser, not guessed from an IP.
                                 </span>
-                                <div class="wrapped-window-list">
+                                <div class="rewind-window-list">
                                     <span><Clock size={15} /> {list.windows.monthly}</span>
                                     <span><Star size={15} /> {list.windows.yearly}</span>
                                 </div>
                             </div>
                         ) : snapshots.length === 0 ? (
-                            <div class="container wrapped-empty">
+                            <div class="container rewind-empty">
                                 <Clock size={26} />
                                 <h3>Your first recap is on its way</h3>
                                 <span class="sand-text dim">
@@ -270,16 +270,41 @@ export function WrappedPage() {
                             </div>
                         ) : (
                             <>
-                                <div class="wrapped-tabs" role="tablist" aria-label="Wrapped periods">
+                                <div
+                                    class="rewind-tabs"
+                                    role="tablist"
+                                    aria-label="Rewind periods"
+                                    onKeyDown={(event) => {
+                                        const key = (event as KeyboardEvent).key;
+                                        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(key)) return;
+                                        const current = detail
+                                            ? snapshots.findIndex(s => s.id === detail.snapshot.id)
+                                            : -1;
+                                        const last = snapshots.length - 1;
+                                        const next = key === "Home" || last < 0 ? 0
+                                            : key === "End" ? last
+                                                : key === "ArrowLeft"
+                                                    ? (current <= 0 ? last : current - 1)
+                                                    : (current >= last ? 0 : current + 1);
+                                        if (next < 0 || !snapshots[next]) return;
+                                        event.preventDefault();
+                                        void open(snapshots[next].id);
+                                        const tabs = (event.currentTarget as HTMLElement)
+                                            .querySelectorAll<HTMLButtonElement>('[role="tab"]');
+                                        tabs[next]?.focus();
+                                    }}
+                                >
                                     {snapshots.map((item) => (
                                         <button
                                             key={item.id}
                                             type="button"
                                             role="tab"
+                                            id={`rewind-tab-${item.id}`}
+                                            aria-controls="rewind-panel"
                                             aria-selected={detail?.snapshot.id === item.id}
                                             class={detail?.snapshot.id === item.id
-                                                ? "button sand-btn sand-btn--primary wrapped-tab"
-                                                : "button sand-btn sand-btn--secondary wrapped-tab"}
+                                                ? "button sand-btn sand-btn--primary rewind-tab"
+                                                : "button sand-btn sand-btn--secondary rewind-tab"}
                                             onClick={() => void open(item.id)}
                                         >
                                             {item.kind === "year" ? <Star size={15} /> : <Clock size={15} />}
@@ -292,17 +317,22 @@ export function WrappedPage() {
                                 {loadingDetail ? (
                                     <span class="sand-text dim">Loading recap…</span>
                                 ) : detail && (
-                                    <div class="wrapped-detail">
-                                        <section class="wrapped-hero">
-                                            <span class="wrapped-eyebrow">
-                                                {detail.snapshot.kind === "year" ? "Yearly Wrapped" : "Monthly Wrapped"}
+                                    <div
+                                        class="rewind-detail"
+                                        id="rewind-panel"
+                                        role="tabpanel"
+                                        aria-labelledby={`rewind-tab-${detail.snapshot.id}`}
+                                    >
+                                        <section class="rewind-hero">
+                                            <span class="rewind-eyebrow">
+                                                {detail.snapshot.kind === "year" ? "Yearly Rewind" : "Monthly Rewind"}
                                                 {" · "}{detail.snapshot.timezone}
                                             </span>
                                             <h3>{detail.snapshot.label}</h3>
-                                            <p class="wrapped-range">{range(detail.snapshot.starts_at, detail.snapshot.ends_at)}</p>
-                                            <p class="wrapped-persona">{data?.persona?.title}</p>
-                                            <p class="wrapped-blurb">{data?.persona?.blurb}</p>
-                                            <div class="wrapped-stats">
+                                            <p class="rewind-range">{range(detail.snapshot.starts_at, detail.snapshot.ends_at)}</p>
+                                            <p class="rewind-persona">{data?.persona?.title}</p>
+                                            <p class="rewind-blurb">{data?.persona?.blurb}</p>
+                                            <div class="rewind-stats">
                                                 <div><b>{fmt(totals.minutes)}</b><span>minutes</span></div>
                                                 <div><b>{fmt(totals.plays)}</b><span>plays</span></div>
                                                 <div><b>{fmt(totals.tracks)}</b><span>tracks</span></div>
@@ -311,7 +341,7 @@ export function WrappedPage() {
                                                 <div><b>{fmt(Math.round((totals.completion_rate ?? 0) * 100))}%</b><span>finished</span></div>
                                             </div>
                                             {data?.comparison && (
-                                                <p class="wrapped-compare">
+                                                <p class="rewind-compare">
                                                     <Zap size={14} />
                                                     {(data.comparison.plays_delta ?? 0) >= 0 ? "Up" : "Down"}
                                                     {" "}{fmt(Math.abs(data.comparison.plays_delta ?? 0))} plays and{" "}
@@ -320,63 +350,63 @@ export function WrappedPage() {
                                             )}
                                         </section>
 
-                                        <div class="wrapped-columns">
-                                            <section class="wrapped-panel">
+                                        <div class="rewind-columns">
+                                            <section class="rewind-panel">
                                                 <h3>Top tracks</h3>
-                                                <ol class="wrapped-list">
+                                                <ol class="rewind-list">
                                                     {(data?.top_tracks ?? []).slice(0, 6).map((track, i) => (
-                                                        <li key={track.id} class="wrapped-row">
-                                                            <span class="wrapped-rank">{String(i + 1).padStart(2, "0")}</span>
-                                                            <img class="wrapped-thumb" src={cover(track)} alt="" loading="lazy" />
-                                                            <span class="wrapped-row-copy">
+                                                        <li key={track.id} class="rewind-row">
+                                                            <span class="rewind-rank">{String(i + 1).padStart(2, "0")}</span>
+                                                            <img class="rewind-thumb" src={cover(track)} alt="" loading="lazy" />
+                                                            <span class="rewind-row-copy">
                                                                 <strong>{track.title}</strong>
                                                                 <span>{track.artist}</span>
                                                             </span>
-                                                            <span class="wrapped-row-stat">{fmt(track.plays)}<small>plays</small></span>
+                                                            <span class="rewind-row-stat">{fmt(track.plays)}<small>plays</small></span>
                                                         </li>
                                                     ))}
                                                 </ol>
                                             </section>
 
-                                            <section class="wrapped-panel">
+                                            <section class="rewind-panel">
                                                 <h3>Top artists</h3>
-                                                <ol class="wrapped-list">
+                                                <ol class="rewind-list">
                                                     {(data?.top_artists ?? []).slice(0, 6).map((artist, i) => (
-                                                        <li key={artist.name} class="wrapped-row wrapped-row--compact">
-                                                            <span class="wrapped-rank">{String(i + 1).padStart(2, "0")}</span>
-                                                            <span class="wrapped-row-copy">
+                                                        <li key={artist.name} class="rewind-row rewind-row--compact">
+                                                            <span class="rewind-rank">{String(i + 1).padStart(2, "0")}</span>
+                                                            <span class="rewind-row-copy">
                                                                 <strong>{artist.name}</strong>
                                                                 <span>{fmt(artist.tracks)} tracks · {fmt(artist.minutes)} min</span>
                                                             </span>
-                                                            <span class="wrapped-row-stat">{fmt(artist.plays)}<small>plays</small></span>
+                                                            <span class="rewind-row-stat">{fmt(artist.plays)}<small>plays</small></span>
                                                         </li>
                                                     ))}
                                                 </ol>
-                                                <h3 class="wrapped-subhead">Albums</h3>
-                                                <ol class="wrapped-list">
+                                                <h3 class="rewind-subhead">Albums</h3>
+                                                <ol class="rewind-list">
                                                     {(data?.top_albums ?? []).slice(0, 4).map((album, i) => (
-                                                        <li key={`${album.name}-${album.plays}-${i}`} class="wrapped-row wrapped-row--compact">
-                                                            <span class="wrapped-rank">{String(i + 1).padStart(2, "0")}</span>
-                                                            <span class="wrapped-row-copy">
+                                                        <li key={`${album.name}-${album.plays}-${i}`} class="rewind-row rewind-row--compact">
+                                                            <span class="rewind-rank">{String(i + 1).padStart(2, "0")}</span>
+                                                            <span class="rewind-row-copy">
                                                                 <strong>{album.name}</strong>
                                                                 <span>{album.artist}</span>
                                                             </span>
-                                                            <span class="wrapped-row-stat">{fmt(album.plays)}<small>plays</small></span>
+                                                            <span class="rewind-row-stat">{fmt(album.plays)}<small>plays</small></span>
                                                         </li>
                                                     ))}
                                                 </ol>
                                             </section>
                                         </div>
 
-                                        <section class="wrapped-panel">
+                                        <section class="rewind-panel">
                                             <h3>Highlights</h3>
-                                            <div class="wrapped-highlights">
+                                            <div class="rewind-highlights">
                                                 <div><Disc3 size={16} /><b>{data?.busiest_day?.label ?? "—"}</b><span>busiest day</span></div>
                                                 <div><Clock size={16} /><b>{data?.busiest_hour?.label ?? "—"}</b><span>busiest hour</span></div>
                                                 <div><Flame size={16} /><b>{fmt(data?.longest_streak?.days)} days</b><span>longest streak</span></div>
                                                 <div><Music size={16} /><b>{data?.first_track?.title ?? "—"}</b><span>first track</span></div>
                                             </div>
-                                            <div class="wrapped-genres">
+                                            <div class="rewind-genres">
                                                 {(data?.top_genres ?? []).map((genre) => (
                                                     <span key={genre.name}>{genre.name}<b>{fmt(genre.plays)}</b></span>
                                                 ))}
@@ -384,14 +414,14 @@ export function WrappedPage() {
                                         </section>
 
                                         {!!data?.monthly?.length && (
-                                            <section class="wrapped-panel">
+                                            <section class="rewind-panel">
                                                 <h3>Month by month</h3>
-                                                <div class="wrapped-chart" aria-hidden="true">
+                                                <div class="rewind-chart" aria-hidden="true">
                                                     {data.monthly.map((month) => {
                                                         const top = Math.max(1, ...data.monthly!.map(m => m.plays || 0));
                                                         const pct = Math.max(2, Math.round((month.plays || 0) * 100 / top));
                                                         return (
-                                                            <span key={month.key} class="wrapped-bar">
+                                                            <span key={month.key} class="rewind-bar">
                                                                 <i style={{ height: `${pct}%` }} />
                                                                 <b>{month.label}</b>
                                                             </span>
@@ -401,8 +431,8 @@ export function WrappedPage() {
                                             </section>
                                         )}
 
-                                        <section class="wrapped-panel wrapped-share">
-                                            <div class="container wrapped-share-head">
+                                        <section class="rewind-panel rewind-share">
+                                            <div class="container rewind-share-head">
                                                 <div>
                                                     <h3>Share &amp; export</h3>
                                                     <span class="sand-text dim">
@@ -412,12 +442,12 @@ export function WrappedPage() {
                                                     </span>
                                                 </div>
                                                 {detail.share_url
-                                                    ? <span class="wrapped-badge"><Link2 size={14} /> Shared</span>
-                                                    : <span class="wrapped-badge wrapped-badge--quiet"><Lock size={14} /> Private</span>}
+                                                    ? <span class="rewind-badge"><Link2 size={14} /> Shared</span>
+                                                    : <span class="rewind-badge rewind-badge--quiet"><Lock size={14} /> Private</span>}
                                             </div>
 
                                             {detail.share_url ? (
-                                                <div class="wrapped-share-link">
+                                                <div class="rewind-share-link">
                                                     <input readOnly value={detail.share_url} aria-label="Share link" onFocus={(e) => e.currentTarget.select()} />
                                                     <button
                                                         type="button"
@@ -449,25 +479,25 @@ export function WrappedPage() {
                                                 </button>
                                             )}
 
-                                            <div class="wrapped-exports">
-                                                <a class="button sand-btn sand-btn--secondary" href={`/api/wrapped/${detail.snapshot.id}/export/json`}>
+                                            <div class="rewind-exports">
+                                                <a class="button sand-btn sand-btn--secondary" href={`/api/rewind/${detail.snapshot.id}/export/json`}>
                                                     <Download size={15} /> JSON
                                                 </a>
-                                                <a class="button sand-btn sand-btn--secondary" href={`/api/wrapped/${detail.snapshot.id}/export/png`}>
+                                                <a class="button sand-btn sand-btn--secondary" href={`/api/rewind/${detail.snapshot.id}/export/png`}>
                                                     <Image size={15} /> PNG poster
                                                 </a>
-                                                <a class="button sand-btn sand-btn--secondary" href={`/api/wrapped/${detail.snapshot.id}/export/gif`}>
+                                                <a class="button sand-btn sand-btn--secondary" href={`/api/rewind/${detail.snapshot.id}/export/gif`}>
                                                     <Image size={15} /> GIF
                                                 </a>
-                                                <a class="button sand-btn sand-btn--secondary" href={`/api/wrapped/${detail.snapshot.id}/export/mp4`}>
+                                                <a class="button sand-btn sand-btn--secondary" href={`/api/rewind/${detail.snapshot.id}/export/mp4`}>
                                                     <Film size={15} /> Video
                                                 </a>
-                                                <a class="button sand-btn sand-btn--secondary" href={`/api/wrapped/${detail.snapshot.id}/slideshow`} target="_blank" rel="noreferrer">
+                                                <a class="button sand-btn sand-btn--secondary" href={`/api/rewind/${detail.snapshot.id}/slideshow`} target="_blank" rel="noreferrer">
                                                     <Sparkles size={15} /> Slideshow
                                                 </a>
                                             </div>
                                             {detail.share_url && (
-                                                <p class="wrapped-download-note">
+                                                <p class="rewind-download-note">
                                                     Public downloads:{" "}
                                                     <a href={detail.links.png}>PNG</a> · <a href={detail.links.gif}>GIF</a> ·{" "}
                                                     <a href={detail.links.mp4}>video</a> · <a href={detail.links.slideshow}>slideshow</a>
@@ -475,7 +505,7 @@ export function WrappedPage() {
                                             )}
                                         </section>
 
-                                        <div class="container wrapped-nav">
+                                        <div class="container rewind-nav">
                                             <button
                                                 type="button"
                                                 class="button sand-btn sand-btn--secondary"

@@ -479,19 +479,32 @@ export const API = {
     removeFromPlaylist: (id: number | string, trackId: number | string) =>
         send(`playlists/${id}/tracks/${trackId}`, "DELETE"),
 
+    // -------------------------------------------------------------- follows
+    follows: () => get("follows"),
+    followArtist: (name: string) => send("follows", "POST", { kind: "artist", name }),
+    followPlaylist: (playlistId: number | string) =>
+        send("follows", "POST", { kind: "playlist", playlist_id: Number(playlistId) }),
+    followYoutube: (url: string) => send("follows", "POST", { kind: "playlist", url }),
+    unfollow: (id: number | string) => send(`follows/${id}`, "DELETE"),
+    followUpdates: (unseen = false) => get(`follows/updates${unseen ? "?unseen=1" : ""}`),
+    markFollowUpdatesRead: (ids?: number[]) =>
+        send("follows/updates/read", "POST", ids && ids.length ? { ids } : {}),
+    requestFollowUpdate: (id: number | string) =>
+        send(`follows/updates/${id}/request`, "POST"),
+
     // ------------------------------------------------------------- settings
     getSettings: () => get("settings"),
     saveSettings: (patch: Record<string, unknown>) => send("settings", "PUT", patch),
 
-    // --------------------------------------------------------------- wrapped
-    wrapped: () => get("wrapped"),
-    updateWrapped: (patch: { enabled?: boolean; timezone?: string }) =>
-        send("wrapped", "PUT", patch),
-    wrappedTimezone: (timezone: string) =>
-        send("wrapped/timezone", "POST", { timezone }),
-    wrappedDetail: (id: number) => get(`wrapped/${id}`),
-    wrappedShare: (id: number) => send(`wrapped/${id}/share`, "POST"),
-    wrappedUnshare: (id: number) => send(`wrapped/${id}/share`, "DELETE"),
+    // --------------------------------------------------------------- rewind
+    rewind: () => get("rewind"),
+    updateRewind: (patch: { enabled?: boolean; timezone?: string }) =>
+        send("rewind", "PUT", patch),
+    rewindTimezone: (timezone: string) =>
+        send("rewind/timezone", "POST", { timezone }),
+    rewindDetail: (id: number) => get(`rewind/${id}`),
+    rewindShare: (id: number) => send(`rewind/${id}/share`, "POST"),
+    rewindUnshare: (id: number) => send(`rewind/${id}/share`, "DELETE"),
     changePassword: (oldPw: string, newPw: string) =>
         send("password", "POST", { old: oldPw, new: newPw }),
 

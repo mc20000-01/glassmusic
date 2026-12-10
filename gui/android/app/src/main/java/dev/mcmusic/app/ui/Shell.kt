@@ -57,7 +57,7 @@ import dev.mcmusic.app.ui.screens.AuthSplash
 import dev.mcmusic.app.ui.screens.SignInScreen
 import dev.mcmusic.app.ui.screens.SettingsScreen
 import dev.mcmusic.app.ui.screens.VideosScreen
-import dev.mcmusic.app.ui.screens.WrappedScreen
+import dev.mcmusic.app.ui.screens.RewindScreen
 
 enum class Tab(val label: String, @param:DrawableRes val icon: Int) {
     Home("Home", Lucide.House),
@@ -68,13 +68,13 @@ enum class Tab(val label: String, @param:DrawableRes val icon: Int) {
     Settings("Settings", Lucide.Settings),
     Playlists("Playlists", Lucide.ListMusic),
     Likes("Likes", Lucide.Heart),
-    Wrapped("Wrapped", Lucide.Sparkles),
+    Rewind("Rewind", Lucide.Sparkles),
     Follows("Following", Lucide.Inbox),
     Player("Player", Lucide.Play),
     Admin("Admin", Lucide.User);
 
     val inBar: Boolean get() = this in listOf(Home, Search, Library, Downloads, Settings)
-    val fullScreen: Boolean get() = this in listOf(Player, Admin, Likes, Videos, Wrapped, Follows)
+    val fullScreen: Boolean get() = this in listOf(Player, Admin, Likes, Videos, Rewind, Follows)
 }
 
 /** Brand mark plus account, kept above the scroll area like the site header. */
@@ -266,7 +266,7 @@ private fun TabContent(
             Tab.Home -> HomeScreen(
                 onOpenSearch = { onTab(Tab.Search) },
                 onOpenPlayer = { onTab(Tab.Player) },
-                onOpenWrapped = { onTab(Tab.Wrapped) },
+                onOpenRewind = { onTab(Tab.Rewind) },
                 onOpenFollows = { onTab(Tab.Follows) },
             )
             Tab.Search -> SearchScreen(onPlaylist = onPlaylist, onOpenPlayer = { onTab(Tab.Player) })
@@ -296,7 +296,7 @@ private fun TabContent(
                 onPlay = { id, start -> onVideo(id, start) },
                 onClosed = onVideoClosed,
             )
-            Tab.Wrapped -> WrappedScreen(
+            Tab.Rewind -> RewindScreen(
                 onBack = onBack,
                 onOpenPlayer = { onTab(Tab.Player) },
             )

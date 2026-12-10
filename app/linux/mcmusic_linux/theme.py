@@ -190,6 +190,16 @@ ALIASES = {
 
 THEME_ORDER = list(FAMILIES)
 
+# sandUI shape scale, shared with `design/tokens.json` (DESIGN_SHAPE) and the
+# web/iOS/Android clients. QSS radii read from here instead of local numbers.
+SANDUI_SHAPE = {
+    "xs": 4, "sm": 6, "md": 10, "lg": 14, "xl": 14, "xxl": 20,
+    "pill": 999, "card": 14, "hero": 18, "touch": 44,
+}
+SANDUI_RADIUS_CARD = SANDUI_SHAPE["card"]
+SANDUI_RADIUS_MD = SANDUI_SHAPE["md"]
+SANDUI_RADIUS_PILL = SANDUI_SHAPE["pill"]
+
 
 def family_label(name: str) -> str:
     key = family_of(name)
@@ -379,7 +389,7 @@ def stylesheet(p: Palette | None = None) -> str:
     QLineEdit {{
         background: {p.surface_container};
         border: 1px solid {p.outline_variant};
-        border-radius: 999px;
+        border-radius: {SANDUI_RADIUS_PILL}px;
         min-height: 48px;
         padding: 10px 20px;
         color: {p.on_surface};
@@ -393,12 +403,12 @@ def stylesheet(p: Palette | None = None) -> str:
     QMenu {{
         background: {p.surface_container};
         border: 1px solid {p.outline_variant};
-        border-radius: 28px;
+        border-radius: {SANDUI_RADIUS_CARD}px;
         padding: 8px;
     }}
     QMenu::item {{
         padding: 12px 32px 12px 20px;
-        border-radius: 16px;
+        border-radius: {SANDUI_RADIUS_MD}px;
         color: {p.on_surface};
         font-size: 14px;
     }}
@@ -433,7 +443,7 @@ def stylesheet(p: Palette | None = None) -> str:
     QToolTip {{
         background: {p.inverse_surface}; color: {p.inverse_on_surface};
         border: 1px solid {p.outline_variant};
-        border-radius: 12px; padding: 8px 12px;
+        border-radius: {SANDUI_RADIUS_MD}px; padding: 8px 12px;
         font-size: 14px;
     }}
     QDialog {{ background: {p.background}; }}
@@ -442,7 +452,7 @@ def stylesheet(p: Palette | None = None) -> str:
     QPushButton {{
         background: {p.surface_container_high};
         border: 1px solid {p.outline_variant};
-        border-radius: 999px;
+        border-radius: {SANDUI_RADIUS_PILL}px;
         min-height: 48px;
         padding: 12px 24px;
         color: {p.on_surface};

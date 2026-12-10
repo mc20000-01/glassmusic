@@ -130,7 +130,7 @@ Table groups (see `src/database.py` for the exact DDL):
 - **Identity/integrations:** `password_resets`, `invite_codes`, `auth_failures`,
   `rotur_sessions`, `rotur_pending`, `login_tickets`, `channel_links`,
   `music_channels`.
-- **Wrapped:** `wrapped_snapshots` stores one frozen JSON recap per user, kind
+- **Rewind:** `rewind_snapshots` stores one frozen JSON recap per user, kind
   (`month`/`year`) and period key, with its local-time window and an optional
   `share_token`/`published` pair. A unique `(user_id, kind, period_key)` index
   makes catch-up generation idempotent; older rows are pruned to the current
@@ -380,9 +380,9 @@ registered in `src/mcmusic.py`. A few app-level routes live directly in
 | `src/routes/video_routes.py` (`video_api`) | `GET /api/videos`, `GET /api/videos/<vid>`, `POST /api/videos/<vid>/prepare`, `GET /video-cache/<vid>.mp4` | Cached music-video list, status/preparation and authenticated stream. |
 | `src/routes/ideas_routes.py` (`ideas_api`) | `GET|POST /api/ideas` | Submit one-line ideas to the gitignored `userideas.md`; admins can read entries. |
 | `src/routes/terminal_routes.py` (`terminal`) | `GET /api/admin/terminal/status`, `POST /api/admin/terminal/run`, `POST /api/admin/terminal/shell` | Admin command palette; raw shell is opt-in via `MCMUSIC_ADMIN_SHELL=1`, audited to `data/admin-terminal.log`. |
-| `src/routes/follow_routes.py` (`follows_api`) | `GET|POST /api/follows`, `DELETE /api/follows/<id>`, `GET /api/follows/updates`, `POST /api/follows/updates/read` | Followed artists and local/YouTube playlists; the inbox of new items found by the 4-hour checker (`src/follows.py`). |
-| `src/routes/wrapped_routes.py` (`wrapped_api`) | `GET|PUT /api/wrapped`, `POST /api/wrapped/timezone`; `GET /api/wrapped/<id>`, `POST|DELETE /api/wrapped/<id>/share`, `GET /api/wrapped/<id>/slideshow`, `GET /api/wrapped/<id>/export/{json,png,gif,mp4}` | Opt-in monthly/yearly recaps, client-reported IANA timezone, private share links and exports. |
-| same | `GET /wrapped/<token>`, `/wrapped/<token>/slideshow`, `/wrapped/<token>/export/{json,png,gif,mp4}`, `GET /api/public/wrapped/<token>` | Unauthenticated, token-gated recap pages and downloads (`noindex`, `no-store`); revoking the token revokes every route. |
+| `src/routes/follow_routes.py` (`follows_api`) | `GET|POST /api/follows`, `DELETE /api/follows/<id>`, `GET /api/follows/updates`, `POST /api/follows/updates/read`, `POST /api/follows/updates/<id>/request` | Followed artists, local playlists, YouTube playlists and YouTube channels; the inbox of new items found by the 4-hour checker (`src/follows.py`), and a download request for one new item. |
+| `src/routes/rewind_routes.py` (`rewind_api`) | `GET|PUT /api/rewind`, `POST /api/rewind/timezone`; `GET /api/rewind/<id>`, `POST|DELETE /api/rewind/<id>/share`, `GET /api/rewind/<id>/slideshow`, `GET /api/rewind/<id>/export/{json,png,gif,mp4}` | Opt-in monthly/yearly recaps, client-reported IANA timezone, private share links and exports. |
+| same | `GET /rewind/<token>`, `/rewind/<token>/slideshow`, `/rewind/<token>/export/{json,png,gif,mp4}`, `GET /api/public/rewind/<token>` | Unauthenticated, token-gated recap pages and downloads (`noindex`, `no-store`); revoking the token revokes every route. |
 
 `GET /api/docs` (`api_docs()` in `src/mcmusic.py`) is a hand-maintained index of
 these endpoints. Update it when adding or removing an API route.
@@ -490,12 +490,16 @@ Started by `boot()` as daemon threads:
   default 14400) has elapsed. A follow stores the item keys it saw last time in
   `follows.state`; only genuinely new entries become `follow_updates` rows, and
   the first successful check only records the baseline. Artist and local
-  playlist checks read SQLite; a YouTube playlist is listed with yt-dlp in flat
-  mode. Nothing is downloaded automatically, and a failed remote read is stored
-  in `follows.last_error` without losing the previous state.
-- **Wrapped watcher** — `src/wrapped.start_watch()` wakes every 15 minutes and
+  playlist checks read SQLite; a YouTube playlist or channel (`/@handle`,
+  `/channel/…`, `/c/…`, `/user/…`) is listed with yt-dlp in flat mode. Nothing
+  is downloaded automatically: `POST /api/follows/updates/<id>/request` turns
+  one inbox item into a normal download request (same validation, duplicate
+  check and auto-approve rules as `/api/requests`) and marks it read. A failed
+  remote read is stored in `follows.last_error` without losing the previous
+  state.
+- **Rewind watcher** — `src/rewind.start_watch()` wakes every 15 minutes and
   calls `ensure_due()` for opted-in accounts. The same catch-up runs lazily on
-  `/api/wrapped`, so a long-running process is not required for correctness.
+  `/api/rewind`, so a long-running process is not required for correctness.
   Monthly snapshots cover complete months in the listener's timezone; the
   yearly snapshot waits for Dec 1 01:00 local time.
 
@@ -517,11 +521,15 @@ Other asynchronous work:
 Per-user settings live in `settings.data` as JSON. `GET|PUT /api/settings` in
 `src/mcmusic.py` whitelists keys against `DEFAULT_SETTINGS` (theme, accent,
 density, covers, autoplay, volume, prefetch, offline audio, the Rotur activity
-toggle, `wrapped_enabled`, `timezone`, and so on), clamps
+toggle, `rewind_enabled`, `timezone`, and so on), clamps
 `iconStroke`, validates `timezone` with `zoneinfo.ZoneInfo` (falling back to
 UTC) and adds a computed `room_url` to the GET response. Only keys present in
-the PUT body are stored. Wrapped writes merge instead of replacing the blob so
+the PUT body are stored. Rewind writes merge instead of replacing the blob so
 the web client can report a timezone without clobbering unrelated settings.
+Clients that predate the Rewind rename send `wrapped_enabled`; `GET`/`PUT
+/api/settings` read that key once and store it as `rewind_enabled`, and schema
+init moves old `wrapped_snapshots` rows into `rewind_snapshots` so existing
+recaps and share tokens survive the rename.
 Server-wide behaviour is controlled by the environment variables in section 1,
 not by these per-user settings.
 
@@ -559,6 +567,6 @@ not by these per-user settings.
 | `src/auth.py`, `src/auth_throttle.py` | Session/device/bot identity, pairing, admin guard, failure throttles. |
 | `src/routes/*.py` | Blueprint implementations; see section 6. |
 | `src/video_cache.py`, `src/lyrics.py`, `src/mix.py` | Cached videos, lyrics lookup/backfill, deterministic mix scoring. |
-| `src/wrapped.py` | Wrapped period math, aggregation, retention, server-rendered pages and PNG/GIF/MP4 exports. |
+| `src/rewind.py` | Rewind period math, aggregation, retention, server-rendered pages and PNG/GIF/MP4 exports. |
 | `src/github_builds.py`, `src/builds.py` | Release cache and published-client registry. |
 | `src/originchats.py`, `src/music_channels.py` | Chat control bridge and channel bindings. |

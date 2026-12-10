@@ -1,6 +1,15 @@
 # Tasks
 
-Living task list. Keep this split into the smallest useful steps and tick items
+Living task list.
+
+## 25. Rewind rename and client polish — done
+
+- [x] 25.1 Rename every user-facing "Wrapped" to "Rewind": web page (`/rewind`), sidebar/drawer labels, Settings section, Android tab/Home entry, iOS tab, and active docs.
+- [x] 25.2 Rename the code with it: `src/rewind.py`, `src/routes/rewind_routes.py`, `rewind_snapshots`, `/api/rewind*`, `/rewind/<token>` share pages, `RewindPage`/`RewindView`/`RewindScreen`, and the CI path list.
+- [x] 25.3 Keep existing data: schema init moves `wrapped_snapshots` rows into `rewind_snapshots`, and the old `wrapped_enabled` settings key is read once and written back as `rewind_enabled`.
+- [x] 25.4 Web polish: Rewind period tabs are a real tab group (arrow/Home/End keys, `aria-controls`, labelled tab panel).
+- [x] 25.5 Bump the service-worker shell cache so clients pick up the renamed routes.
+- [x] 25.6 Tests/docs: renamed suite passes, e2e route stub covers `/rewind` and `/following`, server docs and changelog updated. Keep this split into the smallest useful steps and tick items
 off as they land. Every change gets a line in [CHANGELOG.md](CHANGELOG.md).
 
 ## 1. Downloads grouped by source — done
@@ -231,6 +240,18 @@ off as they land. Every change gets a line in [CHANGELOG.md](CHANGELOG.md).
 - [x] 22.2 Brand text: web pages/manifest/topbar, Android app name, brand, widget and dialog copy, iOS display name and sign-in title, Qt window titles/desktop entry, User-Agent strings, README and client doc headings.
 - [x] 22.3 Deliberately kept so existing installs keep working: `dev.mcmusic.app` / `dev.mcmusic.ios` ids, `mcmusic_linux` package and `mcmusic-desktop` command, `mcmusic://` deep-link scheme, `mcmusic_session` cookie and prefs/local-storage keys. (Artifact filenames followed in 23; the deb package name stays for upgrade continuity.)
 - [x] 22.4 Local suite green; CI and the release build remain the final gate.
+
+## 24. sandUI for every client, followable YouTube channels, cover colours — in progress
+
+- [x] 24.1 Web: Following page (`/following`) on native sandUI markup — follow/unfollow artists, local playlists and YouTube links, inbox, mark read.
+- [x] 24.2 Web: "Add to library" turns a followed YouTube item into a normal download request; api.ts grows the follows client.
+- [x] 24.3 Server: follow a YouTube channel/account, not just playlists (`ytc:` target key, logged-in normalisation of `/@handle`, `/channel/…`, `/c/…`, `/user/…`).
+- [x] 24.4 Server: `POST /api/follows/updates/<id>/request` reuses the request pipeline (validation, duplicates, auto-approve) and marks the item read.
+- [x] 24.5 Web: every album/cover-derived colour goes through the sandUI HCT scheme (`mixSeedsHct` + `paletteFromSeeds`); with the blend off the selected family palette is used unchanged.
+- [x] 24.6 Apps: Android, iOS and Qt use the sandUI shape scale (4/6/10/14/14/20, covers 12–18, 44pt targets) instead of their own radius values; Android follows cover seeds through the same HCT seed blend (unit-tested) instead of a 50/50 role mix.
+- [x] 24.7 Native inboxes: "add to library" for a followed YouTube item on Android and iOS, using the same follow-update request endpoint.
+- [x] 24.7 Tests: channel URL parsing/listing, the request endpoint, HCT seed blending and complete seeded palettes; web e2e route stub covers `/following`.
+- [x] 24.8 Verify small-screen web: shells, all routes and 200% text at 320/360/390/430px pass locally; `/following` is in the ported structure/contrast sweep. CI remains the gate for the native builds.
 
 ## 23. Release artifacts renamed to glassmusic-* — done
 

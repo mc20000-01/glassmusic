@@ -86,7 +86,7 @@ create index if not exists listening_events_t on listening_events(track_id);
 -- frozen JSON used by the web page and every export, so a recap never changes
 -- after it is published. `share_token` is only set when the user explicitly
 -- shares it; deleting the token revokes the public page immediately.
-create table if not exists wrapped_snapshots(
+create table if not exists rewind_snapshots(
   id integer primary key,
   user_id integer references users(id) on delete cascade,
   kind text not null,
@@ -99,10 +99,10 @@ create table if not exists wrapped_snapshots(
   share_token text unique,
   published integer default 0
 );
-create unique index if not exists wrapped_snapshots_period
-  on wrapped_snapshots(user_id, kind, period_key);
-create index if not exists wrapped_snapshots_user
-  on wrapped_snapshots(user_id, generated_at desc);
+create unique index if not exists rewind_snapshots_period
+  on rewind_snapshots(user_id, kind, period_key);
+create index if not exists rewind_snapshots_user
+  on rewind_snapshots(user_id, generated_at desc);
 create table if not exists likes(
   user_id integer references users(id) on delete cascade,
   track_id integer references tracks(id) on delete cascade,
@@ -382,6 +382,19 @@ def ensure_schema(c):
     """Create tables if missing and backfill columns for existing databases."""
     c.executescript(SCHEMA)
     _ensure_cols(c)
+    # Listening recaps were stored in ``wrapped_snapshots`` before the Rewind
+    # rename. Move existing rows instead of rebuilding everyone's history.
+    legacy = c.execute(
+        "select 1 from sqlite_master where type='table' and name='wrapped_snapshots'"
+    ).fetchone()
+    if legacy:
+        cols = ("user_id,kind,period_key,starts_at,ends_at,timezone,"
+                "generated_at,data,share_token,published")
+        c.execute(
+            f"insert or ignore into rewind_snapshots({cols}) "  # nosec B608
+            f"select {cols} from wrapped_snapshots"
+        )
+        c.execute("drop table wrapped_snapshots")
     # An operator note with DO_NOT_DELETE is a hard delete guard, not just a
     # label. It also covers direct sqlite writes and old admin tooling that may
     # not use the Flask endpoint.

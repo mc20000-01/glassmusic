@@ -139,8 +139,8 @@ data class DownloadRequest(
     val log: String,
 )
 
-/** One published recap from the Wrapped feature. */
-data class WrappedSnapshot(
+/** One published recap from the Rewind feature. */
+data class RewindSnapshot(
     val id: Int,
     val kind: String,
     val label: String,
@@ -158,13 +158,13 @@ data class WrappedSnapshot(
     val shareUrl: String,
 )
 
-data class WrappedFeed(
+data class RewindFeed(
     val enabled: Boolean,
     val timezone: String,
-    val snapshots: List<WrappedSnapshot>,
+    val snapshots: List<RewindSnapshot>,
 )
 
-data class WrappedTrack(
+data class RewindTrack(
     val id: Int,
     val title: String,
     val artist: String,
@@ -172,7 +172,7 @@ data class WrappedTrack(
     val minutes: Double,
 )
 
-data class WrappedArtist(
+data class RewindArtist(
     val name: String,
     val plays: Int,
     val tracks: Int,
@@ -180,15 +180,15 @@ data class WrappedArtist(
 )
 
 /** Full recap used by the detail sheet. */
-data class WrappedDetail(
+data class RewindDetail(
     val label: String,
     val personaTitle: String,
     val personaBlurb: String,
     val plays: Int,
     val minutes: Int,
     val completionRate: Double,
-    val topTracks: List<WrappedTrack>,
-    val topArtists: List<WrappedArtist>,
+    val topTracks: List<RewindTrack>,
+    val topArtists: List<RewindArtist>,
     val newArtists: List<String>,
     val shareUrl: String,
 )
@@ -802,26 +802,26 @@ object Api {
     }
 
     /** Opt-in recaps plus the snapshots the server has already published. */
-    suspend fun wrapped(): Result<WrappedFeed> = call {
-        wrappedFeedOf(JSONObject(get("/api/wrapped")))
+    suspend fun rewind(): Result<RewindFeed> = call {
+        rewindFeedOf(JSONObject(get("/api/rewind")))
     }
 
-    suspend fun setWrappedEnabled(enabled: Boolean): Result<WrappedFeed> = call {
+    suspend fun setRewindEnabled(enabled: Boolean): Result<RewindFeed> = call {
         val body = JSONObject().put("enabled", enabled)
         // Only report a real IANA zone; server-side validation rejects the
         // "GMT+02:00" style ids some devices return.
         java.util.TimeZone.getDefault().id
             .takeIf { it.contains("/") }
             ?.let { body.put("timezone", it) }
-        wrappedFeedOf(JSONObject(request("/api/wrapped", "PUT", body.toString())))
+        rewindFeedOf(JSONObject(request("/api/rewind", "PUT", body.toString())))
     }
 
-    suspend fun wrappedDetail(id: Int): Result<WrappedDetail> = call {
-        val json = JSONObject(get("/api/wrapped/$id"))
+    suspend fun rewindDetail(id: Int): Result<RewindDetail> = call {
+        val json = JSONObject(get("/api/rewind/$id"))
         val data = json.optJSONObject("data") ?: JSONObject()
         val totals = data.optJSONObject("totals") ?: JSONObject()
         val persona = data.optJSONObject("persona") ?: JSONObject()
-        WrappedDetail(
+        RewindDetail(
             label = data.optString("label"),
             personaTitle = persona.optString("title"),
             personaBlurb = persona.optString("blurb"),
@@ -832,7 +832,7 @@ object Api {
                 val arr = data.optJSONArray("top_tracks")
                 if (arr != null) for (i in 0 until arr.length()) {
                     val t = arr.optJSONObject(i) ?: continue
-                    add(WrappedTrack(
+                    add(RewindTrack(
                         id = t.optInt("id"),
                         title = t.optString("title"),
                         artist = t.optString("artist"),
@@ -845,7 +845,7 @@ object Api {
                 val arr = data.optJSONArray("top_artists")
                 if (arr != null) for (i in 0 until arr.length()) {
                     val a = arr.optJSONObject(i) ?: continue
-                    add(WrappedArtist(
+                    add(RewindArtist(
                         name = a.optString("name"),
                         plays = a.optInt("plays"),
                         tracks = a.optInt("tracks"),
@@ -864,9 +864,9 @@ object Api {
     }
 
     /** Turn the public share page on or off; returns the new URL. */
-    suspend fun shareWrapped(id: Int, share: Boolean): Result<String> = call {
-        val body = if (share) post("/api/wrapped/$id/share", "{}")
-        else request("/api/wrapped/$id/share", "DELETE", null)
+    suspend fun shareRewind(id: Int, share: Boolean): Result<String> = call {
+        val body = if (share) post("/api/rewind/$id/share", "{}")
+        else request("/api/rewind/$id/share", "DELETE", null)
         JSONObject(body).optString("share_url")
     }
 
@@ -896,6 +896,12 @@ object Api {
     suspend fun unfollow(id: Int): Result<Unit> = call {
         request("/api/follows/$id", "DELETE", null)
         Unit
+    }
+
+    /** Queue one new item from a followed channel/playlist as a download. */
+    suspend fun requestFollowUpdate(id: Int): Result<String> = call {
+        JSONObject(post("/api/follows/updates/$id/request", "{}"))
+            .optString("status", "pending")
     }
 
     suspend fun followUpdates(unseenOnly: Boolean = false): Result<FollowUpdates> = call {
@@ -1056,7 +1062,7 @@ object Api {
         url = j.optString("url").takeIf { it.isNotBlank() },
     )
 
-    private fun wrappedFeedOf(j: JSONObject): WrappedFeed = WrappedFeed(
+    private fun rewindFeedOf(j: JSONObject): RewindFeed = RewindFeed(
         enabled = j.optBoolean("enabled"),
         timezone = j.optString("timezone"),
         snapshots = buildList {
@@ -1065,7 +1071,7 @@ object Api {
                 val s = arr.optJSONObject(i) ?: continue
                 val totals = s.optJSONObject("totals") ?: JSONObject()
                 val persona = s.optJSONObject("persona") ?: JSONObject()
-                add(WrappedSnapshot(
+                add(RewindSnapshot(
                     id = s.optInt("id"),
                     kind = s.optString("kind"),
                     label = s.optString("label"),

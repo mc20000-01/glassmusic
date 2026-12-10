@@ -1,4 +1,6 @@
 """API routes for followed artists and playlists."""
+import time
+
 from flask import Blueprint, request, jsonify
 
 from auth import login_required, _auth_uid
@@ -92,13 +94,21 @@ def follows_create():
         else:
             url = str(d.get("url") or "").strip()
             try:
-                list_id = follows.parse_playlist_url(url)
+                target_kind, value = follows.parse_youtube_target(url)
             except ValueError as exc:
                 return jsonify(error=str(exc)), 400
-            row, created = follows.create_follow(
-                c, uid, "playlist", follows.playlist_url(list_id),
-                "yt:" + list_id, source_url=follows.playlist_url(list_id),
-            )
+            if target_kind == "list":
+                row, created = follows.create_follow(
+                    c, uid, "playlist", follows.playlist_url(value),
+                    "yt:" + value, source_url=follows.playlist_url(value),
+                )
+            else:
+                # A channel/account follows the same way a playlist does: its
+                # uploads are the target, checked every four hours.
+                row, created = follows.create_follow(
+                    c, uid, "playlist", value, follows.channel_key(value),
+                    source_url=value,
+                )
     else:
         return jsonify(error="kind must be artist or playlist"), 400
     out = _follow_json(row)
@@ -157,6 +167,53 @@ def follows_updates():
         } for r in rows],
         unseen=follows.unseen_count(c, uid),
     )
+
+
+@bp.post("/api/follows/updates/<int:update_id>/request")
+@login_required
+def follows_update_request(update_id):
+    """Queue the download of a new YouTube item reported by a follow.
+
+    Reuses the normal request pipeline (same URL validation, duplicate check and
+    auto-approve rules), so a followed channel can bring new songs into the
+    library without a second download path.
+    """
+    from config import AUTO_APPROVE
+    from database import find_repeat_request, video_in_library
+    from routes.system_routes import dl_q, request_url_problem
+
+    uid = _auth_uid()
+    c = _db()
+    row = c.execute(
+        "select * from follow_updates where id=? and user_id=?", (update_id, uid)
+    ).fetchone()
+    if not row:
+        return jsonify(error="update not found"), 404
+    if row["track_id"]:
+        return jsonify(error="that song is already in the library"), 409
+    url = str(row["url"] or "").strip()
+    problem = request_url_problem(url)
+    if problem:
+        return jsonify(error=problem), 400
+    repeat = find_repeat_request(c, url)
+    if repeat:
+        return jsonify(error="that link is already queued",
+                       request_id=repeat["id"], status=repeat["status"]), 409
+    if video_in_library(c, url):
+        return jsonify(error="that song is already in the library"), 409
+    user = c.execute("select is_admin from users where id=?", (uid,)).fetchone()
+    admin = bool(user and user["is_admin"])
+    status = "approved" if (AUTO_APPROVE or admin) else "pending"
+    cur = c.execute(
+        "insert into requests(user_id,url,status,created) values(?,?,?,?)",
+        (uid, url, status, time.time()),
+    )
+    c.execute("update follow_updates set seen=1 where id=?", (update_id,))
+    c.commit()
+    if status == "approved":
+        dl_q.put(cur.lastrowid)
+    return jsonify(id=cur.lastrowid, status=status,
+                   unseen=follows.unseen_count(c, uid))
 
 
 @bp.post("/api/follows/updates/read")

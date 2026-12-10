@@ -8,8 +8,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
     blendPaletteWithCover, DEFAULT_ICON_FILLED, DEFAULT_ICON_STROKE,
-    iconStrokeWidth, lucideStrokeWidth, mixHex, normalizeIconStroke,
-    resolvePalette, rolesFromSeed,
+    iconStrokeWidth, lucideStrokeWidth, mixHex, mixSeedsHct,
+    normalizeIconStroke, paletteFromSeeds, resolvePalette, rolesFromSeed,
 } from "../ui/src/common/theme.ts";
 
 test("icon stroke snaps to the three allowed widths", () => {
@@ -46,6 +46,34 @@ test("mixHex blends theme and cover roles evenly", () => {
     assert.equal(mixHex("#FFFFFF", "#000000", 0), "#FFFFFF");
     assert.equal(mixHex("#FFFFFF", "#000000", 1), "#000000");
     assert.equal(mixHex("bad", "#123456"), "#123456");
+});
+
+test("cover seed blends in HCT, not sRGB bytes", () => {
+    // A grey cover has no hue to lend, so the family seed survives.
+    assert.equal(mixSeedsHct("#C22887", "#C22887"), "#C22887");
+    assert.equal(mixSeedsHct("bad", "#123456"), "#123456");
+    // Halfway between blue and orange stays chromatic (sRGB averaging greys out).
+    const mixed = mixSeedsHct("#0000FF", "#FF8800");
+    assert.match(mixed, /^#[0-9A-F]{6}$/);
+    assert.notEqual(mixed, "#80447F");
+});
+
+test("a cover-seeded palette is a complete sandUI palette", () => {
+    const base = resolvePalette("sand-dark");
+    const seeded = paletteFromSeeds(base, "#1D976C");
+    // Identity and every legacy alias stay populated from the generated roles.
+    assert.equal(seeded.id, base.id);
+    assert.equal(seeded.family, base.family);
+    for (const key of ["bg", "bg2", "surface", "surface2", "fg", "dim", "dim2",
+                       "line", "line2", "accent", "accentText", "primary",
+                       "onPrimary", "background", "onSurface", "outline"]) {
+        assert.match(String(seeded[key]), /^#[0-9A-F]{6}$/, `${key} is a hex role`);
+    }
+    assert.notEqual(seeded.primary, base.primary);
+    // Deterministic: the same seed always resolves to the same palette.
+    assert.deepEqual(paletteFromSeeds(base, "#1D976C"), seeded);
+    // An invalid seed never poisons the palette.
+    assert.deepEqual(paletteFromSeeds(base, "not-a-colour"), { ...base });
 });
 
 test("cover blend keeps family shades instead of replacing them", () => {

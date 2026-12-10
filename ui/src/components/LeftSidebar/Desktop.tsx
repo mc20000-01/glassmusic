@@ -1,6 +1,6 @@
 /** Sidebar layout used at desktop widths. Rebuilt on sandUI primitives. */
 import {
-    Download, Heart, Home, ListMusic, MessageCircle, MonitorSmartphone, Search,
+    Download, Heart, Home, ListMusic, MessageCircle, MonitorSmartphone, Radio, Search,
     Settings, ShieldCheck, Sparkles, Upload, UserRound
 } from "lucide-preact";
 import { currentUser } from "../../common/auth";
@@ -18,7 +18,8 @@ export function LeftSidebarDesktopOpenedContent() {
             <NavLink href="/offline" icon={<Download size={16} />}>Downloads</NavLink>
             <NavLink href="/upload" icon={<Upload size={16} />}>Add music</NavLink>
             <NavLink href="/ideas" icon={<MessageCircle size={16} />}>Ideas</NavLink>
-            <NavLink href="/wrapped" icon={<Sparkles size={16} />}>Wrapped</NavLink>
+            <NavLink href="/rewind" icon={<Sparkles size={16} />}>Rewind</NavLink>
+            <NavLink href="/following" icon={<Radio size={16} />}>Following</NavLink>
             <div class="mini-header dim">Account</div>
             <NavLink href="/settings" icon={<Settings size={16} />}>Settings</NavLink>
             <NavLink href="/devices" icon={<MonitorSmartphone size={16} />}>Devices</NavLink>
@@ -39,6 +40,7 @@ export function LeftSidebarDesktopClosedContent() {
             <NavLink href="/playlists" icon={<ListMusic size={18} />}><span class="sr-only">Playlists</span></NavLink>
             <NavLink href="/offline" icon={<Download size={18} />}><span class="sr-only">Downloads</span></NavLink>
             <NavLink href="/ideas" icon={<MessageCircle size={18} />}><span class="sr-only">Ideas</span></NavLink>
+            <NavLink href="/following" icon={<Radio size={18} />}><span class="sr-only">Following</span></NavLink>
             <NavLink href="/settings" icon={<Settings size={18} />}><span class="sr-only">Settings</span></NavLink>
         </div>
     );

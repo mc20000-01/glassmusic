@@ -1007,9 +1007,56 @@ export function paletteVars(p: Palette, accentOverride = ""): Record<string, str
 
 /** Mix a cover-derived HCT seed into the active family without changing the
  *  stored palette id or alias. Turning the blend off keeps the family pure. */
+/** Blend two seeds in HCT, not sRGB bytes: the cover shifts the family's hue
+ *  and chroma inside one tonal scheme, so every role stays part of the same
+ *  sandUI palette instead of landing between two of them. */
+export function mixSeedsHct(base: string, cover: string, weight = COVER_MIX): string {
+    const parse = (value: string) => /^#?([0-9a-f]{6})$/i.exec(String(value ?? "").trim());
+    const a = parse(base);
+    const b = parse(cover);
+    if (!a) return b ? `#${b[1].toUpperCase()}` : String(base ?? "");
+    if (!b) return `#${a[1].toUpperCase()}`;
+    const from = Hct.fromInt(argbFromHex(`#${a[1]}`));
+    const to = Hct.fromInt(argbFromHex(`#${b[1]}`));
+    const w = Math.max(0, Math.min(1, weight));
+    // Shortest arc around the wheel, so blue -> red blends toward magenta.
+    const delta = ((to.hue - from.hue + 540) % 360) - 180;
+    const hue = (from.hue + delta * w + 360) % 360;
+    const chroma = from.chroma + (to.chroma - from.chroma) * w;
+    return hexFromArgb(Hct.from(hue, chroma, from.tone).toInt()).toUpperCase();
+}
+
+/** Derive a complete palette from the family accent mixed with a cover seed.
+ *  Every role comes out of `rolesFromSeed()` (the same HCT scheme sandUI uses),
+ *  so a blended palette is a valid sandUI palette rather than an average. */
+export function paletteFromSeeds(p: Palette, seed: string, weight = COVER_MIX): Palette {
+    // An invalid seed keeps the family palette untouched (never a half-derived set).
+    if (!/^#?([0-9a-f]{6})$/i.test(String(seed ?? "").trim())) return { ...p };
+    const mixed = mixSeedsHct(p.accent, seed, weight);
+    const roles = rolesFromSeed(mixed, p.mode);
+    if (!roles.primary) return { ...p };
+    const out: Palette = { ...p };
+    for (const role of M3_ROLE_NAMES) {
+        const value = roles[role];
+        if (value) out[role] = String(value);
+    }
+    out.bg = String(roles.background ?? p.bg);
+    out.bg2 = String(roles.surfaceContainerLow ?? p.bg2);
+    out.surface = String(roles.surface ?? p.surface);
+    out.surface2 = String(roles.surfaceContainerHigh ?? p.surface2);
+    out.fg = String(roles.onSurface ?? p.fg);
+    out.dim = String(roles.onSurfaceVariant ?? p.dim);
+    out.dim2 = String(roles.onSurfaceVariant ?? p.dim2);
+    out.line = String(roles.outlineVariant ?? p.line);
+    out.line2 = String(roles.outline ?? p.line2);
+    out.accent = mixed;
+    out.accentText = String(roles.primary ?? p.accentText);
+    out.accentFg = readableOn(out.accent);
+    return out;
+}
+
 function effectivePalette(p: Palette, accentOverride = "", seed = ""): Palette {
-    const roles = seed && coverBlend ? rolesFromSeed(seed, p.mode) : {};
-    const out = Object.keys(roles).length ? blendPaletteWithCover(p, roles) : { ...p };
+    const out = seed && coverBlend ? paletteFromSeeds(p, seed) : { ...p };
     const override = accentOverride.trim();
     if (override) out.accent = override;
     return out;

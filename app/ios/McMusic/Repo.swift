@@ -332,24 +332,24 @@ extension APIClient {
         try? await post("playback", json: body)
     }
 
-    // MARK: - wrapped
+    // MARK: - rewind
 
-    func wrapped() async throws -> JSON { try await get("wrapped") }
+    func rewind() async throws -> JSON { try await get("rewind") }
 
-    func setWrapped(_ enabled: Bool) async throws -> JSON {
+    func setRewind(_ enabled: Bool) async throws -> JSON {
         var body: [String: Any] = ["enabled": enabled]
         let tz = TimeZone.current.identifier
         if tz.contains("/") { body["timezone"] = tz }
-        return try await put("wrapped", json: body)
+        return try await put("rewind", json: body)
     }
 
-    func wrappedDetail(_ id: Int) async throws -> JSON { try await get("wrapped/\(id)") }
+    func rewindDetail(_ id: Int) async throws -> JSON { try await get("rewind/\(id)") }
 
-    func shareWrapped(_ id: Int, share: Bool) async throws -> String {
+    func shareRewind(_ id: Int, share: Bool) async throws -> String {
         if share {
-            return try await post("wrapped/\(id)/share")["share_url"]?.string ?? ""
+            return try await post("rewind/\(id)/share")["share_url"]?.string ?? ""
         }
-        _ = try await delete("wrapped/\(id)/share")
+        _ = try await delete("rewind/\(id)/share")
         return ""
     }
 
@@ -377,6 +377,11 @@ extension APIClient {
 
     func markFollowUpdatesRead() async throws {
         _ = try await post("follows/updates/read", json: [:])
+    }
+
+    /// Queue one new item from a followed channel/playlist as a download.
+    func requestFollowUpdate(_ id: Int) async throws -> JSON {
+        try await post("follows/updates/\(id)/request", json: [:])
     }
 
     // MARK: - builds and server metadata

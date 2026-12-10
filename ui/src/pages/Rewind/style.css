@@ -1,18 +1,18 @@
-/* Wrapped: server-rendered recaps in the web shell.
+/* Rewind: server-rendered recaps in the web shell.
    Every colour and radius comes from the sandUI tokens; nothing here invents a
    palette, and the page never scrolls sideways on a phone. */
 
-.content-wrapped {
+.content-rewind {
     width: 100%;
     min-width: 0;
 }
 
-.content-wrapped > div {
+.content-rewind > div {
     width: 100%;
     min-width: 0;
 }
 
-.wrapped-head {
+.rewind-head {
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -21,7 +21,7 @@
     min-width: 0;
 }
 
-.wrapped-head-icon {
+.rewind-head-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -34,27 +34,27 @@
     color: var(--sand-accent);
 }
 
-.wrapped-head-copy {
+.rewind-head-copy {
     display: flex;
     flex-direction: column;
     min-width: 0;
     flex: 1;
 }
 
-.wrapped-head-copy > h2 {
+.rewind-head-copy > h2 {
     margin: 0;
 }
 
-.wrapped-refresh {
+.rewind-refresh {
     flex: 0 0 auto;
 }
 
-.wrapped-body {
+.rewind-body {
     width: 100%;
     min-width: 0;
 }
 
-.wrapped-optin {
+.rewind-optin {
     width: 100%;
     min-width: 0;
     max-width: 860px;
@@ -69,7 +69,7 @@
     background: var(--sand-surface);
 }
 
-.wrapped-optin-copy {
+.rewind-optin-copy {
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -77,11 +77,11 @@
     flex: 1 1 260px;
 }
 
-.wrapped-optin-copy > h3 {
+.rewind-optin-copy > h3 {
     margin: 0;
 }
 
-.wrapped-empty {
+.rewind-empty {
     width: 100%;
     max-width: 760px;
     display: flex;
@@ -94,15 +94,15 @@
     background: var(--sand-canvas);
 }
 
-.wrapped-empty > svg {
+.rewind-empty > svg {
     color: var(--sand-accent);
 }
 
-.wrapped-empty > h3 {
+.rewind-empty > h3 {
     margin: 0;
 }
 
-.wrapped-window-list {
+.rewind-window-list {
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -112,19 +112,19 @@
     line-height: 1.5;
 }
 
-.wrapped-window-list > span {
+.rewind-window-list > span {
     display: flex;
     align-items: flex-start;
     gap: 8px;
 }
 
-.wrapped-window-list > span > svg {
+.rewind-window-list > span > svg {
     flex: 0 0 auto;
     margin-top: 2px;
     color: var(--sand-accent);
 }
 
-.wrapped-tabs {
+.rewind-tabs {
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
@@ -132,18 +132,18 @@
     min-width: 0;
 }
 
-.wrapped-tab {
+.rewind-tab {
     max-width: 100%;
     min-width: 0;
 }
 
-.wrapped-tab > span {
+.rewind-tab > span {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.wrapped-detail {
+.rewind-detail {
     display: flex;
     flex-direction: column;
     gap: 14px;
@@ -151,7 +151,7 @@
     min-width: 0;
 }
 
-.wrapped-hero {
+.rewind-hero {
     position: relative;
     overflow: hidden;
     width: 100%;
@@ -163,7 +163,7 @@
     background: var(--sand-surface);
 }
 
-.wrapped-eyebrow {
+.rewind-eyebrow {
     display: inline-block;
     max-width: 100%;
     overflow: hidden;
@@ -177,7 +177,7 @@
     color: var(--sand-accent);
 }
 
-.wrapped-hero > h3 {
+.rewind-hero > h3 {
     margin: 6px 0 2px;
     font-size: clamp(26px, 5vw, 44px);
     line-height: 1.04;
@@ -186,21 +186,21 @@
     overflow-wrap: anywhere;
 }
 
-.wrapped-range {
+.rewind-range {
     margin: 0;
     color: var(--sand-text-muted);
     font-size: var(--font-size-small);
     font-variant-numeric: tabular-nums;
 }
 
-.wrapped-persona {
+.rewind-persona {
     margin: 18px 0 0;
     font-size: clamp(18px, 3vw, 24px);
     font-weight: 650;
     color: var(--sand-accent);
 }
 
-.wrapped-blurb {
+.rewind-blurb {
     margin: 4px 0 0;
     max-width: 58ch;
     color: var(--sand-text-secondary);
@@ -208,14 +208,14 @@
     font-size: var(--font-size-small);
 }
 
-.wrapped-stats {
+.rewind-stats {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(110px, 100%), 1fr));
     gap: 8px;
     margin-top: 18px;
 }
 
-.wrapped-stats > div {
+.rewind-stats > div {
     min-width: 0;
     padding: 11px 12px;
     border-radius: var(--sand-radius-md);
@@ -223,7 +223,7 @@
     background: var(--sand-canvas);
 }
 
-.wrapped-stats b {
+.rewind-stats b {
     display: block;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -234,7 +234,7 @@
     font-variant-numeric: tabular-nums;
 }
 
-.wrapped-stats span {
+.rewind-stats span {
     display: block;
     margin-top: 3px;
     overflow: hidden;
@@ -246,7 +246,7 @@
     color: var(--sand-text-muted);
 }
 
-.wrapped-compare {
+.rewind-compare {
     display: flex;
     align-items: center;
     gap: 6px;
@@ -256,12 +256,12 @@
     font-size: var(--font-size-small);
 }
 
-.wrapped-compare > svg {
+.rewind-compare > svg {
     flex: 0 0 auto;
     color: var(--sand-accent);
 }
 
-.wrapped-columns {
+.rewind-columns {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
     gap: 12px;
@@ -269,7 +269,7 @@
     min-width: 0;
 }
 
-.wrapped-panel {
+.rewind-panel {
     width: 100%;
     min-width: 0;
     padding: 16px 18px;
@@ -278,12 +278,12 @@
     background: var(--sand-surface);
 }
 
-.wrapped-panel > h3 {
+.rewind-panel > h3 {
     margin-top: 0;
     color: var(--text);
 }
 
-.wrapped-panel > h3::before {
+.rewind-panel > h3::before {
     content: "";
     display: inline-block;
     width: 3px;
@@ -294,14 +294,14 @@
     vertical-align: -0.06em;
 }
 
-.wrapped-panel > h3.wrapped-subhead {
+.rewind-panel > h3.rewind-subhead {
     margin-top: 16px;
     font-size: var(--font-size-small);
     text-transform: uppercase;
     letter-spacing: 0.1em;
 }
 
-.wrapped-list {
+.rewind-list {
     list-style: none;
     margin: 8px 0 0;
     padding: 0;
@@ -310,7 +310,7 @@
     gap: 2px;
 }
 
-.wrapped-row {
+.rewind-row {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -319,11 +319,11 @@
     border-bottom: 1px solid var(--sand-border-subtle);
 }
 
-.wrapped-row:last-child {
+.rewind-row:last-child {
     border-bottom: 0;
 }
 
-.wrapped-rank {
+.rewind-rank {
     flex: 0 0 24px;
     width: 24px;
     color: var(--sand-accent);
@@ -332,7 +332,7 @@
     font-variant-numeric: tabular-nums;
 }
 
-.wrapped-thumb {
+.rewind-thumb {
     flex: 0 0 38px;
     width: 38px;
     height: 38px;
@@ -342,38 +342,38 @@
     object-fit: cover;
 }
 
-.wrapped-row-copy {
+.rewind-row-copy {
     display: flex;
     flex-direction: column;
     flex: 1;
     min-width: 0;
 }
 
-.wrapped-row-copy > strong,
-.wrapped-row-copy > span {
+.rewind-row-copy > strong,
+.rewind-row-copy > span {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.wrapped-row-copy > strong {
+.rewind-row-copy > strong {
     font-size: 14px;
     color: var(--sand-text-primary);
 }
 
-.wrapped-row-copy > span {
+.rewind-row-copy > span {
     font-size: 12px;
     color: var(--sand-text-muted);
 }
 
-.wrapped-row-stat {
+.rewind-row-stat {
     flex: 0 0 auto;
     text-align: right;
     color: var(--sand-text-primary);
     font-variant-numeric: tabular-nums;
 }
 
-.wrapped-row-stat small {
+.rewind-row-stat small {
     display: block;
     font-size: 10px;
     letter-spacing: 0.06em;
@@ -381,14 +381,14 @@
     color: var(--sand-text-muted);
 }
 
-.wrapped-highlights {
+.rewind-highlights {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
     gap: 8px;
     margin-top: 8px;
 }
 
-.wrapped-highlights > div {
+.rewind-highlights > div {
     display: flex;
     flex-direction: column;
     gap: 3px;
@@ -400,18 +400,18 @@
     color: var(--sand-text-secondary);
 }
 
-.wrapped-highlights svg {
+.rewind-highlights svg {
     color: var(--sand-accent);
 }
 
-.wrapped-highlights b {
+.rewind-highlights b {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--sand-text-primary);
 }
 
-.wrapped-highlights span {
+.rewind-highlights span {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -421,14 +421,14 @@
     color: var(--sand-text-muted);
 }
 
-.wrapped-genres {
+.rewind-genres {
     display: flex;
     flex-wrap: wrap;
     gap: 7px;
     margin-top: 12px;
 }
 
-.wrapped-genres > span {
+.rewind-genres > span {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -441,12 +441,12 @@
     font-size: 12px;
 }
 
-.wrapped-genres b {
+.rewind-genres b {
     color: var(--sand-text-primary);
     font-variant-numeric: tabular-nums;
 }
 
-.wrapped-chart {
+.rewind-chart {
     display: flex;
     align-items: flex-end;
     gap: 6px;
@@ -458,7 +458,7 @@
     background: var(--sand-canvas);
 }
 
-.wrapped-bar {
+.rewind-bar {
     display: flex;
     flex: 1;
     flex-direction: column;
@@ -469,7 +469,7 @@
     height: 100%;
 }
 
-.wrapped-bar i {
+.rewind-bar i {
     display: block;
     width: 100%;
     max-width: 22px;
@@ -478,19 +478,19 @@
     background: var(--sand-accent);
 }
 
-.wrapped-bar b {
+.rewind-bar b {
     font-family: var(--sand-font-mono);
     font-size: 10px;
     color: var(--sand-text-muted);
 }
 
-.wrapped-share {
+.rewind-share {
     display: flex;
     flex-direction: column;
     gap: 10px;
 }
 
-.wrapped-share-head {
+.rewind-share-head {
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -499,7 +499,7 @@
     flex-wrap: wrap;
 }
 
-.wrapped-share-head > div {
+.rewind-share-head > div {
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -507,11 +507,11 @@
     flex: 1 1 220px;
 }
 
-.wrapped-share-head > div > h3 {
+.rewind-share-head > div > h3 {
     margin: 0;
 }
 
-.wrapped-badge {
+.rewind-badge {
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -524,11 +524,11 @@
     font-size: 12px;
 }
 
-.wrapped-badge--quiet {
+.rewind-badge--quiet {
     color: var(--sand-text-muted);
 }
 
-.wrapped-share-link {
+.rewind-share-link {
     display: flex;
     gap: 8px;
     align-items: center;
@@ -536,7 +536,7 @@
     min-width: 0;
 }
 
-.wrapped-share-link > input {
+.rewind-share-link > input {
     flex: 1 1 220px;
     min-width: 0;
     padding: 8px 10px;
@@ -548,25 +548,25 @@
     font-size: 12px;
 }
 
-.wrapped-exports {
+.rewind-exports {
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
     margin-top: 4px;
 }
 
-.wrapped-download-note {
+.rewind-download-note {
     margin: 0;
     color: var(--sand-text-muted);
     font-size: 12px;
     overflow-wrap: anywhere;
 }
 
-.wrapped-download-note a {
+.rewind-download-note a {
     color: var(--sand-accent);
 }
 
-.wrapped-nav {
+.rewind-nav {
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -581,22 +581,22 @@
 }
 
 @container shell (width < 700px) {
-    .wrapped-hero {
+    .rewind-hero {
         padding: 18px 15px;
     }
 
-    .wrapped-panel,
-    .wrapped-optin {
+    .rewind-panel,
+    .rewind-optin {
         padding: 13px 14px;
     }
 
-    .wrapped-stats {
+    .rewind-stats {
         grid-template-columns: repeat(auto-fit, minmax(min(92px, 100%), 1fr));
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .content-wrapped * {
+    .content-rewind * {
         animation: none !important;
         transition: none !important;
     }

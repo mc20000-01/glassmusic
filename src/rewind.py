@@ -1,7 +1,7 @@
 """Server-rendered monthly and yearly listening recaps.
 
 The recap is opt-in per account.  Every snapshot is computed once, stored as
-frozen JSON in ``wrapped_snapshots`` and then used by the web page, the public
+frozen JSON in ``rewind_snapshots`` and then used by the web page, the public
 share page and every export.  All period boundaries are local-time boundaries
 in the timezone the client reported, so "December" means the listener's
 December, including DST changes.
@@ -39,7 +39,7 @@ FAMILY_ACCENTS = {
     "sand": "#efbcd5", "violet": "#9f7eff", "indigo": "#7c8cff",
     "sky": "#6dc8ff", "aqua": "#4fe0c1", "mint": "#72e3a6",
 }
-EXPORT_DIR = os.path.join(DATA_DIR, "wrapped-exports")
+EXPORT_DIR = os.path.join(DATA_DIR, "rewind-exports")
 
 
 class ExportError(RuntimeError):
@@ -113,7 +113,7 @@ def month_key(year: int, month: int) -> str:
 
 def period_label(kind: str, key: str) -> str:
     if kind == "year":
-        return f"{key} Wrapped"
+        return f"{key} Rewind"
     try:
         year, month = key.split("-", 1)
         return datetime(int(year), int(month), 1).strftime("%B %Y")
@@ -134,7 +134,13 @@ def prefs_from_row(row) -> dict:
         data = json.loads(row["data"] or "{}") if row and row["data"] else {}
     except (TypeError, ValueError):
         data = {}
-    return data if isinstance(data, dict) else {}
+    data = data if isinstance(data, dict) else {}
+    # Accounts that opted in before the Rewind rename keep their choice: the
+    # old key is read once and written back under the new name.
+    if "wrapped_enabled" in data:
+        data.setdefault("rewind_enabled", bool(data["wrapped_enabled"]))
+        data.pop("wrapped_enabled", None)
+    return data
 
 
 def user_prefs(c, uid: int) -> dict:
@@ -545,7 +551,7 @@ def build_snapshot(c, uid: int, kind: str, key: str, tz_name: str,
 
 def store_snapshot(c, uid: int, kind: str, key: str, data: dict) -> int:
     cur = c.execute(
-        """insert or ignore into wrapped_snapshots(
+        """insert or ignore into rewind_snapshots(
                user_id,kind,period_key,starts_at,ends_at,timezone,generated_at,data)
            values(?,?,?,?,?,?,?,?)""",
         (uid, kind, key, data["starts_at"], data["ends_at"], data["timezone"],
@@ -555,7 +561,7 @@ def store_snapshot(c, uid: int, kind: str, key: str, data: dict) -> int:
     if cur.lastrowid:
         return int(cur.lastrowid)
     row = c.execute(
-        "select id from wrapped_snapshots where user_id=? and kind=? and period_key=?",
+        "select id from rewind_snapshots where user_id=? and kind=? and period_key=?",
         (uid, kind, key),
     ).fetchone()
     return int(row["id"]) if row else 0
@@ -564,14 +570,14 @@ def store_snapshot(c, uid: int, kind: str, key: str, data: dict) -> int:
 def trim_snapshots(c, uid: int, kind: str, keep: int = KEEP_PER_KIND) -> list[int]:
     """Delete snapshots older than the newest ``keep`` of this kind."""
     rows = c.execute(
-        """select id from wrapped_snapshots where user_id=? and kind=?
+        """select id from rewind_snapshots where user_id=? and kind=?
             order by starts_at desc, id desc""",
         (uid, kind),
     ).fetchall()
     removed = []
     for row in rows[max(0, keep):]:
         removed.append(int(row["id"]))
-        c.execute("delete from wrapped_snapshots where id=?", (row["id"],))
+        c.execute("delete from rewind_snapshots where id=?", (row["id"],))
     if removed:
         c.commit()
     return removed
@@ -585,7 +591,7 @@ def ensure_due(c, uid: int, tz_name: str, now: float | None = None) -> list[int]
     for year, month in recent_months(now, tz_name, KEEP_PER_KIND):
         key = month_key(year, month)
         if c.execute(
-            "select 1 from wrapped_snapshots where user_id=? and kind='month' and period_key=?",
+            "select 1 from rewind_snapshots where user_id=? and kind='month' and period_key=?",
             (uid, key),
         ).fetchone():
             continue
@@ -594,7 +600,7 @@ def ensure_due(c, uid: int, tz_name: str, now: float | None = None) -> list[int]
             created.append(store_snapshot(c, uid, "month", key, data))
     year_key = latest_year_key(now, tz_name)
     if year_key >= 2000 and not c.execute(
-        "select 1 from wrapped_snapshots where user_id=? and kind='year' and period_key=?",
+        "select 1 from rewind_snapshots where user_id=? and kind='year' and period_key=?",
         (uid, str(year_key)),
     ).fetchone():
         data = build_snapshot(c, uid, "year", str(year_key), tz_name, now)
@@ -622,7 +628,7 @@ def snapshot_summary(row, base_url: str = "") -> dict:
         "totals": totals,
         "persona": persona,
         "shared": bool(token and row["published"]),
-        "share_url": f"{base_url}/wrapped/{token}" if token and base_url else "",
+        "share_url": f"{base_url}/rewind/{token}" if token and base_url else "",
     }
 
 
@@ -733,12 +739,12 @@ def _monthly_bars(data: dict) -> str:
     return f'<div class="wrap-chart" aria-hidden="true">{"".join(bars)}</div>'
 
 
-def render_wrapped_page(data: dict, *, share_url: str = "", base_url: str = "",
+def render_rewind_page(data: dict, *, share_url: str = "", base_url: str = "",
                         slideshow: bool = False) -> str:
     """Server-rendered interactive recap / slideshow page."""
     from flufi_pages import flufi_page
 
-    label = data.get("label") or "Wrapped"
+    label = data.get("label") or "Rewind"
     totals = data.get("totals") or {}
     persona = data.get("persona") or {}
     kind = data.get("kind") or "month"
@@ -754,7 +760,7 @@ def render_wrapped_page(data: dict, *, share_url: str = "", base_url: str = "",
     slides = []
     slides.append(f"""
 <article class="wrap-slide is-active" data-slide="0">
-  <span class="wrap-eyebrow">mcmusic wrapped · {_e(kind)}</span>
+  <span class="wrap-eyebrow">mcmusic rewind · {_e(kind)}</span>
   <h1>{_e(label)}</h1>
   <p class="wrap-lead">{_e(user)} listened for <strong>{_fmt(totals.get('minutes'))} minutes</strong>
      across <strong>{_fmt(totals.get('plays'))} plays</strong>.</p>
@@ -824,7 +830,7 @@ def render_wrapped_page(data: dict, *, share_url: str = "", base_url: str = "",
 
     slides.append(f"""
 <article class="wrap-slide" data-slide="{len(slides)}">
-  <span class="wrap-eyebrow">mcmusic wrapped</span>
+  <span class="wrap-eyebrow">mcmusic rewind</span>
   <h2>Keep the moment</h2>
   <p class="wrap-lead">Download this recap as a poster, an animated GIF or a short video.
      The slideshow plays in any browser.</p>
@@ -842,17 +848,17 @@ def render_wrapped_page(data: dict, *, share_url: str = "", base_url: str = "",
     )
 
     links = [
-        ("PNG poster", f"{base_url}/wrapped/{share_url.rsplit('/', 1)[-1]}/export/png" if share_url else ""),
+        ("PNG poster", f"{base_url}/rewind/{share_url.rsplit('/', 1)[-1]}/export/png" if share_url else ""),
     ]
     # Public links are only useful when the recap is actually shared.
     token = share_url.rsplit("/", 1)[-1] if share_url else ""
     if token:
         links = [
-            ("JSON", f"{base_url}/wrapped/{token}/export/json"),
-            ("PNG poster", f"{base_url}/wrapped/{token}/export/png"),
-            ("GIF", f"{base_url}/wrapped/{token}/export/gif"),
-            ("Video", f"{base_url}/wrapped/{token}/export/mp4"),
-            ("Slideshow", f"{base_url}/wrapped/{token}/slideshow"),
+            ("JSON", f"{base_url}/rewind/{token}/export/json"),
+            ("PNG poster", f"{base_url}/rewind/{token}/export/png"),
+            ("GIF", f"{base_url}/rewind/{token}/export/gif"),
+            ("Video", f"{base_url}/rewind/{token}/export/mp4"),
+            ("Slideshow", f"{base_url}/rewind/{token}/slideshow"),
         ]
     else:
         links = []
@@ -862,8 +868,8 @@ def render_wrapped_page(data: dict, *, share_url: str = "", base_url: str = "",
     ) or '<span class="wrap-muted">Share the recap to enable public downloads.</span>'
 
     css = r"""
-.wrapped-page .wrap-slide{display:none;padding:22px 0 8px}
-.wrapped-page .wrap-slide.is-active{display:block}
+.rewind-page .wrap-slide{display:none;padding:22px 0 8px}
+.rewind-page .wrap-slide.is-active{display:block}
 .wrap-eyebrow{display:inline-block;font:11px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;
   letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
 .wrap-slide h1{margin:8px 0 10px;font-size:clamp(30px,7vw,54px);line-height:1.02;letter-spacing:-.035em}
@@ -921,16 +927,16 @@ def render_wrapped_page(data: dict, *, share_url: str = "", base_url: str = "",
 .wrap-share-url code{overflow-wrap:anywhere;color:var(--text-bright)}
 .wrap-muted{color:var(--text-dim);font-size:12px;line-height:1.5}
 .wrap-empty{color:var(--text-dim);font-size:13px;padding:10px 0}
-.wrapped-page .wrap-slide{animation:wrap-in .28s ease both}
+.rewind-page .wrap-slide{animation:wrap-in .28s ease both}
 @keyframes wrap-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.wrapped-page .wrap-slide{animation:none}}
-.wrapped-show .wrap-slide{display:none}
-.wrapped-show .wrap-slide.is-active{display:block}
-.wrapped-show .flufi-page{max-width:none}
+@media (prefers-reduced-motion:reduce){.rewind-page .wrap-slide{animation:none}}
+.rewind-show .wrap-slide{display:none}
+.rewind-show .wrap-slide.is-active{display:block}
+.rewind-show .flufi-page{max-width:none}
 """
 
     body = f"""
-<section class="wrapped-page{' wrapped-show' if slideshow else ''}" id="top">
+<section class="rewind-page{' rewind-show' if slideshow else ''}" id="top">
   <div class="wrap-slides" id="wrap-slides">{''.join(slides)}</div>
   <div class="wrap-controls">
     <button type="button" class="button" data-prev aria-label="Previous slide">←</button>
@@ -981,13 +987,13 @@ def render_wrapped_page(data: dict, *, share_url: str = "", base_url: str = "",
     else if(e.key==='End'){{e.preventDefault();show(slides.length-1);}}
   }});
   if(playing) start();
-  document.querySelector('.wrapped-page').addEventListener('mouseenter',function(){{stop(false);}});
-  document.querySelector('.wrapped-page').addEventListener('focusin',function(){{stop(false);}});
+  document.querySelector('.rewind-page').addEventListener('mouseenter',function(){{stop(false);}});
+  document.querySelector('.rewind-page').addEventListener('focusin',function(){{stop(false);}});
 }})();
 </script>"""
 
     # The accent is user-specific; scope it to this page only.
-    css += f"\n.wrapped-page{{--accent:{accent};}}\n"
+    css += f"\n.rewind-page{{--accent:{accent};}}\n"
     return flufi_page(
         label,
         body,
@@ -1064,8 +1070,8 @@ def _poster(data: dict):
     img = Image.new("RGB", (W, H), bg)
     d = ImageDraw.Draw(img)
     d.rectangle((0, 0, W, 14), fill=accent)
-    d.text((72, 92), "mcmusic wrapped", font=_font(24, True), fill=accent)
-    d.text((72, 140), data.get("label") or "Wrapped", font=_font(82, True), fill=white)
+    d.text((72, 92), "mcmusic rewind", font=_font(24, True), fill=accent)
+    d.text((72, 140), data.get("label") or "Rewind", font=_font(82, True), fill=white)
     totals = data.get("totals") or {}
     d.text((72, 300), f"{_fmt(totals.get('minutes'))} minutes", font=_font(120, True), fill=white)
     d.text((78, 440), f"{_fmt(totals.get('plays'))} plays · "
@@ -1149,7 +1155,7 @@ def _slide_images(data: dict):
         d.text((72, 138), heading, font=_font(72, True), fill=white)
         return img, d
 
-    img, d = fresh("mcmusic wrapped", data.get("label") or "Wrapped")
+    img, d = fresh("mcmusic rewind", data.get("label") or "Rewind")
     d.text((72, 360), _fmt(totals.get("minutes")), font=_font(180, True), fill=white)
     d.text((78, 560), "minutes listened", font=_font(34), fill=dim)
     d.text((72, 700), f"{_fmt(totals.get('plays'))} plays · "
@@ -1245,7 +1251,7 @@ def _slide_images(data: dict):
         d.text((72, H - 120), "6", font=_font(24, True), fill=dim)
         frames.append(img)
 
-    img, d = fresh("mcmusic wrapped", "Keep the moment")
+    img, d = fresh("mcmusic rewind", "Keep the moment")
     _text(d, (72, 330), "A poster, a GIF and a short video are ready. "
                         "Share the link and the recap stays yours to revoke.",
            _font(32), dim, W - 144)
@@ -1290,10 +1296,10 @@ def _mp4_bytes(data: dict) -> bytes:
         frames = _slide_images(data)
     except ImportError as exc:
         raise ExportError("Video export needs Pillow on the server") from exc
-    with tempfile.TemporaryDirectory(prefix="mcmusic-wrapped-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="mcmusic-rewind-") as tmp:
         for i, frame in enumerate(frames):
             frame.save(os.path.join(tmp, f"frame_{i:03d}.png"), "PNG")
-        out = os.path.join(tmp, "wrapped.mp4")
+        out = os.path.join(tmp, "rewind.mp4")
         cmd = [
             ffmpeg, "-y", "-loglevel", "error",
             "-framerate", "1/2.4", "-i", os.path.join(tmp, "frame_%03d.png"),
@@ -1324,7 +1330,7 @@ def export_path(snapshot, fmt: str) -> tuple[str, str, str]:
         "json": "application/json", "png": "image/png",
         "gif": "image/gif", "mp4": "video/mp4",
     }[fmt]
-    name = f"mcmusic-wrapped-{snapshot['kind']}-{snapshot['period_key']}.{ext}"
+    name = f"mcmusic-rewind-{snapshot['kind']}-{snapshot['period_key']}.{ext}"
     path = os.path.join(EXPORT_DIR, f"{sid}-{stamp}.{ext}")
     if os.path.isfile(path):
         return path, mime, name
@@ -1368,17 +1374,17 @@ def start_watch(app, interval: float = 900.0) -> None:
                     rows = c.execute("select user_id,data from settings").fetchall()
                     for row in rows:
                         prefs = prefs_from_row(row)
-                        if not prefs.get("wrapped_enabled"):
+                        if not prefs.get("rewind_enabled"):
                             continue
                         tz_name = valid_timezone(prefs.get("timezone")) or DEFAULT_TIMEZONE
                         try:
                             ensure_due(c, int(row["user_id"]), tz_name)
                         except Exception:
-                            log.exception("wrapped: could not update user %s", row["user_id"])
+                            log.exception("rewind: could not update user %s", row["user_id"])
                     c.close()
             except Exception:
-                log.exception("wrapped: watcher pass failed")
+                log.exception("rewind: watcher pass failed")
             time.sleep(max(60.0, float(interval)))
 
     import threading
-    threading.Thread(target=loop, name="wrapped-watch", daemon=True).start()
+    threading.Thread(target=loop, name="rewind-watch", daemon=True).start()

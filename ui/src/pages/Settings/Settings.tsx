@@ -92,11 +92,11 @@ export function SettingsPage() {
     const [builds, setBuilds] = useState<any[]>([]);
     const [pending, setPending] = useState(0);
     const [emailTarget, setEmailTarget] = useState("");
-    const [wrapped, setWrapped] = useState<{
+    const [rewind, setRewind] = useState<{
         enabled: boolean; timezone: string; retention: string; snapshots: unknown[];
     } | null>(null);
-    const [wrappedBusy, setWrappedBusy] = useState(false);
-    const [wrappedError, setWrappedError] = useState<string | null>(null);
+    const [rewindBusy, setRewindBusy] = useState(false);
+    const [rewindError, setRewindError] = useState<string | null>(null);
 
     const loadRotur = useCallback(async () => {
         try {
@@ -107,28 +107,28 @@ export function SettingsPage() {
         }
     }, []);
 
-    const loadWrapped = useCallback(async () => {
+    const loadRewind = useCallback(async () => {
         try {
-            setWrapped(await API.wrapped() as {
+            setRewind(await API.rewind() as {
                 enabled: boolean; timezone: string; retention: string; snapshots: unknown[];
             });
-            setWrappedError(null);
+            setRewindError(null);
         } catch (e) {
-            setWrappedError(e instanceof Error ? e.message : String(e));
+            setRewindError(e instanceof Error ? e.message : String(e));
         }
     }, []);
 
-    const toggleWrapped = useCallback(async (enabled: boolean) => {
-        setWrappedBusy(true);
-        setWrappedError(null);
+    const toggleRewind = useCallback(async (enabled: boolean) => {
+        setRewindBusy(true);
+        setRewindError(null);
         try {
-            setWrapped(await API.updateWrapped({ enabled }) as {
+            setRewind(await API.updateRewind({ enabled }) as {
                 enabled: boolean; timezone: string; retention: string; snapshots: unknown[];
             });
         } catch (e) {
-            setWrappedError(e instanceof Error ? e.message : String(e));
+            setRewindError(e instanceof Error ? e.message : String(e));
         } finally {
-            setWrappedBusy(false);
+            setRewindBusy(false);
         }
     }, []);
 
@@ -154,7 +154,7 @@ export function SettingsPage() {
         });
         email.value = currentUser.value?.email ?? "";
         void loadMeta();
-        void loadWrapped();
+        void loadRewind();
     }, []);
 
     useEffect(() => {
@@ -556,25 +556,26 @@ export function SettingsPage() {
                     </div>
 
                     <div class="container settings-card">
-                        <h3>Wrapped</h3>
-                        <span class="sand-text dim">{wrapped?.enabled
-                            ? `Monthly recaps and a yearly recap use ${wrapped.timezone}. ${wrapped.retention}`
+                        <h3>Rewind</h3>
+                        <span class="sand-text dim">{rewind?.enabled
+                            ? `Monthly recaps and a yearly recap use ${rewind.timezone}. ${rewind.retention}`
                             : "Monthly recaps plus a bigger yearly recap, published Dec 1 at 01:00 in your local timezone. Off by default."}</span>
-                        {wrappedError && (
-                            <span class="error status-line" role="status">{wrappedError}</span>
+                        {rewindError && (
+                            <span class="error status-line" role="status">{rewindError}</span>
                         )}
                         <div class="container status-actions">
                             <button
                                 type="button"
-                                class={btn(wrapped?.enabled ? "panel" : "subtle")}
-                                disabled={wrappedBusy || !wrapped}
-                                onClick={() => void toggleWrapped(!wrapped?.enabled)}
+                                class={btn(rewind?.enabled ? "panel" : "subtle")}
+                                disabled={rewindBusy || !rewind}
+                                aria-pressed={!!rewind?.enabled}
+                                onClick={() => void toggleRewind(!rewind?.enabled)}
                             >
-                                {wrapped?.enabled && <Check size={15} />}
-                                {wrappedBusy ? "Saving…" : wrapped?.enabled ? "Wrapped is on" : "Turn on Wrapped"}
+                                {rewind?.enabled && <Check size={15} />}
+                                {rewindBusy ? "Saving…" : rewind?.enabled ? "Turn off Rewind" : "Turn on Rewind"}
                             </button>
-                            <a class={btn("panel")} href="/wrapped">
-                                <Sparkles size={15} /> Open Wrapped
+                            <a class={btn("panel")} href="/rewind">
+                                <Sparkles size={15} /> Open Rewind
                             </a>
                         </div>
                     </div>

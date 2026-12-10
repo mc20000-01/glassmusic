@@ -198,6 +198,57 @@ class RemotePlaylistTests(unittest.TestCase):
             listing=fake_listing(["aaa", "bbb", "ccc"])), 1)
 
 
+class ChannelFollowTests(unittest.TestCase):
+    CHANNEL = "https://www.youtube.com/@asterband"
+
+    def setUp(self):
+        self.conn = make_db()
+        kind, channel = follows.parse_youtube_target(self.CHANNEL)
+        self.assertEqual(kind, "channel")
+        self.follow, created = follows.create_follow(
+            self.conn, 1, "playlist", channel,
+            follows.channel_key(channel), source_url=channel)
+        self.assertTrue(created)
+
+    def test_channel_urls_are_normalised_and_validated(self):
+        self.assertEqual(follows.parse_youtube_target(self.CHANNEL),
+                         ("channel", self.CHANNEL))
+        for url in ("https://www.youtube.com/@asterband/videos",
+                    "https://m.youtube.com/@asterband",
+                    "https://www.youtube.com/channel/UCabcdefghijklmnopqrstuv",
+                    "https://www.youtube.com/c/asterband"):
+            kind, value = follows.parse_youtube_target(url)
+            self.assertEqual(kind, "channel")
+            self.assertTrue(value.startswith("https://www.youtube.com/"))
+        for bad in ("http://www.youtube.com/@asterband",
+                    "https://example.com/@asterband",
+                    "https://www.youtube.com/watch?v=abcdefghijk",
+                    "https://www.youtube.com/",
+                    ""):
+            with self.assertRaises(ValueError):
+                follows.parse_youtube_target(bad)
+        # Playlists still parse, and playlist-only parsing rejects channels.
+        self.assertEqual(
+            follows.parse_youtube_target(
+                "https://www.youtube.com/playlist?list=PL1234567890abcdef"),
+            ("list", "PL1234567890abcdef"))
+        with self.assertRaises(ValueError):
+            follows.parse_playlist_url(self.CHANNEL)
+
+    def test_new_channel_upload_is_reported_once(self):
+        self.assertEqual(follows.check_follow(
+            self.conn, self.follow, now=NOON,
+            listing=fake_listing(["one", "two"])), 0)
+        row = get_follow(self.conn, self.follow["id"])
+        self.assertEqual(follows.check_follow(
+            self.conn, row, now=NOON + FOUR_HOURS,
+            listing=fake_listing(["three", "one", "two"])), 1)
+        update = self.conn.execute("select * from follow_updates").fetchone()
+        self.assertEqual(update["item_key"], "yt:three")
+        self.assertEqual(update["url"], "https://www.youtube.com/watch?v=three")
+        self.assertEqual(update["kind"], "playlist")
+
+
 class ScheduleTests(unittest.TestCase):
     def test_default_interval_is_four_hours(self):
         old = os.environ.pop("MCMUSIC_FOLLOW_CHECK_SECONDS", None)
@@ -313,6 +364,16 @@ class FollowsApiTests(unittest.TestCase):
         status, data = self.call("/api/follows/updates/read", {})
         self.assertEqual(status, 200, data)
 
+        # A YouTube channel follows exactly like a playlist.
+        status, data = self.call("/api/follows", {
+            "kind": "playlist", "url": "https://www.youtube.com/@e2e-channel"})
+        self.assertEqual(status, 200, data)
+        channel_id = data["follow"]["id"]
+        status, data = self.call("/api/follows/updates/9999/request", {})
+        self.assertEqual(status, 404, data)
+
+        status, data = self.call("/api/follows/%d" % channel_id, method="DELETE")
+        self.assertEqual(status, 200, data)
         status, data = self.call("/api/follows/%d" % follow_id, method="DELETE")
         self.assertEqual(status, 200, data)
         status, data = self.call("/api/follows/%d" % follow_id, method="DELETE")

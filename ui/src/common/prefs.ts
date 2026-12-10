@@ -109,12 +109,12 @@ export async function loadPrefs(): Promise<Settings | null> {
         setIconFilledPreference(s.iconFilled);
         if (s.autoplay != null && localAutoplayValue() == null)
             autoplay.value = s.autoplay !== false;
-        // Wrapped periods follow the listener, not the server: report the
+        // Rewind periods follow the listener, not the server: report the
         // browser's IANA zone (no IP lookup) when it changed.
         try {
             const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
             if (tz && tz !== s.timezone)
-                void API.wrappedTimezone(tz).catch(() => undefined);
+                void API.rewindTimezone(tz).catch(() => undefined);
         } catch { /* Intl unavailable in very old browsers */ }
         return s;
     } catch {

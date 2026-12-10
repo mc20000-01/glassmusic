@@ -1,9 +1,9 @@
 import SwiftUI
 
-struct WrappedView: View {
+struct RewindView: View {
     @EnvironmentObject private var app: AppState
     @Environment(\.mcTokens) private var tokens
-    @State private var wrapped: JSON?
+    @State private var rewind: JSON?
     @State private var loading = true
     @State private var selectedID: Int?
     @State private var detail: JSON?
@@ -15,15 +15,15 @@ struct WrappedView: View {
             Group {
                 if loading {
                     ProgressView("Loading recaps…").foregroundStyle(tokens.dim).frame(maxWidth: .infinity)
-                } else if let wrapped {
+                } else if let rewind {
                     ScrollView {
                         VStack(alignment: .leading, spacing: M3Shape.lg) {
                             Toggle(isOn: Binding(
-                                get: { wrapped["enabled"]?.bool ?? false },
+                                get: { rewind["enabled"]?.bool ?? false },
                                 set: { setEnabled($0) }
                             )) {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text("Wrapped").font(M3Type.label)
+                                    Text("Monthly and yearly recaps").font(M3Type.label)
                                     Text("Build a private recap at the end of each month and year.")
                                         .font(.caption).foregroundStyle(tokens.dim)
                                 }
@@ -31,13 +31,13 @@ struct WrappedView: View {
                             .padding()
                             .background(RoundedRectangle(cornerRadius: M3Shape.card).fill(tokens.surfaceContainerLow))
 
-                            Text("Recaps use \(wrapped["timezone"]?.string ?? "server time"). The current recap and the two before it are kept.")
+                            Text("Recaps use \(rewind["timezone"]?.string ?? "server time"). The current recap and the two before it are kept.")
                                 .font(.caption).foregroundStyle(tokens.dim)
 
                             if selectedID == nil {
-                                let snapshots = wrapped["snapshots"]?.array ?? []
+                                let snapshots = rewind["snapshots"]?.array ?? []
                                 if snapshots.isEmpty {
-                                    StateView(text: (wrapped["enabled"]?.bool ?? false) ? "No recap yet" : "Wrapped is off",
+                                    StateView(text: (rewind["enabled"]?.bool ?? false) ? "No recap yet" : "Rewind is off",
                                               icon: "sparkles")
                                 } else {
                                     ForEach(snapshots, id: \.id) { snap in
@@ -121,10 +121,10 @@ struct WrappedView: View {
                         .padding()
                     }
                 } else {
-                    StateView(text: "Could not load Wrapped", icon: "wifi-off") { Task { await load() } }
+                    StateView(text: "Could not load Rewind", icon: "wifi-off") { Task { await load() } }
                 }
             }
-            .navigationTitle("Wrapped")
+            .navigationTitle("Rewind")
             .refreshable { await load() }
         }
         .task { await load() }
@@ -132,13 +132,13 @@ struct WrappedView: View {
 
     private var selectedSnapshot: JSON? {
         guard let id = selectedID else { return nil }
-        return (wrapped?["snapshots"]?.array ?? []).first { $0["id"]?.int == id }
+        return (rewind?["snapshots"]?.array ?? []).first { $0["id"]?.int == id }
     }
 
     private func load() async {
         loading = true
         defer { loading = false }
-        do { wrapped = try await app.client.wrapped() }
+        do { rewind = try await app.client.rewind() }
         catch { app.show(error) }
     }
 
@@ -147,7 +147,7 @@ struct WrappedView: View {
             busy = true
             defer { busy = false }
             do {
-                wrapped = try await app.client.setWrapped(enabled)
+                rewind = try await app.client.setRewind(enabled)
             } catch { app.show(error) }
         }
     }
@@ -159,7 +159,7 @@ struct WrappedView: View {
         detailLoading = true
         Task {
             defer { detailLoading = false }
-            do { detail = try await app.client.wrappedDetail(id) }
+            do { detail = try await app.client.rewindDetail(id) }
             catch { app.show(error) }
         }
     }
@@ -169,10 +169,10 @@ struct WrappedView: View {
         busy = true
         defer { busy = false }
         do {
-            let url = try await app.client.shareWrapped(id, share: share)
+            let url = try await app.client.shareRewind(id, share: share)
             // reload to reflect shared state
-            wrapped = try await app.client.wrapped()
-            detail = try await app.client.wrappedDetail(id)
+            rewind = try await app.client.rewind()
+            detail = try await app.client.rewindDetail(id)
         } catch { app.show(error) }
     }
 }

@@ -154,8 +154,8 @@ jobs:
             src/auth.py \
             src/database.py \
             src/mix.py \
-            src/wrapped.py \
-            src/routes/wrapped_routes.py \
+            src/rewind.py \
+            src/routes/rewind_routes.py \
             src/routes/system_routes.py \
             src/routes/library_routes.py \
             src/routes/personal_routes.py \

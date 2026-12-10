@@ -317,21 +317,22 @@ def api_docs():
             "channels": ["GET|POST /api/channels", "DELETE /api/channels/<id>",
                          "GET /api/channels/<id>/state", "POST /api/channels/<id>/dashboard",
                          "GET /api/bot/context", "POST /api/bot/rotur-ticket"],
-            "wrapped": ["GET|PUT /api/wrapped", "POST /api/wrapped/timezone",
-                        "GET /api/wrapped/<id>",
-                        "POST|DELETE /api/wrapped/<id>/share",
-                        "GET /api/wrapped/<id>/slideshow",
-                        "GET /api/wrapped/<id>/export/{json,png,gif,mp4}"],
+            "rewind": ["GET|PUT /api/rewind", "POST /api/rewind/timezone",
+                        "GET /api/rewind/<id>",
+                        "POST|DELETE /api/rewind/<id>/share",
+                        "GET /api/rewind/<id>/slideshow",
+                        "GET /api/rewind/<id>/export/{json,png,gif,mp4}"],
             "follows": ["GET|POST /api/follows", "DELETE /api/follows/<id>",
                         "GET /api/follows/updates",
-                        "POST /api/follows/updates/read"],
+                        "POST /api/follows/updates/read",
+                        "POST /api/follows/updates/<id>/request"],
             "public": ["GET /u/<username> (no auth)",
                        "GET /u/<username>/cover.png (no auth)",
                        "GET /u/<username>/<song>.png (no auth)",
-                       "GET /wrapped/<token> (no auth)",
-                       "GET /wrapped/<token>/slideshow (no auth)",
-                       "GET /wrapped/<token>/export/{json,png,gif,mp4} (no auth)",
-                       "GET /api/public/wrapped/<token> (no auth)"],
+                       "GET /rewind/<token> (no auth)",
+                       "GET /rewind/<token>/slideshow (no auth)",
+                       "GET /rewind/<token>/export/{json,png,gif,mp4} (no auth)",
+                       "GET /api/public/rewind/<token> (no auth)"],
             "requests": ["POST /api/requests", "GET /api/requests",
                          "POST /api/requests/<id>/<action>"],
             "rooms": ["POST /api/rooms", "GET|DELETE /api/rooms/<code>",
@@ -362,7 +363,7 @@ DEFAULT_SETTINGS = {
     "offline_audio": True, "rotur_activity": False,
     "status_lyrics": False, "rotur_lyrics": False,
     "show_room_url": False,
-    "real_glass": "auto", "wrapped_enabled": False, "timezone": "",
+    "real_glass": "auto", "rewind_enabled": False, "timezone": "",
 }
 
 
@@ -378,8 +379,11 @@ def _sanitize_settings(values):
         stroke = 1.0
     out["iconStroke"] = min((1.0, 1.5, 2.0), key=lambda choice: abs(choice - stroke))
     out["iconFilled"] = bool(out["iconFilled"])
-    out["wrapped_enabled"] = bool(out.get("wrapped_enabled"))
-    from wrapped import valid_timezone
+    # Old clients and stored blobs still say "wrapped"; honour that once.
+    if "wrapped_enabled" in values and "rewind_enabled" not in values:
+        out["rewind_enabled"] = bool(values["wrapped_enabled"])
+    out["rewind_enabled"] = bool(out.get("rewind_enabled"))
+    from rewind import valid_timezone
     out["timezone"] = valid_timezone(out.get("timezone"))
     return out
 
@@ -412,6 +416,9 @@ def settings_put():
     d = request.get_json(silent=True) or {}
     if not isinstance(d, dict):
         return jsonify(error="object required"), 400
+    # Clients older than the Rewind rename still send the old opt-in key.
+    if "wrapped_enabled" in d and "rewind_enabled" not in d:
+        d["rewind_enabled"] = bool(d["wrapped_enabled"])
     clean = {k: v for k, v in _sanitize_settings(d).items() if k in d}
     c = _db()
     c.execute(
@@ -646,7 +653,7 @@ def index():
 @app.get("/settings")
 @app.get("/devices")
 @app.get("/admin")
-@app.get("/wrapped")
+@app.get("/rewind")
 def ui_route(rest=None):
     """Client-side routes: refresh on a deep link must return the app."""
     return _ui_response()
@@ -706,8 +713,8 @@ def boot():
 
     threading.Thread(target=_build_sync_with_ctx, daemon=True).start()
 
-    import wrapped as _wrapped
-    _wrapped.start_watch(app)
+    import rewind as _rewind
+    _rewind.start_watch(app)
 
     import follows as _follows
     _follows.start_watch(app)
@@ -717,7 +724,7 @@ def boot():
         originchats.start_in_background()
 from routes import (
     auth_bp, library_bp, personal_bp, system_bp, channel_bp, video_bp,
-    ideas_bp, terminal_bp, wrapped_bp, follows_bp,
+    ideas_bp, terminal_bp, rewind_bp, follows_bp,
 )
 
 app.register_blueprint(auth_bp)
@@ -728,7 +735,7 @@ app.register_blueprint(channel_bp)
 app.register_blueprint(video_bp)
 app.register_blueprint(ideas_bp)
 app.register_blueprint(terminal_bp)
-app.register_blueprint(wrapped_bp)
+app.register_blueprint(rewind_bp)
 app.register_blueprint(follows_bp)
 
 init_db(app)

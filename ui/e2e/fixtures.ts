@@ -29,7 +29,8 @@ export const ROUTES = [
     "/settings",
     "/devices",
     "/admin",
-    "/wrapped",
+    "/rewind",
+    "/following",
     "/auth",
 ] as const;
 
@@ -104,6 +105,10 @@ const SAFE_JSON = {
     artists: [],
     sections: [],
     playlists: [],
+    follows: [],
+    updates: [],
+    unseen: 0,
+    check_seconds: 14400,
     requests: [],
     users: [],
     codes: [],
@@ -232,7 +237,7 @@ async function installStubs(page: Page) {
 
     await page.route("**/api/me", route => json(route, USER));
     await page.route("**/api/settings", route => json(route, SETTINGS));
-    await page.route("**/api/wrapped", route => json(route, {
+    await page.route("**/api/rewind", route => json(route, {
         enabled: false,
         timezone: "UTC",
         snapshots: [],

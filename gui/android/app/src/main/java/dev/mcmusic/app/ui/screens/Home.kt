@@ -63,7 +63,7 @@ import dev.mcmusic.app.ui.formatDuration
 fun HomeScreen(
     onOpenSearch: () -> Unit,
     onOpenPlayer: () -> Unit,
-    onOpenWrapped: () -> Unit = {},
+    onOpenRewind: () -> Unit = {},
     onOpenFollows: () -> Unit = {},
 ) {
     val design = LocalDesign.current
@@ -123,10 +123,10 @@ fun HomeScreen(
             item {
                 SettingCard {
                     SettingRow(
-                        "Wrapped",
+                        "Rewind",
                         "Monthly and yearly listening recaps",
                         icon = Lucide.Sparkles,
-                        onClick = onOpenWrapped,
+                        onClick = onOpenRewind,
                     )
                     SettingDivider()
                     SettingRow(
