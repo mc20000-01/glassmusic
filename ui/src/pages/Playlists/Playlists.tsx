@@ -65,7 +65,7 @@ export function PlaylistsPage() {
                 {playlists == null
                     ? <span class="sand-text dim">Loading playlists…</span>
                     : playlists.length === 0
-                        ? <span class="sand-text dim">No playlists yet. Make one above, then add songs from its page.</span>
+                        ? <span class="sand-text dim">No playlists yet. Make one above, then add songs from anywhere in your library.</span>
                         : (
                             <div class="playlist-grid">
                                 {playlists.map(p => (

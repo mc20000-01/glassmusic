@@ -70,11 +70,11 @@ export function SearchPage() {
                 </label>
                 {error && <span class="sand-text error">{error}</span>}
                 {!query ? (
-                    <span class="sand-text dim">Type a query above, or press / anywhere to search.</span>
+                    <span class="sand-text dim">Search for a song, album, or artist. Tip: press / from anywhere.</span>
                 ) : items == null ? (
                     <span class="sand-text dim">Searching…</span>
                 ) : items.length === 0 ? (
-                    <span class="sand-text dim">{`No results for “${query}”.`}</span>
+                    <span class="sand-text dim">{`No results for “${query}”. Try a different name or artist.`}</span>
                 ) : (
                     <div class="container search-groups">
                         {GROUPS.map(([kind, label]) => {

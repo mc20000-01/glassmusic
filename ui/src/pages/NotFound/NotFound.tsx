@@ -6,8 +6,9 @@ import "./style.css";
 export function NotFoundPage() {
     return (
         <main class="content-not-found not-found centered">
-            <h1>Not Found</h1>
-            <span class="sand-text">page not found :(</span>
+            <h1>Page not found</h1>
+            <span class="sand-text">This page doesn’t exist. Head back home and keep listening.</span>
+            <a class="button sand-btn sand-btn--primary" href="/">Go home</a>
         </main>
     );
 }

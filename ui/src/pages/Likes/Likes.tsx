@@ -62,7 +62,7 @@ export function LikesPage() {
                 {tracks == null
                     ? <span class="sand-text dim">Loading liked songs…</span>
                     : tracks.length === 0
-                        ? <span class="sand-text dim">Nothing liked yet.</span>
+                        ? <span class="sand-text dim">Songs you like will show up here.</span>
                         : (
                             <TrackList
                                 tracks={tracks}

@@ -179,12 +179,12 @@ export function HomePage() {
                     <div class="hero-copy">
                         <span class="hero-badge"><Sparkles size={16} /> Your music</span>
                         <h2 class="hero-title">
-                            {hero ? hero.title : "Start with your music"}
+                            {hero ? hero.title : "Your music, ready when you are"}
                         </h2>
                         <p class="hero-sub">
                             {hero
-                                ? `${hero.tracks.length} track${hero.tracks.length === 1 ? "" : "s"} picked from your plays and likes on this server.`
-                                : "Add music and real shelves built from plays and likes appear here."}
+                                ? `${hero.tracks.length} track${hero.tracks.length === 1 ? "" : "s"} picked from what you’ve been playing and liking.`
+                                : "Add a song or album to get started. Your mixes and recent picks will show up here as you listen."}
                         </p>
                         <div class="hero-actions">
                             {hero ? (

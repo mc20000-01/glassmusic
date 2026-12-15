@@ -125,7 +125,7 @@ export function UploadPage() {
                     {requests == null
                         ? <span class="sand-text dim">Loading requests…</span>
                         : requests.length == 0
-                            ? <span class="sand-text dim">Nothing here yet.</span>
+                            ? <span class="sand-text dim">No requests yet. Paste a link above to add something.</span>
                             : requests.map(r => (
                                 <div class="container upload-request" key={r.id}>
                                     <span class="sand-text req-url">{`#${r.id} · ${r.url}`}</span>
