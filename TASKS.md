@@ -136,6 +136,7 @@ Goal (user request): move to "Tauri 2 + npm install flufi-ui@latest" for the who
 - [x] 13.4 Configure Tauri app identity/window defaults to match glassmusic branding (identifier/window/title/icons). Server URL handling still follows web UI behavior (no native server picker yet).
 - [x] 13.5 Add local build/dev docs for the Tauri desktop shell (`app/tauri/README.md`).
 - [~] 13.6 Add GitHub Actions CI job to build Tauri desktop (Linux deb) on CI; Windows/macOS Tauri CI matrix still TODO.
+- [x] 13.6a Fix Tauri config command paths/icon packaging (`.icns`) and ignore Tauri build artifacts.
 - [ ] 13.7 Add release workflow packaging/publish steps for Tauri artifacts (staged alongside existing artifacts).
 - [ ] 13.8 Evaluate/plan Android+iOS migration to Tauri mobile (capabilities, media playback/background audio, notifications, deep links, updater, signing) before replacing native apps.
 - [ ] 13.9 Implement Tauri mobile shell for Android (staged; keep existing Android app until parity confirmed).

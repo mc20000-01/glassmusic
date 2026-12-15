@@ -230,6 +230,10 @@ jobs:
           cache-dependency-path: ui/package-lock.json
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/tauri/src-tauri -> target
       - name: Install Linux system dependencies
         run: |
           sudo apt-get update

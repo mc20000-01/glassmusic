@@ -166,3 +166,8 @@ web/ui/
 
 # Archived pre-ui/ repo snapshot; kept locally only, never published.
 old/
+
+# Tauri build artifacts
+app/tauri/node_modules/
+app/tauri/src-tauri/target/
+app/tauri/src-tauri/gen/

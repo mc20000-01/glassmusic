@@ -5,9 +5,7 @@
   "identifier": "us.sdisk.glassmusic",
   "build": {
     "frontendDist": "../../../web/ui",
-    "devUrl": "http://localhost:5173",
-    "beforeDevCommand": "npm --prefix ../../ui run dev",
-    "beforeBuildCommand": "npm --prefix ../../ui run build"
+    "devUrl": "http://localhost:5173"
   },
   "app": {
     "withGlobalTauri": false,
