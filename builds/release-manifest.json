@@ -13,49 +13,49 @@
     {
       "name": "glassmusic-4.3.6.apk",
       "size": 7799276,
-      "sha256": "bfc10db9626784798241301dd248ad0b6db9cae7647a78763d6bd10704061ac4",
+      "sha256": "54df065c2d55ab093d969799fd87021908bf1a39c7057334bed05a960cb157a1",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/glassmusic-4.3.6.apk"
     },
     {
       "name": "glassmusic-4.3.6.dmg",
-      "size": 58505914,
-      "sha256": "c067188624384636944e6cca711b513266e666f2ff1ee85735622e08ef411a6c",
+      "size": 58559421,
+      "sha256": "46b126bcddbc5952106266c436bb14a9e32e57de326818527ee540bb614a067a",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/glassmusic-4.3.6.dmg"
     },
     {
       "name": "glassmusic-ios-simulator-4.3.6.app.zip",
       "size": 2750863,
-      "sha256": "1cea705e486808e0bc40654a6aa2b4f162d1733a8ac7bcf071dc967c54e6c223",
+      "sha256": "67696595496cdb18aaf74380d44007bc666a03d711ff0f04ee29252aa655d616",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/glassmusic-ios-simulator-4.3.6.app.zip"
     },
     {
       "name": "glassmusic-linux-source.zip",
       "size": 140843,
-      "sha256": "9b79fa3745a9b98fb173d73448a043cf2b1c797bea55c8cc5694465b2d3ea2aa",
+      "sha256": "4802263f7a8217433bac5fe7deb74b4e1661d825e8183f8fdc821735a526c46d",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/glassmusic-linux-source.zip"
     },
     {
       "name": "glassmusic-macos-4.3.6.app.zip",
-      "size": 51605733,
-      "sha256": "f20b733003953074fc423cbc4a49b90fa2ecfedd83a43e99bb086a9bbddf037b",
+      "size": 51608587,
+      "sha256": "3be8e806d338efa2be0fd57e954d44742230792234e451982051022d865d79d7",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/glassmusic-macos-4.3.6.app.zip"
     },
     {
       "name": "glassmusic-windows-4.3.6.zip",
-      "size": 77075616,
-      "sha256": "e457fd545a865283b1e6fbbdae25d80719135d5683be59fbdb7661c98575c19c",
+      "size": 77077931,
+      "sha256": "f0edc36f6c91fdd64e8ba18e10c6b296c111c3e5e419a9d1befbbd7026a72bea",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/glassmusic-windows-4.3.6.zip"
     },
     {
       "name": "glassmusic-x86_64.AppImage",
       "size": 323560,
-      "sha256": "2b8408306f153c7390852c681d4d479a529b4e2f10101ad9ad7e632fd914c9fc",
+      "sha256": "a2f4fe01bbd75a7c9ecd724fa2a3e6a258fb3f25b6811548e7c6decdd5c4a488",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/glassmusic-x86_64.AppImage"
     },
     {
       "name": "mcmusic-desktop_4.3.6_all.deb",
-      "size": 102518,
-      "sha256": "5894e3bd5b793ee76fbc71aaacbd6ffc33034f4480cd5a6387ee722e18ab7596",
+      "size": 102580,
+      "sha256": "41d8edf769406e3065a1f8ddd1bd0e0686293483f18b2a7b758a49fd531868cb",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/mcmusic-desktop_4.3.6_all.deb"
     }
   ]
