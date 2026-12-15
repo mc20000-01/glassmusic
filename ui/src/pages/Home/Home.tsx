@@ -111,7 +111,7 @@ export function HomePage() {
                     if (cancelled) return;
                     setAlbums([]);
                     setTotal(0);
-                    setError("Could not load albums. Check the connection and try again.");
+                    setError("Couldn’t load your library right now. Check your connection and try again.");
                 })
                 .finally(() => {
                     if (!cancelled) setLoading(false);
@@ -155,7 +155,7 @@ export function HomePage() {
                 }));
             if (list.length > 0) playQueue(list, 0);
         } catch {
-            setError("Could not start that album.");
+            setError("Couldn’t start that album. Please try again.");
         }
     }
 
@@ -317,8 +317,8 @@ export function HomePage() {
                             icon={<Disc3 size={22} />}
                             title={query ? "No matching albums" : "No albums yet"}
                             body={query
-                                ? `Nothing matches “${query}”. Try a different filter.`
-                                : "Add music from the top bar and it will show up here."}
+                                ? `Nothing matches “${query}”. Try another search or clear the filter.`
+                                : "When you add music, your albums will show up here."}
                         />
                     ) : (
                         <div class="album-grid">

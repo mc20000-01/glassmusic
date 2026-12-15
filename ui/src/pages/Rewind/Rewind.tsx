@@ -194,7 +194,7 @@ export function RewindPage() {
             setCopied(true);
             window.setTimeout(() => setCopied(false), 1800);
         } catch {
-            setError("Could not copy the link. Select it and copy manually.");
+            setError("Couldn’t copy the link. You can select it and copy it manually.");
         }
     }
 

@@ -132,7 +132,7 @@ export function PlaylistPage(props: RoutePropsForPath<"/playlist/:id">) {
                         {error && <span class="sand-text error">{error}</span>}
 
                         {playlist.tracks.length == 0
-                            ? <span class="sand-text dim">Empty playlist — add songs below.</span>
+                            ? <span class="sand-text dim">This playlist is empty. Search below to add some songs.</span>
                             : playlist.tracks.map((t, i) => (
                                 <div class="container playlist-row" key={t.uuid}>
                                     <TrackElem track={t} index={i} />
@@ -154,6 +154,7 @@ export function PlaylistPage(props: RoutePropsForPath<"/playlist/:id">) {
                                 <span class="label">Search the library</span>
                                 <input
                                     class="sand-input"
+                                    placeholder="Search for a song or artist"
                                     value={query}
                                     onInput={(e) => setQuery((e.target as HTMLInputElement).value)}
                                 />

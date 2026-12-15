@@ -3,7 +3,7 @@
 import {
     Case,
     Container,
-    DotSeperator,
+    DotSeparator,
     LinkButton,
     Switch,
     Text,
@@ -46,7 +46,7 @@ export function SearchItemElem(props: { item: SearchItem, close?: () => void }) 
                                 <Text content={item.set.name} />
                                 <Container horizontal class="dim" centered_y>
                                     <Text class="capitalised" content={item.set.kind} />
-                                    <DotSeperator containerTextMargin />
+                                    <DotSeparator containerTextMargin />
                                     <Text content={item.artist?.name.value ?? "Unknown artist"} />
                                 </Container>
                             </Container>
@@ -64,7 +64,7 @@ export function SearchItemElem(props: { item: SearchItem, close?: () => void }) 
                                 <Text content={item.track.name} />
                                 <Container horizontal class="dim" centered_y>
                                     <Text class="capitalised" content={item.set?.name} />
-                                    <DotSeperator containerTextMargin />
+                                    <DotSeparator containerTextMargin />
                                     <Text content={item.artist?.name.value ?? "Unknown artist"} />
                                 </Container>
                             </Container>

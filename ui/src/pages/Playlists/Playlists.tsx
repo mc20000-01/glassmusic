@@ -44,6 +44,7 @@ export function PlaylistsPage() {
                         <span class="label">New playlist</span>
                         <input
                             class="sand-input"
+                            placeholder="Name a new playlist"
                             value={name}
                             onInput={(e) => setName((e.target as HTMLInputElement).value)}
                             onKeyDown={(e) => {
@@ -65,7 +66,7 @@ export function PlaylistsPage() {
                 {playlists == null
                     ? <span class="sand-text dim">Loading playlists…</span>
                     : playlists.length === 0
-                        ? <span class="sand-text dim">No playlists yet. Make one above, then add songs from anywhere in your library.</span>
+                        ? <span class="sand-text dim">No playlists yet. Make one for a mood, a drive, or your favorites.</span>
                         : (
                             <div class="playlist-grid">
                                 {playlists.map(p => (

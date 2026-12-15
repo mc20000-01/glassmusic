@@ -136,8 +136,8 @@ export const {
     If,
     Switch,
     TagList,
-    DotSeperator,
-    Seperator,
+    DotSeparator,
+    Separator,
     openContextMenu,
     closeContextMenu,
 } = flufi;

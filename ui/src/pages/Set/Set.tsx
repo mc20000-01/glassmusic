@@ -54,7 +54,7 @@ export function SetPage(props: RoutePropsForPath<"/set/:uuid">) {
                 if (!cancelled) setArtist(a);
             })
             .catch(() => {
-                if (!cancelled) setError("Could not load this album. Check the connection and try again.");
+                if (!cancelled) setError("Couldn’t load this album. Check your connection and try again.");
             });
 
         API.listPlaylists()

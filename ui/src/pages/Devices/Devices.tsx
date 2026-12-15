@@ -243,7 +243,7 @@ export function DevicesPage() {
                                     class="devices-empty"
                                     icon={<MonitorSmartphone size={22} />}
                                     title="No devices yet"
-                                    body="Pair a phone, a desktop app or another browser to control playback from it."
+                                    body="Open glassmusic on another phone or browser and it’ll show up here."
                                 />
                             )
                             : (

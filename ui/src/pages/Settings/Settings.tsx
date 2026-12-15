@@ -63,7 +63,7 @@ async function saveStatusLyrics(values: Prefs) {
             rotur_lyrics: !!values.rotur_lyrics,
         }),
     });
-    if (!res.ok) throw new Error("Could not save status lyric preferences.");
+    if (!res.ok) throw new Error("Couldn’t save your status lyric settings. Please try again.");
 }
 
 function btn(variant: "accent" | "subtle" | "panel" | "danger" = "panel", extra = ""): string {
@@ -149,7 +149,7 @@ export function SettingsPage() {
             setSettings({ ...(s ?? {}), ...lyrics });
             if (s == null) {
                 setLoadFailed(true);
-                setError("Could not load preferences. Saving is disabled so nothing is overwritten.");
+                setError("Couldn’t load your settings right now. Saving is paused so nothing gets overwritten.");
             }
         });
         email.value = currentUser.value?.email ?? "";
@@ -472,7 +472,7 @@ export function SettingsPage() {
                     <div class="container settings-card">
                         <h3>Get the app</h3>
                         {builds.length === 0
-                            ? <span class="sand-text dim">No builds are published yet.</span>
+                            ? <span class="sand-text dim">No downloads are available right now.</span>
                             : builds.map(b => (
                                 <div class="container build-row" key={b.kind}>
                                     <Smartphone size={16} />

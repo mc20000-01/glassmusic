@@ -596,7 +596,7 @@ function DevicesTab() {
             {error && <span class="error status-line" role="status">{error}</span>}
             {devices == null && <p class="np-empty">Loading devices…</p>}
             {devices != null && devices.length === 0 && (
-                <p class="np-empty">No other devices yet. Pair one from the Devices page.</p>
+                <p class="np-empty">No other devices yet. Open glassmusic on another device to connect it.</p>
             )}
             {devices != null && devices.map((d: any) => (
                 <div class="np-device" key={d.id}>

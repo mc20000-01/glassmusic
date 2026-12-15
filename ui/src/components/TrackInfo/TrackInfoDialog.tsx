@@ -3,7 +3,7 @@
  */
 import { useEffect, useState } from "preact/hooks";
 import {
-    Button, Container, Header3, Loading, Seperator, Text, TextIconButton,
+    Button, Container, Header3, Loading, Separator, Text, TextIconButton,
 } from "flufi-ui/components";
 import { Check, ExternalLink, Info, X } from "lucide-preact";
 import { API, getTrackInfo, type ApiJson } from "../../common/net/api";
@@ -83,7 +83,7 @@ export function TrackInfoDialog(props: {
                         <X size={16} />
                     </TextIconButton>
                 </Container>
-                <Seperator />
+                <Separator />
                 <Loading loaded={info != null || error != null}>
                     {() => error ? (
                         <Text class="error" content={error} />

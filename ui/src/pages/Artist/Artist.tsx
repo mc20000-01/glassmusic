@@ -37,7 +37,7 @@ export function ArtistPage(props: RoutePropsForPath<"/artist/:uuid">) {
                         <div class="container">
                             <h3>Discography</h3>
                             {artist.sets.value.length === 0
-                                ? <span class="sand-text dim">No albums yet.</span>
+                                ? <span class="sand-text dim">No albums here yet.</span>
                                 : (
                                     <div class="album-grid">
                                         {artist.sets.value.map(s => (

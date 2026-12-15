@@ -53,7 +53,7 @@ export function ArtistsPage() {
                     <EmptyState
                         icon={<UserRound size={22} />}
                         title="No artists yet"
-                        body="Artists appear here once tracks are added to the library."
+                        body="Artists will appear here once you add some music."
                     />
                 ) : (
                     <>

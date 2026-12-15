@@ -102,7 +102,7 @@ export function DownloadsPage() {
                     <EmptyState
                         icon={<HardDrive size={22} />}
                         title="No downloads yet"
-                        body="Downloaded tracks appear here and stay playable when the server is unreachable."
+                        body="Download songs from any track menu to listen when you’re offline."
                         class="downloads-empty"
                     />
                 ) : (

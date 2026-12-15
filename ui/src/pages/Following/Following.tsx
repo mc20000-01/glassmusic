@@ -328,8 +328,7 @@ export function FollowingPage() {
                     {updates.length === 0
                         ? (
                             <span class="sand-text dim">
-                                No new songs yet. The first check of a follow only records
-                                what is already there.
+                                Nothing new right now. When something you follow releases new music, it’ll show up here.
                             </span>
                         )
                         : (
