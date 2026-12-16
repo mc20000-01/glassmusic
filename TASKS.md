@@ -148,6 +148,7 @@ Goal (user request): move to "Tauri 2 + npm install flufi-ui@latest" for the who
 - [ ] 13.10 Implement Tauri mobile shell for iOS (staged; keep existing iOS app until parity confirmed).
 - [ ] 13.11 Switch default shipped clients/docs to Tauri builds after parity + CI/release verification; retire/keep legacy clients only if explicitly decided.
 - [x] 13.12 CI passed for ffe0500 (includes Linux/macOS/Windows Tauri desktop build jobs). Monitor release workflow separately.
+- [~] 13.12a Release workflow: ffe0500 run failed (Android APK step + Tauri macOS artifact collection); added Gradle setup and hardened Tauri macOS/Windows artifact collection; 3e549a4 release run in progress (needs confirmation).
 
 ## 14. Android update reliability — in progress
 

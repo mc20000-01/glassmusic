@@ -302,8 +302,10 @@ jobs:
           set -euo pipefail
           version=$(sed -n 's/^FALLBACK_VERSION[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' app/linux/mcmusic_linux/version.py | head -1)
           mkdir -p artifacts
-          deb=$(find app/tauri/src-tauri/target/release/bundle/deb -name '*.deb' | head -n 1)
-          appimage=$(find app/tauri/src-tauri/target/release/bundle/appimage -name '*.AppImage' | head -n 1)
+          deb=$(find app/tauri/src-tauri/target/release/bundle/deb -maxdepth 2 -type f -name '*.deb' | head -n 1)
+          appimage=$(find app/tauri/src-tauri/target/release/bundle/appimage -maxdepth 2 -type f -name '*.AppImage' | head -n 1)
+          [ -n "$deb" ] || { echo "missing tauri deb" >&2; exit 1; }
+          [ -n "$appimage" ] || { echo "missing tauri appimage" >&2; exit 1; }
           cp "$deb" "artifacts/glassmusic-tauri-linux-${version}.deb"
           cp "$appimage" "artifacts/glassmusic-tauri-linux-${version}.AppImage"
       - uses: actions/upload-artifact@v7
@@ -349,10 +351,19 @@ jobs:
           set -euo pipefail
           version=$(sed -n 's/^FALLBACK_VERSION[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' app/linux/mcmusic_linux/version.py | head -1)
           mkdir -p artifacts
-          dmg=$(find app/tauri/src-tauri/target/release/bundle/dmg -name '*.dmg' | head -n 1)
-          app=$(find app/tauri/src-tauri/target/release/bundle/macos -name '*.app' -maxdepth 2 | head -n 1)
-          cp "$dmg" "artifacts/glassmusic-tauri-macos-${version}.dmg"
-          ditto -c -k --sequesterRsrc --keepParent "$app" "artifacts/glassmusic-tauri-macos-${version}.app.zip"
+          echo "== bundle tree =="; find app/tauri/src-tauri/target/release/bundle -maxdepth 3 -print || true
+          dmg=$(find app/tauri/src-tauri/target/release/bundle -type f -name '*.dmg' | head -n 1)
+          app=$(find app/tauri/src-tauri/target/release/bundle -type d -name '*.app' | head -n 1)
+          if [ -n "$dmg" ]; then
+            cp "$dmg" "artifacts/glassmusic-tauri-macos-${version}.dmg"
+          else
+            echo "missing tauri dmg" >&2; exit 1
+          fi
+          if [ -n "$app" ]; then
+            ditto -c -k --sequesterRsrc --keepParent "$app" "artifacts/glassmusic-tauri-macos-${version}.app.zip"
+          else
+            echo "tauri .app not present (dmg-only bundle); skipping app zip"
+          fi
       - uses: actions/upload-artifact@v7
         with:
           name: glassmusic-tauri-macos-release
@@ -394,10 +405,15 @@ jobs:
       - name: Collect Tauri Windows artifacts
         shell: pwsh
         run: |
+          $ErrorActionPreference = 'Stop'
           $root = (Get-Location).Path
           $version = (Select-String -Path (Join-Path $root 'app/linux/mcmusic_linux/version.py') -Pattern 'FALLBACK_VERSION\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value
           New-Item -ItemType Directory -Force -Path artifacts | Out-Null
-          $exe = Get-ChildItem -Path 'app/tauri/src-tauri/target/release/bundle/nsis' -Filter '*.exe' | Select-Object -First 1
+          Write-Host "== bundle tree =="
+          Get-ChildItem -Path 'app/tauri/src-tauri/target/release/bundle' -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName }
+          $exe = Get-ChildItem -Path 'app/tauri/src-tauri/target/release/bundle' -Recurse -File -Filter '*setup*.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $exe) { $exe = Get-ChildItem -Path 'app/tauri/src-tauri/target/release/bundle' -Recurse -File -Filter '*.exe' -ErrorAction SilentlyContinue | Select-Object -First 1 }
+          if (-not $exe) { throw "missing tauri windows installer exe" }
           Copy-Item $exe.FullName (Join-Path $root "artifacts/glassmusic-tauri-windows-$version-setup.exe")
       - uses: actions/upload-artifact@v7
         with:
@@ -468,6 +484,7 @@ jobs:
     name: Publish latest and version releases
     runs-on: ubuntu-latest
     needs: [build-core, build-macos, build-windows, build-ios, build-tauri-linux, build-tauri-macos, build-tauri-windows]
+    if: ${{ always() && needs.build-core.result == 'success' && needs.build-macos.result == 'success' && needs.build-windows.result == 'success' && needs.build-ios.result == 'success' }}
     timeout-minutes: 20
     steps:
       - name: Check out
