@@ -65,6 +65,17 @@ optional_json_version() {
 optional_json_version "ui/package.json" "$UI_PACKAGE"
 optional_json_version "web/manifest.webmanifest" "$WEB_MANIFEST"
 optional_json_version "package.json" "$ROOT_PACKAGE"
+optional_json_version "app/tauri/package.json" "$ROOT/app/tauri/package.json"
+optional_json_version "app/tauri/src-tauri/tauri.conf.json" "$ROOT/app/tauri/src-tauri/tauri.conf.json"
+
+TAURI_CARGO="$ROOT/app/tauri/src-tauri/Cargo.toml"
+if [[ -f "$TAURI_CARGO" ]]; then
+  tauri_cargo="$(sed -n 's/^version[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' "$TAURI_CARGO" | head -1 || true)"
+  [[ -n $tauri_cargo ]] || die "could not read version from $TAURI_CARGO"
+  check "Tauri Cargo.toml" "$tauri_cargo"
+else
+  printf '%-28s absent\n' "Tauri Cargo.toml"
+fi
 
 deb_file="${DEB_FILE:-}"
 if [[ -z $deb_file ]]; then
