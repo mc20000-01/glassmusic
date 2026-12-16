@@ -74,7 +74,12 @@ fi
     "glassmusic-macos-${desktop_version}.app.zip" \
     "glassmusic-${desktop_version}.dmg" \
     "glassmusic-windows-${desktop_version}.zip" \
-    "glassmusic-ios-simulator-${desktop_version}.app.zip"; do
+    "glassmusic-ios-simulator-${desktop_version}.app.zip" \
+    "glassmusic-tauri-linux-${desktop_version}.deb" \
+    "glassmusic-tauri-linux-${desktop_version}.AppImage" \
+    "glassmusic-tauri-macos-${desktop_version}.dmg" \
+    "glassmusic-tauri-macos-${desktop_version}.app.zip" \
+    "glassmusic-tauri-windows-${desktop_version}-setup.exe"; do
     if [ -f "$name" ]; then
       current_files+=("$name")
     fi

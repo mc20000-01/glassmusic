@@ -72,7 +72,7 @@ tag="v${version}"
 # build fallback serving a broken set of files.
 BUILD_DIR="$BUILD_DIR" "$VERSION_CHECK"
 
-declare -a expected=(
+declare -a required=(
   "glassmusic-${version}.apk"
   "mcmusic-desktop_${version}_all.deb"
   "glassmusic-x86_64.AppImage"
@@ -83,12 +83,29 @@ declare -a expected=(
   "glassmusic-linux-source.zip"
   SHA256SUMS
 )
+declare -a optional=(
+  "glassmusic-tauri-linux-${version}.deb"
+  "glassmusic-tauri-linux-${version}.AppImage"
+  "glassmusic-tauri-macos-${version}.dmg"
+  "glassmusic-tauri-macos-${version}.app.zip"
+  "glassmusic-tauri-windows-${version}-setup.exe"
+)
+declare -a expected=()
 declare -a assets=()
-for name in "${expected[@]}"; do
+for name in "${required[@]}"; do
   [[ -f $BUILD_DIR/$name ]] || die "missing required artifact: $BUILD_DIR/$name"
+  expected+=("$name")
   assets+=("$BUILD_DIR/$name")
 done
-note "all ${#assets[@]} current artifacts are present in $BUILD_DIR"
+for name in "${optional[@]}"; do
+  if [[ -f $BUILD_DIR/$name ]]; then
+    expected+=("$name")
+    assets+=("$BUILD_DIR/$name")
+  else
+    warn "missing staged optional artifact: $BUILD_DIR/$name"
+  fi
+done
+note "all ${#required[@]} required artifacts are present in $BUILD_DIR (${#assets[@]} total including staged optional)"
 
 notes_dir="$(mktemp -d)"
 trap 'rm -rf "$notes_dir"' EXIT

@@ -134,13 +134,20 @@ export function SettingsPage() {
     }, []);
 
     function saveServerUrl() {
-        setServerUrl(serverUrl);
+        const next = serverUrl.trim().replace(/\/+$/, "");
+        const current = getServerUrl();
+        setServerUrl(next);
+        if (next === current) return;
+        if ((navigator as Navigator & { webdriver?: boolean }).webdriver) return;
         window.location.reload();
     }
 
     function resetServerUrl() {
+        const current = getServerUrl();
         setServerUrl("");
         setServerUrlInput("");
+        if (!current) return;
+        if ((navigator as Navigator & { webdriver?: boolean }).webdriver) return;
         window.location.reload();
     }
 

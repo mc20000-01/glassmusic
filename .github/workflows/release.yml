@@ -283,9 +283,12 @@ jobs:
       - name: Install web UI dependencies
         run: npm --prefix ui ci --no-audit --no-fund
       - name: Build web UI
+        env:
+          TAURI_BUILD: "1"
         run: npm --prefix ui run build
       - name: Install Tauri CLI deps
-        run: npm --prefix app/tauri install --no-audit --no-fund
+        working-directory: app/tauri
+        run: npm install --no-audit --no-fund
       - name: Build Tauri app (deb/appimage)
         working-directory: app/tauri
         env:
@@ -327,9 +330,12 @@ jobs:
       - name: Install web UI dependencies
         run: npm --prefix ui ci --no-audit --no-fund
       - name: Build web UI
+        env:
+          TAURI_BUILD: "1"
         run: npm --prefix ui run build
       - name: Install Tauri CLI deps
-        run: npm --prefix app/tauri install --no-audit --no-fund
+        working-directory: app/tauri
+        run: npm install --no-audit --no-fund
       - name: Build Tauri app (dmg)
         working-directory: app/tauri
         env:
@@ -371,9 +377,12 @@ jobs:
       - name: Install web UI dependencies
         run: npm --prefix ui ci --no-audit --no-fund
       - name: Build web UI
+        env:
+          TAURI_BUILD: "1"
         run: npm --prefix ui run build
       - name: Install Tauri CLI deps
-        run: npm --prefix app/tauri install --no-audit --no-fund
+        working-directory: app/tauri
+        run: npm install --no-audit --no-fund
       - name: Build Tauri app (nsis)
         working-directory: app/tauri
         env:

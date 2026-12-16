@@ -247,7 +247,8 @@ jobs:
           TAURI_BUILD: "1"
         run: npm --prefix ui run build
       - name: Install Tauri CLI deps
-        run: npm --prefix app/tauri install --no-audit --no-fund
+        working-directory: app/tauri
+        run: npm install --no-audit --no-fund
       - name: Build Tauri app (deb bundle)
         working-directory: app/tauri
         run: npx tauri build --ci --bundles deb
@@ -276,7 +277,8 @@ jobs:
           TAURI_BUILD: "1"
         run: npm --prefix ui run build
       - name: Install Tauri CLI deps
-        run: npm --prefix app/tauri install --no-audit --no-fund
+        working-directory: app/tauri
+        run: npm install --no-audit --no-fund
       - name: Build Tauri app (app bundle)
         working-directory: app/tauri
         run: npx tauri build --ci --bundles app
@@ -305,7 +307,8 @@ jobs:
           TAURI_BUILD: "1"
         run: npm --prefix ui run build
       - name: Install Tauri CLI deps
-        run: npm --prefix app/tauri install --no-audit --no-fund
+        working-directory: app/tauri
+        run: npm install --no-audit --no-fund
       - name: Build Tauri app (nsis bundle)
         working-directory: app/tauri
         run: npx tauri build --ci --bundles nsis
