@@ -217,7 +217,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends shellcheck
           shellcheck scripts/*.sh tests/*.sh
 
-  tauri-build:
+  tauri-linux:
     name: Tauri desktop build (Linux)
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -243,12 +243,72 @@ jobs:
       - name: Install web UI dependencies
         run: npm --prefix ui ci --no-audit --no-fund
       - name: Build web UI
+        env:
+          TAURI_BUILD: "1"
         run: npm --prefix ui run build
       - name: Install Tauri CLI deps
         run: npm --prefix app/tauri install --no-audit --no-fund
       - name: Build Tauri app (deb bundle)
         working-directory: app/tauri
         run: npx tauri build --ci --bundles deb
+
+  tauri-macos:
+    name: Tauri desktop build (macOS)
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/tauri/src-tauri -> target
+      - name: Install web UI dependencies
+        run: npm --prefix ui ci --no-audit --no-fund
+      - name: Build web UI
+        env:
+          TAURI_BUILD: "1"
+        run: npm --prefix ui run build
+      - name: Install Tauri CLI deps
+        run: npm --prefix app/tauri install --no-audit --no-fund
+      - name: Build Tauri app (app bundle)
+        working-directory: app/tauri
+        run: npx tauri build --ci --bundles app
+
+  tauri-windows:
+    name: Tauri desktop build (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/tauri/src-tauri -> target
+      - name: Install web UI dependencies
+        run: npm --prefix ui ci --no-audit --no-fund
+      - name: Build web UI
+        env:
+          TAURI_BUILD: "1"
+        run: npm --prefix ui run build
+      - name: Install Tauri CLI deps
+        run: npm --prefix app/tauri install --no-audit --no-fund
+      - name: Build Tauri app (nsis bundle)
+        working-directory: app/tauri
+        run: npx tauri build --ci --bundles nsis
 
   qt-checks:
     name: Qt tests (offscreen)

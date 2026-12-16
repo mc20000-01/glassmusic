@@ -22,7 +22,9 @@ export default defineConfig({
             { find: /^flufi-ui\/components$/, replacement: sanduiComponents },
         ],
     },
-    base: '/static/ui/',
+    // Tauri bundles assets from the filesystem/tauri protocol; the web app is
+    // served by Flask under /static/ui/.
+    base: process.env.TAURI_BUILD === '1' ? '/' : '/static/ui/',
     build: {
         outDir: '../web/ui',
         emptyOutDir: true,

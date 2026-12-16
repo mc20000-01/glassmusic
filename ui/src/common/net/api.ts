@@ -6,7 +6,35 @@ import type {
 } from "./types";
 import * as idb from "../idb";
 
-const BASE = "/api";
+const SERVER_KEY = "mcmusic_server_url";
+
+export function getServerUrl(): string {
+    try {
+        const v = (localStorage.getItem(SERVER_KEY) || "").trim();
+        if (v) return v.replace(/\/+$/, "");
+    } catch { /* ignore */ }
+    const fromWindow = (globalThis as { __MCMUSIC_SERVER_URL__?: string }).__MCMUSIC_SERVER_URL__;
+    if (typeof fromWindow === "string" && fromWindow.trim()) return fromWindow.trim().replace(/\/+$/, "");
+    // In Tauri/file builds there is no same-origin API; default to the hosted server.
+    if (typeof location !== "undefined" && location.protocol !== "http:" && location.protocol !== "https:") {
+        return "https://glassmusic.sdisk.us";
+    }
+    return "";
+}
+
+export function setServerUrl(url: string) {
+    const clean = url.trim().replace(/\/+$/, "");
+    try {
+        if (clean) localStorage.setItem(SERVER_KEY, clean);
+        else localStorage.removeItem(SERVER_KEY);
+    } catch { /* ignore */ }
+}
+
+function apiBase(): string {
+    return `${getServerUrl()}/api`;
+}
+
+const BASE = apiBase();
 
 export type ApiJson = Record<string, any>;
 
@@ -26,10 +54,15 @@ function offline(e: unknown): boolean {
         message === "offline" || /HTTP 503$/.test(message);
 }
 
+function requestCredentials(): RequestCredentials {
+    // Custom server URL means cross-origin (Tauri/local app shell); cookies need include.
+    return getServerUrl() ? "include" : "same-origin";
+}
+
 async function once(path: string, method: string, body?: unknown): Promise<ApiJson> {
     const res = await fetch(`${BASE}/${path}`, {
         method,
-        credentials: "same-origin",
+        credentials: requestCredentials(),
         headers: body === undefined ? undefined : { "content-type": "application/json" },
         body: body === undefined ? undefined : JSON.stringify(body),
     });

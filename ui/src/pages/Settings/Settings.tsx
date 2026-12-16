@@ -2,10 +2,10 @@ import { useCallback, useEffect, useState } from "preact/hooks";
 import { useSignal } from "@preact/signals";
 import {
     Check, CircleCheck, CircleDashed, Download, KeyRound,
-    Link2, LogOut, Mail, RefreshCw, Save, Send, Settings as SettingsGlyph,
+    Link2, LogOut, Mail, RefreshCw, Save, Send, Server, Settings as SettingsGlyph,
     Smartphone, Sparkles, Unlink, WifiOff,
 } from "lucide-preact";
-import { API, userFromJson } from "../../common/net/api";
+import { API, getServerUrl, setServerUrl, userFromJson } from "../../common/net/api";
 import type { RoturStatus } from "../../common/net/types";
 import { currentUser, logout } from "../../common/auth";
 import { activityError } from "../../common/player";
@@ -92,6 +92,7 @@ export function SettingsPage() {
     const [builds, setBuilds] = useState<any[]>([]);
     const [pending, setPending] = useState(0);
     const [emailTarget, setEmailTarget] = useState("");
+    const [serverUrl, setServerUrlInput] = useState(getServerUrl());
     const [rewind, setRewind] = useState<{
         enabled: boolean; timezone: string; retention: string; snapshots: unknown[];
     } | null>(null);
@@ -131,6 +132,17 @@ export function SettingsPage() {
             setRewindBusy(false);
         }
     }, []);
+
+    function saveServerUrl() {
+        setServerUrl(serverUrl);
+        window.location.reload();
+    }
+
+    function resetServerUrl() {
+        setServerUrl("");
+        setServerUrlInput("");
+        window.location.reload();
+    }
 
     const loadMeta = useCallback(async () => {
         try {
@@ -452,6 +464,30 @@ export function SettingsPage() {
                         >
                             <KeyRound size={18} /> Change password
                         </button>
+                    </div>
+
+                    <hr class="separator" />
+
+                    <div class="container settings-card">
+                        <h3>Server</h3>
+                        <span class="sand-text dim">For the desktop app or custom setups. Leave blank to use this site’s server.</span>
+                        <label class="container formal-input sand-field">
+                            <span class="label">Server URL</span>
+                            <input
+                                class="sand-input"
+                                placeholder="https://glassmusic.sdisk.us"
+                                value={serverUrl}
+                                onInput={(e) => setServerUrlInput((e.target as HTMLInputElement).value)}
+                            />
+                        </label>
+                        <div class="container status-actions">
+                            <button type="button" class={btn("accent")} onClick={saveServerUrl}>
+                                <Server size={15} /> Save server
+                            </button>
+                            <button type="button" class={btn("panel")} onClick={resetServerUrl}>
+                                Use this site
+                            </button>
+                        </div>
                     </div>
 
                     <hr class="separator" />

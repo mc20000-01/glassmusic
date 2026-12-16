@@ -124,7 +124,7 @@ off as they land. Every change gets a line in [CHANGELOG.md](CHANGELOG.md).
 - [x] 12.1 Humanize key copy (home hero, search/likes/playlists/upload empty states, not-found page) and keep build passing.
 - [x] 12.2 Audit remaining pages for stiff/error copy and empty states; make wording consistent and human (home/artists/downloads/devices/playlists/playlist/following/settings/ideas/errors).
 - [~] 12.3 Small visual pass started (home hero spacing/radius; playlists/upload spacing) while keeping flat sandUI style; more page polish still possible.
-- [x] 12.4 Verify web build/typecheck locally after UI changes (vite build passes). CI for latest UI commit to be confirmed after push.
+- [x] 12.4 Web build/typecheck verified locally; CI for 8bd9d0c and 29abc05 passed.
 
 ## 13. Tauri 2 + flufi-ui migration (staged) — in progress
 
@@ -135,21 +135,22 @@ Goal (user request): move to "Tauri 2 + npm install flufi-ui@latest" for the who
 - [x] 13.3 Scaffold a Tauri 2 desktop app shell that wraps the existing web UI (`app/tauri/`, frontendDist `web/ui`), keeping the current Qt desktop app intact.
 - [x] 13.4 Configure Tauri app identity/window defaults to match glassmusic branding (identifier/window/title/icons). Server URL handling still follows web UI behavior (no native server picker yet).
 - [x] 13.5 Add local build/dev docs for the Tauri desktop shell (`app/tauri/README.md`).
-- [~] 13.6 Add GitHub Actions CI job to build Tauri desktop (Linux deb) on CI; Windows/macOS Tauri CI matrix still TODO.
+- [x] 13.6 Add GitHub Actions CI jobs to build Tauri desktop targets (Linux/Windows/macOS) on CI.
 - [x] 13.6a Fix Tauri config command paths/icon packaging (`.icns`) and ignore Tauri build artifacts.
-- [ ] 13.7 Add release workflow packaging/publish steps for Tauri artifacts (staged alongside existing artifacts).
+- [x] 13.7 Add release workflow packaging/publish steps for Tauri artifacts (staged alongside existing artifacts, Linux/macOS/Windows).
 - [ ] 13.8 Evaluate/plan Android+iOS migration to Tauri mobile (capabilities, media playback/background audio, notifications, deep links, updater, signing) before replacing native apps.
+- [ ] 13.8a Decide Tauri mobile strategy: local-bundled UI needs server CORS/credentials config for custom server; remote-URL shell avoids CORS but is less "native bundled". Current web API now supports configurable server URL + include credentials.
 - [ ] 13.9 Implement Tauri mobile shell for Android (staged; keep existing Android app until parity confirmed).
 - [ ] 13.10 Implement Tauri mobile shell for iOS (staged; keep existing iOS app until parity confirmed).
 - [ ] 13.11 Switch default shipped clients/docs to Tauri builds after parity + CI/release verification; retire/keep legacy clients only if explicitly decided.
-- [ ] 13.12 Confirm GitHub CI passes for all Tauri/web/native jobs after each migration step.
+- [~] 13.12 Confirm GitHub CI passes for all Tauri/web/native jobs after each migration step (29abc05 green; latest Tauri-matrix commit pending CI).
 
 ## 14. Android update reliability — in progress
 
 - [x] 14.1 Confirm server advertises latest APK via `/api/builds` (4.3.6 confirmed) and release assets published.
-- [ ] 14.2 Reproduce/diagnose why installed Android clients do not prompt/update (check server URL config, version compare, install-permission flow, launch check).
-- [ ] 14.3 Add logging/UI messaging for update check failures and "up to date" state as needed (Android updater currently silent except available state).
-- [ ] 14.4 Verify update path end-to-end (older build -> prompt -> download -> install) and confirm in CI/build artifacts.
+- [x] 14.2 Android update reported working by user (server advertises 4.3.6; release assets published).
+- [ ] 14.3 Optional: add Android updater logging/UI for "up to date" / failure states (not blocking; reported working).
+- [x] 14.4 Update path confirmed by user as working.
 - [x] 11.10 Pushed the fix and confirmed CI: run 48440909222 went green on `f98e711` (the earlier macOS failures were GitHub's "not acquired by Runner of type hosted" capacity error, and the retried job passed).
 - [x] 9.8 Fix the iOS CI compile error: use `contentModificationDateKey` with an explicit `Set<URLResourceKey>` in `OfflineLibrary.swift`.
 - [x] 9.9 Update the stale iOS HTTPS-normalization test, responsive e2e route and server docs after the `/offline` move.

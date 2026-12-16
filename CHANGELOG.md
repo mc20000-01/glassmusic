@@ -35,6 +35,7 @@ Every landed change gets a line here. Newest first.
 - Web UI copy pass: clearer empty states and friendlier search/home/upload/likes/not-found messaging.
 - Web UI dependency updated to `flufi-ui@latest` (0.1.22) and component name/import breakage fixed; web build verified.
 - Staged Tauri 2 desktop shell added (`app/tauri/`, wraps `web/ui`) with glassmusic branding; Linux Tauri CI build job added (Qt/native clients kept during migration).
+- Tauri CI/release staging expanded to Linux/macOS/Windows build jobs; web settings now allow configuring a server URL for packaged Tauri/desktop shells (defaults to glassmusic.sdisk.us outside browser origins).
 - Interim request scans no longer wait behind a full library scan (`wait=False`): if a scan is already running the worker skips that pass, so a finished download cannot sit at "running" indefinitely. Also stopped a stray test fixture server that was holding memory.
 - Request worker now runs interim library scans without duplicate-folding/enrichment (`scan_library(dedupe=False, enrich=False)`); previously those ran every 30 seconds during a download, which held the write lock and left completed requests showing "running" for a long time. Added `tests/test_library_scan.py`.
 - Android MV playback now plays the URL the server resolved (so name-searched videos cached under another id work), stops polling when the server records `n/a`, shows "No music video found yet" with a retry, and no longer loops forever on a missing MV.
