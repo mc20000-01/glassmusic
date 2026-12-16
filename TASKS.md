@@ -140,11 +140,14 @@ Goal (user request): move to "Tauri 2 + npm install flufi-ui@latest" for the who
 - [x] 13.7 Add release workflow packaging/publish steps for Tauri artifacts (staged alongside existing artifacts, Linux/macOS/Windows).
 - [ ] 13.8 Evaluate/plan Android+iOS migration to Tauri mobile (capabilities, media playback/background audio, notifications, deep links, updater, signing) before replacing native apps.
 - [x] 13.8a Decide Tauri desktop shell strategy: Tauri window loads https://glassmusic.sdisk.us by default (reliable, same-origin behavior). Local bundled web UI remains buildable (`TAURI_BUILD=1` base fix) for future offline/native-shell work.
-- [ ] 13.8b Plan Android/iOS Tauri mobile migration (capabilities: media/background audio, notifications, deep links, updater/signing, store packaging). Keep native apps until parity.
+- [~] 13.8b Plan Android/iOS Tauri mobile migration (capabilities: media/background audio, notifications, deep links, updater/signing, store packaging). Keep native apps until parity.
+  - Android: needs Tauri mobile project init, foreground/media session/audio handling, file/download intents, APK signing/update channel, notification permission.
+  - iOS: needs Xcode signing/provisioning, background audio entitlements, now-playing controls, deep links/universal links, TestFlight/App Store packaging.
+  - Blocker: needs platform-specific SDK/signing setup and feature parity validation before replacing native clients.
 - [ ] 13.9 Implement Tauri mobile shell for Android (staged; keep existing Android app until parity confirmed).
 - [ ] 13.10 Implement Tauri mobile shell for iOS (staged; keep existing iOS app until parity confirmed).
 - [ ] 13.11 Switch default shipped clients/docs to Tauri builds after parity + CI/release verification; retire/keep legacy clients only if explicitly decided.
-- [~] 13.12 Confirm GitHub CI passes for all Tauri/web/native jobs after each migration step (29abc05 green; e0b02ee CI queued/pending).
+- [x] 13.12 CI passed for ffe0500 (includes Linux/macOS/Windows Tauri desktop build jobs). Monitor release workflow separately.
 
 ## 14. Android update reliability — in progress
 
