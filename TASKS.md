@@ -139,11 +139,12 @@ Goal (user request): move to "Tauri 2 + npm install flufi-ui@latest" for the who
 - [x] 13.6a Fix Tauri config command paths/icon packaging (`.icns`) and ignore Tauri build artifacts.
 - [x] 13.7 Add release workflow packaging/publish steps for Tauri artifacts (staged alongside existing artifacts, Linux/macOS/Windows).
 - [ ] 13.8 Evaluate/plan Android+iOS migration to Tauri mobile (capabilities, media playback/background audio, notifications, deep links, updater, signing) before replacing native apps.
-- [ ] 13.8a Decide Tauri mobile strategy: local-bundled UI needs server CORS/credentials config for custom server; remote-URL shell avoids CORS but is less "native bundled". Current web API now supports configurable server URL + include credentials.
+- [x] 13.8a Decide Tauri desktop shell strategy: Tauri window loads https://glassmusic.sdisk.us by default (reliable, same-origin behavior). Local bundled web UI remains buildable (`TAURI_BUILD=1` base fix) for future offline/native-shell work.
+- [ ] 13.8b Plan Android/iOS Tauri mobile migration (capabilities: media/background audio, notifications, deep links, updater/signing, store packaging). Keep native apps until parity.
 - [ ] 13.9 Implement Tauri mobile shell for Android (staged; keep existing Android app until parity confirmed).
 - [ ] 13.10 Implement Tauri mobile shell for iOS (staged; keep existing iOS app until parity confirmed).
 - [ ] 13.11 Switch default shipped clients/docs to Tauri builds after parity + CI/release verification; retire/keep legacy clients only if explicitly decided.
-- [~] 13.12 Confirm GitHub CI passes for all Tauri/web/native jobs after each migration step (29abc05 green; latest Tauri-matrix commit pending CI).
+- [~] 13.12 Confirm GitHub CI passes for all Tauri/web/native jobs after each migration step (29abc05 green; e0b02ee CI queued/pending).
 
 ## 14. Android update reliability — in progress
 

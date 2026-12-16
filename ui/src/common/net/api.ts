@@ -16,8 +16,14 @@ export function getServerUrl(): string {
     const fromWindow = (globalThis as { __MCMUSIC_SERVER_URL__?: string }).__MCMUSIC_SERVER_URL__;
     if (typeof fromWindow === "string" && fromWindow.trim()) return fromWindow.trim().replace(/\/+$/, "");
     // In Tauri/file builds there is no same-origin API; default to the hosted server.
-    if (typeof location !== "undefined" && location.protocol !== "http:" && location.protocol !== "https:") {
-        return "https://glassmusic.sdisk.us";
+    if (typeof location !== "undefined") {
+        const proto = location.protocol;
+        const host = location.hostname || "";
+        const tauriLike = proto === "tauri:" || proto === "asset:" || proto === "app:" || proto === "file:"
+            || host === "tauri.localhost" || host.endsWith(".tauri.localhost");
+        if (tauriLike || (proto !== "http:" && proto !== "https:")) {
+            return "https://glassmusic.sdisk.us";
+        }
     }
     return "";
 }

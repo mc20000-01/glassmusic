@@ -12,6 +12,7 @@
     "windows": [
       {
         "title": "glassmusic",
+        "url": "https://glassmusic.sdisk.us",
         "width": 1280,
         "height": 800,
         "minWidth": 420,
