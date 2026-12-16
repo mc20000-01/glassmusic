@@ -1,36 +1,34 @@
-# glassmusic Tauri 2 shell (staged)
+# glassmusic Tauri shell (staged)
 
-This is a staged Tauri 2 desktop shell that wraps the existing built web UI (`web/ui`).
+This is a staged Tauri 2 desktop shell for the glassmusic web UI.
 
-It is intentionally additive: the existing Qt desktop app and native mobile apps remain in place until parity is confirmed.
+Current default: the app window loads `https://glassmusic.sdisk.us` for reliable same-origin behavior.
+The web UI also supports a configurable server URL in Settings (stored locally) for packaged/custom-server use.
 
-## Prerequisites
+The existing Qt desktop, Android, and iOS native apps remain the production clients until Tauri reaches parity.
 
-- Node.js + npm
-- Rust toolchain (`cargo`, `rustc`)
-- Tauri system dependencies for your OS (Linux: webkit2gtk/gtk/pkg-config etc.)
-
-## Dev
+## Local dev
 
 ```bash
+npm --prefix ui ci
+npm --prefix app/tauri install
 cd app/tauri
-npm install
-npm run dev
+npx tauri dev
 ```
 
-This runs the Vite dev server from `ui/` and opens the Tauri window against it.
+Note: `src-tauri/tauri.conf.json` currently points the main window at the hosted glassmusic URL.
+For local bundled-UI experiments, build the web UI with `TAURI_BUILD=1` (Vite base `/`) and adjust the window URL/config.
 
 ## Build
 
 ```bash
+npm --prefix ui ci
+TAURI_BUILD=1 npm --prefix ui run build
+npm --prefix app/tauri install
 cd app/tauri
-npm install
-npm run build
+npx tauri build
 ```
 
-`beforeBuildCommand` builds the web UI (`npm --prefix ../../ui run build`) and Tauri bundles the generated `web/ui` assets.
+`TAURI_BUILD=1` makes Vite emit assets with base `/` (required for Tauri/local bundles). The normal web build uses `/static/ui/` for Flask hosting.
 
-## Notes
-
-- Server URL/auth behavior currently follows the web UI build. A native settings surface for server selection can be added as a follow-up.
-- Android/iOS Tauri migration is tracked separately in `TASKS.md` (staged; do not replace native apps until parity is confirmed).
+CI builds Linux/macOS/Windows Tauri desktop bundles in staged jobs. Release workflow collects Tauri artifacts as staged optional artifacts.
