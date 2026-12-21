@@ -302,12 +302,18 @@ def _within(root: str, path: str) -> bool:
     return path == root or path.startswith(root + os.sep)
 
 
-def _download_to_temp(asset: dict) -> str | None:
-    """Fetch one release asset to a temp file, verifying its sha256."""
+def _download_to_temp(asset: dict, directory: str | None = None) -> str | None:
+    """Fetch one release asset to a temp file, verifying its sha256.
+
+    Files are staged in `directory` when given so a later os.replace() cannot
+    fail with EXDEV when /tmp lives on another filesystem.
+    """
     temp = ""
     try:
         url = _require_https(asset["url"])
-        fd, temp = tempfile.mkstemp(prefix="mcmusic-preview-", suffix=".part")
+        if directory:
+            os.makedirs(directory, exist_ok=True)
+        fd, temp = tempfile.mkstemp(prefix="mcmusic-preview-", suffix=".part", dir=directory)
         with os.fdopen(fd, "wb") as fh, urllib.request.urlopen(  # nosec B310
             urllib.request.Request(
                 url, headers={"User-Agent": UA, "Accept": "application/octet-stream"}
@@ -391,7 +397,7 @@ def _download_preview_file(asset: dict, target: str, force: bool = False) -> boo
     with _lock:
         if not force and _fresh(target, asset):
             return True
-        temp = _download_to_temp(asset)
+        temp = _download_to_temp(asset, os.path.dirname(target))
         if not temp:
             return False
         try:
@@ -421,7 +427,8 @@ def _download_web_preview(asset: dict, force: bool = False) -> bool:
                         return True
             except OSError:
                 pass
-        temp = _download_to_temp(asset)
+        os.makedirs(PREVIEW_DIR, exist_ok=True)
+        temp = _download_to_temp(asset, PREVIEW_DIR)
         if not temp:
             return False
         try:

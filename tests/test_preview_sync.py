@@ -94,9 +94,9 @@ class SyncPreviewsTests(unittest.TestCase):
             ]
             downloads = []
 
-            def fake_download(asset):
+            def fake_download(asset, directory=None):
                 downloads.append(asset["name"])
-                fd, temp = tempfile.mkstemp(prefix="preview-test-")
+                fd, temp = tempfile.mkstemp(prefix="preview-test-", dir=directory)
                 with os.fdopen(fd, "wb") as fh:
                     fh.write(sources[asset["name"]][0].read_bytes())
                 return temp
