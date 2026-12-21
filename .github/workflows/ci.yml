@@ -555,7 +555,10 @@ jobs:
           set -euo pipefail
           mkdir -p preview
           (cd preview-artifacts/web && zip -qr "$GITHUB_WORKSPACE/preview/glassmusic-preview-web.zip" .)
-          cp preview-artifacts/android/app-release.apk preview/glassmusic-preview-android.apk
+          # upload-artifact keeps the APK paths relative to build/outputs/apk/.
+          apk=$(find preview-artifacts/android -type f -name 'app-release.apk' -print -quit)
+          test -n "$apk"
+          cp "$apk" preview/glassmusic-preview-android.apk
           web_version=$(python3 -c "import json;print(json.load(open('ui/package.json'))['version'])")
           android_version=$(grep -oP 'versionName\s*=\s*"\K[^"]+' gui/android/app/build.gradle.kts | head -1)
           python3 - "$web_version" "$android_version" <<'PY'
