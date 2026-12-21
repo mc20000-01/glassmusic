@@ -123,7 +123,7 @@ off as they land. Every change gets a line in [CHANGELOG.md](CHANGELOG.md).
 - [x] 29.1 Align remaining version carriers to 4.3.7 (desktop `version.py`, iOS User-Agent, `ui/package-lock.json`) and bump shell/service-worker cache versions.
 - [x] 29.2 Fix the Android build: `GhostButton` accepts `enabled` for the Follow button.
 - [x] 29.3 Fix requested downloads: require `yt-dlp[default]>=2026.12.12` (with `yt-dlp-ejs`) for the new YouTube player JS challenges, and make fast-client listing retry without forced clients; offline tests added.
-- [ ] 29.4 Push the fixes, watch CI for the pushed SHA, and confirm the release workflow publishes the 4.3.7 artifacts.
+- [x] 29.4 Pushed `08a8ae3`; CI passed and the release workflow published `v4.3.7` plus refreshed `latest`, then the server pulled the new builds (`/api/builds` reports 4.3.7).
 
 ## 11. Music video / download reliability — in progress
 
