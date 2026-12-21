@@ -14,6 +14,10 @@ const sanduiComponents = fileURLToPath(new URL('./src/sandui/components.tsx', im
 // The built client is served by Flask from web/ui/ under /static/ui/, so a
 // deep link (/artist/..., /set/...) and every asset URL keep working from the
 // same origin with the session cookie.
+//
+// Preview builds (scripts/build_ui_preview.sh) pass UI_BASE=/prev/web/ and
+// UI_OUT=web/prev/.artifacts/web so the same app is mountable under /prev/web/.
+const uiBase = process.env.UI_BASE || (process.env.TAURI_BUILD === '1' ? '/' : '/static/ui/');
 export default defineConfig({
     plugins: [preact()],
     resolve: {
@@ -22,11 +26,14 @@ export default defineConfig({
             { find: /^flufi-ui\/components$/, replacement: sanduiComponents },
         ],
     },
+    define: {
+        'import.meta.env.VITE_APP_BASE': JSON.stringify(process.env.UI_BASE || '/'),
+    },
     // Tauri bundles assets from the filesystem/tauri protocol; the web app is
     // served by Flask under /static/ui/.
-    base: process.env.TAURI_BUILD === '1' ? '/' : '/static/ui/',
+    base: uiBase,
     build: {
-        outDir: '../web/ui',
+        outDir: process.env.UI_OUT || '../web/ui',
         emptyOutDir: true,
     },
     server: {

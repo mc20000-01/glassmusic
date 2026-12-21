@@ -10,6 +10,7 @@ import {
     removeQueueIndex, seekTo, togglePlay,
 } from "./player";
 import { peekAuth } from "./auth";
+import { UI_BASE } from "./routerBase";
 
 export const pwaUpdateReady = signal(false);
 export const pwaInstallAvailable = signal(false);
@@ -25,6 +26,9 @@ export async function installPwa() {
 // ---------------------------------------------------------------- service worker
 export function bootPwa() {
     if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
+    // Preview builds under /prev/ share the origin with the live app, so they
+    // must not register the root app's service worker or cache its shell.
+    if (UI_BASE) return;
 
     window.addEventListener("beforeinstallprompt", (e) => {
         e.preventDefault();

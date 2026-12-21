@@ -484,7 +484,11 @@ Started by `boot()` as daemon threads:
   by a crash or restart.
 - **GitHub build sync** — `src/github_builds.start_sync()` refreshes the
   `apps/` cache from the public GitHub Release every ten minutes, so `/get`,
-  `/api/builds` and `/apps/...` work on a fresh server.
+  `/api/builds` and `/apps/...` work on a fresh server. The same pass mirrors
+  the rolling `preview` prerelease (CI's `/prev/web/` build, signed Android
+  preview APK and `preview.json`) into the ignored `web/prev/.artifacts/`
+  folder served by `/prev/`; `scripts/pull_builds.sh` forces an immediate
+  sync.
 - **Follows watcher** — `src/follows.start_watch()` wakes every 15 minutes and
   runs `check_due()` for follows whose 4-hour clock (`MCMUSIC_FOLLOW_CHECK_SECONDS`,
   default 14400) has elapsed. A follow stores the item keys it saw last time in

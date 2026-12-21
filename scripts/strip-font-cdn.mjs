@@ -10,6 +10,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 const ROOT = process.argv[2] || process.cwd();
+// Default to the live client; preview builds pass their output folder too.
+const dirs = process.argv.length > 3 ? process.argv.slice(3) : ["web/ui"];
 const allowedFontHosts = /(?:fonts\.googleapis\.com|fonts\.gstatic\.com)/i;
 // Vite minifies `@import "..."` to `@import"..."` and may append a cascade
 // layer, e.g. `..."layer(flufi);`. Keep the closing quote in the match: the
@@ -26,7 +28,7 @@ function walk(dir) {
   });
 }
 
-const files = walk(path.join(ROOT, "web/ui"));
+const files = dirs.flatMap(dir => walk(path.isAbsolute(dir) ? dir : path.join(ROOT, dir)));
 let removed = 0;
 for (const file of files) {
   const before = fs.readFileSync(file, "utf8");

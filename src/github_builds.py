@@ -15,10 +15,13 @@ import logging
 import os
 import re
 import shutil
+import stat
+import tempfile
 import threading
 import time
 import urllib.error
 import urllib.request
+import zipfile
 from datetime import datetime, timezone
 from url_safety import require_https as _require_https
 
@@ -28,6 +31,13 @@ REPO = os.environ.get("MCMUSIC_GITHUB_REPO", "mc20000-01/glassmusic").strip("/")
 RELEASE = f"https://api.github.com/repos/{REPO}/releases/latest"
 DOWNLOADS = f"https://github.com/{REPO}/releases/download/latest"
 APPS = os.path.join(PROJECT_DIR, "apps")
+# CI publishes the in-progress web/Android builds to a rolling prerelease named
+# "preview"; the server mirrors them into web/prev/.artifacts/ for /prev/.
+PREVIEW_RELEASE = f"https://api.github.com/repos/{REPO}/releases/tags/preview"
+PREVIEW_DIR = os.path.join(PROJECT_DIR, "web", "prev", ".artifacts")
+PREVIEW_WEB = "glassmusic-preview-web.zip"
+PREVIEW_APK = "glassmusic-preview-android.apk"
+PREVIEW_MANIFEST = "preview.json"
 CACHE_SECONDS = 300
 SYNC_SECONDS = 600
 UA = "mcmusic-selfhost/1.0"
@@ -35,6 +45,7 @@ UA = "mcmusic-selfhost/1.0"
 _log = logging.getLogger(__name__)
 _lock = threading.RLock()
 _cached: tuple[float, list[dict]] | None = None
+_preview_cached: tuple[float, list[dict]] | None = None
 _sync_started = False
 
 # Asset name -> directory inside apps/ and the stable alias every API points at.
@@ -74,6 +85,22 @@ def _request(url: str, timeout: int = 20, accept: str = "application/json") -> b
         return resp.read()
 
 
+def _release_rows(raw: dict) -> list[dict]:
+    base = f"https://github.com/{REPO}/releases/download"
+    rows = []
+    for a in raw.get("assets", []):
+        name = str(a.get("name") or "")
+        digest = str(a.get("digest") or "")
+        rows.append({
+            "name": name,
+            "url": str(a.get("browser_download_url") or f"{base}/{name}"),
+            "size": int(a.get("size") or 0),
+            "digest": digest.split(":", 1)[-1] if digest.startswith("sha256:") else digest,
+            "created": str(a.get("created_at") or a.get("updated_at") or ""),
+        })
+    return rows
+
+
 def assets(force: bool = False) -> list[dict]:
     """Assets on the public latest release; cached briefly and failure-tolerant."""
     global _cached
@@ -83,17 +110,7 @@ def assets(force: bool = False) -> list[dict]:
             return _cached[1]
     try:
         raw = json.loads(_request(RELEASE, timeout=15).decode("utf-8"))
-        rows = []
-        for a in raw.get("assets", []):
-            name = str(a.get("name") or "")
-            digest = str(a.get("digest") or "")
-            rows.append({
-                "name": name,
-                "url": str(a.get("browser_download_url") or f"{DOWNLOADS}/{name}"),
-                "size": int(a.get("size") or 0),
-                "digest": digest.split(":", 1)[-1] if digest.startswith("sha256:") else digest,
-                "created": str(a.get("created_at") or a.get("updated_at") or ""),
-            })
+        rows = _release_rows(raw)
         with _lock:
             _cached = (time.monotonic(), rows)
         return rows
@@ -101,6 +118,25 @@ def assets(force: bool = False) -> list[dict]:
         _log.warning("GitHub release lookup failed: %s", exc)
         with _lock:
             return _cached[1] if _cached else []
+
+
+def preview_assets(force: bool = False) -> list[dict]:
+    """Assets on the rolling CI preview prerelease; failure-tolerant."""
+    global _preview_cached
+    with _lock:
+        now = time.monotonic()
+        if not force and _preview_cached and now - _preview_cached[0] < CACHE_SECONDS:
+            return _preview_cached[1]
+    try:
+        raw = json.loads(_request(PREVIEW_RELEASE, timeout=15).decode("utf-8"))
+        rows = _release_rows(raw)
+        with _lock:
+            _preview_cached = (time.monotonic(), rows)
+        return rows
+    except (OSError, ValueError, urllib.error.HTTPError) as exc:
+        _log.warning("GitHub preview lookup failed: %s", exc)
+        with _lock:
+            return _preview_cached[1] if _preview_cached else []
 
 
 def kind_for(name: str) -> str | None:
@@ -262,14 +298,184 @@ def ensure_path(rel: str) -> bool:
     return bool(asset and download(asset))
 
 
+def _within(root: str, path: str) -> bool:
+    return path == root or path.startswith(root + os.sep)
+
+
+def _download_to_temp(asset: dict) -> str | None:
+    """Fetch one release asset to a temp file, verifying its sha256."""
+    temp = ""
+    try:
+        url = _require_https(asset["url"])
+        fd, temp = tempfile.mkstemp(prefix="mcmusic-preview-", suffix=".part")
+        with os.fdopen(fd, "wb") as fh, urllib.request.urlopen(  # nosec B310
+            urllib.request.Request(
+                url, headers={"User-Agent": UA, "Accept": "application/octet-stream"}
+            ),
+            timeout=180,
+        ) as resp:
+            shutil.copyfileobj(resp, fh, 1024 * 1024)
+        digest = asset.get("digest") or ""
+        if digest and _sha256(temp) != digest:
+            raise ValueError(f"checksum mismatch for {asset['name']}")
+        return temp
+    except (OSError, ValueError, urllib.error.HTTPError) as exc:
+        _log.warning("could not pull preview %s: %s", asset.get("name", "asset"), exc)
+        if temp:
+            try:
+                os.remove(temp)
+            except OSError:
+                pass
+        return None
+
+
+def extract_web_preview(zip_path: str, dest: str) -> bool:
+    """Unpack the CI web preview zip into dest, replacing it atomically.
+
+    Rejects absolute paths, path traversal and symlinks so a malformed archive
+    cannot write outside the preview directory.
+    """
+    dest = os.path.abspath(dest)
+    parent = os.path.dirname(dest)
+    try:
+        os.makedirs(parent, exist_ok=True)
+        staging = tempfile.mkdtemp(prefix=".web-preview-", dir=parent)
+    except OSError as exc:
+        _log.warning("could not stage preview web build: %s", exc)
+        return False
+    try:
+        entries = []
+        with zipfile.ZipFile(zip_path) as zf:
+            for info in zf.infolist():
+                if info.is_dir():
+                    continue
+                if stat.S_ISLNK(info.external_attr >> 16):
+                    raise ValueError("symlink in preview archive")
+                rel = os.path.normpath(info.filename.replace("\\", "/"))
+                if rel in (".", "") or rel.startswith("..") or os.path.isabs(rel):
+                    raise ValueError(f"unsafe path in preview archive: {info.filename}")
+                target = os.path.realpath(os.path.join(staging, rel))
+                if not _within(staging, target):
+                    raise ValueError(f"unsafe path in preview archive: {info.filename}")
+                entries.append((info, target))
+            for info, target in entries:
+                os.makedirs(os.path.dirname(target), exist_ok=True)
+                with zf.open(info) as src, open(target, "wb") as dst:
+                    shutil.copyfileobj(src, dst)
+        if not os.path.isfile(os.path.join(staging, "index.html")):
+            raise ValueError("preview archive has no index.html")
+        backup = None
+        try:
+            if os.path.exists(dest):
+                backup = f"{dest}.old.{os.getpid()}.{threading.get_ident()}"
+                os.replace(dest, backup)
+            os.replace(staging, dest)
+        except OSError:
+            if backup and not os.path.exists(dest):
+                try:
+                    os.replace(backup, dest)
+                except OSError:
+                    pass
+            raise
+        if backup:
+            shutil.rmtree(backup, ignore_errors=True)
+        return True
+    except (OSError, ValueError, zipfile.BadZipFile) as exc:
+        _log.warning("could not extract preview web build: %s", exc)
+        shutil.rmtree(staging, ignore_errors=True)
+        return False
+
+
+def _download_preview_file(asset: dict, target: str, force: bool = False) -> bool:
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    with _lock:
+        if not force and _fresh(target, asset):
+            return True
+        temp = _download_to_temp(asset)
+        if not temp:
+            return False
+        try:
+            os.replace(temp, target)
+            _log.info("pulled preview %s from GitHub Release", asset["name"])
+            return True
+        except OSError as exc:
+            _log.warning("could not install preview %s: %s", asset["name"], exc)
+            return False
+        finally:
+            try:
+                if os.path.exists(temp):
+                    os.remove(temp)
+            except OSError:
+                pass
+
+
+def _download_web_preview(asset: dict, force: bool = False) -> bool:
+    dest = os.path.join(PREVIEW_DIR, "web")
+    marker = os.path.join(PREVIEW_DIR, "web.digest")
+    digest = asset.get("digest") or ""
+    with _lock:
+        if not force and digest and os.path.isfile(os.path.join(dest, "index.html")):
+            try:
+                with open(marker, encoding="utf-8") as fh:
+                    if fh.read().strip() == digest:
+                        return True
+            except OSError:
+                pass
+        temp = _download_to_temp(asset)
+        if not temp:
+            return False
+        try:
+            if not extract_web_preview(temp, dest):
+                return False
+            if digest:
+                os.makedirs(PREVIEW_DIR, exist_ok=True)
+                with open(marker, "w", encoding="utf-8") as fh:
+                    fh.write(digest)
+            _log.info("pulled preview %s from GitHub Release", asset["name"])
+            return True
+        except OSError as exc:
+            _log.warning("could not install preview %s: %s", asset["name"], exc)
+            return False
+        finally:
+            try:
+                if os.path.exists(temp):
+                    os.remove(temp)
+            except OSError:
+                pass
+
+
+def sync_previews(force: bool = False) -> int:
+    """Pull the CI web/Android preview artifacts served under /prev/."""
+    count = 0
+    by_name = {a["name"]: a for a in preview_assets(force=force)}
+    manifest = by_name.get(PREVIEW_MANIFEST)
+    if manifest and _download_preview_file(
+        manifest, os.path.join(PREVIEW_DIR, PREVIEW_MANIFEST), force=force
+    ):
+        count += 1
+    apk = by_name.get(PREVIEW_APK)
+    if apk and _download_preview_file(
+        apk, os.path.join(PREVIEW_DIR, "android", "glassmusic-preview.apk"), force=force
+    ):
+        count += 1
+    web = by_name.get(PREVIEW_WEB)
+    if web and _download_web_preview(web, force=force):
+        count += 1
+    return count
+
+
 def sync(force: bool = False) -> int:
-    """Pull every public client into apps/; returns the number refreshed."""
+    """Pull every public client into apps/ and the previews into web/prev/."""
     count = 0
     for asset in assets(force=force):
         if not kind_for(asset["name"]):
             continue
         if download(asset, force=force):
             count += 1
+    try:
+        count += sync_previews(force=force)
+    except Exception:
+        _log.exception("GitHub preview sync failed")
     return count
 
 

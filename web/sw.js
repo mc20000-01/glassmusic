@@ -184,6 +184,10 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  // Preview builds live outside the app shell; never let them replace the
+  // cached "/" shell entry or join the offline media cache.
+  if (url.pathname === "/prev" || url.pathname.startsWith("/prev/")) return;
+
   // audio
   if (/^\/api\/tracks\/\d+\/stream$/.test(url.pathname)) {
     event.respondWith(

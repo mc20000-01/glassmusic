@@ -8,14 +8,49 @@ main{max-width:720px;margin:auto;padding:40px 18px}h1{margin:0 0 6px;font-size:2
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}
 a{color:var(--accent)}code{background:#0004;padding:2px 6px;border-radius:6px}
 .btn{display:inline-block;margin-top:10px;padding:11px 18px;border-radius:999px;background:var(--accent);color:#120d24;font-weight:700;text-decoration:none}
+.btn--secondary{background:transparent;color:var(--accent);border:1px solid var(--line)}
+[hidden]{display:none!important}
 </style></head><body><main>
 <h1>glassmusic for Android</h1>
-<p>The native Jetpack Compose client. Version 4.3.7 adds “Follow for new uploads” for YouTube playlist/channel links and the download fixes.</p>
+<p>The native Jetpack Compose client. CI builds previews of <code>main</code> and publishes them here automatically.</p>
 <div class="card">
-<strong>Install the latest signed APK</strong>
-<p>Android 14 and newer. Installs over the old app and keeps your library and sign-in.</p>
-<a class="btn" href="/apps/android/mainbuild.apk" download>Download APK</a>
+<strong>CI preview APK</strong>
+<p id="preview-meta">Checking the latest CI preview…</p>
+<a id="preview-apk" class="btn" href="/prev/android/glassmusic-preview.apk" download hidden>Download preview APK</a>
+<p>Signed with the same key as releases, so it installs over the old app and keeps your library and sign-in.</p>
+</div>
+<div class="card">
+<strong>Released build</strong>
+<p>Version 4.3.7 adds “Follow for new uploads” for YouTube playlist/channel links and the download fixes.</p>
+<a class="btn btn--secondary" href="/apps/android/mainbuild.apk" download>Download released APK</a>
 <p>Other builds are listed on <a href="/downloads">/downloads</a>. Check <code>/api/builds</code> for the exact version served.</p>
 </div>
 <p><a href="/prev/">All previews</a></p>
+<script>
+(function () {
+  var meta = document.getElementById('preview-meta');
+  var link = document.getElementById('preview-apk');
+  function show(text, available) {
+    if (meta) meta.textContent = text;
+    if (link) link.hidden = !available;
+  }
+  fetch('/prev/preview.json', { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('no preview'); return r.json(); })
+    .then(function (p) {
+      var bits = [];
+      var version = p.android_version || p.web_version || '';
+      if (version) bits.push('v' + version);
+      var commit = (p.commit || '').slice(0, 7);
+      if (commit) bits.push('commit ' + commit);
+      if (p.built) {
+        var when = new Date(p.built);
+        if (!isNaN(when.getTime())) bits.push(when.toLocaleString());
+      }
+      show(bits.length ? bits.join(' · ') : 'Latest CI preview from main', true);
+    })
+    .catch(function () {
+      show('No CI preview is published yet — install the released build below.', false);
+    });
+})();
+</script>
 </main></body></html>

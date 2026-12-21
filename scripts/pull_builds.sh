@@ -8,5 +8,5 @@ cd "$(dirname "$0")/.."
 PYTHONPATH=src python3 - <<'PY'
 import github_builds
 count = github_builds.sync()
-print(f"pulled {count} build(s) from the latest GitHub Release")
+print(f"pulled {count} build/preview artifact(s) from GitHub Releases")
 PY

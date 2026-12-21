@@ -46,11 +46,20 @@ import {
 } from "./common/integrations";
 import { signal } from "@preact/signals";
 import { SPA_SCOPE } from "./common/routeScope";
+import { BaseLocationProvider, UI_BASE } from "./common/routerBase";
 
 export function App() {
+    // Leave server-owned paths (OAuth, /api, downloads, assets...) to the
+    // browser: intercepting them makes the SPA show a false 404. Preview builds
+    // at /prev/web/ use a base-aware provider; the live app keeps preact-iso's.
+    if (UI_BASE) {
+        return (
+            <BaseLocationProvider scope={SPA_SCOPE}>
+                <Main />
+            </BaseLocationProvider>
+        );
+    }
     return (
-        // Leave server-owned paths (OAuth, /api, downloads, assets...) to the
-        // browser: intercepting them makes the SPA show a false 404.
         <LocationProvider scope={SPA_SCOPE}>
             <Main />
         </LocationProvider>

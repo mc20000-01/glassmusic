@@ -605,14 +605,32 @@ def get_app():
     return resp
 
 
+def _prev_file(path):
+    """Send a preview file; APKs download as attachments, HTML stays fresh."""
+    if path.lower().endswith(".apk"):
+        resp = send_file(
+            path,
+            mimetype="application/vnd.android.package-archive",
+            as_attachment=True,
+            download_name=os.path.basename(path),
+        )
+    else:
+        resp = send_file(path)
+    if path.lower().endswith(".html"):
+        resp.headers["Cache-Control"] = "no-cache, must-revalidate"
+    return resp
+
+
 @app.get("/prev")
 @app.get("/prev/")
 @app.get("/prev/<path:subpath>")
 def prev_preview(subpath=""):
     """Public preview area for in-progress ported apps.
 
-    Drop a build/static export under web/prev/<name>/ (index.html) and it will
-    be served at /prev/<name>/. No auth, no app shell; this is only for previewing.
+    Synced CI artifacts live under web/prev/.artifacts/ (web/ for the CI web
+    build, android/ for the preview APK, preview.json for metadata). Hand-written
+    pages under web/prev/<name>/ remain the fallback when nothing is synced yet.
+    No auth, no app shell; this is only for previewing.
     """
     base = os.path.realpath(PREV_DIR)
     if not os.path.isdir(base):
@@ -630,7 +648,7 @@ def prev_preview(subpath=""):
         # Prefer the hand-written preview index when one is present.
         index = os.path.join(base, "index.html")
         if os.path.isfile(index):
-            return send_file(index, mimetype="text/html")
+            return _prev_file(index)
         # Index: list top-level preview folders/files.
         from flufi_pages import flufi_page
         items = []
@@ -654,35 +672,55 @@ def prev_preview(subpath=""):
         )
         return flufi_page("glassmusic preview", body)
 
-    target = os.path.realpath(os.path.join(base, raw))
-    if not (target == base or target.startswith(base + os.sep)):
+    artifacts = os.path.realpath(os.path.join(base, ".artifacts"))
+    roots = [artifacts, base]
+    resolved = []
+    for root in roots:
+        if not os.path.isdir(root):
+            continue
+        target = os.path.realpath(os.path.join(root, raw))
+        if _within_root(root, target):
+            resolved.append((root, target))
+    if not resolved:
         return jsonify(error="not found"), 404
-    if os.path.isdir(target):
-        index = os.path.join(target, "index.html")
-        if os.path.isfile(index):
-            return send_file(index, mimetype="text/html")
-        # simple directory listing
-        entries = []
-        for name in sorted(os.listdir(target)):
-            if name.startswith('.'):
-                continue
-            href = "/prev/" + escape((raw.rstrip('/') + '/' + name).strip('/'))
-            if os.path.isdir(os.path.join(target, name)):
-                href += '/'
-                name += '/'
-            entries.append(f'<li><a href="{href}">{escape(name)}</a></li>')
-        from flufi_pages import flufi_page
-        body = '<section class="container box"><h1 class="header">Preview</h1><ul>' + ''.join(entries) + '</ul></section>'
-        return flufi_page("glassmusic preview", body)
-    if not os.path.isfile(target):
-        # SPA-style fallback: if asking for a route under a preview app, serve that app's index.html
-        parts = raw.split('/', 1)
-        if parts:
-            app_index = os.path.join(base, parts[0], 'index.html')
-            if os.path.isfile(app_index):
-                return send_file(app_index, mimetype="text/html")
-        return jsonify(error="not found"), 404
-    return send_file(target)
+
+    # 1. A directory with an index: synced preview first, then tracked pages.
+    for _root, target in resolved:
+        if os.path.isdir(target):
+            index = os.path.join(target, "index.html")
+            if os.path.isfile(index):
+                return _prev_file(index)
+    # 2. Exact files, e.g. /prev/web/assets/app.js, the preview APK or manifest.
+    for _root, target in resolved:
+        if os.path.isfile(target):
+            return _prev_file(target)
+    # 3. SPA-style fallback: a route under a preview app serves its index.html.
+    parts = raw.split('/', 1)
+    if parts:
+        for root in roots:
+            app_index = os.path.realpath(os.path.join(root, parts[0], 'index.html'))
+            if _within_root(root, app_index) and os.path.isfile(app_index):
+                return _prev_file(app_index)
+    # 4. Directory listing for a folder with no index yet.
+    for _root, target in resolved:
+        if os.path.isdir(target):
+            entries = []
+            for name in sorted(os.listdir(target)):
+                if name.startswith('.'):
+                    continue
+                href = "/prev/" + escape((raw.rstrip('/') + '/' + name).strip('/'))
+                if os.path.isdir(os.path.join(target, name)):
+                    href += '/'
+                    name += '/'
+                entries.append(f'<li><a href="{href}">{escape(name)}</a></li>')
+            from flufi_pages import flufi_page
+            body = '<section class="container box"><h1 class="header">Preview</h1><ul>' + ''.join(entries) + '</ul></section>'
+            return flufi_page("glassmusic preview", body)
+    return jsonify(error="not found"), 404
+
+
+def _within_root(root, path):
+    return path == root or path.startswith(root + os.sep)
 
 
 # ---------------------------------------------------------------- index (web client)

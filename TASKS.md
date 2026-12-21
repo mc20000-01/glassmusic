@@ -114,7 +114,7 @@ off as they land. Every change gets a line in [CHANGELOG.md](CHANGELOG.md).
 - [x] 28.2 Android/iOS: Add music/request flow offers “Follow for new uploads” for YouTube playlist/channel links.
 - [x] 28.3 Server: `/prev/*` serves public static preview builds from `web/prev/<name>/` (index listing at `/prev/`) for porting progress.
 - [x] 28.5 Server: admin-only YouTube cookies import (`GET/POST/DELETE /api/admin/youtube/cookies`) writes `data/cookies.txt` for the downloader; web Settings shows an admin-only paste field (no cookie contents echoed back).
-- [ ] 28.4 Publish actual ported web/android preview builds under `web/prev/` as they land (CI/build artifacts).
+- [x] 28.4 Publish ported web/android preview builds under `/prev/` from CI artifacts: CI uploads `glassmusic-preview-web.zip` (built with base `/prev/web/`) and the signed `glassmusic-preview-android.apk` to the rolling `preview` GitHub prerelease; `github_builds.sync()` mirrors them into ignored `web/prev/.artifacts/`, which the `/prev/web/` and `/prev/android/` routes serve.
 - [ ] 28.6 Dev-mode (mobile/desktop): embedded YouTube Music sign-in webview that captures cookies for the server downloader (admin-only, explicit consent, tokens never logged). Needs platform webview cookie extraction (Android WebView CookieManager / iOS WKWebView / Tauri webview) + secure handoff to `/api/admin/youtube/cookies`.
 - [ ] 28.7 Unified app port (Tauri): move shared UI/features into the Tauri shell so desktop/mobile share one codebase; keep Qt as fallback until parity. Define parity checklist (auth, playback, downloads/offline, following, admin).
 

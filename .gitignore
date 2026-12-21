@@ -164,6 +164,10 @@ ui/node_modules/
 ui/dist/
 web/ui/
 
+# CI-published preview artifacts synced from the rolling "preview" release
+# and served at /prev/: real bundles live here, never in git.
+web/prev/.artifacts/
+
 # Archived pre-ui/ repo snapshot; kept locally only, never published.
 old/
 
