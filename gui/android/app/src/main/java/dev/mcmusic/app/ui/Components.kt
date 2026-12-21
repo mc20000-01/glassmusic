@@ -155,7 +155,7 @@ fun PrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean 
 }
 
 @Composable
-fun GhostButton(text: String, modifier: Modifier = Modifier, danger: Boolean = false, onClick: () -> Unit) {
+fun GhostButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, danger: Boolean = false, onClick: () -> Unit) {
     val design = LocalDesign.current
     val haptic = rememberPlayfulHaptic()
     val tint = if (danger) design.palette.error else design.fg
@@ -167,14 +167,14 @@ fun GhostButton(text: String, modifier: Modifier = Modifier, danger: Boolean = f
                 if (danger) design.palette.error.copy(alpha = 0.5f) else design.hairline,
                 RoundedCornerShape(50),
             )
-            .clickable {
+            .clickable(enabled = enabled) {
                 haptic(PlayfulMotion.KEY)
                 onClick()
             }
             .padding(horizontal = 18.dp, vertical = 13.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, color = tint, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        Text(text, color = if (enabled) tint else tint.copy(alpha = 0.4f), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 

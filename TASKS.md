@@ -118,6 +118,13 @@ off as they land. Every change gets a line in [CHANGELOG.md](CHANGELOG.md).
 - [ ] 28.6 Dev-mode (mobile/desktop): embedded YouTube Music sign-in webview that captures cookies for the server downloader (admin-only, explicit consent, tokens never logged). Needs platform webview cookie extraction (Android WebView CookieManager / iOS WKWebView / Tauri webview) + secure handoff to `/api/admin/youtube/cookies`.
 - [ ] 28.7 Unified app port (Tauri): move shared UI/features into the Tauri shell so desktop/mobile share one codebase; keep Qt as fallback until parity. Define parity checklist (auth, playback, downloads/offline, following, admin).
 
+## 29. Finish 4.3.7 for web/Android/UI and publish — in progress
+
+- [x] 29.1 Align remaining version carriers to 4.3.7 (desktop `version.py`, iOS User-Agent, `ui/package-lock.json`) and bump shell/service-worker cache versions.
+- [x] 29.2 Fix the Android build: `GhostButton` accepts `enabled` for the Follow button.
+- [x] 29.3 Fix requested downloads: require `yt-dlp[default]>=2026.12.12` (with `yt-dlp-ejs`) for the new YouTube player JS challenges, and make fast-client listing retry without forced clients; offline tests added.
+- [ ] 29.4 Push the fixes, watch CI for the pushed SHA, and confirm the release workflow publishes the 4.3.7 artifacts.
+
 ## 11. Music video / download reliability — in progress
 
 - [x] 11.1 Diagnose request failures: the server env file still pointed `DL_SCRIPT` at the pre-move `/home/server/mcmusic/src/...` path, so every request died with "No such file or directory". Corrected the live env file and added `resolve_dl_script()` so a stale/missing `DL_SCRIPT` falls back to the copy beside the running source tree.

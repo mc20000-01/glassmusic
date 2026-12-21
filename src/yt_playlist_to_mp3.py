@@ -732,6 +732,7 @@ def list_playlist_entries(url, max_retries, cookies=None, fast_client=False):
     m = re.search(r"[?&]list=([\w-]+)", url)
     fetch_url = f"https://www.youtube.com/playlist?list={m.group(1)}" if m else url
     attempt = 0
+    use_fast = fast_client
     while True:
         if stop_event.is_set():
             return []
@@ -749,7 +750,7 @@ def list_playlist_entries(url, max_retries, cookies=None, fast_client=False):
             opts.update(_js_opts())
             if cookies:
                 opts["cookiefile"] = cookies
-            if fast_client:
+            if use_fast:
                 opts["extractor_args"] = {"youtube": {"player_client": FAST_CLIENTS}}
             with yt_dlp.YoutubeDL(opts) as ydl:
                 info = ydl.extract_info(fetch_url, download=False)
@@ -761,6 +762,15 @@ def list_playlist_entries(url, max_retries, cookies=None, fast_client=False):
                 raise RuntimeError("expected a playlist but YouTube returned a single video")
             break
         except Exception as e:
+            # A single-video watch URL listed through the fast client can come
+            # back as images only when YouTube puts that client in the SABR
+            # experiment. Retry once with the default client selection before
+            # spending the listing retry budget.
+            if use_fast and _is_format_unavailable(e):
+                use_fast = False
+                attempt -= 1
+                log(f"[listing retrying without --fast-client] {url} -> {e}", level="WARN")
+                continue
             if is_rate_limited(e):
                 # Throttling is not a real failure: don't spend a retry on it.
                 attempt -= 1

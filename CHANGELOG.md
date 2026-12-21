@@ -2,6 +2,9 @@
 
 Every landed change gets a line here. Newest first.
 
+- Fixed failing requested downloads: bumped the downloader requirement to `yt-dlp[default]>=2026.12.12` so the EJS n/sig challenge solver handles YouTube's new players (the old 2026.10.26 solver failed with `addOnDisposeCallback is not a function`, leaving only images and HTTP 403 on media). Listing a single-video URL through `--fast-client` now also retries once without the forced android/web clients, matching the per-video fallback. Added offline tests for the fallbacks.
+- Finished the 4.3.7 version alignment: desktop `version.py`, the iOS User-Agent/build number and the web lockfile now report 4.3.7 too, and the shell/service-worker cache versions are bumped for the new UI. The Android `GhostButton` accepts an `enabled` flag so the "Follow for new uploads" button builds. `/prev/` now serves its preview index and `/prev/android/` links the signed APK.
+
 - 4.3.7 (web/Android focus): downloads retry once without forced fast-client on SABR/image-only "format unavailable" and once without aria2c on CDN 403/exit-22; fixed failing playlist/album imports. Add music offers "Follow for new uploads" for YouTube playlist/channel links (server-side 4h watch; inbox in Following) on web, Android and iOS. Added `/prev/*` public preview route for in-progress ported app builds (`web/prev/<name>/`). Admin-only YouTube cookies import endpoint + web Settings card (cookies stored to `data/cookies.txt`, never echoed/logged) to unblock YTMusic-authenticated downloads.
 
 - iOS builds now carry their real version: the generated `Info.plist` maps `CFBundleShortVersionString`/`CFBundleVersion` to `MARKETING_VERSION`/`CURRENT_PROJECT_VERSION`, so the packaged app reports the release version instead of XcodeGen's `1.0`, which its update check compared against. CI and the release workflow assert both values before the app is uploaded or published, and the version carriers move to 4.3.6.

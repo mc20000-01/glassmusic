@@ -627,6 +627,10 @@ def prev_preview(subpath=""):
 
     raw = (subpath or "").strip("/")
     if not raw:
+        # Prefer the hand-written preview index when one is present.
+        index = os.path.join(base, "index.html")
+        if os.path.isfile(index):
+            return send_file(index, mimetype="text/html")
         # Index: list top-level preview folders/files.
         from flufi_pages import flufi_page
         items = []
