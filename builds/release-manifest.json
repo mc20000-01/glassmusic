@@ -13,31 +13,31 @@
     {
       "name": "glassmusic-4.3.7.apk",
       "size": 7799276,
-      "sha256": "f29efcb2d8941137e46bec68bd7d14e3e6d7f879a51eadea7506e1264e61ef1a",
+      "sha256": "a25fe8ee97380211d2752a8617f65100537577731c2eb8418f4d045ff3c8ddc8",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/glassmusic-4.3.7.apk"
     },
     {
       "name": "glassmusic-4.3.7.dmg",
-      "size": 58560666,
-      "sha256": "beaa63c3c2d94d7556c8fa2bd900283f9fe4f69c0075924d358b0cc540baf66a",
+      "size": 58560156,
+      "sha256": "52906bd77257fd91e5da60cfbb937cf312c6f6d49366687871f18d821934347d",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/glassmusic-4.3.7.dmg"
     },
     {
       "name": "glassmusic-ios-simulator-4.3.7.app.zip",
       "size": 2762971,
-      "sha256": "c478e76bd855ff779440f8b3c2ca1519d31114de663268ff5b6bb0e23a7c11fc",
+      "sha256": "a97b629194054ecbd1e28c412f7860d2c4edfd97e9eb414d3e15697bc9ead52a",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/glassmusic-ios-simulator-4.3.7.app.zip"
     },
     {
       "name": "glassmusic-linux-source.zip",
       "size": 140843,
-      "sha256": "066b6b949fde226a51df671d492116ec42a753d5a108a19b4eedbb24aec94ab7",
+      "sha256": "6343139e90dfe19ff849239034e79759f78d865995e93dca9bf5daeac9442eaf",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/glassmusic-linux-source.zip"
     },
     {
       "name": "glassmusic-macos-4.3.7.app.zip",
-      "size": 51608704,
-      "sha256": "32748b132a1ae36bf839416e0d554b45f7e9743426a72aafb6585b9c76b0dd16",
+      "size": 51609413,
+      "sha256": "c4714f066be1d5894885558f3eb5a6cdd6025874850dba787f0a95955b5d7550",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/glassmusic-macos-4.3.7.app.zip"
     },
     {
@@ -48,38 +48,38 @@
     },
     {
       "name": "glassmusic-tauri-linux-4.3.7.deb",
-      "size": 3762574,
-      "sha256": "75f97b81a1970a204af462292092f55733bdccde510d9827032e1beb1a95159a",
+      "size": 3762544,
+      "sha256": "5d1f2cdf8b3f6bb35c2aa36b4959988158f09a17425ad6e12ddcd8412d92cb27",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/glassmusic-tauri-linux-4.3.7.deb"
     },
     {
       "name": "glassmusic-tauri-macos-4.3.7.dmg",
-      "size": 3411276,
-      "sha256": "294b7f18fde3908955d85f12463d515422cc24f1a7a5778519683ef613d25fa3",
+      "size": 3411938,
+      "sha256": "19018cd373b9dbd62c603661ed7bcebc761f7573456dbcbcf9ecdbb89f0e3337",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/glassmusic-tauri-macos-4.3.7.dmg"
     },
     {
       "name": "glassmusic-tauri-windows-4.3.7-setup.exe",
-      "size": 2587332,
-      "sha256": "3fa35d9637344a71d44b00d10fd8a75670973987e043d3eefd8a027a1b91aae1",
+      "size": 2587474,
+      "sha256": "ef931e45a23322bd01150d8905ec49bc045dee40d994ac7e9041a8d842df8559",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/glassmusic-tauri-windows-4.3.7-setup.exe"
     },
     {
       "name": "glassmusic-windows-4.3.7.zip",
-      "size": 77078643,
-      "sha256": "04d66184ceae8ef10a672d564248246407941482ba9933f10bbe7ab567ac7146",
+      "size": 77078352,
+      "sha256": "93a5d22bf1efe713446e1e789d9390a2b69027e8598afa325eec31514c4c462e",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/glassmusic-windows-4.3.7.zip"
     },
     {
       "name": "glassmusic-x86_64.AppImage",
       "size": 323560,
-      "sha256": "f66858f7247abb0f32b724f2eec94c880e5206acdeaf65e2dcdd8e03783d8735",
+      "sha256": "c87ff65011fa19ec6555855bf413ca29d17dba969668ca80c929f8dd1bdc3121",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/glassmusic-x86_64.AppImage"
     },
     {
       "name": "mcmusic-desktop_4.3.7_all.deb",
-      "size": 102566,
-      "sha256": "81c6ee7d17800e9f7d180c89f448b9c64e2c1633e434d89ab0fd097311c284ef",
+      "size": 102558,
+      "sha256": "df44bee736885b0d6b39c696d470e6bd722d804cf916e3c061bd2288b5d3c29b",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/mcmusic-desktop_4.3.7_all.deb"
     }
   ]
