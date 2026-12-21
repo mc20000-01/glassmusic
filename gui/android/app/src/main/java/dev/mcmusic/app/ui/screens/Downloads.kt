@@ -175,6 +175,29 @@ fun DownloadsScreen(
         }
     }
 
+    fun follow() {
+        val value = link.trim()
+        message = null
+        if (value.isEmpty()) return
+        val uri = runCatching { URI(value) }.getOrNull()
+        val host = uri?.host?.lowercase().orEmpty()
+        if (uri?.scheme?.lowercase() != "https" || (host != "youtu.be" && !host.endsWith(".youtu.be") && host != "youtube.com" && !host.endsWith(".youtube.com"))) {
+            message = "Following works for a YouTube playlist or channel link."
+            return
+        }
+        sending = true
+        scope.launch {
+            Api.followPlaylistUrl(value).fold(
+                onSuccess = {
+                    link = ""
+                    message = "Following it. The server checks for new songs every 4 hours (see Following)."
+                },
+                onFailure = { message = it.message ?: "Could not follow that link." },
+            )
+            sending = false
+        }
+    }
+
     LazyColumn(
         contentPadding = PaddingValues(design.screenPadding, 10.dp, design.screenPadding, 24.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -218,10 +241,13 @@ fun DownloadsScreen(
                     onValueChange = { link = it; message = null },
                     label = "YouTube, MP3 or ZIP link",
                 )
-                PrimaryButton(
-                    text = if (sending) "Sending…" else "Request download",
-                    enabled = link.isNotBlank() && !sending,
-                ) { submit() }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PrimaryButton(
+                        text = if (sending) "Sending…" else "Request download",
+                        enabled = link.isNotBlank() && !sending,
+                    ) { submit() }
+                    GhostButton("Follow for new uploads", enabled = link.isNotBlank() && !sending) { follow() }
+                }
                 message?.let { Muted(it, size = 12) }
                 Muted("Paste a YouTube link, or a direct https link to an audio file or ZIP of tracks.", size = 12)
             }

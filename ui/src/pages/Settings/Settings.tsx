@@ -475,6 +475,10 @@ export function SettingsPage() {
 
                     <hr class="separator" />
 
+                    {currentUser.value?.is_admin && <YouTubeCookiesCard />}
+
+                    {currentUser.value?.is_admin && <hr class="separator" />}
+
                     <div class="container settings-card">
                         <h3>Server</h3>
                         <span class="sand-text dim">For the desktop app or custom setups. Leave blank to use this site’s server.</span>
@@ -628,6 +632,66 @@ export function SettingsPage() {
     );
 }
 
+
+function YouTubeCookiesCard() {
+    const [status, setStatus] = useState<{ configured: boolean; bytes: number; updated: number } | null>(null);
+    const [value, setValue] = useState("");
+    const [busy, setBusy] = useState(false);
+    const [msg, setMsg] = useState<string | null>(null);
+    const [err, setErr] = useState<string | null>(null);
+
+    async function load() {
+        try {
+            const r = await fetch("/api/admin/youtube/cookies", { credentials: "same-origin" });
+            if (r.ok) setStatus(await r.json());
+        } catch { /* ignore */ }
+    }
+    useEffect(() => { void load(); }, []);
+
+    async function save() {
+        setBusy(true); setErr(null); setMsg(null);
+        try {
+            const r = await fetch("/api/admin/youtube/cookies", {
+                method: "POST", credentials: "same-origin",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ cookies: value }),
+            });
+            const d = await r.json().catch(() => ({}));
+            if (!r.ok) throw new Error(d.error || "Could not save cookies.");
+            setMsg("YouTube cookies saved on the server.");
+            setValue("");
+            await load();
+        } catch (e) { setErr(e instanceof Error ? e.message : String(e)); }
+        finally { setBusy(false); }
+    }
+
+    async function clear() {
+        setBusy(true); setErr(null); setMsg(null);
+        try {
+            await fetch("/api/admin/youtube/cookies", { method: "DELETE", credentials: "same-origin" });
+            setMsg("YouTube cookies removed."); await load();
+        } catch (e) { setErr(e instanceof Error ? e.message : String(e)); }
+        finally { setBusy(false); }
+    }
+
+    return (
+        <div class="container settings-card">
+            <h3>YouTube cookies (admin)</h3>
+            <span class="sand-text dim">Paste a Netscape <code>cookies.txt</code> exported from a logged-in YouTube Music session. Stored on the server (data/cookies.txt) and used by the downloader to avoid bot/format blocks. Never shown back.</span>
+            <span class="sand-text dim">{status?.configured ? `Configured (${status.bytes} bytes).` : "Not configured."}</span>
+            {err && <span class="error status-line" role="status">{err}</span>}
+            {msg && <span class="sand-text">{msg}</span>}
+            <label class="container formal-input sand-field">
+                <span class="label">cookies.txt contents</span>
+                <textarea class="sand-input" rows={5} value={value} placeholder="# Netscape HTTP Cookie File..." onInput={(e) => setValue((e.target as HTMLTextAreaElement).value)} />
+            </label>
+            <div class="container status-actions">
+                <button type="button" class={btn("accent")} disabled={busy || !value.trim()} onClick={() => void save()}><Save size={15} /> Save cookies</button>
+                <button type="button" class={btn("panel")} disabled={busy || !status?.configured} onClick={() => void clear()}>Remove</button>
+            </div>
+        </div>
+    );
+}
 function describeRotur(s: RoturStatus | null): string {
     if (!s) return "Checking link status…";
     if (!s.configured) return "RoturLink is not configured on this server.";

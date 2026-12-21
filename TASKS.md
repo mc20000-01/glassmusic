@@ -107,6 +107,17 @@ off as they land. Every change gets a line in [CHANGELOG.md](CHANGELOG.md).
 - [x] 10.3 Add changelog line and push to `origin/main`.
 - [x] 10.4 Confirm GitHub Actions CI passes for the pushed SHA (f2cd060 CI green; release 4.3.6 artifacts published). 8bd9d0c CI/release in progress at time of writing.
 
+
+## 28. Port preview / follow UX — in progress
+
+- [x] 28.1 Web: Add music offers “Follow for new uploads” for YouTube playlist/channel links (server-side 4h follow; inbox in Following).
+- [x] 28.2 Android/iOS: Add music/request flow offers “Follow for new uploads” for YouTube playlist/channel links.
+- [x] 28.3 Server: `/prev/*` serves public static preview builds from `web/prev/<name>/` (index listing at `/prev/`) for porting progress.
+- [x] 28.5 Server: admin-only YouTube cookies import (`GET/POST/DELETE /api/admin/youtube/cookies`) writes `data/cookies.txt` for the downloader; web Settings shows an admin-only paste field (no cookie contents echoed back).
+- [ ] 28.4 Publish actual ported web/android preview builds under `web/prev/` as they land (CI/build artifacts).
+- [ ] 28.6 Dev-mode (mobile/desktop): embedded YouTube Music sign-in webview that captures cookies for the server downloader (admin-only, explicit consent, tokens never logged). Needs platform webview cookie extraction (Android WebView CookieManager / iOS WKWebView / Tauri webview) + secure handoff to `/api/admin/youtube/cookies`.
+- [ ] 28.7 Unified app port (Tauri): move shared UI/features into the Tauri shell so desktop/mobile share one codebase; keep Qt as fallback until parity. Define parity checklist (auth, playback, downloads/offline, following, admin).
+
 ## 11. Music video / download reliability — in progress
 
 - [x] 11.1 Diagnose request failures: the server env file still pointed `DL_SCRIPT` at the pre-move `/home/server/mcmusic/src/...` path, so every request died with "No such file or directory". Corrected the live env file and added `resolve_dl_script()` so a stale/missing `DL_SCRIPT` falls back to the copy beside the running source tree.

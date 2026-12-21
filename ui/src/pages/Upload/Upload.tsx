@@ -3,7 +3,7 @@
  *  Rebuilt on native sandUI primitives.
  */
 import { useEffect, useState } from "preact/hooks";
-import { CloudUpload } from "lucide-preact";
+import { CloudUpload, Radio } from "lucide-preact";
 import { API, refreshLibrary } from "../../common/net/api";
 
 import "./style.css";
@@ -29,6 +29,15 @@ function isMusicLink(value: string): boolean {
     }
 }
 
+function isYouTubeLink(value: string): boolean {
+    try {
+        const url = new URL(value);
+        return url.protocol === "https:" && (/(^|\.)youtube\.com$/.test(url.hostname) || /(^|\.)youtu\.be$/.test(url.hostname));
+    } catch {
+        return false;
+    }
+}
+
 function statusLabel(status: string): string {
     switch (status) {
         case "pending": return "Waiting for approval";
@@ -46,6 +55,7 @@ export function UploadPage() {
     const [error, setError] = useState<string | null>(null);
     const [sent, setSent] = useState<string | null>(null);
     const [sending, setSending] = useState(false);
+    const [following, setFollowing] = useState(false);
     const [requests, setRequests] = useState<Request[] | null>(null);
 
     function loadRequests() {
@@ -92,6 +102,29 @@ export function UploadPage() {
         }
     }
 
+    async function followLink() {
+        const link = url.trim();
+        setError(null);
+        setSent(null);
+        if (link == "") return;
+        if (!isYouTubeLink(link)) {
+            setError("Following works for a YouTube playlist or channel link.");
+            return;
+        }
+        setFollowing(true);
+        try {
+            const res = await API.followYoutube(link);
+            setSent(res?.created === false
+                ? "You’re already following that. New uploads will be checked every 4 hours."
+                : "Following it. The server will check for new songs every 4 hours.");
+            setUrl("");
+        } catch (e) {
+            setError(e instanceof Error ? e.message : String(e));
+        } finally {
+            setFollowing(false);
+        }
+    }
+
     return (
         <main class="content-upload upload">
             <div class="container">
@@ -111,14 +144,26 @@ export function UploadPage() {
                 </label>
                 {error && <span class="error status-line" role="status">{error}</span>}
                 {sent && <span class="sand-text">{sent}</span>}
-                <button
-                    type="button"
-                    class="button sand-btn sand-btn--primary upload-submit"
-                    disabled={sending || url.trim() == ""}
-                    onClick={submit}
-                >
-                    <CloudUpload size={20} /> {sending ? "Sending…" : "Request download"}
-                </button>
+                <div class="row" style="gap: 10px; flex-wrap: wrap;">
+                    <button
+                        type="button"
+                        class="button sand-btn sand-btn--primary upload-submit"
+                        disabled={sending || following || url.trim() == ""}
+                        onClick={submit}
+                    >
+                        <CloudUpload size={20} /> {sending ? "Sending…" : "Request download"}
+                    </button>
+                    <button
+                        type="button"
+                        class="button sand-btn"
+                        disabled={sending || following || url.trim() == "" || !isYouTubeLink(url.trim())}
+                        onClick={followLink}
+                        title="Server-side follow: checks this YouTube playlist/channel for new songs every 4 hours"
+                    >
+                        <Radio size={20} /> {following ? "Following…" : "Follow for new uploads"}
+                    </button>
+                </div>
+                <span class="sand-text dim">“Follow for new uploads” is a server-side watch (checks every 4 hours) for a YouTube playlist or channel. New items show up in <a href="/following">Following</a>, where you can request the download.</span>
 
                 <h2>Your requests</h2>
                 <div class="container upload-requests">

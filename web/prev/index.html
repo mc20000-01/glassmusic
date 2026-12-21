@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>glassmusic port preview</title>
+<style>
+:root{color-scheme:dark;--bg:#13131b;--fg:#f2f2f6;--dim:#a7a7b6;--card:#1d1d2a;--line:#34344a;--accent:#9f7eff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:40px 18px}h1{margin:0 0 6px;font-size:30px}p{color:var(--dim);margin:6px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+a{color:var(--accent)}code{background:#0004;padding:2px 6px;border-radius:6px}.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:#9f7eff22;border:1px solid #9f7eff55;color:#d7caff}
+</style></head><body><main>
+<h1>glassmusic port preview</h1>
+<p>Work-in-progress previews of the ported/unified app. Each preview lives under <code>/prev/&lt;name&gt;/</code>.</p>
+<div class="card"><strong>Web (flufi UI / Preact)</strong> <span class="tag">live</span>
+<p>The main web app is the current flufi-UI build. <a href="/prev/web/">Open web preview</a> (redirects to the live web app).</p></div>
+<div class="card"><strong>Android</strong> <span class="tag">native / in progress</span>
+<p>Native Android (Jetpack Compose) gets follow/download fixes in 4.3.7. Install the latest APK from <a href="/apps/">/apps/</a> (built by CI/release). Unified Tauri/mobile port is planned.</p></div>
+<div class="card"><strong>Desktop / unified (Tauri)</strong> <span class="tag">staged</span>
+<p>Tauri 2 shell exists in <code>app/tauri/</code> (builds desktop bundles via CI; configured to load the glassmusic web UI). This is the path for "one app system compiles to all app types" (desktop now, mobile targets as Tauri mobile matures).</p></div>
+<div class="card"><strong>How to publish a preview</strong><p>Put a static export (with an <code>index.html</code>) in <code>web/prev/&lt;name&gt;/</code> on the server, then open <code>/prev/&lt;name&gt;/</code>.</p></div>
+</main></body></html>

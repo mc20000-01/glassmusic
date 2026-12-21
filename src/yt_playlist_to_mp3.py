@@ -1110,15 +1110,32 @@ def make_ydl_opts(job, out_dir, split_artist, quality, ffmpeg_threads, archive_p
     return ydl_opts
 
 
+def _is_format_unavailable(err):
+    msg = str(err).lower()
+    return ("requested format is not available" in msg
+            or "only images are available" in msg
+            or "no video formats found" in msg)
+
+
+def _is_aria2c_failure(err):
+    msg = str(err).lower()
+    return "aria2c exited with code" in msg or ("aria2c" in msg and "error" in msg)
+
+
 def download_one(job, out_dir, split_artist, quality, ffmpeg_threads, archive_path,
                   fragments, use_aria2c, embed_thumb, audio_format, thumbnail_format,
                   chunk_size, extra_meta, max_retries, retry_forever, retry_wait,
                   completed, failed, stats, cookies=None, fast_client=False, lyrics=True):
-    opts = make_ydl_opts(job, out_dir, split_artist, quality, ffmpeg_threads, archive_path,
-                          fragments, use_aria2c, embed_thumb, audio_format, thumbnail_format,
-                          chunk_size, extra_meta, cookies, fast_client)
+    def _make_opts(use_fast_client, use_aria=use_aria2c):
+        return make_ydl_opts(job, out_dir, split_artist, quality, ffmpeg_threads, archive_path,
+                             fragments, use_aria, embed_thumb, audio_format, thumbnail_format,
+                             chunk_size, extra_meta, cookies, use_fast_client)
+
+    opts = _make_opts(fast_client, use_aria2c)
     job_start = time.time()
     attempt = 0
+    used_fast_fallback = False
+    used_aria_fallback = False
     while True:
         if stop_event.is_set():
             log(f"[skipped, stopping] {job['playlist_title']} #{job['index']:02d}")
@@ -1167,6 +1184,25 @@ def download_one(job, out_dir, split_artist, quality, ffmpeg_threads, archive_pa
                     with print_lock:
                         failed.add(job["index"])
                     return
+                continue
+            # Some YouTube client mixes (notably forced android/web fast mode)
+            # return SABR-only/image formats for a video. Retry once with the
+            # default client selection before counting it as a real failure.
+            if fast_client and not used_fast_fallback and _is_format_unavailable(e):
+                used_fast_fallback = True
+                attempt -= 1
+                log(f"[retrying without --fast-client format restrictions] "
+                    f"{job['playlist_title']} #{job['index']:02d} -> {e}", level="WARN")
+                opts = _make_opts(False, not used_aria_fallback and use_aria2c)
+                continue
+            # aria2c can hit 403/expiry on YouTube CDN URLs; retry once with the
+            # native downloader before burning retries.
+            if use_aria2c and not used_aria_fallback and _is_aria2c_failure(e):
+                used_aria_fallback = True
+                attempt -= 1
+                log(f"[retrying without aria2c] "
+                    f"{job['playlist_title']} #{job['index']:02d} -> {e}", level="WARN")
+                opts = _make_opts(False if used_fast_fallback else fast_client, False)
                 continue
             if not retry_forever and attempt > max_retries:
                 duration = time.time() - job_start

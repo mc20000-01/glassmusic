@@ -112,10 +112,19 @@ struct DownloadsView: View {
     private var newSheet: some View {
         NavigationStack {
             Form {
-                TextField("YouTube URL", text: $url)
-                    .mcTextField()
-                    .textInputAutocapitalization(.never)
-                    .keyboardType(.URL)
+                Section {
+                    TextField("YouTube URL", text: $url)
+                        .mcTextField()
+                        .textInputAutocapitalization(.never)
+                        .keyboardType(.URL)
+                }
+                Section {
+                    Button("Follow for new uploads") { Task { await follow() } }
+                        .disabled(url.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    Text("Server-side follow for a YouTube playlist/channel. New items appear in Following every 4 hours.")
+                        .font(.caption)
+                        .foregroundStyle(tokens.dim)
+                }
             }
             .navigationTitle("Request a track")
             .toolbar {
@@ -140,6 +149,17 @@ struct DownloadsView: View {
             url = ""
             showingNew = false
             await load()
+        } catch { app.show(error) }
+    }
+
+    private func follow() async {
+        let link = url.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !link.isEmpty else { return }
+        do {
+            _ = try await app.client.followPlaylistURL(link)
+            app.show("Following it. New songs will be checked every 4 hours.")
+            url = ""
+            showingNew = false
         } catch { app.show(error) }
     }
 

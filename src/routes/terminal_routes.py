@@ -261,3 +261,57 @@ def terminal_shell():
     return jsonify(command=_redact(" ".join(argv)), output=_redact(output),
                    exit_code=exit_code, timed_out=timed_out, cwd=cwd,
                    elapsed=round(time.time() - started, 3)), status
+
+
+def _cookies_path():
+    return os.path.join(DATA_DIR, "cookies.txt")
+
+
+@bp.get("/api/admin/youtube/cookies")
+@admin_required
+def youtube_cookies_status():
+    """Status of the server-side YouTube cookie jar (used by the downloader)."""
+    path = _cookies_path()
+    exists = os.path.isfile(path)
+    size = os.path.getsize(path) if exists else 0
+    mtime = os.path.getmtime(path) if exists else 0
+    # Don't return cookie contents.
+    return jsonify(configured=bool(exists and size > 0), bytes=size, updated=mtime)
+
+
+@bp.post("/api/admin/youtube/cookies")
+@admin_required
+def youtube_cookies_save():
+    """Store YouTube cookies (Netscape cookies.txt format) for the downloader.
+
+    Admin/dev only. Contents are written to data/cookies.txt and never logged.
+    """
+    data = request.get_json(silent=True) or {}
+    cookies = data.get("cookies")
+    if not isinstance(cookies, str) or not cookies.strip():
+        return jsonify(error="cookies (Netscape cookies.txt text) required"), 400
+    # Basic sanity: must look like a netscape cookie file / have youtube domains.
+    lowered = cookies.lower()
+    if "youtube" not in lowered and "google" not in lowered and "# netscape" not in lowered:
+        return jsonify(error="that doesn't look like YouTube cookies"), 400
+    path = _cookies_path()
+    os.makedirs(DATA_DIR, exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        fh.write(cookies.strip() + "\n")
+    os.chmod(tmp, 0o600)
+    os.replace(tmp, path)
+    _audit("youtube_cookies", "youtube-cookies", [], DATA_DIR, detail=f"updated ({len(cookies)} bytes)")
+    return jsonify(ok=True, bytes=os.path.getsize(path))
+
+
+@bp.delete("/api/admin/youtube/cookies")
+@admin_required
+def youtube_cookies_delete():
+    path = _cookies_path()
+    try:
+        os.remove(path)
+    except FileNotFoundError:
+        pass
+    _audit("youtube_cookies", "youtube-cookies", ["delete"], DATA_DIR, detail="deleted")
+    return jsonify(ok=True)

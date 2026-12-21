@@ -605,8 +605,90 @@ def get_app():
     return resp
 
 
+@app.get("/prev")
+@app.get("/prev/")
+@app.get("/prev/<path:subpath>")
+def prev_preview(subpath=""):
+    """Public preview area for in-progress ported apps.
+
+    Drop a build/static export under web/prev/<name>/ (index.html) and it will
+    be served at /prev/<name>/. No auth, no app shell; this is only for previewing.
+    """
+    base = os.path.realpath(PREV_DIR)
+    if not os.path.isdir(base):
+        from flufi_pages import flufi_page
+        body = (
+            '<section class="container box">'
+            '<h1 class="header">Port preview</h1>'
+            '<p class="text">No previews published yet. Put a build under <code>web/prev/</code>.</p>'
+            '</section>'
+        )
+        return flufi_page("glassmusic preview", body, status=404)
+
+    raw = (subpath or "").strip("/")
+    if not raw:
+        # Index: list top-level preview folders/files.
+        from flufi_pages import flufi_page
+        items = []
+        for name in sorted(os.listdir(base)):
+            full = os.path.join(base, name)
+            if name.startswith('.'):
+                continue
+            if os.path.isdir(full):
+                href = f"/prev/{escape(name)}/"
+                items.append(f'<li><a href="{href}">{escape(name)}/</a></li>')
+            elif os.path.isfile(full):
+                href = f"/prev/{escape(name)}"
+                items.append(f'<li><a href="{href}">{escape(name)}</a></li>')
+        listing = "<ul>" + "".join(items) + "</ul>" if items else '<p class="text">No previews yet.</p>'
+        body = (
+            '<section class="container box">'
+            '<h1 class="header">Port preview</h1>'
+            '<p class="text">Work-in-progress ported app builds.</p>'
+            f'{listing}'
+            '</section>'
+        )
+        return flufi_page("glassmusic preview", body)
+
+    target = os.path.realpath(os.path.join(base, raw))
+    if not (target == base or target.startswith(base + os.sep)):
+        return jsonify(error="not found"), 404
+    if os.path.isdir(target):
+        index = os.path.join(target, "index.html")
+        if os.path.isfile(index):
+            return send_file(index, mimetype="text/html")
+        # simple directory listing
+        entries = []
+        for name in sorted(os.listdir(target)):
+            if name.startswith('.'):
+                continue
+            href = "/prev/" + escape((raw.rstrip('/') + '/' + name).strip('/'))
+            if os.path.isdir(os.path.join(target, name)):
+                href += '/'
+                name += '/'
+            entries.append(f'<li><a href="{href}">{escape(name)}</a></li>')
+        from flufi_pages import flufi_page
+        body = '<section class="container box"><h1 class="header">Preview</h1><ul>' + ''.join(entries) + '</ul></section>'
+        return flufi_page("glassmusic preview", body)
+    if not os.path.isfile(target):
+        # SPA-style fallback: if asking for a route under a preview app, serve that app's index.html
+        parts = raw.split('/', 1)
+        if parts:
+            app_index = os.path.join(base, parts[0], 'index.html')
+            if os.path.isfile(app_index):
+                return send_file(app_index, mimetype="text/html")
+        return jsonify(error="not found"), 404
+    return send_file(target)
+
+
 # ---------------------------------------------------------------- index (web client)
 UI_DIR = os.path.join(WEB_DIR, "ui")
+
+# Preview builds of ported/native clients (static files dropped into web/prev/).
+PREV_DIR = _pick_dir(
+    os.path.join(WEB_DIR, "prev"),
+    os.path.join(os.path.dirname(HERE), "web", "prev"),
+)
 
 
 def _ui_response():

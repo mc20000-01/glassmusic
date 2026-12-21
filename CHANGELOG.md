@@ -2,6 +2,8 @@
 
 Every landed change gets a line here. Newest first.
 
+- 4.3.7 (web/Android focus): downloads retry once without forced fast-client on SABR/image-only "format unavailable" and once without aria2c on CDN 403/exit-22; fixed failing playlist/album imports. Add music offers "Follow for new uploads" for YouTube playlist/channel links (server-side 4h watch; inbox in Following) on web, Android and iOS. Added `/prev/*` public preview route for in-progress ported app builds (`web/prev/<name>/`). Admin-only YouTube cookies import endpoint + web Settings card (cookies stored to `data/cookies.txt`, never echoed/logged) to unblock YTMusic-authenticated downloads.
+
 - iOS builds now carry their real version: the generated `Info.plist` maps `CFBundleShortVersionString`/`CFBundleVersion` to `MARKETING_VERSION`/`CURRENT_PROJECT_VERSION`, so the packaged app reports the release version instead of XcodeGen's `1.0`, which its update check compared against. CI and the release workflow assert both values before the app is uploaded or published, and the version carriers move to 4.3.6.
 
 - Version 4.3.5 carries the Rewind rename, followed YouTube channels and the sandUI palette/shape work; the desktop, Android versionCode/name, iOS marketing/build version and User-Agent and the web package version are bumped together so the release workflow publishes them under one immutable tag.
