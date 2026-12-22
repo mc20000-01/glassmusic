@@ -243,6 +243,7 @@ jobs:
       - name: Install web UI dependencies
         run: npm --prefix ui ci --no-audit --no-fund
       - name: Build web UI for Tauri
+        shell: bash
         run: ./scripts/build_ui_tauri.sh
       - name: Install Tauri CLI deps
         working-directory: app/tauri
@@ -271,6 +272,7 @@ jobs:
       - name: Install web UI dependencies
         run: npm --prefix ui ci --no-audit --no-fund
       - name: Build web UI for Tauri
+        shell: bash
         run: ./scripts/build_ui_tauri.sh
       - name: Install Tauri CLI deps
         working-directory: app/tauri
@@ -299,6 +301,7 @@ jobs:
       - name: Install web UI dependencies
         run: npm --prefix ui ci --no-audit --no-fund
       - name: Build web UI for Tauri
+        shell: bash
         run: ./scripts/build_ui_tauri.sh
       - name: Install Tauri CLI deps
         working-directory: app/tauri
@@ -337,6 +340,7 @@ jobs:
       - name: Install web UI dependencies
         run: npm --prefix ui ci --no-audit --no-fund
       - name: Build web UI for Tauri
+        shell: bash
         run: ./scripts/build_ui_tauri.sh
       - name: Install Tauri CLI deps
         working-directory: app/tauri
@@ -362,8 +366,8 @@ jobs:
             echo "Tauri APK has an unexpected signer certificate" >&2
             exit 1
           fi
-          mkdir -p artifacts
-          cp "$apk" artifacts/app-release.apk
+          mkdir -p "$GITHUB_WORKSPACE/artifacts"
+          cp "$apk" "$GITHUB_WORKSPACE/artifacts/app-release.apk"
       - uses: actions/upload-artifact@v7
         with:
           name: mcmusic-tauri-apk
@@ -395,6 +399,7 @@ jobs:
       - name: Install web UI dependencies
         run: npm --prefix ui ci --no-audit --no-fund
       - name: Build web UI for Tauri
+        shell: bash
         run: ./scripts/build_ui_tauri.sh
       - name: Install Tauri CLI deps
         working-directory: app/tauri

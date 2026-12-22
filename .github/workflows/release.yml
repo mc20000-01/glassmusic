@@ -511,6 +511,7 @@ jobs:
       - name: Install web UI dependencies
         run: npm --prefix ui ci --no-audit --no-fund
       - name: Build web UI for Tauri
+        shell: bash
         run: ./scripts/build_ui_tauri.sh
       - name: Install Tauri CLI deps
         working-directory: app/tauri
@@ -572,6 +573,7 @@ jobs:
       - name: Install web UI dependencies
         run: npm --prefix ui ci --no-audit --no-fund
       - name: Build web UI for Tauri
+        shell: bash
         run: ./scripts/build_ui_tauri.sh
       - name: Install Tauri CLI deps
         working-directory: app/tauri
