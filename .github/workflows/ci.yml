@@ -254,7 +254,7 @@ jobs:
 
   tauri-macos:
     name: Tauri desktop build (macOS)
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
@@ -376,7 +376,7 @@ jobs:
 
   tauri-ios:
     name: Tauri iOS Simulator build
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
@@ -481,7 +481,7 @@ jobs:
 
   macos-checks:
     name: macOS native build
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
@@ -548,7 +548,7 @@ jobs:
 
   ios-checks:
     name: iOS native build
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7

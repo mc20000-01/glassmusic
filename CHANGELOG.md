@@ -2,6 +2,8 @@
 
 Every landed change gets a line here. Newest first.
 
+- CI runners (2026-12-22): pin the macOS CI and release jobs to `macos-15`; jobs queued for `macos-latest` (macOS 26 arm64) waited 15 minutes and were cancelled, while `macos-15` starts right away.
+
 - Fixed the iOS `YoutubeCookiesTests` fixture so the test target compiles again: the non-YouTube cookie is asserted nil instead of being mixed into the `[Entry]` array.
 
 - CI fix (2026-12-22): run `scripts/build_ui_tauri.sh` under bash on the Windows Tauri desktop job, and upload the Tauri Android APK from the workspace-level `artifacts/` folder so preview publishing finds `app-release.apk`.
