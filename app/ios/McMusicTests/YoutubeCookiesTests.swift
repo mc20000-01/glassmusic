@@ -12,8 +12,8 @@ final class YoutubeCookiesTests: XCTestCase {
                 secure: true,
                 httpOnly: true
             )!,
-            YoutubeCookies.makeEntry(domain: "example.com", name: "SID", value: "nope"),
         ]
+        XCTAssertNil(YoutubeCookies.makeEntry(domain: "example.com", name: "SID", value: "nope"))
 
         let rows = YoutubeCookies.normalize(entries)
         XCTAssertEqual(rows.map(\.name), ["SAPISID", "__Secure-1PSID"])
