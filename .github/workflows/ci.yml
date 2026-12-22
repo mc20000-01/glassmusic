@@ -265,10 +265,6 @@ jobs:
           cache-dependency-path: ui/package-lock.json
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
-      - name: Rust cache
-        uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: app/tauri/src-tauri -> target
       - name: Install web UI dependencies
         run: npm --prefix ui ci --no-audit --no-fund
       - name: Build web UI for Tauri
@@ -389,11 +385,6 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-apple-ios-sim
-      - name: Rust cache
-        uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: app/tauri/src-tauri -> target
-          key: ios
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Install web UI dependencies
