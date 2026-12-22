@@ -1,0 +1,9 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "identifier": "dev.mcmusic.app",
+  "bundle": {
+    "android": {
+      "versionCode": 64
+    }
+  }
+}

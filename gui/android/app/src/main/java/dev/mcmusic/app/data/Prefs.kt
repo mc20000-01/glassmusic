@@ -143,6 +143,10 @@ object Prefs {
     var updateSkippedVersion by mutableStateOf<String?>(null)
         private set
 
+    /** When the last successful update check finished, in epoch milliseconds. */
+    var updateLastChecked by mutableStateOf(0L)
+        private set
+
     fun init(context: Context) {
         if (sp != null) return
         val p = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
@@ -171,6 +175,7 @@ object Prefs {
         showCovers = p.getBoolean("show_covers", true)
         hideExplicit = p.getBoolean("hide_explicit", false)
         updateSkippedVersion = p.getString("update_skipped_version", null)?.takeIf { it.isNotBlank() }
+        updateLastChecked = p.getLong("update_last_checked", 0L)
     }
 
     fun saveUpdateSkippedVersion(version: String?) {
@@ -179,6 +184,11 @@ object Prefs {
             if (updateSkippedVersion == null) remove("update_skipped_version")
             else putString("update_skipped_version", updateSkippedVersion)
         }?.apply()
+    }
+
+    fun saveUpdateLastChecked(atMillis: Long) {
+        updateLastChecked = atMillis
+        sp?.edit()?.putLong("update_last_checked", atMillis)?.apply()
     }
 
     fun saveWidgetUser(name: String?) {

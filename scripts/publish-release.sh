@@ -74,21 +74,21 @@ BUILD_DIR="$BUILD_DIR" "$VERSION_CHECK"
 
 declare -a required=(
   "glassmusic-${version}.apk"
+  "glassmusic-android-native-${version}.apk"
+  "glassmusic-tauri-linux-${version}.deb"
+  "glassmusic-tauri-linux-${version}.AppImage"
+  "glassmusic-tauri-macos-${version}.dmg"
+  "glassmusic-tauri-macos-${version}.app.zip"
+  "glassmusic-tauri-windows-${version}-setup.exe"
   "mcmusic-desktop_${version}_all.deb"
   "glassmusic-x86_64.AppImage"
   "glassmusic-macos-${version}.app.zip"
   "glassmusic-${version}.dmg"
   "glassmusic-windows-${version}.zip"
   "glassmusic-ios-simulator-${version}.app.zip"
+  "glassmusic-ios-native-simulator-${version}.app.zip"
   "glassmusic-linux-source.zip"
   SHA256SUMS
-)
-declare -a optional=(
-  "glassmusic-tauri-linux-${version}.deb"
-  "glassmusic-tauri-linux-${version}.AppImage"
-  "glassmusic-tauri-macos-${version}.dmg"
-  "glassmusic-tauri-macos-${version}.app.zip"
-  "glassmusic-tauri-windows-${version}-setup.exe"
 )
 declare -a expected=()
 declare -a assets=()
@@ -97,15 +97,7 @@ for name in "${required[@]}"; do
   expected+=("$name")
   assets+=("$BUILD_DIR/$name")
 done
-for name in "${optional[@]}"; do
-  if [[ -f $BUILD_DIR/$name ]]; then
-    expected+=("$name")
-    assets+=("$BUILD_DIR/$name")
-  else
-    warn "missing staged optional artifact: $BUILD_DIR/$name"
-  fi
-done
-note "all ${#required[@]} required artifacts are present in $BUILD_DIR (${#assets[@]} total including staged optional)"
+note "all ${#required[@]} required artifacts are present in $BUILD_DIR"
 
 notes_dir="$(mktemp -d)"
 trap 'rm -rf "$notes_dir"' EXIT

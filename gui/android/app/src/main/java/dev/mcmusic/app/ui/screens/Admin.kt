@@ -33,6 +33,7 @@ import dev.mcmusic.app.data.AdminUser
 import dev.mcmusic.app.data.Api
 import dev.mcmusic.app.data.DownloadRequest
 import dev.mcmusic.app.data.InviteCode
+import dev.mcmusic.app.data.YoutubeCookiesStatus
 import dev.mcmusic.app.ui.EmptyState
 import dev.mcmusic.app.ui.ErrorLine
 import dev.mcmusic.app.ui.GhostButton
@@ -65,6 +66,8 @@ fun AdminScreen(onBack: () -> Unit) {
     var users by remember { mutableStateOf<List<AdminUser>?>(null) }
     var invites by remember { mutableStateOf<List<InviteCode>?>(null) }
     var requests by remember { mutableStateOf<List<DownloadRequest>?>(null) }
+    var ytStatus by remember { mutableStateOf<YoutubeCookiesStatus?>(null) }
+    var ytSignIn by remember { mutableStateOf(false) }
     var inviteUses by remember { mutableStateOf("1") }
     var inviteHours by remember { mutableStateOf("24") }
     var inviteNote by remember { mutableStateOf("") }
@@ -76,7 +79,21 @@ fun AdminScreen(onBack: () -> Unit) {
             1 -> Api.adminUsers().fold(onSuccess = { users = it }, onFailure = { error = it.message ?: "could not load users" })
             2 -> Api.adminInvites().fold(onSuccess = { invites = it }, onFailure = { error = it.message ?: "could not load invites" })
             3 -> Api.adminRequests().fold(onSuccess = { requests = it }, onFailure = { error = it.message ?: "could not load the queue" })
+            4 -> Api.adminYoutubeCookiesStatus().fold(onSuccess = { ytStatus = it }, onFailure = { error = it.message ?: "could not load YouTube cookie status" })
         }
+    }
+
+    if (ytSignIn) {
+        YoutubeSignInScreen(
+            onCancel = { ytSignIn = false },
+            onSaved = { bytes ->
+                ytSignIn = false
+                tab = 4
+                notice = "YouTube cookies saved ($bytes bytes)."
+                reload++
+            },
+        )
+        return
     }
 
     LazyColumn(
@@ -87,7 +104,7 @@ fun AdminScreen(onBack: () -> Unit) {
         item { ScreenTitle("Admin", Account.me?.username ?: "server") }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf("Overview", "Users", "Invites", "Queue").forEachIndexed { index, label ->
+                listOf("Overview", "Users", "Invites", "Queue", "YouTube").forEachIndexed { index, label ->
                     val selected = tab == index
                     Box(
                         Modifier.clip(RoundedCornerShape(design.cardRadius))
@@ -256,7 +273,7 @@ fun AdminScreen(onBack: () -> Unit) {
                     }
                 }
             }
-            else -> {
+            3 -> {
                 item { SectionLabel("Download requests") { GhostButton("Refresh") { reload++ } } }
                 val list = requests
                 if (list == null) {
@@ -297,6 +314,51 @@ fun AdminScreen(onBack: () -> Unit) {
                                                 onFailure = { error = it.message ?: "could not $action the request" },
                                             )
                                         }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            else -> {
+                val status = ytStatus
+                item { SectionLabel("YouTube cookies") }
+                item {
+                    Muted(
+                        "Let the server downloader use a signed-in YouTube Music session. Admin only; " +
+                            "stored on the server and never shown back or logged.",
+                        size = 12,
+                    )
+                }
+                item {
+                    Muted(
+                        when {
+                            status == null -> "Loading…"
+                            status.configured -> "Configured (${status.bytes} bytes)."
+                            else -> "Not configured."
+                        },
+                        size = 12,
+                    )
+                }
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        PrimaryButton("Sign in to YouTube Music", Modifier.fillMaxWidth()) {
+                            ytSignIn = true
+                            error = null
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            GhostButton("Refresh") { reload++ }
+                            if (status?.configured == true) {
+                                GhostButton("Remove", danger = true) {
+                                    scope.launch {
+                                        Api.adminDeleteYoutubeCookies().fold(
+                                            onSuccess = {
+                                                ytStatus = YoutubeCookiesStatus(configured = false, bytes = 0, updated = 0)
+                                                notice = "YouTube cookies removed."
+                                            },
+                                            onFailure = { error = it.message ?: "could not remove YouTube cookies" },
+                                        )
                                     }
                                 }
                             }

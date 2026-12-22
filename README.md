@@ -18,8 +18,10 @@ setup, backups and troubleshooting.
 | `ui/` | The web client (Preact + Vite); its `src/sandui/` fork supplies sandUI components and styles, built into `web/ui/` |
 | `ui/vendor/sandui/` | Upstream sandUI source, kept as a reference for the fork |
 | `web/` | Static assets served next to the client: icons, manifest, service worker, embeds |
-| `gui/android/` | Native Kotlin/Compose Android client, built and signed from `keystore/` |
-| `app/linux/` | Qt 6 desktop client, shared with the macOS and Windows launch scripts |
+| `app/tauri/` | Tauri 2 client — the default Android, iOS, Linux, macOS and Windows download (shared flufi-ui/sandUI web UI) |
+| `gui/android/` | Native Jetpack Compose Android client (fallback), built and signed from `keystore/` |
+| `app/ios/` | Native SwiftUI iOS client (fallback) |
+| `app/linux/` | Qt 6 desktop client (fallback), shared with the macOS and Windows launch scripts |
 | `app/3ds/` | Nintendo 3DS homebrew scaffold (pairing and library browsing) |
 | `music_activity/` | Presence sinks the server uses for Rotur/originChats |
 | `src/mix.py` | Deterministic mix scoring (artist, album, genre, tags/themes, playlists); no ranking model |
@@ -98,12 +100,15 @@ reports `activity: {ready, reason}`.
 ## Builds
 
 ```bash
-# Build the signed Android client with the pinned JDK 17 / Android SDK.
+# Build the signed Tauri Android client with the pinned JDK 17 / Android SDK/NDK.
 export JAVA_HOME="$PWD/.toolchain/jdk"
 export ANDROID_HOME="$PWD/.toolchain/sdk"
 export ANDROID_SDK_ROOT="$ANDROID_HOME"
+export NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
 export PATH="$JAVA_HOME/bin:$PATH"
-( cd gui/android && ./gradlew :app:assembleRelease --no-daemon )
+./scripts/build_ui_tauri.sh
+npm --prefix app/tauri install
+( cd app/tauri && npx tauri android build --ci --apk )
 
 # Publish stable names into apps/ (ignored by git); /get and /api/builds read it.
 ./scripts/publish_apps.sh
@@ -111,6 +116,8 @@ export PATH="$JAVA_HOME/bin:$PATH"
 # Create/refresh the GitHub Release with every published file
 ./scripts/release.sh
 ```
+
+The native Android client (`gui/android/`) still builds with Gradle and is published as the fallback APK.
 
 `https://<your-server>/get` still redirects to the newest published Android
 build, and `/api/builds` is the list the website and the email form read.

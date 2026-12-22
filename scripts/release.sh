@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Build the APK, refresh apps/ + builds/, then publish through the same
-# immutable release script CI uses.
+# Build the Tauri Android APK, refresh apps/ + builds/, then publish through
+# the same immutable release script CI uses.
 #
-#   ./scripts/release.sh              # build the APK, publish, release it
+#   ./scripts/release.sh              # build the Tauri APK, publish, release it
 #   ./scripts/release.sh --no-build   # release what is already in apps/
 #
 # Every artifact in the release is the same file the website links to. The
@@ -24,16 +24,20 @@ done
 android_version=$(grep -oP 'versionName\s*=\s*"\K[^"]+' gui/android/app/build.gradle.kts 2>/dev/null | head -1 || true)
 
 if [ "$build" = 1 ]; then
-  echo "→ building Android $android_version"
+  echo "→ building Tauri Android $android_version"
   repo=$PWD
-  rm -f gui/android/app/build/outputs/apk/release/app-release.apk
+  ./scripts/build_ui_tauri.sh
+  if [ ! -d app/tauri/node_modules ]; then
+    npm --prefix app/tauri install --no-audit --no-fund
+  fi
   (
-    cd gui/android
+    cd app/tauri
     JAVA_HOME="$repo/.toolchain/jdk" \
     ANDROID_HOME="$repo/.toolchain/sdk" \
     ANDROID_SDK_ROOT="$repo/.toolchain/sdk" \
+    NDK_HOME="$repo/.toolchain/sdk/ndk/28.2.13676358" \
     PATH="$repo/.toolchain/jdk/bin:$PATH" \
-      "$repo/.toolchain/gradle/bin/gradle" -p . :app:assembleRelease --console=plain --offline
+      npx tauri android build --ci --apk
   )
 fi
 

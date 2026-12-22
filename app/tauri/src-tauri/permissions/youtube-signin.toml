@@ -1,0 +1,8 @@
+[[permission]]
+identifier = "allow-youtube-signin"
+description = "Allows the web client to open the isolated YouTube Music sign-in window, collect its cookies and close it."
+commands.allow = [
+  "youtube_signin_open",
+  "youtube_signin_collect",
+  "youtube_signin_close",
+]

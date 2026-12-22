@@ -1,7 +1,7 @@
 # Self-hosting mcmusic
 
 mcmusic is designed to run on one machine you control. The Flask server owns
-the database, music files and sessions; the web, Android and desktop clients
+the database, music files and sessions; the web, Android, iOS and desktop clients
 are only frontends. There is no account or sync service in the middle.
 
 This guide is the short path from a fresh machine to a working server. The
@@ -147,27 +147,44 @@ HTTP 403. Bearer-token (native/bot) requests are exempt.
 
 ### Android
 
-1. Open the app and, if needed, set **Server URL** on the sign-in screen to
+The Android download is the ported Tauri app: the same flufi-ui web client as
+the browser and desktop apps, packaged with the existing `dev.mcmusic.app` id
+and signing key. It installs over the older native app and keeps your data.
+The native Jetpack Compose client stays published as a fallback download.
+
+1. Open the app and, if needed, set **Server URL** in Settings to
    `https://music.example.com`.
 2. Sign in with your email/username and password, or use Continue with Rotur.
-3. In-app updates come from `/api/builds`; they install the same signed APK as
-   the website's `/get` download.
+3. There is no in-app updater in the Tauri app yet: download a newer build from
+   `/downloads` and install it over the old one. The native fallback keeps its
+   `/api/builds` in-app updater.
 
 Plain HTTP is permitted only for `localhost`, `127.0.0.1` and the emulator host
 `10.0.2.2`; all other server URLs must be HTTPS. Android's network security
 config cannot express the RFC1918 ranges `10.0.0.0/8`, `172.16.0.0/12` or
 `192.168.0.0/16` as CIDR rules, so a LAN server reached by IP needs HTTPS. If
 you build your own APK, you can add a DNS name for that server to
-`gui/android/app/src/main/res/xml/network_security_config.xml` instead.
+`app/tauri/src-tauri/gen/android/app/src/main/res/xml/network_security_config.xml`
+instead.
 
-To build locally instead of using CI:
+To build the Tauri APK locally instead of using CI:
 
 ```bash
 export JAVA_HOME="$PWD/.toolchain/jdk"
 export ANDROID_HOME="$PWD/.toolchain/sdk"
 export ANDROID_SDK_ROOT="$ANDROID_HOME"
-( cd gui/android && ./gradlew :app:assembleRelease --no-daemon )
+export NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
+rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
+./scripts/build_ui_tauri.sh
+npm --prefix app/tauri install
+( cd app/tauri && npx tauri android build --ci --apk )
 ./scripts/publish_apps.sh
+```
+
+The native fallback builds with Gradle from `gui/android`:
+
+```bash
+( cd gui/android && ./gradlew :app:assembleRelease --no-daemon )
 ```
 
 Never replace `keystore/mcmusic.p12` — it is what makes new APKs update the
@@ -204,16 +221,24 @@ official build.
 
 ### Desktop
 
+The default desktop client is the Tauri app (`app/tauri/`), built for Linux,
+macOS and Windows by CI and published on the rolling `latest` release. It opens
+the glassmusic web client in a desktop window and remembers the server URL from
+Settings. On Linux the AppImage runs without installing; the `.deb` adds it to
+the applications menu. The Tauri app also has the admin YouTube Music sign-in
+window described in `app/tauri/README.md`.
+
+The Qt desktop client (`app/linux/`, `app/macos/`, `app/windows/`) stays
+available as a fallback build and can still be run from source:
+
 ```bash
 .venv/bin/pip install -r app/linux/requirements.txt
 ./app/linux/mcmusic-desktop
 ```
 
-Set the server URL in desktop Settings. The Qt client also exposes MPRIS and
-media keys on Linux. macOS and Windows launchers live in `app/macos/` and
-`app/windows/`.
-
-macOS builds are ad-hoc signed, so no paid Apple Developer account is needed.
+The Qt fallback exposes MPRIS and media keys on Linux and its update check
+prefers the Tauri desktop builds. macOS Qt builds are ad-hoc signed, so no paid
+Apple Developer account is needed.
 If Gatekeeper says the app is damaged or from an unidentified developer:
 
 ```bash

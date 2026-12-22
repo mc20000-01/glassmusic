@@ -14,61 +14,152 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APPS = os.path.join(ROOT, "apps")
 
 BUILDS = {
+    # Tauri mobile builds are the default mobile downloads (the same flufi-ui
+    # web client as the desktop app).
     "android": {
         "label": "Android",
-        "name": "mcmusic for Android",
+        "name": "glassmusic for Android",
         "dir": os.path.join(APPS, "android"),
         "pattern": ".apk",
         "latest": "mainbuild.apk",
-        "hint": "Signed APK. Install over the old one to update — your library stays put.",
+        "hint": "Ported Tauri app. Signed APK. Install over the old one to update — your library stays put.",
         "ext": "apk",
         "maintype": "application",
         "subtype": "vnd.android.package-archive",
-        "note": "Android 14 and newer.",
+        "note": "Android 7 and newer with a current WebView.",
     },
     "ios": {
         "label": "iOS (Simulator)",
-        "name": "mcmusic for iOS",
+        "name": "glassmusic for iOS",
         "dir": os.path.join(APPS, "ios"),
         "pattern": ".app.zip",
         "latest": "mainbuild.zip",
-        "hint": "Unsigned SwiftUI Simulator build. iOS cannot install it from the app; open this page in Safari for the current build.",
+        "hint": "Ported Tauri app — unsigned Simulator build. iOS cannot install it from the app; open this page in Safari for the current build.",
         "ext": "zip",
         "maintype": "application",
         "subtype": "zip",
         "note": "Requires Xcode and iOS Simulator; not installable on a physical iPhone.",
     },
-    "linux-appimage": {
+    # Tauri 2 desktop builds (the ported client) are the default desktop
+    # downloads. They live in their own apps/tauri folder so the fallback sync
+    # never mixes them with the Qt builds.
+    "tauri-linux-appimage": {
         "label": "Linux (AppImage)",
-        "name": "mcmusic for Linux",
+        "name": "glassmusic for Linux",
+        "dir": os.path.join(APPS, "tauri"),
+        "pattern": ".AppImage",
+        "latest": "glassmusic-x86_64.AppImage",
+        "hint": "Default desktop client. Runs anywhere without installing. Mark it executable, then open it.",
+        "ext": "AppImage",
+        "maintype": "application",
+        "subtype": "x-executable",
+        "note": "64-bit x86 Linux.",
+    },
+    "tauri-linux-deb": {
+        "label": "Linux (deb)",
+        "name": "glassmusic for Debian and Ubuntu",
+        "dir": os.path.join(APPS, "tauri"),
+        "pattern": ".deb",
+        "latest": "mainbuild.deb",
+        "hint": "Default desktop client. Installs into your applications menu like any other package.",
+        "ext": "deb",
+        "maintype": "application",
+        "subtype": "vnd.debian.binary-package",
+        "note": "Debian, Ubuntu, and friends on 64-bit x86.",
+    },
+    "tauri-macos": {
+        "label": "macOS",
+        "name": "glassmusic for macOS",
+        "dir": os.path.join(APPS, "tauri"),
+        "pattern": ".app.zip",
+        "latest": "mainbuild.zip",
+        "hint": "Default desktop client. Unzip and move glassmusic.app to Applications, then open it.",
+        "ext": "zip",
+        "maintype": "application",
+        "subtype": "zip",
+        "note": "Apple silicon or Intel via Rosetta 2.",
+    },
+    "tauri-macos-dmg": {
+        "label": "macOS (disk image)",
+        "name": "glassmusic for macOS (DMG)",
+        "dir": os.path.join(APPS, "tauri"),
+        "pattern": ".dmg",
+        "latest": "mainbuild.dmg",
+        "hint": "Default desktop client. Open the image and drag glassmusic.app to Applications.",
+        "ext": "dmg",
+        "maintype": "application",
+        "subtype": "x-apple-diskimage",
+        "note": "Apple silicon or Intel via Rosetta 2.",
+    },
+    "tauri-windows": {
+        "label": "Windows",
+        "name": "glassmusic for Windows",
+        "dir": os.path.join(APPS, "tauri"),
+        "pattern": "-setup.exe",
+        "latest": "mainbuild-setup.exe",
+        "hint": "Default desktop client. Run the installer and follow the steps.",
+        "ext": "exe",
+        "maintype": "application",
+        "subtype": "vnd.microsoft.portable-executable",
+        "note": "64-bit Windows 10 and newer.",
+    },
+    # Native Android and iOS clients stay available as fallback downloads.
+    "android-native": {
+        "label": "Android (native fallback)",
+        "name": "glassmusic for Android (native fallback)",
+        "dir": os.path.join(APPS, "android-native"),
+        "pattern": ".apk",
+        "latest": "mainbuild.apk",
+        "hint": "Native Jetpack Compose client, kept as a fallback. Signed APK. Install over the old one to update — your library stays put.",
+        "ext": "apk",
+        "maintype": "application",
+        "subtype": "vnd.android.package-archive",
+        "note": "Android 14 and newer.",
+    },
+    "ios-native": {
+        "label": "iOS (Simulator, native fallback)",
+        "name": "glassmusic for iOS (native fallback)",
+        "dir": os.path.join(APPS, "ios-native"),
+        "pattern": ".app.zip",
+        "latest": "mainbuild.zip",
+        "hint": "Native SwiftUI Simulator build, kept as a fallback. Requires Xcode and iOS Simulator; not installable on a physical iPhone.",
+        "ext": "zip",
+        "maintype": "application",
+        "subtype": "zip",
+        "note": "Requires Xcode and iOS Simulator; not installable on a physical iPhone.",
+    },
+    # Qt desktop builds stay available as the fallback client.
+    "linux-appimage": {
+        "label": "Linux (AppImage, Qt fallback)",
+        "name": "mcmusic for Linux (Qt fallback)",
         "dir": os.path.join(APPS, "linux"),
         "pattern": ".AppImage",
         "latest": "glassmusic-x86_64.AppImage",
-        "hint": "Runs anywhere without installing. Mark it executable, then open it.",
+        "hint": "Fallback desktop client. Runs anywhere without installing. Mark it executable, then open it.",
         "ext": "AppImage",
         "maintype": "application",
         "subtype": "x-executable",
         "note": "64-bit x86 Linux.",
     },
     "linux-deb": {
-        "label": "Linux (deb)",
-        "name": "mcmusic for Debian and Ubuntu",
+        "label": "Linux (deb, Qt fallback)",
+        "name": "mcmusic for Debian and Ubuntu (Qt fallback)",
         "dir": os.path.join(APPS, "linux"),
         "pattern": ".deb",
         "latest": "mcmusic_amd64.deb",
-        "hint": "Installs into your applications menu like any other package.",
+        "hint": "Fallback desktop client. Installs into your applications menu like any other package.",
         "ext": "deb",
         "maintype": "application",
         "subtype": "vnd.debian.binary-package",
         "note": "Debian, Ubuntu, and friends on 64-bit x86.",
     },
     "macos": {
-        "label": "macOS",
-        "name": "mcmusic for macOS",
+        "label": "macOS (Qt fallback)",
+        "name": "mcmusic for macOS (Qt fallback)",
         "dir": os.path.join(APPS, "macos"),
         "pattern": ".zip",
         "latest": "mainbuild.zip",
-        "hint": "Free ad-hoc signed build — no paid Apple account needed. "
+        "hint": "Fallback desktop client — free ad-hoc signed build, no paid Apple account needed. "
                 "Unzip, move mcmusic.app to Applications. If macOS says it is "
                 "damaged or from an unidentified developer, run "
                 "xattr -cr /Applications/mcmusic.app, then right-click → Open.",
@@ -78,12 +169,12 @@ BUILDS = {
         "note": "Apple silicon or Intel via Rosetta 2. Ad-hoc signed; no Developer ID required.",
     },
     "macos-dmg": {
-        "label": "macOS (disk image)",
-        "name": "mcmusic for macOS (DMG)",
+        "label": "macOS (DMG, Qt fallback)",
+        "name": "mcmusic for macOS (Qt fallback DMG)",
         "dir": os.path.join(APPS, "macos"),
         "pattern": ".dmg",
         "latest": "mainbuild.dmg",
-        "hint": "Free ad-hoc signed build — no paid Apple account needed. "
+        "hint": "Fallback desktop client — free ad-hoc signed build, no paid Apple account needed. "
                 "Open the image, drag mcmusic.app to Applications. If macOS "
                 "blocks it, run xattr -cr /Applications/mcmusic.app, then "
                 "right-click → Open.",
@@ -93,28 +184,28 @@ BUILDS = {
         "note": "Apple silicon or Intel via Rosetta 2. Ad-hoc signed; notarization is optional.",
     },
     "windows": {
-        "label": "Windows",
-        "name": "mcmusic for Windows",
+        "label": "Windows (Qt fallback)",
+        "name": "mcmusic for Windows (Qt fallback)",
         "dir": os.path.join(APPS, "windows"),
         "pattern": ".zip",
         "latest": "mainbuild.zip",
-        "hint": "Unzip and run mcmusic.exe. Keep the whole folder together.",
+        "hint": "Fallback desktop client. Unzip and run mcmusic.exe. Keep the whole folder together.",
         "ext": "zip",
         "maintype": "application",
         "subtype": "zip",
         "note": "64-bit Windows 10 and newer.",
     },
     "windows-zip": {
-        "label": "Windows (zip)",
-        "name": "mcmusic for Windows (portable zip)",
+        "label": "Windows (portable zip, Qt fallback)",
+        "name": "mcmusic for Windows (Qt fallback portable zip)",
         "dir": os.path.join(APPS, "windows"),
         "pattern": ".zip",
         "latest": "mainbuild.zip",
-        "hint": "Portable bundle: unzip anywhere and launch mcmusic.exe.",
+        "hint": "Fallback desktop client portable bundle: unzip anywhere and launch mcmusic.exe.",
         "ext": "zip",
         "maintype": "application",
         "subtype": "zip",
-        "note": "Same portable build as the Windows download.",
+        "note": "Same portable build as the Windows fallback download.",
     },
 }
 
@@ -199,6 +290,9 @@ def _version_from_filename(name):
         # The stable AppImage name carries no release number. Claiming
         # "x86_64" as a version made updaters treat it as newer than 4.1.0.
         return None
+    # Packaging suffixes after the version must not become part of it
+    # (glassmusic-tauri-windows-4.4.0-setup.exe used to report 4.4.0-setup.exe).
+    base = re.sub(r"-setup\.exe$", "", base, flags=re.I)
     matches = re.findall(
         r"(?<![0-9])(\d+(?:\.\d+){1,3}(?:[-+][0-9A-Za-z.]+)?)(?![0-9])", base
     )

@@ -3,6 +3,7 @@ package dev.mcmusic.app.data
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.util.Log
 import androidx.core.content.FileProvider
 import dev.mcmusic.app.BuildConfig
 import kotlinx.coroutines.Dispatchers
@@ -81,6 +82,36 @@ internal fun isNewerVersion(remote: String?, current: String): Boolean {
 }
 
 /**
+ * How long ago the update check ran, rounded down to a readable unit.
+ */
+internal fun checkedAgo(lastCheckedAt: Long, now: Long): String {
+    val seconds = (now - lastCheckedAt).coerceAtLeast(0L) / 1000L
+    return when {
+        seconds < 60L -> "just now"
+        seconds < 3600L -> "${seconds / 60L} min ago"
+        seconds < 86_400L -> "${seconds / 3600L} h ago"
+        else -> "${seconds / 86_400L} d ago"
+    }
+}
+
+/**
+ * Summary shown in the Settings update row for the current check state.
+ */
+internal fun updateSummary(
+    checking: Boolean,
+    availableVersion: String?,
+    error: String?,
+    lastCheckedAt: Long,
+    now: Long,
+): String {
+    if (checking) return "checking the server…"
+    if (!error.isNullOrBlank()) return "Could not check for updates — tap to retry"
+    if (!availableVersion.isNullOrBlank()) return "Update available: $availableVersion"
+    if (lastCheckedAt <= 0L) return "Tap to check for updates"
+    return "You are on the newest build · checked ${checkedAgo(lastCheckedAt, now)}"
+}
+
+/**
  * In-app updates use the same registry the website downloads from, so the APK
  * offered here is byte-for-byte the one on the GitHub `latest` release. The
  * file is downloaded to the app's cache and handed to the system installer
@@ -88,28 +119,39 @@ internal fun isNewerVersion(remote: String?, current: String): Boolean {
  * conflicting install.
  */
 object Updater {
+    private const val TAG = "glassmusic-updater"
     val currentVersion: String get() = BuildConfig.VERSION_NAME
 
-    suspend fun check(): Result<AppUpdate?> = withContext(Dispatchers.IO) {
+    suspend fun check(): Result<AppUpdate?> {
         // A server on this machine also serves the build feed, which lists the
         // registry and streams the APK over one socket. A remote server has no
         // feed, so it keeps using the HTTP registry.
-        val feed = UpdateFeed.url(Prefs.server)
-        if (feed != null) {
-            val viaFeed = UpdateFeed.list(feed)
-            if (viaFeed.isSuccess) return@withContext viaFeed
-        }
-        runCatching {
-            val conn = CheckedHttp.open(
-                Api.url("/api/builds"), headers = mapOf("Accept" to "application/json"),
-            )
-            val text = try {
-                conn.inputStream.bufferedReader().use { it.readText() }
-            } finally {
-                conn.disconnect()
+        val result = withContext(Dispatchers.IO) {
+            val feed = UpdateFeed.url(Prefs.server)
+            if (feed != null) {
+                val viaFeed = UpdateFeed.list(feed)
+                if (viaFeed.isSuccess) return@withContext viaFeed
+                Log.d(TAG, "build feed unavailable; trying /api/builds")
             }
-            parseBuilds(text, currentVersion, fromFeed = false)
+            runCatching {
+                val conn = CheckedHttp.open(
+                    Api.url("/api/builds"), headers = mapOf("Accept" to "application/json"),
+                )
+                val text = try {
+                    conn.inputStream.bufferedReader().use { it.readText() }
+                } finally {
+                    conn.disconnect()
+                }
+                parseBuilds(text, currentVersion, fromFeed = false)
+            }
         }
+        result.onSuccess { found ->
+            if (found == null) Log.i(TAG, "update check: $currentVersion is up to date")
+            else Log.i(TAG, "update check: ${found.version} is available")
+        }.onFailure { error ->
+            Log.w(TAG, "update check failed: ${error.message ?: error.javaClass.simpleName}")
+        }
+        return result
     }
 
     suspend fun download(

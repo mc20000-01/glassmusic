@@ -36,8 +36,8 @@ if [ -f "$apk" ]; then
       exit 1
     fi
   fi
-  cp "$apk" "builds/glassmusic-${android_version}.apk"
-  echo "collected builds/glassmusic-${android_version}.apk"
+  cp "$apk" "builds/glassmusic-android-native-${android_version}.apk"
+  echo "collected builds/glassmusic-android-native-${android_version}.apk"
 else
   echo "no release APK at $apk (build gui/android with ./gradlew :app:assembleRelease)" >&2
 fi
@@ -68,6 +68,7 @@ fi
   current_files=()
   for name in \
     "glassmusic-${android_version}.apk" \
+    "glassmusic-android-native-${android_version}.apk" \
     "mcmusic-desktop_${desktop_version}_all.deb" \
     "glassmusic-x86_64.AppImage" \
     "glassmusic-linux-source.zip" \
@@ -75,6 +76,7 @@ fi
     "glassmusic-${desktop_version}.dmg" \
     "glassmusic-windows-${desktop_version}.zip" \
     "glassmusic-ios-simulator-${desktop_version}.app.zip" \
+    "glassmusic-ios-native-simulator-${desktop_version}.app.zip" \
     "glassmusic-tauri-linux-${desktop_version}.deb" \
     "glassmusic-tauri-linux-${desktop_version}.AppImage" \
     "glassmusic-tauri-macos-${desktop_version}.dmg" \

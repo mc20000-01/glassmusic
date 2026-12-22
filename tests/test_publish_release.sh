@@ -53,18 +53,26 @@ setup_case() {
 
   local file
   for file in \
-    glassmusic-4.1.0.apk glassmusic-4.0.1.apk mcmusic-desktop_4.1.0_all.deb \
+    glassmusic-4.1.0.apk glassmusic-android-native-4.1.0.apk glassmusic-4.0.1.apk \
+    mcmusic-desktop_4.1.0_all.deb \
     glassmusic-x86_64.AppImage glassmusic-macos-4.1.0.app.zip glassmusic-4.1.0.dmg \
     glassmusic-windows-4.1.0.zip glassmusic-ios-simulator-4.1.0.app.zip \
-    glassmusic-linux-source.zip; do
+    glassmusic-ios-native-simulator-4.1.0.app.zip \
+    glassmusic-linux-source.zip glassmusic-tauri-linux-4.1.0.deb \
+    glassmusic-tauri-linux-4.1.0.AppImage glassmusic-tauri-macos-4.1.0.dmg \
+    glassmusic-tauri-macos-4.1.0.app.zip glassmusic-tauri-windows-4.1.0-setup.exe; do
     printf 'fixture\n' > "$dir/builds/$file"
   done
   (
     cd "$dir/builds"
-    sha256sum glassmusic-4.1.0.apk mcmusic-desktop_4.1.0_all.deb \
+    sha256sum glassmusic-4.1.0.apk glassmusic-android-native-4.1.0.apk \
+      mcmusic-desktop_4.1.0_all.deb \
       glassmusic-x86_64.AppImage glassmusic-macos-4.1.0.app.zip glassmusic-4.1.0.dmg \
       glassmusic-windows-4.1.0.zip glassmusic-ios-simulator-4.1.0.app.zip \
-      glassmusic-linux-source.zip > SHA256SUMS
+      glassmusic-ios-native-simulator-4.1.0.app.zip \
+      glassmusic-linux-source.zip glassmusic-tauri-linux-4.1.0.deb \
+      glassmusic-tauri-linux-4.1.0.AppImage glassmusic-tauri-macos-4.1.0.dmg \
+      glassmusic-tauri-macos-4.1.0.app.zip glassmusic-tauri-windows-4.1.0-setup.exe > SHA256SUMS
   )
 
   cat > "$dir/check-versions.sh" <<'CHECK'
@@ -367,6 +375,29 @@ contains "$extra_case/out.txt" 'SHA256SUMS in v4.1.0 lists files that are not at
 contains "$extra_case/gh.log" 'release delete v4.1.0 -y --cleanup-tag'
 [[ -z $(git -C "$extra_case/repo" tag --list v4.1.0) ]] || fail 'extra checksum entry left a local tag'
 
+# (l) a missing Tauri desktop artifact is fatal too, so the ported desktop
+# builds cannot silently drop out of a release.
+tauri_case="$(setup_case tauri-missing)"
+rm "$tauri_case/builds/glassmusic-tauri-windows-4.1.0-setup.exe"
+set +e
+run_case "$tauri_case"
+status=$?
+set -e
+[[ $status -ne 0 ]] || fail 'missing Tauri artifact was accepted'
+contains "$tauri_case/out.txt" 'missing required artifact:'
+not_contains "$tauri_case/gh.log" 'release create'
+
+# (m) a missing native mobile fallback is fatal too.
+native_case="$(setup_case native-missing)"
+rm "$native_case/builds/glassmusic-android-native-4.1.0.apk"
+set +e
+run_case "$native_case"
+status=$?
+set -e
+[[ $status -ne 0 ]] || fail 'missing native fallback artifact was accepted'
+contains "$native_case/out.txt" 'missing required artifact:'
+not_contains "$native_case/gh.log" 'release create'
+
 # (k) a version mismatch fails before any gh call.
 mismatch_case="$(setup_case mismatch)"
 printf 'versionName = "4.1.1"\n' > \
@@ -379,4 +410,4 @@ set -e
 contains "$mismatch_case/out.txt" 'version mismatch: version.py=4.1.0 but Android versionName=4.1.1'
 [[ ! -f "$mismatch_case/gh.log" ]] || fail 'gh was called despite version mismatch'
 
-printf 'publish-release tests: 11 checks passed\n'
+printf 'publish-release tests: 13 checks passed\n'

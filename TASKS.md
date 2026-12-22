@@ -1,6 +1,6 @@
 # Tasks
 
-Living task list.
+Living task list. Last updated: 2026-12-21.
 
 ## 25. Rewind rename and client polish — done
 
@@ -100,32 +100,36 @@ off as they land. Every change gets a line in [CHANGELOG.md](CHANGELOG.md).
 - [x] 9.6 Fix SPA `/downloads` collision with the public client-build page; move grouped offline Downloads to `/offline`.
 - [x] 9.7 Install dev preview dependencies in `.venv`, exercise `tools/screenshot_ascii.py` against the fixture server, and remove its Pillow deprecation warning.
 
-## 10. Release hygiene (4.3.4) — in progress
+## 10. Release hygiene (4.3.4) — done
 
 - [x] 10.1 Bump app/web version carriers to 4.3.4 (desktop, Android, iOS, web UI, iOS UA).
 - [x] 10.2 Bump shell/service-worker cache versions for the new release.
 - [x] 10.3 Add changelog line and push to `origin/main`.
-- [x] 10.4 Confirm GitHub Actions CI passes for the pushed SHA (f2cd060 CI green; release 4.3.6 artifacts published). 8bd9d0c CI/release in progress at time of writing.
+- [x] 10.4 Confirm GitHub Actions CI passes for the pushed SHA (f2cd060 CI green; release 4.3.6 artifacts published; later runs green on ad7cdd4).
 
 
-## 28. Port preview / follow UX — in progress
+## 28. Port preview / follow UX — done
 
 - [x] 28.1 Web: Add music offers “Follow for new uploads” for YouTube playlist/channel links (server-side 4h follow; inbox in Following).
 - [x] 28.2 Android/iOS: Add music/request flow offers “Follow for new uploads” for YouTube playlist/channel links.
 - [x] 28.3 Server: `/prev/*` serves public static preview builds from `web/prev/<name>/` (index listing at `/prev/`) for porting progress.
 - [x] 28.5 Server: admin-only YouTube cookies import (`GET/POST/DELETE /api/admin/youtube/cookies`) writes `data/cookies.txt` for the downloader; web Settings shows an admin-only paste field (no cookie contents echoed back).
 - [x] 28.4 Publish ported web/android preview builds under `/prev/` from CI artifacts: CI uploads `glassmusic-preview-web.zip` (built with base `/prev/web/`) and the signed `glassmusic-preview-android.apk` to the rolling `preview` GitHub prerelease; `github_builds.sync()` mirrors them into ignored `web/prev/.artifacts/`, which the `/prev/web/` and `/prev/android/` routes serve.
-- [ ] 28.6 Dev-mode (mobile/desktop): embedded YouTube Music sign-in webview that captures cookies for the server downloader (admin-only, explicit consent, tokens never logged). Needs platform webview cookie extraction (Android WebView CookieManager / iOS WKWebView / Tauri webview) + secure handoff to `/api/admin/youtube/cookies`.
-- [ ] 28.7 Unified app port (Tauri): move shared UI/features into the Tauri shell so desktop/mobile share one codebase; keep Qt as fallback until parity. Define parity checklist (auth, playback, downloads/offline, following, admin).
+- [x] 28.6 Dev-mode embedded YouTube Music sign-in (admin-only, explicit consent, tokens never logged):
+  - [x] Android: `YoutubeSignInScreen` WebView + `YoutubeCookies` Netscape writer; cookie values are never logged or shown. JVM unit tests and the debug APK pass locally (fixed the expected cookie sort order in the test).
+  - [x] iOS: `YoutubeSignInView` WKWebView sheet + `YoutubeCookies` + tests staged; the cookie test no longer force-unwraps a nil entry. Swift is not compiled locally, so CI is the verification gate.
+  - [x] Web/Tauri: the admin cookie card now goes through the shared API client, so it uses the configured server URL and credentials mode instead of a same-origin-only fetch.
+  - [x] Tauri desktop: admin sign-in window on an isolated incognito webview store; `youtube_signin_open` / `youtube_signin_collect` / `youtube_signin_close` commands convert cookies to Netscape text in Rust (unit tests), the web Settings card drives them through `@tauri-apps/api`, and a capability grants hosted/custom client origins only those three commands. Pasting `cookies.txt` remains as a fallback.
+- [x] 28.7 Unified app port (Tauri) parity checklist: `docs/tauri-parity.md` records desktop parity (auth, playback, downloads/offline, following, admin) for the hosted shell and lists the remaining desktop/mobile gaps.
 
-## 29. Finish 4.3.7 for web/Android/UI and publish — in progress
+## 29. Finish 4.3.7 for web/Android/UI and publish — done
 
 - [x] 29.1 Align remaining version carriers to 4.3.7 (desktop `version.py`, iOS User-Agent, `ui/package-lock.json`) and bump shell/service-worker cache versions.
 - [x] 29.2 Fix the Android build: `GhostButton` accepts `enabled` for the Follow button.
 - [x] 29.3 Fix requested downloads: require `yt-dlp[default]>=2026.12.12` (with `yt-dlp-ejs`) for the new YouTube player JS challenges, and make fast-client listing retry without forced clients; offline tests added.
 - [x] 29.4 Pushed `08a8ae3`; CI passed and the release workflow published `v4.3.7` plus refreshed `latest`, then the server pulled the new builds (`/api/builds` reports 4.3.7).
 
-## 11. Music video / download reliability — in progress
+## 11. Music video / download reliability — done
 
 - [x] 11.1 Diagnose request failures: the server env file still pointed `DL_SCRIPT` at the pre-move `/home/server/mcmusic/src/...` path, so every request died with "No such file or directory". Corrected the live env file and added `resolve_dl_script()` so a stale/missing `DL_SCRIPT` falls back to the copy beside the running source tree.
 - [x] 11.2 Treat "all requested videos already known/downloaded" as a no-op success so request workers rescan instead of failing; keep real "no videos found" as an error.
@@ -137,14 +141,14 @@ off as they land. Every change gets a line in [CHANGELOG.md](CHANGELOG.md).
 - [x] 11.8 Keep interim request scans cheap and non-blocking: `scan_library(dedupe=False, enrich=False)` while a download runs, so dedupe/enrichment no longer run every 30s (which made finished requests look stuck and held the DB write lock). Interim scans also skip (`wait=False`) when a full scan is running, so a completed download cannot hang at "running". Added `tests/test_library_scan.py`.
 - [x] 11.9 Stop the request worker blocking on the downloader's stdout pipe: output is written straight to the log file, the worker polls the process instead of reading a pipe, so a grandchild that outlives the downloader can no longer leave a finished request at "running". Added `tests/test_request_worker.py`.
 
-## 12. Web UI polish — in progress
+## 12. Web UI polish — done
 
 - [x] 12.1 Humanize key copy (home hero, search/likes/playlists/upload empty states, not-found page) and keep build passing.
 - [x] 12.2 Audit remaining pages for stiff/error copy and empty states; make wording consistent and human (home/artists/downloads/devices/playlists/playlist/following/settings/ideas/errors).
-- [~] 12.3 Small visual pass started (home hero spacing/radius; playlists/upload spacing) while keeping flat sandUI style; more page polish still possible.
-- [x] 12.4 Web build/typecheck verified locally; CI for 8bd9d0c and 29abc05 passed.
+- [x] 12.3 Small visual pass complete (home hero spacing/radius, playlists/upload spacing, Settings desktop sign-in card) while keeping flat sandUI style; build and typecheck pass, CI e2e checks remain the visual gate.
+- [x] 12.4 Web build/typecheck verified locally; CI for 8bd9d0c, 29abc05 and ad7cdd4 passed.
 
-## 13. Tauri 2 + flufi-ui migration (staged) — in progress
+## 13. Tauri 2 + flufi-ui migration — desktop and mobile shells (4.4.0)
 
 Goal (user request): move to "Tauri 2 + npm install flufi-ui@latest" for the whole app everywhere, with GitHub CI for building. This is staged so existing working clients/builds are not broken.
 
@@ -156,30 +160,32 @@ Goal (user request): move to "Tauri 2 + npm install flufi-ui@latest" for the who
 - [x] 13.6 Add GitHub Actions CI jobs to build Tauri desktop targets (Linux/Windows/macOS) on CI.
 - [x] 13.6a Fix Tauri config command paths/icon packaging (`.icns`) and ignore Tauri build artifacts.
 - [x] 13.7 Add release workflow packaging/publish steps for Tauri artifacts (staged alongside existing artifacts, Linux/macOS/Windows).
-- [ ] 13.8 Evaluate/plan Android+iOS migration to Tauri mobile (capabilities, media playback/background audio, notifications, deep links, updater, signing) before replacing native apps.
+- [x] 13.8 Evaluate Android+iOS migration to Tauri mobile (capabilities, media playback/background audio, notifications, deep links, updater, signing) before replacing native apps — recorded in `docs/tauri-mobile.md`.
 - [x] 13.8a Decide Tauri desktop shell strategy: Tauri window loads https://glassmusic.sdisk.us by default (reliable, same-origin behavior). Local bundled web UI remains buildable (`TAURI_BUILD=1` base fix) for future offline/native-shell work.
-- [~] 13.8b Plan Android/iOS Tauri mobile migration (capabilities: media/background audio, notifications, deep links, updater/signing, store packaging). Keep native apps until parity.
+- [x] 13.8b Plan Android/iOS Tauri mobile migration (capabilities: media/background audio, notifications, deep links, updater/signing, store packaging). Keep native apps until parity — phased steps in `docs/tauri-mobile.md`.
   - Android: needs Tauri mobile project init, foreground/media session/audio handling, file/download intents, APK signing/update channel, notification permission.
   - iOS: needs Xcode signing/provisioning, background audio entitlements, now-playing controls, deep links/universal links, TestFlight/App Store packaging.
   - Blocker: needs platform-specific SDK/signing setup and feature parity validation before replacing native clients.
-- [ ] 13.9 Implement Tauri mobile shell for Android (staged; keep existing Android app until parity confirmed).
-- [ ] 13.10 Implement Tauri mobile shell for iOS (staged; keep existing iOS app until parity confirmed).
-- [ ] 13.11 Switch default shipped clients/docs to Tauri builds after parity + CI/release verification; retire/keep legacy clients only if explicitly decided.
-- [x] 13.12 CI passed for ffe0500 (includes Linux/macOS/Windows Tauri desktop build jobs). Monitor release workflow separately.
-- [~] 13.12a Release workflow: ffe0500 run failed (Android APK step + Tauri macOS artifact collection); added Gradle setup and hardened Tauri macOS/Windows artifact collection; 3e549a4 release run in progress (needs confirmation).
+Deferred by decision (see `docs/tauri-mobile.md`); the native Android/iOS apps stay the shipped mobile clients:
 
-## 14. Android update reliability — in progress
+- [x] 13.9 Tauri Android shell: committed project `app/tauri/src-tauri/gen/android` keeps `dev.mcmusic.app`, versionCode 64 and the release keystore so it installs over the native app; local signed APK built and verified (section 32). Background media service/widgets remain native fallback features.
+- [ ] 13.10 Tauri iOS shell: `tauri.ios.conf.json` sets `dev.mcmusic.ios` / bundle version 64; the Simulator app is generated and built on the macOS CI runner (verification tracked in 32.7). Device signing/TestFlight/background audio entitlement still need Apple signing assets.
+- [ ] 13.11 Switch default shipped clients/docs to Tauri builds after parity + CI/release verification: desktop switched in 4.4.0 and mobile default switched in code/CI/release/docs; final CI/release verification tracked in 31.7 and 32.7. Native mobile stays as fallback, Qt stays as desktop fallback.
+- [x] 13.12 CI passed for ffe0500 (includes Linux/macOS/Windows Tauri desktop build jobs). Monitor release workflow separately.
+- [x] 13.12a Release workflow fixed after ffe0500/3e549a4 failures; latest release run 172 on ad7cdd4 completed successfully.
+
+## 14. Android update reliability — done
 
 - [x] 14.1 Confirm server advertises latest APK via `/api/builds` (4.3.6 confirmed) and release assets published.
 - [x] 14.2 Android update reported working by user (server advertises 4.3.6; release assets published).
-- [ ] 14.3 Optional: add Android updater logging/UI for "up to date" / failure states (not blocking; reported working).
+- [x] 14.3 Android updater logging and UI states: persisted last-check time, "newest build · checked … ago" / failure summary text, check outcome logs without credentials, and `UpdateStatusTest` unit tests.
 - [x] 14.4 Update path confirmed by user as working.
 - [x] 11.10 Pushed the fix and confirmed CI: run 48440909222 went green on `f98e711` (the earlier macOS failures were GitHub's "not acquired by Runner of type hosted" capacity error, and the retried job passed).
 - [x] 9.8 Fix the iOS CI compile error: use `contentModificationDateKey` with an explicit `Set<URLResourceKey>` in `OfflineLibrary.swift`.
 - [x] 9.9 Update the stale iOS HTTPS-normalization test, responsive e2e route and server docs after the `/offline` move.
 - [x] 9.10 Re-run GitHub Actions CI/Release builds on the fixed SHA and publish the 4.3.3 release.
 
-## 10. Fork sandUI components into the music client — done
+## 10b. Fork sandUI components into the music client — done
 
 - [x] 10.1 Vendor upstream sandUI under `ui/vendor/sandui/` for reference.
 - [x] 10.2 Fork sandUI's stylesheet into `ui/src/sandui/styles.css` and bridge its tokens to mcmusic's palette variables.
@@ -188,7 +194,7 @@ Goal (user request): move to "Tauri 2 + npm install flufi-ui@latest" for the who
 - [x] 10.5 Keep Flask serving the built Vite client so all music features and deep links still work.
 - [x] 10.6 Add offline wiring tests, bump the service-worker shell cache, update docs and leave CI as the final build gate.
 
-## 11. Polish the sandUI fork and port its browser checks — done
+## 11b. Polish the sandUI fork and port its browser checks — done
 
 - [x] 11.1 Make `accent-subtle` a tonal selected state (`sand-btn--subtle`) and give buttons/inputs visible focus rings.
 - [x] 11.2 Fix contrast: settings section headings use ink with an accent marker; hero copy uses the container's on-colour in both palettes.
@@ -196,7 +202,7 @@ Goal (user request): move to "Tauri 2 + npm install flufi-ui@latest" for the who
 - [x] 11.4 Port sandUI's browser checks to `ui/e2e/sandui-ported.spec.ts`: accessible names/structure per route, shell breakpoints and drawer, bounded interaction sweep, and light/dark contrast.
 - [x] 11.5 Run the local build, Python wiring tests and the Playwright suite; CI remains the final build gate.
 
-## 12. Wrapped — monthly + yearly listening recaps — done (awaiting CI)
+## 12b. Wrapped — monthly + yearly listening recaps — done
 
 - [x] 12.1 Schema: `wrapped_snapshots` table (per-user, kind, period, window, JSON, private share token) + indexes.
 - [x] 12.2 `src/wrapped.py`: timezone-safe month/year windows, due-period detection, aggregation (plays, minutes, top tracks/artists/albums/genres, streak, persona).
@@ -209,7 +215,7 @@ Goal (user request): move to "Tauri 2 + npm install flufi-ui@latest" for the who
 - [x] 12.9 Docs + changelog; CI remains the final build gate.
 - [x] 12.10 Browser checks: add `/wrapped` to the stubbed route set, restore 44px shell touch targets, keep the hero flat, and rerun contrast/responsive/shell gates.
 
-## 13. Followed artists and playlists, checked every 4 hours (server) — done (awaiting CI)
+## 13b. Followed artists and playlists, checked every 4 hours (server) — done
 
 - [x] 13.1 Schema: `follows` (per-user kind/target/state/baseline/last_checked) and `follow_updates` inbox with indexes.
 - [x] 13.2 `src/follows.py`: artist and local/YouTube playlist targets, state diffing, baseline on first successful check, failure recorded per follow.
@@ -218,7 +224,7 @@ Goal (user request): move to "Tauri 2 + npm install flufi-ui@latest" for the who
 - [x] 13.5 Offline tests for baseline/diff, membership additions, remote listing injection, failure recovery, schedule math and the HTTP round trip.
 - [x] 13.6 Docs (`docs/server.md`) and changelog; CI remains the final build gate.
 
-## 14. Rebuild the web client on sandUI — in progress
+## 14b. Rebuild the web client on sandUI — done
 
 - [x] 14.1 Rebuild `Topbar` on native sandUI markup; keep the menu trigger, accessible names and 44px hit targets.
 - [x] 14.2 Rebuild `LeftSidebar` / desktop content on native sandUI markup; keep the drawer focus trap, Escape handling and aria-expanded state.
@@ -229,7 +235,7 @@ Goal (user request): move to "Tauri 2 + npm install flufi-ui@latest" for the who
 - [x] 14.7 Rebuild `Playlists` / `Playlist`, `Upload`, `Downloads`, `Ideas`, `Wrapped`, `Profile` and `Admin`.
 - [x] 14.8 Rebuild `Auth` / `Reset` and the error pages; remove the remaining flufi imports from pages and the shell.
 
-## 15. UI overhaul pass 1 — shared foundation
+## 15. UI overhaul pass 1 — shared foundation — done
 
 - [x] 15.1 Global reset, 12px radius scale, sandUI colour aliases, disabled opacity, thin scrollbars.
 - [x] 15.2 Shell grid: 56px top bar / 1fr page / 84px player; only the page scrolls.
@@ -262,7 +268,7 @@ Goal (user request): move to "Tauri 2 + npm install flufi-ui@latest" for the who
 - [x] 17.3 Config/docs: remove `DISCORD_*`, `discord.py`/`pypresence`, and the Discord setup sections; OriginChats now starts from server boot.
 - [x] 17.4 Tests: the status-lyrics suite covers Rotur only and passes locally.
 
-## 15. Android mobile client: Wrapped and Following — done
+## 15b. Android mobile client: Wrapped and Following — done
 
 - [x] 15.1 `Api.kt`: data classes and endpoints for Wrapped (opt-in, list, detail, share/unshare) and Follows (list, create artist/playlist/link, delete, updates, mark read).
 - [x] 15.2 `WrappedScreen`: opt-in toggle, recap list, detail with top tracks/artists and share link.
@@ -309,7 +315,7 @@ Goal (user request): move to "Tauri 2 + npm install flufi-ui@latest" for the who
 - [x] 22.3 Deliberately kept so existing installs keep working: `dev.mcmusic.app` / `dev.mcmusic.ios` ids, `mcmusic_linux` package and `mcmusic-desktop` command, `mcmusic://` deep-link scheme, `mcmusic_session` cookie and prefs/local-storage keys. (Artifact filenames followed in 23; the deb package name stays for upgrade continuity.)
 - [x] 22.4 Local suite green; CI and the release build remain the final gate.
 
-## 24. sandUI for every client, followable YouTube channels, cover colours — in progress
+## 24. sandUI for every client, followable YouTube channels, cover colours — done
 
 - [x] 24.1 Web: Following page (`/following`) on native sandUI markup — follow/unfollow artists, local playlists and YouTube links, inbox, mark read.
 - [x] 24.2 Web: "Add to library" turns a followed YouTube item into a normal download request; api.ts grows the follows client.
@@ -328,3 +334,34 @@ Goal (user request): move to "Tauri 2 + npm install flufi-ui@latest" for the who
 - [x] 23.3 Registry and fallback: `builds.py` stable AppImage name and `_named()` now emit glassmusic while still recognising existing `mcmusic-*` files; `github_builds.py` regexes accept both prefixes so a release or `apps/` cache from before the rename keeps working.
 - [x] 23.4 Clients: Android updater/feed cache files and every test fixture use the new names. The deb package stays `mcmusic-desktop` (renaming it would be a different package, not an upgrade).
 - [x] 23.5 Local shell/python checks green; the release build publishes the new asset names and is the final gate.
+
+## 30. Final cleanup round (2026-12-21) — done
+
+- [x] 30.1 Android updater UI/logging: last-check timestamp, up-to-date/failure summary, check logs, and `UpdateStatusTest`; Android unit tests + debug APK pass locally.
+- [x] 30.2 Tauri desktop admin YouTube Music sign-in window with isolated incognito store, Rust Netscape converter and unit tests, app permission + remote capability; `cargo check` and `cargo test --lib` pass locally.
+- [x] 30.3 Web Settings desktop sign-in card using `@tauri-apps/api`; web build passes; shell cache bumped to `mcmusic-shell-v24`.
+- [x] 30.4 `docs/tauri-mobile.md` evaluation/plan and updated `docs/tauri-parity.md` + `app/tauri/README.md`.
+- [x] 30.5 iOS `YoutubeCookiesTests` nil force-unwrap fixed; staged for CI compilation.
+- [x] 30.6 `TASKS.md` duplicate section headings made unique and statuses updated; `CHANGELOG.md` updated; temporary build artifacts cleaned.
+
+## 31. 4.4.0: switch to the ported desktop and version bump (2026-12-21)
+
+- [x] 31.1 Bump every version carrier to 4.4.0: desktop `version.py`, Android versionCode 64 / versionName, iOS marketing/build version and User-Agent, web `ui/package.json` + lockfile, Tauri `package.json`/`tauri.conf.json`/`Cargo.toml`/`Cargo.lock`, and the service-worker shell cache (`mcmusic-shell-v25`).
+- [x] 31.2 Server download registry: Tauri desktop builds are the primary Linux/macOS/Windows downloads in `/api/builds` and `/downloads`; the Qt builds stay listed as clearly labeled fallback; Qt fallback updater prefers Tauri kinds.
+- [x] 31.3 GitHub release fallback: recognise `glassmusic-tauri-*` assets, pull them into `apps/tauri/` with stable aliases, and cover the mapping with `tests/test_builds_registry.py`.
+- [x] 31.4 Release workflow and `publish-release.sh`: make the Tauri desktop artifacts required and update the fake-gh tests (12 checks pass).
+- [x] 31.5 Docs and preview pages describe the Tauri desktop as the default client and Qt as fallback; changelog updated; task statuses updated.
+- [x] 31.6 Local checks pass: non-Qt Python suite (260 passed, 1 skipped), Tauri update/registry/workflow tests (21 passed), `pyflakes`/`bandit`/`shellcheck`, `check-versions.sh` (4.4.0), publish-release fake-gh test (13 checks), repo size guard, web UI build (`build_ui.sh`) and Tauri UI build (`build_ui_tauri.sh`), Tauri `cargo test --lib` (7 passed), signed Tauri Android APK verified; Playwright e2e ran 29 tests locally (sheets/screenshots/oauth) before stopping the slow responsive loop, which CI `responsive-checks` runs in full.
+- [ ] 31.7 Push to main; CI and Release workflows pass, and the server advertises 4.4.0.
+
+## 32. Tauri mobile clients for every app (2026-12-22)
+
+Goal (user request): all apps and the web use the ported Tauri + flufi-ui client. The web and Tauri desktop already share `ui/`; this section adds the Tauri Android and iOS shells and makes them the default mobile downloads.
+
+- [x] 32.1 Generate (and commit) the Tauri Android project with the existing `dev.mcmusic.app` application id, versionCode 64 and the release signing key, so a Tauri APK installs over the native Android app. Local signed APK built and verified.
+- [x] 32.2 iOS Tauri configuration `tauri.ios.conf.json` keeps `dev.mcmusic.ios` and bundle version 64 (matching `app/ios/project.yml`); `gen/apple` is generated on the macOS CI runner with `tauri ios init` (pending CI verification in 32.7).
+- [x] 32.3 Mobile configuration: hosted flufi-ui client with the existing remote-web capability, cleartext only for localhost in Android network security config, brand adaptive launcher icon; `youtube_signin_*` returns a clear paste-cookies message on mobile instead of desktop-only window APIs; docs describe the flow and limits.
+- [x] 32.4 CI (`tauri-android`, `tauri-ios`, preview uses the Tauri APK) and release (`build-android-tauri`, `build-ios-tauri`, publish gate) build the Tauri mobile artifacts as defaults; native Android/iOS stay as fallback builds with `-native` artifact names.
+- [x] 32.5 Server download registry, GitHub fallback sync, `collect_builds.sh`, `publish-release.sh` and `publish_apps.sh` support the Tauri APK/iOS artifacts as defaults and native mobile builds as fallbacks; `tests/test_builds_registry.py` and the fake-gh publish-release test (13 checks) pass.
+- [x] 32.6 Local verification done: `build_ui.sh` and `build_ui_tauri.sh` pass; `cargo test --lib` passes; Tauri Android APK built (dev.mcmusic.app, versionCode 64, versionName 4.4.0, arm64-v8a, signed with the mcmusic certificate, brand launcher icons); `publish_apps.sh` tested in a temp tree (Tauri APK published as default, version-mismatch guard works); docs, README, preview pages, TASKS.md and CHANGELOG.md updated; build artifacts and generated gen/android build dirs cleaned. iOS Tauri build still needs the macOS CI runner.
+- [ ] 32.7 Push and monitor CI/release; confirm the server serves the Tauri mobile builds.

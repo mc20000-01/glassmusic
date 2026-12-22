@@ -14,6 +14,8 @@ struct AdminView: View {
     @State private var log: JSON?
     @State private var showChannel = false
     @State private var channelName = ""
+    @State private var ytStatus: JSON?
+    @State private var showYoutubeSignIn = false
 
     var body: some View {
         NavigationStack {
@@ -45,6 +47,23 @@ struct AdminView: View {
                     Button("Rescan library") { Task { await scan() } }
                     Button("Run metadata enrichment") { Task { await run { try await app.client.adminRunEnrich() } } }
                     Button("Fetch missing lyrics") { Task { await run { try await app.client.adminRunLyrics() } } }
+                }
+
+                Section("YouTube cookies") {
+                    LabeledContent(
+                        "Status",
+                        value: ytStatus?["configured"]?.bool == true
+                            ? "Configured (\(ytStatus?["bytes"]?.int ?? 0) bytes)"
+                            : "Not configured"
+                    )
+                    Button("Sign in to YouTube Music") { showYoutubeSignIn = true }
+                    if ytStatus?["configured"]?.bool == true {
+                        Button("Remove cookies", role: .destructive) {
+                            Task { await removeYoutubeCookies() }
+                        }
+                    }
+                    Text("Admin only. Stored on the server for the downloader; never shown back or logged.")
+                        .font(.caption).foregroundStyle(tokens.dim)
                 }
 
                 Section("Users") {
@@ -166,6 +185,9 @@ struct AdminView: View {
                         }
                 }
             }
+            .sheet(isPresented: $showYoutubeSignIn, onDismiss: { Task { await loadYoutubeStatus() } }) {
+                YoutubeSignInView().environmentObject(app)
+            }
         }
         .task { await load() }
     }
@@ -203,6 +225,19 @@ struct AdminView: View {
             devices = try await app.client.adminDevices()
             rooms = try await app.client.adminRooms()
             channels = try await app.client.channels()
+            await loadYoutubeStatus()
+        } catch { app.show(error) }
+    }
+
+    private func loadYoutubeStatus() async {
+        ytStatus = try? await app.client.youtubeCookiesStatus()
+    }
+
+    private func removeYoutubeCookies() async {
+        do {
+            _ = try await app.client.deleteYoutubeCookies()
+            app.show("YouTube cookies removed")
+            await load()
         } catch { app.show(error) }
     }
 

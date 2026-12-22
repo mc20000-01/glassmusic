@@ -104,6 +104,12 @@ data class AdminStats(
     val uptime: Long,
 )
 
+data class YoutubeCookiesStatus(
+    val configured: Boolean,
+    val bytes: Long,
+    val updated: Long,
+)
+
 data class AdminUser(
     val id: Int,
     val username: String,
@@ -669,6 +675,27 @@ object Api {
     suspend fun adminScan(): Result<Pair<Int, Int>> = call {
         val j = JSONObject(post("/api/admin/scan", "{}"))
         j.optInt("tracks") to j.optInt("albums")
+    }
+
+    /** Status of the server-side YouTube cookie jar for the downloader. */
+    suspend fun adminYoutubeCookiesStatus(): Result<YoutubeCookiesStatus> = call {
+        val j = JSONObject(get("/api/admin/youtube/cookies"))
+        YoutubeCookiesStatus(
+            configured = j.optBoolean("configured"),
+            bytes = j.optLong("bytes"),
+            updated = j.optLong("updated"),
+        )
+    }
+
+    /** Upload Netscape cookies.txt text; the server never echoes it back. */
+    suspend fun adminSaveYoutubeCookies(cookies: String): Result<Long> = call {
+        val body = JSONObject().put("cookies", cookies).toString()
+        JSONObject(post("/api/admin/youtube/cookies", body)).optLong("bytes")
+    }
+
+    suspend fun adminDeleteYoutubeCookies(): Result<Unit> = call {
+        request("/api/admin/youtube/cookies", "DELETE", null)
+        Unit
     }
 
     /** The signed-in user's recent download/import requests. */

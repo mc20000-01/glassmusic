@@ -253,6 +253,16 @@ extension APIClient {
     func adminScan() async throws -> JSON { try await post("admin/scan") }
     func adminAlgo() async throws -> JSON { try await get("admin/algo") }
 
+    /// Status of the server-side YouTube cookie jar for the downloader.
+    func youtubeCookiesStatus() async throws -> JSON { try await get("admin/youtube/cookies") }
+
+    /// Upload Netscape cookies.txt text; the server never echoes it back.
+    func saveYoutubeCookies(_ cookies: String) async throws -> JSON {
+        try await post("admin/youtube/cookies", json: ["cookies": cookies])
+    }
+
+    func deleteYoutubeCookies() async throws -> JSON { try await delete("admin/youtube/cookies") }
+
     func adminInvites() async throws -> [JSON] { try await get("admin/invite-codes")["codes"]?.array ?? [] }
     func adminCreateInvite() async throws -> JSON { try await post("admin/invite-codes") }
     func adminDeleteInvite(_ id: Int) async throws { try await delete("admin/invite-codes/\(id)") }

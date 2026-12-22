@@ -36,14 +36,30 @@ class VersionTests(unittest.TestCase):
 
 class SelectionTests(unittest.TestCase):
     def test_platform_preference(self) -> None:
-        self.assertEqual(("macos-dmg", "macos"), updates.platform_kinds("Darwin"))
-        self.assertEqual(("windows-zip", "windows"), updates.platform_kinds("Windows"))
+        self.assertEqual(("tauri-macos-dmg", "tauri-macos", "macos-dmg", "macos"),
+                         updates.platform_kinds("Darwin"))
+        self.assertEqual(("tauri-windows", "windows-zip", "windows"),
+                         updates.platform_kinds("Windows"))
         with patch.dict(os.environ, {}, clear=True):
-            self.assertEqual(("linux-deb", "linux-appimage"),
+            self.assertEqual(("tauri-linux-deb", "tauri-linux-appimage",
+                              "linux-deb", "linux-appimage"),
                              updates.platform_kinds("Linux"))
         with patch.dict(os.environ, {"APPIMAGE": "/tmp/mcmusic.AppImage"}):
-            self.assertEqual(("linux-appimage", "linux-deb"),
+            self.assertEqual(("tauri-linux-appimage", "tauri-linux-deb",
+                              "linux-appimage", "linux-deb"),
                              updates.platform_kinds("Linux"))
+
+    def test_tauri_build_wins_over_qt_fallback(self) -> None:
+        rows = [
+            build(kind="linux-deb", version="4.4.0", url="/apps/linux/qt.deb"),
+            build(kind="tauri-linux-deb", version="4.4.0",
+                  file="glassmusic-tauri-linux-4.4.0.deb",
+                  url="/apps/tauri/glassmusic-tauri-linux-4.4.0.deb"),
+        ]
+        found = updates.find_update(rows, "4.3.7", system="Linux")
+        self.assertIsNotNone(found)
+        self.assertEqual("tauri-linux-deb", found.kind)
+        self.assertEqual("/apps/tauri/glassmusic-tauri-linux-4.4.0.deb", found.url)
 
     def test_finds_newest_platform_build_and_skips_unversioned(self) -> None:
         rows = [

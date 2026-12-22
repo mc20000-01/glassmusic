@@ -1,6 +1,6 @@
 [package]
 name = "glassmusic-tauri"
-version = "4.3.7"
+version = "4.4.0"
 description = "glassmusic desktop shell (Tauri 2)"
 authors = ["glassmusic"]
 edition = "2021"

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from "preact/hooks";
 import { useSignal } from "@preact/signals";
 import {
-    Check, CircleCheck, CircleDashed, Download, KeyRound,
+    Check, CircleCheck, CircleDashed, Download, KeyRound, LogIn,
     Link2, LogOut, Mail, RefreshCw, Save, Send, Server, Settings as SettingsGlyph,
     Smartphone, Sparkles, Unlink, WifiOff,
 } from "lucide-preact";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import { API, getServerUrl, setServerUrl, userFromJson } from "../../common/net/api";
 import type { RoturStatus } from "../../common/net/types";
 import { currentUser, logout } from "../../common/auth";
@@ -41,9 +42,7 @@ const STATUS_LYRICS_TOGGLES: [string, string][] = [
 
 async function loadStatusLyrics(): Promise<Record<string, boolean>> {
     try {
-        const res = await fetch("/api/auth/status/lyrics", { credentials: "same-origin" });
-        if (!res.ok) return {};
-        const data = await res.json();
+        const data = await API.statusLyrics();
         return {
             status_lyrics: !!data.status_lyrics,
             rotur_lyrics: !!data.effective?.rotur,
@@ -54,16 +53,14 @@ async function loadStatusLyrics(): Promise<Record<string, boolean>> {
 }
 
 async function saveStatusLyrics(values: Prefs) {
-    const res = await fetch("/api/auth/status/lyrics", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
+    try {
+        await API.saveStatusLyrics({
             status_lyrics: !!values.rotur_lyrics,
             rotur_lyrics: !!values.rotur_lyrics,
-        }),
-    });
-    if (!res.ok) throw new Error("Couldn’t save your status lyric settings. Please try again.");
+        });
+    } catch {
+        throw new Error("Couldn’t save your status lyric settings. Please try again.");
+    }
 }
 
 function btn(variant: "accent" | "subtle" | "panel" | "danger" = "panel", extra = ""): string {
@@ -633,31 +630,35 @@ export function SettingsPage() {
 }
 
 
+function desktopErrorMessage(e: unknown): string {
+    if (typeof e === "string") return e;
+    if (e instanceof Error) return e.message;
+    return String(e);
+}
+
 function YouTubeCookiesCard() {
     const [status, setStatus] = useState<{ configured: boolean; bytes: number; updated: number } | null>(null);
     const [value, setValue] = useState("");
     const [busy, setBusy] = useState(false);
     const [msg, setMsg] = useState<string | null>(null);
     const [err, setErr] = useState<string | null>(null);
+    const [desktop, setDesktop] = useState(false);
+    const [signInOpen, setSignInOpen] = useState(false);
 
     async function load() {
         try {
-            const r = await fetch("/api/admin/youtube/cookies", { credentials: "same-origin" });
-            if (r.ok) setStatus(await r.json());
+            setStatus(await API.youtubeCookiesStatus());
         } catch { /* ignore */ }
     }
-    useEffect(() => { void load(); }, []);
+    useEffect(() => {
+        setDesktop(isTauri());
+        void load();
+    }, []);
 
     async function save() {
         setBusy(true); setErr(null); setMsg(null);
         try {
-            const r = await fetch("/api/admin/youtube/cookies", {
-                method: "POST", credentials: "same-origin",
-                headers: { "content-type": "application/json" },
-                body: JSON.stringify({ cookies: value }),
-            });
-            const d = await r.json().catch(() => ({}));
-            if (!r.ok) throw new Error(d.error || "Could not save cookies.");
+            await API.saveYoutubeCookies(value);
             setMsg("YouTube cookies saved on the server.");
             setValue("");
             await load();
@@ -668,15 +669,70 @@ function YouTubeCookiesCard() {
     async function clear() {
         setBusy(true); setErr(null); setMsg(null);
         try {
-            await fetch("/api/admin/youtube/cookies", { method: "DELETE", credentials: "same-origin" });
+            await API.deleteYoutubeCookies();
             setMsg("YouTube cookies removed."); await load();
         } catch (e) { setErr(e instanceof Error ? e.message : String(e)); }
         finally { setBusy(false); }
     }
 
+    async function openSignIn() {
+        setBusy(true); setErr(null); setMsg(null);
+        try {
+            await invoke("youtube_signin_open");
+            setSignInOpen(true);
+        } catch (e) { setErr(desktopErrorMessage(e)); }
+        finally { setBusy(false); }
+    }
+
+    async function cancelSignIn() {
+        setBusy(true); setErr(null);
+        try {
+            await invoke("youtube_signin_close");
+        } catch { /* the window may already be closed */ }
+        setSignInOpen(false);
+        setBusy(false);
+    }
+
+    async function saveFromSignIn() {
+        setBusy(true); setErr(null); setMsg(null);
+        try {
+            const cookies = await invoke<string>("youtube_signin_collect");
+            await API.saveYoutubeCookies(cookies);
+            try { await invoke("youtube_signin_close"); } catch { /* window may already be closed */ }
+            setSignInOpen(false);
+            setMsg("YouTube cookies saved on the server.");
+            await load();
+        } catch (e) {
+            const message = desktopErrorMessage(e);
+            if (message.includes("not open")) setSignInOpen(false);
+            setErr(message);
+        } finally { setBusy(false); }
+    }
+
     return (
         <div class="container settings-card">
             <h3>YouTube cookies (admin)</h3>
+            {desktop && (
+                <>
+                    <span class="sand-text dim">Sign in to YouTube Music inside this app. When you tap Save cookies, the YouTube and Google cookies from that sign-in session go to your server (admin only) and are stored for the downloader. They are never shown back or logged. The sign-in window’s cookies are cleared when it closes.</span>
+                    <div class="container status-actions">
+                        {!signInOpen ? (
+                            <button type="button" class={btn("accent")} disabled={busy} onClick={() => void openSignIn()}>
+                                <LogIn size={15} /> Open YouTube Music sign-in
+                            </button>
+                        ) : (
+                            <>
+                                <button type="button" class={btn("accent")} disabled={busy} onClick={() => void saveFromSignIn()}>
+                                    <Save size={15} /> Save cookies from sign-in
+                                </button>
+                                <button type="button" class={btn("panel")} disabled={busy} onClick={() => void cancelSignIn()}>
+                                    Cancel sign-in
+                                </button>
+                            </>
+                        )}
+                    </div>
+                </>
+            )}
             <span class="sand-text dim">Paste a Netscape <code>cookies.txt</code> exported from a logged-in YouTube Music session. Stored on the server (data/cookies.txt) and used by the downloader to avoid bot/format blocks. Never shown back.</span>
             <span class="sand-text dim">{status?.configured ? `Configured (${status.bytes} bytes).` : "Not configured."}</span>
             {err && <span class="error status-line" role="status">{err}</span>}

@@ -46,15 +46,17 @@ def is_newer(candidate: str, current: str) -> bool:
 def platform_kinds(system: Optional[str] = None) -> tuple[str, ...]:
     """Kinds to consider, in the order the current platform prefers."""
     system = system or platform.system()
+    # Prefer the Tauri desktop builds (the ported client) and fall back to the
+    # Qt builds when a server only publishes the classic artifacts.
     if system == "Darwin":
-        return ("macos-dmg", "macos")
+        return ("tauri-macos-dmg", "tauri-macos", "macos-dmg", "macos")
     if system == "Windows":
-        return ("windows-zip", "windows")
+        return ("tauri-windows", "windows-zip", "windows")
     # AppImages self-identify through APPDIR/APPIMAGE; otherwise prefer the
     # distro package so the desktop launcher stays intact.
     if os.environ.get("APPIMAGE") or os.environ.get("APPDIR"):
-        return ("linux-appimage", "linux-deb")
-    return ("linux-deb", "linux-appimage")
+        return ("tauri-linux-appimage", "tauri-linux-deb", "linux-appimage", "linux-deb")
+    return ("tauri-linux-deb", "tauri-linux-appimage", "linux-deb", "linux-appimage")
 
 
 def find_update(builds: Iterable[BuildInfo], current: str,

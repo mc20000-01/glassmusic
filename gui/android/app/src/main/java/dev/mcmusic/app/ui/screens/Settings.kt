@@ -45,6 +45,7 @@ import dev.mcmusic.app.data.LinkEvents
 import dev.mcmusic.app.data.LinkStatus
 import dev.mcmusic.app.data.Prefs
 import dev.mcmusic.app.data.Updater
+import dev.mcmusic.app.data.updateSummary
 import dev.mcmusic.app.ui.ErrorLine
 import dev.mcmusic.app.ui.GhostButton
 import dev.mcmusic.app.ui.IconButton
@@ -160,7 +161,11 @@ fun SettingsScreen(onAdmin: () -> Unit, onSignedOut: () -> Unit) {
         updateError = null
         scope.launch {
             Updater.check().fold(
-                onSuccess = { update = it },
+                onSuccess = {
+                    update = it
+                    updateError = null
+                    Prefs.saveUpdateLastChecked(System.currentTimeMillis())
+                },
                 onFailure = { updateError = it.message ?: "could not check for updates" },
             )
             checking = false
@@ -618,8 +623,13 @@ fun SettingsScreen(onAdmin: () -> Unit, onSignedOut: () -> Unit) {
             SettingCard {
                 SettingRow(
                     "Version",
-                    if (checking) "checking the server…"
-                    else update?.let { "Update available: ${it.version}" } ?: "You are on the newest build",
+                    updateSummary(
+                        checking = checking,
+                        availableVersion = update?.version,
+                        error = updateError,
+                        lastCheckedAt = Prefs.updateLastChecked,
+                        now = System.currentTimeMillis(),
+                    ),
                     icon = Lucide.RefreshCw,
                     value = Updater.currentVersion,
                 )

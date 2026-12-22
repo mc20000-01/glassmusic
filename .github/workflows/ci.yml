@@ -122,14 +122,6 @@ jobs:
             echo "APK has an unexpected signer certificate" >&2
             exit 1
           fi
-      - name: Upload APKs
-        uses: actions/upload-artifact@v7
-        with:
-          name: mcmusic-apks
-          path: |
-            gui/android/app/build/outputs/apk/debug/app-debug.apk
-            gui/android/app/build/outputs/apk/release/app-release.apk
-          if-no-files-found: error
 
   python-checks:
     name: Python checks
@@ -250,10 +242,8 @@ jobs:
             librsvg2-dev patchelf xdg-utils
       - name: Install web UI dependencies
         run: npm --prefix ui ci --no-audit --no-fund
-      - name: Build web UI
-        env:
-          TAURI_BUILD: "1"
-        run: npm --prefix ui run build
+      - name: Build web UI for Tauri
+        run: ./scripts/build_ui_tauri.sh
       - name: Install Tauri CLI deps
         working-directory: app/tauri
         run: npm install --no-audit --no-fund
@@ -280,10 +270,8 @@ jobs:
           workspaces: app/tauri/src-tauri -> target
       - name: Install web UI dependencies
         run: npm --prefix ui ci --no-audit --no-fund
-      - name: Build web UI
-        env:
-          TAURI_BUILD: "1"
-        run: npm --prefix ui run build
+      - name: Build web UI for Tauri
+        run: ./scripts/build_ui_tauri.sh
       - name: Install Tauri CLI deps
         working-directory: app/tauri
         run: npm install --no-audit --no-fund
@@ -310,16 +298,133 @@ jobs:
           workspaces: app/tauri/src-tauri -> target
       - name: Install web UI dependencies
         run: npm --prefix ui ci --no-audit --no-fund
-      - name: Build web UI
-        env:
-          TAURI_BUILD: "1"
-        run: npm --prefix ui run build
+      - name: Build web UI for Tauri
+        run: ./scripts/build_ui_tauri.sh
       - name: Install Tauri CLI deps
         working-directory: app/tauri
         run: npm install --no-audit --no-fund
       - name: Build Tauri app (nsis bundle)
         working-directory: app/tauri
         run: npx tauri build --ci --bundles nsis
+
+  tauri-android:
+    name: Tauri Android build
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: "platforms;android-36 build-tools;36.0.0 ndk;28.2.13676358"
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/tauri/src-tauri -> target
+          key: android
+      - name: Install web UI dependencies
+        run: npm --prefix ui ci --no-audit --no-fund
+      - name: Build web UI for Tauri
+        run: ./scripts/build_ui_tauri.sh
+      - name: Install Tauri CLI deps
+        working-directory: app/tauri
+        run: npm install --no-audit --no-fund
+      - name: Build signed Tauri Android APK
+        working-directory: app/tauri
+        run: |
+          set -euo pipefail
+          export NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
+          npx tauri android build --ci --apk --target aarch64
+          version=$(grep -oP 'versionName\s*=\s*"\K[^"]+' ../../gui/android/app/build.gradle.kts | head -1)
+          apk=$(find src-tauri/gen/android/app/build/outputs/apk -type f -name '*-release.apk' ! -name '*unsigned*' | head -n 1)
+          test -n "$apk"
+          aapt="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          apksigner="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          apk_version=$(grep -m1 -o "versionName='[^']*'" <<<"$("$aapt" dump badging "$apk")" | cut -d"'" -f2)
+          if [ "$apk_version" != "$version" ]; then
+            echo "Tauri APK version $apk_version does not match Gradle version $version" >&2
+            exit 1
+          fi
+          signer=$("$apksigner" verify --print-certs "$apk" | tr '[:upper:]' '[:lower:]')
+          if ! grep -q 0b0fd0fa35ff712901d42cab215d5e3cb706daef57bffa7ebef61cacda1dc4ce <<<"$signer"; then
+            echo "Tauri APK has an unexpected signer certificate" >&2
+            exit 1
+          fi
+          mkdir -p artifacts
+          cp "$apk" artifacts/app-release.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mcmusic-tauri-apk
+          path: artifacts/app-release.apk
+          if-no-files-found: error
+
+  tauri-ios:
+    name: Tauri iOS Simulator build
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios-sim
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/tauri/src-tauri -> target
+          key: ios
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Install web UI dependencies
+        run: npm --prefix ui ci --no-audit --no-fund
+      - name: Build web UI for Tauri
+        run: ./scripts/build_ui_tauri.sh
+      - name: Install Tauri CLI deps
+        working-directory: app/tauri
+        run: npm install --no-audit --no-fund
+      - name: Build Tauri iOS simulator app
+        working-directory: app/tauri
+        run: |
+          set -euo pipefail
+          npx tauri ios init --ci --skip-targets-install
+          npx tauri ios build --ci --no-sign --debug --target aarch64-sim
+      - name: Verify the iOS bundle identity and version
+        working-directory: app/tauri
+        run: |
+          set -euo pipefail
+          app=$(find src-tauri/gen/apple/build -maxdepth 3 -type d -name '*.app' | head -n 1)
+          test -n "$app"
+          plutil -lint "$app/Info.plist"
+          bundle_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
+          if [ "$bundle_id" != "dev.mcmusic.ios" ]; then
+            echo "Tauri iOS bundle id is $bundle_id, expected dev.mcmusic.ios" >&2
+            exit 1
+          fi
+          version=$(sed -n 's/^FALLBACK_VERSION[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' ../../app/linux/mcmusic_linux/version.py | head -1)
+          got=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Info.plist")
+          if [ "$got" != "$version" ]; then
+            echo "Tauri iOS app reports $got, expected $version" >&2
+            exit 1
+          fi
+          exe=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")
+          test -x "$app/$exe"
 
   qt-checks:
     name: Qt tests (offscreen)
@@ -530,7 +635,7 @@ jobs:
 
   preview-publish:
     name: Publish preview builds
-    needs: [ui-checks, android-checks]
+    needs: [ui-checks, tauri-android]
     # Only main pushes publish previews; PR runs keep the read-only token.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -545,10 +650,10 @@ jobs:
         with:
           name: glassmusic-preview-web
           path: preview-artifacts/web
-      - name: Download Android APKs
+      - name: Download Tauri Android APK
         uses: actions/download-artifact@v8
         with:
-          name: mcmusic-apks
+          name: mcmusic-tauri-apk
           path: preview-artifacts/android
       - name: Stage preview release assets
         run: |

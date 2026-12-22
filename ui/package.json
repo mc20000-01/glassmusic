@@ -1,7 +1,7 @@
 {
   "name": "mcmusic-ui",
   "private": true,
-  "version": "4.3.7",
+  "version": "4.4.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -15,6 +15,7 @@
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
     "@fontsource-variable/lexend": "^5.3.0",
     "@preact/signals": "^2.11.1",
+    "@tauri-apps/api": "^2.13.0",
     "flufi-ui": "^0.1.22",
     "lucide-preact": "^1.70.0",
     "preact": "^10.27.2",

@@ -318,6 +318,16 @@ export const API = {
         send("register", "POST", data),
     logout: () => send("logout", "POST"),
 
+    // ---------------------------------------------------- status lyric toggles
+    statusLyrics: () => get("auth/status/lyrics"),
+    saveStatusLyrics: (body: ApiJson) => send("auth/status/lyrics", "POST", body),
+
+    // ------------------------------------------------- admin YouTube cookies
+    youtubeCookiesStatus: (): Promise<{ configured: boolean; bytes: number; updated: number }> =>
+        get("admin/youtube/cookies") as Promise<{ configured: boolean; bytes: number; updated: number }>,
+    saveYoutubeCookies: (cookies: string) => send("admin/youtube/cookies", "POST", { cookies }),
+    deleteYoutubeCookies: () => send("admin/youtube/cookies", "DELETE"),
+
     // ------------------------------------------------------------- password resets
     requestReset: (email: string) => send("auth/reset/request", "POST", { email }),
     checkReset: (token: string) => send("auth/reset/check", "POST", { token }),

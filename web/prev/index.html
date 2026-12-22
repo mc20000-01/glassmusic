@@ -13,9 +13,9 @@ a{color:var(--accent)}code{background:#0004;padding:2px 6px;border-radius:6px}.t
 <div class="card"><strong>Web / UI (Preact + sandUI)</strong> <span class="tag">CI preview</span>
 <p>The current sandUI/Preact build, built from <code>main</code> by CI and mounted at <code>/prev/web/</code>. Falls back to the live app when no preview has been synced yet. <a href="/prev/web/">Open web preview</a></p></div>
 <div class="card"><strong>Android</strong> <span class="tag">CI preview</span>
-<p>The signed Android APK from the latest <code>main</code> CI build is published for preview. <a href="/prev/android/">Open Android preview</a> to install it, or see <a href="/downloads">/downloads</a> for the released build.</p></div>
-<div class="card"><strong>Desktop / unified (Tauri)</strong> <span class="tag">staged</span>
-<p>Tauri 2 shell exists in <code>app/tauri/</code> (builds desktop bundles via CI; configured to load the glassmusic web UI). This is the path for "one app system compiles to all app types" (desktop now, mobile targets as Tauri mobile matures).</p></div>
+<p>The signed Tauri Android APK from the latest <code>main</code> CI build is published for preview. <a href="/prev/android/">Open Android preview</a> to install it, or see <a href="/downloads">/downloads</a> for the released build.</p></div>
+<div class="card"><strong>Unified app (Tauri)</strong> <span class="tag">default</span>
+<p>The ported Tauri 2 client in <code>app/tauri/</code> is the default Android, iOS Simulator, Linux, macOS and Windows download. It loads the glassmusic web UI and is built by CI and the release workflow. The native Android/iOS apps and the Qt desktop app stay available as fallbacks.</p></div>
 <div class="card"><strong>How previews are published</strong>
 <p>Every successful push to <code>main</code> runs CI, which publishes the web UI bundle and signed APK to the rolling <code>preview</code> GitHub Release. The server mirrors them into <code>web/prev/.artifacts/</code> every ten minutes (or run <code>./scripts/pull_builds.sh</code> to refresh immediately). Static exports can also be dropped directly under <code>web/prev/&lt;name&gt;/</code>.</p></div>
 </main></body></html>

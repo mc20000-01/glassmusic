@@ -59,6 +59,13 @@ ASSETS: dict[str, tuple[str, str]] = {
     "windows": ("windows", "mainbuild.zip"),
     "windows-zip": ("windows", "mainbuild.zip"),
     "linux-source": ("linux", "glassmusic-linux-source.zip"),
+    "tauri-linux-appimage": ("tauri", "glassmusic-x86_64.AppImage"),
+    "tauri-linux-deb": ("tauri", "mainbuild.deb"),
+    "tauri-macos": ("tauri", "mainbuild.zip"),
+    "tauri-macos-dmg": ("tauri", "mainbuild.dmg"),
+    "tauri-windows": ("tauri", "mainbuild-setup.exe"),
+    "android-native": ("android-native", "mainbuild.apk"),
+    "ios-native": ("ios-native", "mainbuild.zip"),
 }
 
 # Both brands match: released and cached artifacts predate the rename, and a
@@ -72,6 +79,16 @@ _MACOS_ZIP = re.compile(_PREFIX + r"macos-.+\.zip$", re.I)
 _MACOS_DMG = re.compile(r"^(?:mcmusic|glassmusic)-.+\.dmg$", re.I)
 _WINDOWS_ZIP = re.compile(_PREFIX + r"windows-.+\.zip$", re.I)
 _SOURCE_ZIP = re.compile(_PREFIX + r"linux-source\.zip$", re.I)
+# Tauri desktop assets use their own prefix so the fallback never mixes them
+# with the Qt desktop files that share the Linux/macOS/Windows extensions.
+_TAURI_LINUX_DEB = re.compile(_PREFIX + r"tauri-linux-.+\.deb$", re.I)
+_TAURI_LINUX_APPIMAGE = re.compile(_PREFIX + r"tauri-linux-.+\.AppImage$", re.I)
+_TAURI_MACOS_ZIP = re.compile(_PREFIX + r"tauri-macos-.+\.app\.zip$", re.I)
+_TAURI_MACOS_DMG = re.compile(_PREFIX + r"tauri-macos-.+\.dmg$", re.I)
+_TAURI_WINDOWS = re.compile(_PREFIX + r"tauri-windows-.+-setup\.exe$", re.I)
+# Native mobile fallback artifacts sit beside the Tauri mobile downloads.
+_ANDROID_NATIVE = re.compile(_PREFIX + r"android-native-\d[\w.-]*\.apk$", re.I)
+_IOS_NATIVE_ZIP = re.compile(_PREFIX + r"ios-native-simulator-.+\.app\.zip$", re.I)
 
 
 def _request(url: str, timeout: int = 20, accept: str = "application/json") -> bytes:
@@ -140,6 +157,20 @@ def preview_assets(force: bool = False) -> list[dict]:
 
 
 def kind_for(name: str) -> str | None:
+    if _ANDROID_NATIVE.match(name):
+        return "android-native"
+    if _IOS_NATIVE_ZIP.match(name):
+        return "ios-native"
+    if _TAURI_LINUX_DEB.match(name):
+        return "tauri-linux-deb"
+    if _TAURI_LINUX_APPIMAGE.match(name):
+        return "tauri-linux-appimage"
+    if _TAURI_MACOS_ZIP.match(name):
+        return "tauri-macos"
+    if _TAURI_MACOS_DMG.match(name):
+        return "tauri-macos-dmg"
+    if _TAURI_WINDOWS.match(name):
+        return "tauri-windows"
     if _APK.match(name):
         return "android"
     if _IOS_ZIP.match(name):
@@ -176,35 +207,57 @@ def match_path(rel: str) -> dict | None:
     name = os.path.basename(rel)
     folder = os.path.dirname(rel).lower()
     kind = None
-    if name in ("mainbuild.apk",) or _APK.match(name) or re.match(r"^mainbuild-[0-9a-f]{16}\.apk$", name):
-        kind = "android"
-    elif _IOS_ZIP.match(name) or (name == "mainbuild.zip" and folder == "ios"):
-        kind = "ios"
-    elif name.lower().endswith(".appimage"):
-        kind = "linux-appimage"
-    elif name.lower().endswith(".deb"):
-        kind = "linux-deb"
-    elif name.lower().endswith(".dmg"):
-        kind = "macos-dmg"
-    elif _MACOS_ZIP.match(name) or (name == "mainbuild.zip" and folder == "macos"):
-        kind = "macos"
-    elif _WINDOWS_ZIP.match(name) or (name == "mainbuild.zip" and folder == "windows"):
-        kind = "windows"
-    elif _SOURCE_ZIP.match(name) or (name == "mainbuild.zip" and folder == "linux"):
-        kind = "linux-source"
-    elif name in ("README.md", "SHA256SUMS"):
-        kind = "checksums"
+    if folder == "tauri":
+        lower = name.lower()
+        if lower.endswith(".appimage"):
+            kind = "tauri-linux-appimage"
+        elif lower.endswith(".deb"):
+            kind = "tauri-linux-deb"
+        elif lower.endswith(".dmg"):
+            kind = "tauri-macos-dmg"
+        elif lower.endswith(".zip"):
+            kind = "tauri-macos"
+        elif lower.endswith(".exe"):
+            kind = "tauri-windows"
+    if kind is None and folder == "android-native" and name.lower().endswith(".apk"):
+        kind = "android-native"
+    if kind is None and folder == "ios-native" and name.lower().endswith(".zip"):
+        kind = "ios-native"
+    if kind is None:
+        kind = kind_for(name)
+    if kind is None:
+        if name in ("mainbuild.apk",) or re.match(r"^mainbuild-[0-9a-f]{16}\.apk$", name):
+            kind = "android"
+        elif name == "mainbuild.zip" and folder == "ios":
+            kind = "ios"
+        elif name.lower().endswith(".appimage"):
+            kind = "linux-appimage"
+        elif name.lower().endswith(".deb"):
+            kind = "linux-deb"
+        elif name.lower().endswith(".dmg"):
+            kind = "macos-dmg"
+        elif name == "mainbuild.zip" and folder == "macos":
+            kind = "macos"
+        elif name == "mainbuild.zip" and folder == "windows":
+            kind = "windows"
+        elif name == "mainbuild.zip" and folder == "linux":
+            kind = "linux-source"
     if not kind:
         return None
     # A requested versioned filename must not be answered with another version.
+    versioned = (
+        _APK.match(name) or _IOS_ZIP.match(name) or _MACOS_ZIP.match(name)
+        or _WINDOWS_ZIP.match(name) or _MACOS_DMG.match(name) or _DEB.match(name)
+        or _TAURI_LINUX_DEB.match(name) or _TAURI_LINUX_APPIMAGE.match(name)
+        or _TAURI_MACOS_ZIP.match(name) or _TAURI_MACOS_DMG.match(name)
+        or _TAURI_WINDOWS.match(name)
+        or _ANDROID_NATIVE.match(name) or _IOS_NATIVE_ZIP.match(name)
+    )
     for asset in assets():
         if kind_for(asset["name"]) != kind:
             continue
-        if _APK.match(name) or _IOS_ZIP.match(name) \
-                or _MACOS_ZIP.match(name) or _WINDOWS_ZIP.match(name) \
-                or _MACOS_DMG.match(name) or _DEB.match(name):
-            if asset["name"] != name:
-                continue
+        if versioned and asset["name"] != name:
+            continue
         return asset
     return None
 
