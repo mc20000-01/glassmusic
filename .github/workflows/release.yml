@@ -336,11 +336,15 @@ jobs:
       - name: Install Tauri CLI deps
         working-directory: app/tauri
         run: npm install --no-audit --no-fund
-      - name: Build Tauri app (dmg)
+      - name: Build Tauri app (dmg and app bundle)
         working-directory: app/tauri
         env:
           TAURI_BUILD: "1"
-        run: npx tauri build --ci --bundles dmg
+        run: |
+          set -euo pipefail
+          npx tauri build --ci --bundles dmg
+          # The dmg step cleans up the .app bundle, so build it again for the zip.
+          npx tauri build --ci --bundles app
       - name: Collect Tauri macOS artifacts
         run: |
           set -euo pipefail
@@ -357,7 +361,7 @@ jobs:
           if [ -n "$app" ]; then
             ditto -c -k --sequesterRsrc --keepParent "$app" "artifacts/glassmusic-tauri-macos-${version}.app.zip"
           else
-            echo "tauri .app not present (dmg-only bundle); skipping app zip"
+            echo "missing tauri .app bundle" >&2; exit 1
           fi
       - uses: actions/upload-artifact@v7
         with:

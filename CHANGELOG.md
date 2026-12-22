@@ -2,6 +2,8 @@
 
 Every landed change gets a line here. Newest first.
 
+- Release fix (2026-12-22): the macOS Tauri release job now builds the `.app` bundle after the `.dmg` (the dmg step removes it) and fails if either bundle is missing, so `glassmusic-tauri-macos-4.4.0.app.zip` is published again.
+
 - Tauri macOS/iOS CI fix (2026-12-22): drop the shared Rust target cache from the macOS Tauri jobs so `macos-15` builds do not reuse build artifacts that point at Xcode 26.6's missing linker paths; the macOS Tauri release job now also uses `scripts/build_ui_tauri.sh`.
 
 - CI runners (2026-12-22): pin the macOS CI and release jobs to `macos-15`; jobs queued for `macos-latest` (macOS 26 arm64) waited 15 minutes and were cancelled, while `macos-15` starts right away.
