@@ -12,44 +12,50 @@
     },
     {
       "name": "glassmusic-4.4.0.apk",
-      "size": 48106604,
-      "sha256": "26aa4fc1f57cb691a0333645e060d22d036464642680546e6bb2c114d41012db",
+      "size": 48108268,
+      "sha256": "bcb34bcc4f6bf390bc1c10850382a06fddca9b0a892bf623c12f21e3805d7011",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/glassmusic-4.4.0.apk"
     },
     {
       "name": "glassmusic-4.4.0.dmg",
-      "size": 59091559,
-      "sha256": "568b37c6d5b967d6ea340f68d3110d7db528cbf1af1386121ed030eb7d1d1cb3",
+      "size": 59044545,
+      "sha256": "bb38331a77a033d7610506368b511903d22723f7d79eddc3bae6578eb578fa4b",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/glassmusic-4.4.0.dmg"
     },
     {
       "name": "glassmusic-android-native-4.4.0.apk",
-      "size": 7815656,
-      "sha256": "411cf67145792d69b4af4d9b777607debb209095d8947ae11aae42359ae92306",
+      "size": 7815664,
+      "sha256": "c1b0160734f41945b48ca2bb437650f090a5921123a3aa92e475d0dc85e94e10",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/glassmusic-android-native-4.4.0.apk"
     },
     {
+      "name": "glassmusic-desktop_4.4.0_all.deb",
+      "size": 102850,
+      "sha256": "4d3ad19d24b45641e535a90b0e458553eec22f824073ad7c69f107716f0a4c65",
+      "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/glassmusic-desktop_4.4.0_all.deb"
+    },
+    {
       "name": "glassmusic-ios-native-simulator-4.4.0.app.zip",
-      "size": 2692898,
-      "sha256": "00aae8c526e4645501dcdd434c4ac5eeb1ff62032dc86a6cd13744859b711066",
+      "size": 2757587,
+      "sha256": "4131f7291937bdc258392f44c38ef1cb09e7d6ee72a921e3f3174b0a1dc40783",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/glassmusic-ios-native-simulator-4.4.0.app.zip"
     },
     {
       "name": "glassmusic-ios-simulator-4.4.0.app.zip",
-      "size": 3151778,
-      "sha256": "1e7a7cfd34d7a23d738f3a9a326e630b91de61fd59107b1d16ba80a438fcdcca",
+      "size": 3153184,
+      "sha256": "8cc50040e2f7fcb40456ea3b6a2db079a30dba5b2c719407735f55e3de411bbc",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/glassmusic-ios-simulator-4.4.0.app.zip"
     },
     {
       "name": "glassmusic-linux-source.zip",
-      "size": 140919,
-      "sha256": "27ed1194844a2fad33592e88e237815b2ebafc296d9921479c0119d040f719fa",
+      "size": 141434,
+      "sha256": "a67f9bce8a9398a9f530b6a960c6a2a48e346f22d04de5f795c47427b27886b3",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/glassmusic-linux-source.zip"
     },
     {
       "name": "glassmusic-macos-4.4.0.app.zip",
-      "size": 51924518,
-      "sha256": "549f401c3e9995ecf19a71593ae13778dee7526e016a67fa5e6ee0bd6c90e3f3",
+      "size": 51931263,
+      "sha256": "bcb122e665e325a30383d41e9a7cdb03655624000744442830b5d3ff66175587",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/glassmusic-macos-4.4.0.app.zip"
     },
     {
@@ -60,45 +66,39 @@
     },
     {
       "name": "glassmusic-tauri-linux-4.4.0.deb",
-      "size": 4512532,
-      "sha256": "06d0d02eb94e783128dd4d09f08cdf0769987f30551f1a7f4aa7ba2383e8b6fe",
+      "size": 4513544,
+      "sha256": "38ea2d6a2c2331d0848268d19e0d53bdb8ee3610e008ebcd14e8c835eff5a0b3",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/glassmusic-tauri-linux-4.4.0.deb"
     },
     {
       "name": "glassmusic-tauri-macos-4.4.0.app.zip",
-      "size": 4008804,
-      "sha256": "17b064ec3670c3f4533f264396a289c481d3370953d6e1e9d65a390b95eb6aae",
+      "size": 4011747,
+      "sha256": "3e11e15c89c746e88ef157f82def6a554671619a5b283c5e918e9b9d76609bef",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/glassmusic-tauri-macos-4.4.0.app.zip"
     },
     {
       "name": "glassmusic-tauri-macos-4.4.0.dmg",
-      "size": 4069567,
-      "sha256": "688b382065f8c1a1e8d469c73d911d3eb62eb3adbe3cb18a35313ac9363f6c47",
+      "size": 4070466,
+      "sha256": "a298ffa88fd6c5a0315b8dda63d4b4eb5fe5a258c7288a3593c671718e7e8584",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/glassmusic-tauri-macos-4.4.0.dmg"
     },
     {
       "name": "glassmusic-tauri-windows-4.4.0-setup.exe",
-      "size": 3016601,
-      "sha256": "2665d813f344402ac320e1751d32c27eaa755592992bff918b22a0d121f48ef3",
+      "size": 3018369,
+      "sha256": "19b58ab5893b4a8917c4f8d0e3176ae390441b3a18fe884df26fc43c4bb50248",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/glassmusic-tauri-windows-4.4.0-setup.exe"
     },
     {
       "name": "glassmusic-windows-4.4.0.zip",
-      "size": 77078595,
-      "sha256": "891191d347be534b20289c6158517b6a0a928c40accf194c484f2de554b4f4bb",
+      "size": 77078429,
+      "sha256": "a9f99a65da867b09a76a409f72adb5419f2b36ef3887f4a4c92277791a59b1b3",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/glassmusic-windows-4.4.0.zip"
     },
     {
       "name": "glassmusic-x86_64.AppImage",
       "size": 323560,
-      "sha256": "5ab343f078139022a12108cf32bde3dedf61809d6f9fbc6aa41e03db860e7c91",
+      "sha256": "506967b3618b7c09f989f11156e4ecfae3ff4801edb693164b66567341cf956c",
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/glassmusic-x86_64.AppImage"
-    },
-    {
-      "name": "glassmusic-desktop_4.4.0_all.deb",
-      "size": 102652,
-      "sha256": "00f940f7a2ee389a7a4866b4fc974e65bff3199a14789d3454434627f5477ccf",
-      "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/glassmusic-desktop_4.4.0_all.deb"
     }
   ]
 }
