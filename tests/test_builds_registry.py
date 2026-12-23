@@ -32,7 +32,7 @@ TAURI_ASSETS = [
     _asset("glassmusic-tauri-macos-4.4.0.dmg"),
     _asset("glassmusic-tauri-macos-4.4.0.app.zip"),
     _asset("glassmusic-tauri-windows-4.4.0-setup.exe"),
-    _asset("mcmusic-desktop_4.4.0_all.deb"),
+    _asset("glassmusic-desktop_4.4.0_all.deb"),
     _asset("glassmusic-x86_64.AppImage"),
     _asset("glassmusic-macos-4.4.0.app.zip"),
     _asset("glassmusic-4.4.0.dmg"),
@@ -126,7 +126,7 @@ class ReleaseAssetMappingTests(unittest.TestCase):
             "glassmusic-tauri-macos-4.4.0.dmg": "tauri-macos-dmg",
             "glassmusic-tauri-macos-4.4.0.app.zip": "tauri-macos",
             "glassmusic-tauri-windows-4.4.0-setup.exe": "tauri-windows",
-            "mcmusic-desktop_4.4.0_all.deb": "linux-deb",
+            "glassmusic-desktop_4.4.0_all.deb": "linux-deb",
             "glassmusic-x86_64.AppImage": "linux-appimage",
             "glassmusic-macos-4.4.0.app.zip": "macos",
             "glassmusic-4.4.0.dmg": "macos-dmg",
@@ -154,7 +154,7 @@ class ReleaseAssetMappingTests(unittest.TestCase):
             )
             # Qt fallback paths still resolve to the Qt artifacts.
             fallback = github_builds.match_path("linux/mainbuild.deb")
-            self.assertEqual("mcmusic-desktop_4.4.0_all.deb", fallback["name"])
+            self.assertEqual("glassmusic-desktop_4.4.0_all.deb", fallback["name"])
             self.assertEqual(
                 "glassmusic-4.4.0.apk",
                 github_builds.match_path("android/mainbuild.apk")["name"],

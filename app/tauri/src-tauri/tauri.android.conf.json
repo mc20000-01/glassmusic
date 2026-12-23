@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "identifier": "dev.mcmusic.app",
+  "identifier": "dev.glassmusic.app",
   "bundle": {
     "android": {
       "versionCode": 64

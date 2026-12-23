@@ -15,7 +15,7 @@ import {
 
 export type VisualizerMode = "bars" | "wave" | "glow";
 
-export const VISUALIZER_KEY = "mcmusic:lyricsVisualizer";
+export const VISUALIZER_KEY = "glassmusic:lyricsVisualizer";
 export const VISUALIZER_MODES: readonly VisualizerMode[] = ["bars", "wave", "glow"];
 export const VISUALIZER_LABELS: Record<VisualizerMode, string> = {
     bars: "Bars",

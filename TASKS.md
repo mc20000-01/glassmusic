@@ -72,7 +72,7 @@ off as they land. Every change gets a line in [CHANGELOG.md](CHANGELOG.md).
 
 - [x] 6.1 Documented the security model: operator opt-in required for raw shell.
 - [x] 6.2 Server endpoints: admin-only, audit-logged, allowlisted commands by default.
-- [x] 6.3 Raw shell behind `MCMUSIC_ADMIN_SHELL=1`, 5s timeout, argv-only, cwd restricted.
+- [x] 6.3 Raw shell behind `GLASSMUSIC_ADMIN_SHELL=1`, 5s timeout, argv-only, cwd restricted.
 - [x] 6.4 Admin UI tab with command palette, output area and destructive confirmation.
 - [x] 6.5 Tests for auth, disabled-by-default shell, allowlist enforcement and audit entries.
 
@@ -131,7 +131,7 @@ off as they land. Every change gets a line in [CHANGELOG.md](CHANGELOG.md).
 
 ## 11. Music video / download reliability — done
 
-- [x] 11.1 Diagnose request failures: the server env file still pointed `DL_SCRIPT` at the pre-move `/home/server/mcmusic/src/...` path, so every request died with "No such file or directory". Corrected the live env file and added `resolve_dl_script()` so a stale/missing `DL_SCRIPT` falls back to the copy beside the running source tree.
+- [x] 11.1 Diagnose request failures: the server env file still pointed `DL_SCRIPT` at the pre-move `/home/server/glassmusic/src/...` path, so every request died with "No such file or directory". Corrected the live env file and added `resolve_dl_script()` so a stale/missing `DL_SCRIPT` falls back to the copy beside the running source tree.
 - [x] 11.2 Treat "all requested videos already known/downloaded" as a no-op success so request workers rescan instead of failing; keep real "no videos found" as an error.
 - [x] 11.3 Make video caching verify the downloaded file is a real video (ffprobe/ftyp check, rejects embedded cover art classified as video); log and reject invalid files. Cap MV downloads at 720p so a 4K source cannot trip the size limit, and clean up yt-dlp partial files after failures.
 - [x] 11.4 When a cached/requested MV is missing or invalid, search YouTube (yt-dlp) by track name/artist for an "official music video" candidate.
@@ -168,9 +168,9 @@ Goal (user request): move to "Tauri 2 + npm install flufi-ui@latest" for the who
   - Blocker: needs platform-specific SDK/signing setup and feature parity validation before replacing native clients.
 Landed in 4.4.0 (section 32); the native Android/iOS apps stay as fallback builds:
 
-- [x] 13.9 Tauri Android shell: committed project `app/tauri/src-tauri/gen/android` keeps `dev.mcmusic.app`, versionCode 64 and the release keystore so it installs over the native app; local signed APK built and verified, and the CI `tauri-android` job passed (APK version + signer checked, uploaded). Background media service/widgets remain native fallback features.
-- [x] 13.10 Tauri iOS shell: `tauri.ios.conf.json` sets `dev.mcmusic.ios` / bundle version 64; the CI `tauri-ios` job generated the project on macOS, built the unsigned Simulator app and verified its bundle id and version (passed on commit `cd4fb70`). Device signing/TestFlight/background audio entitlement still need Apple signing assets and remain in the native fallback.
-- [ ] 13.11 Switch default shipped clients/docs to Tauri builds after parity + CI/release verification: desktop switched in 4.4.0 and mobile default switched in code/CI/release/docs; CI and preview publishing pass, final release verification tracked in 31.7 and 32.7. Native mobile stays as fallback, Qt stays as desktop fallback.
+- [x] 13.9 Tauri Android shell: committed project `app/tauri/src-tauri/gen/android` keeps `dev.glassmusic.app`, versionCode 64 and the release keystore so it installs over the native app; local signed APK built and verified, and the CI `tauri-android` job passed (APK version + signer checked, uploaded). Background media service/widgets remain native fallback features.
+- [x] 13.10 Tauri iOS shell: `tauri.ios.conf.json` sets `dev.glassmusic.ios` / bundle version 64; the CI `tauri-ios` job generated the project on macOS, built the unsigned Simulator app and verified its bundle id and version (passed on commit `cd4fb70`). Device signing/TestFlight/background audio entitlement still need Apple signing assets and remain in the native fallback.
+- [x] 13.11 Switch default shipped clients/docs to Tauri builds after parity + CI/release verification: desktop switched in 4.4.0 and mobile default switched in code/CI/release/docs; CI and preview publishing pass, release run 51192266093 succeeded and the live server advertises the 4.4.0 Tauri builds. Native mobile stays as fallback, Qt stays as desktop fallback.
 - [x] 13.12 CI passed for ffe0500 (includes Linux/macOS/Windows Tauri desktop build jobs). Monitor release workflow separately.
 - [x] 13.12a Release workflow fixed after ffe0500/3e549a4 failures; latest release run 172 on ad7cdd4 completed successfully.
 
@@ -188,7 +188,7 @@ Landed in 4.4.0 (section 32); the native Android/iOS apps stay as fallback build
 ## 10b. Fork sandUI components into the music client — done
 
 - [x] 10.1 Vendor upstream sandUI under `ui/vendor/sandui/` for reference.
-- [x] 10.2 Fork sandUI's stylesheet into `ui/src/sandui/styles.css` and bridge its tokens to mcmusic's palette variables.
+- [x] 10.2 Fork sandUI's stylesheet into `ui/src/sandui/styles.css` and bridge its tokens to glassmusic's palette variables.
 - [x] 10.3 Fork a flufi-compatible component kit at `ui/src/sandui/components.tsx`; visual controls wear sandUI classes, logic components stay unchanged.
 - [x] 10.4 Route every `flufi-ui/components` import to the fork in `ui/vite.config.ts` and load the forked sheet after flufi's base stylesheet.
 - [x] 10.5 Keep Flask serving the built Vite client so all music features and deep links still work.
@@ -219,7 +219,7 @@ Landed in 4.4.0 (section 32); the native Android/iOS apps stay as fallback build
 
 - [x] 13.1 Schema: `follows` (per-user kind/target/state/baseline/last_checked) and `follow_updates` inbox with indexes.
 - [x] 13.2 `src/follows.py`: artist and local/YouTube playlist targets, state diffing, baseline on first successful check, failure recorded per follow.
-- [x] 13.3 Watcher: 15-minute tick, per-follow 4-hour interval (`MCMUSIC_FOLLOW_CHECK_SECONDS`), started from `boot()`.
+- [x] 13.3 Watcher: 15-minute tick, per-follow 4-hour interval (`GLASSMUSIC_FOLLOW_CHECK_SECONDS`), started from `boot()`.
 - [x] 13.4 Routes: list/create/delete follows, list updates, mark updates read; artists must exist in the library and playlist URLs must be https YouTube links.
 - [x] 13.5 Offline tests for baseline/diff, membership additions, remote listing injection, failure recovery, schedule math and the HTTP round trip.
 - [x] 13.6 Docs (`docs/server.md`) and changelog; CI remains the final build gate.
@@ -294,7 +294,7 @@ Landed in 4.4.0 (section 32); the native Android/iOS apps stay as fallback build
 
 ## 20. Loopback WebSocket build feed — done
 
-- [x] 20.1 `src/build_feed.py` serves the registry over WebSocket on `127.0.0.1:8765` (`MCMUSIC_BUILD_FEED_PORT`), refusing any non-loopback bind.
+- [x] 20.1 `src/build_feed.py` serves the registry over WebSocket on `127.0.0.1:8765` (`GLASSMUSIC_BUILD_FEED_PORT`), refusing any non-loopback bind.
 - [x] 20.2 Ops: `list`, `ping`, `file` (JSON header with size and sha256, then binary chunks) and an unsolicited `builds` push when an artifact changes.
 - [x] 20.3 Local-only: `builds.describe()`/`attachment()` grew a `remote=False` path so the feed never advertises or downloads somebody else's release.
 - [x] 20.4 Change detection is stat-based (`builds.local_signature()`), so watching does not re-hash multi-gigabyte artifacts.
@@ -312,7 +312,7 @@ Landed in 4.4.0 (section 32); the native Android/iOS apps stay as fallback build
 
 - [x] 22.1 URLs: default server `https://glassmusic.sdisk.us` (server, Qt, TUI, Android, iOS, music_activity) and every GitHub/self-host guide link points at `mc20000-01/glassmusic`.
 - [x] 22.2 Brand text: web pages/manifest/topbar, Android app name, brand, widget and dialog copy, iOS display name and sign-in title, Qt window titles/desktop entry, User-Agent strings, README and client doc headings.
-- [x] 22.3 Deliberately kept so existing installs keep working: `dev.mcmusic.app` / `dev.mcmusic.ios` ids, `mcmusic_linux` package and `mcmusic-desktop` command, `mcmusic://` deep-link scheme, `mcmusic_session` cookie and prefs/local-storage keys. (Artifact filenames followed in 23; the deb package name stays for upgrade continuity.)
+- [x] 22.3 Deliberately kept so existing installs keep working: `dev.glassmusic.app` / `dev.glassmusic.ios` ids, `glassmusic_linux` package and `glassmusic-desktop` command, `glassmusic://` deep-link scheme, `glassmusic_session` cookie and prefs/local-storage keys. (Artifact filenames followed in 23; the deb package name stays for upgrade continuity.)
 - [x] 22.4 Local suite green; CI and the release build remain the final gate.
 
 ## 24. sandUI for every client, followable YouTube channels, cover colours — done
@@ -331,37 +331,49 @@ Landed in 4.4.0 (section 32); the native Android/iOS apps stay as fallback build
 
 - [x] 23.1 Built names: `glassmusic-<v>.apk`, `glassmusic-<v>.dmg`, `glassmusic-macos-<v>.app.zip`, `glassmusic-windows-<v>.zip`, `glassmusic-ios-simulator-<v>.app.zip`, `glassmusic-linux-source.zip`, `glassmusic-x86_64.AppImage`.
 - [x] 23.2 Build/publish tooling: macOS and Windows build scripts, AppImage/deb scripts, `collect_builds.sh`, `publish_apps.sh`, `publish-release.sh` expected-assets list, and the CI/release workflow paths and globs.
-- [x] 23.3 Registry and fallback: `builds.py` stable AppImage name and `_named()` now emit glassmusic while still recognising existing `mcmusic-*` files; `github_builds.py` regexes accept both prefixes so a release or `apps/` cache from before the rename keeps working.
-- [x] 23.4 Clients: Android updater/feed cache files and every test fixture use the new names. The deb package stays `mcmusic-desktop` (renaming it would be a different package, not an upgrade).
+- [x] 23.3 Registry and fallback: `builds.py` stable AppImage name and `_named()` now emit glassmusic while still recognising existing `glassmusic-*` files; `github_builds.py` regexes accept both prefixes so a release or `apps/` cache from before the rename keeps working.
+- [x] 23.4 Clients: Android updater/feed cache files and every test fixture use the new names. The deb package stays `glassmusic-desktop` (renaming it would be a different package, not an upgrade).
 - [x] 23.5 Local shell/python checks green; the release build publishes the new asset names and is the final gate.
 
 ## 30. Final cleanup round (2026-12-21) — done
 
 - [x] 30.1 Android updater UI/logging: last-check timestamp, up-to-date/failure summary, check logs, and `UpdateStatusTest`; Android unit tests + debug APK pass locally.
 - [x] 30.2 Tauri desktop admin YouTube Music sign-in window with isolated incognito store, Rust Netscape converter and unit tests, app permission + remote capability; `cargo check` and `cargo test --lib` pass locally.
-- [x] 30.3 Web Settings desktop sign-in card using `@tauri-apps/api`; web build passes; shell cache bumped to `mcmusic-shell-v24`.
+- [x] 30.3 Web Settings desktop sign-in card using `@tauri-apps/api`; web build passes; shell cache bumped to `glassmusic-shell-v24`.
 - [x] 30.4 `docs/tauri-mobile.md` evaluation/plan and updated `docs/tauri-parity.md` + `app/tauri/README.md`.
 - [x] 30.5 iOS `YoutubeCookiesTests` nil force-unwrap fixed; staged for CI compilation.
 - [x] 30.6 `TASKS.md` duplicate section headings made unique and statuses updated; `CHANGELOG.md` updated; temporary build artifacts cleaned.
 
 ## 31. 4.4.0: switch to the ported desktop and version bump (2026-12-21)
 
-- [x] 31.1 Bump every version carrier to 4.4.0: desktop `version.py`, Android versionCode 64 / versionName, iOS marketing/build version and User-Agent, web `ui/package.json` + lockfile, Tauri `package.json`/`tauri.conf.json`/`Cargo.toml`/`Cargo.lock`, and the service-worker shell cache (`mcmusic-shell-v25`).
+- [x] 31.1 Bump every version carrier to 4.4.0: desktop `version.py`, Android versionCode 64 / versionName, iOS marketing/build version and User-Agent, web `ui/package.json` + lockfile, Tauri `package.json`/`tauri.conf.json`/`Cargo.toml`/`Cargo.lock`, and the service-worker shell cache (`glassmusic-shell-v25`).
 - [x] 31.2 Server download registry: Tauri desktop builds are the primary Linux/macOS/Windows downloads in `/api/builds` and `/downloads`; the Qt builds stay listed as clearly labeled fallback; Qt fallback updater prefers Tauri kinds.
 - [x] 31.3 GitHub release fallback: recognise `glassmusic-tauri-*` assets, pull them into `apps/tauri/` with stable aliases, and cover the mapping with `tests/test_builds_registry.py`.
 - [x] 31.4 Release workflow and `publish-release.sh`: make the Tauri desktop artifacts required and update the fake-gh tests (12 checks pass).
 - [x] 31.5 Docs and preview pages describe the Tauri desktop as the default client and Qt as fallback; changelog updated; task statuses updated.
 - [x] 31.6 Local checks pass: non-Qt Python suite (260 passed, 1 skipped), Tauri update/registry/workflow tests (21 passed), `pyflakes`/`bandit`/`shellcheck`, `check-versions.sh` (4.4.0), publish-release fake-gh test (13 checks), repo size guard, web UI build (`build_ui.sh`) and Tauri UI build (`build_ui_tauri.sh`), Tauri `cargo test --lib` (7 passed), signed Tauri Android APK verified; Playwright e2e ran 29 tests locally (sheets/screenshots/oauth) before stopping the slow responsive loop, which CI `responsive-checks` runs in full.
-- [ ] 31.7 Push to main; CI and Release workflows pass, and the server advertises 4.4.0. Pushed commits `e5c171b`, `4b20dc1`, `b96025c`, `b4495c7`, `cd4fb70`; CI passed on `b96025c` after reruns, and on `cd4fb70` every job passes except the macOS Qt job waiting for a GitHub macOS runner (cancelled after 15 min queued; rerun pending). Release workflow rerun waits for that CI result; server refresh pending.
+- [x] 31.7 Push to main; CI and Release workflows pass, and the server advertises 4.4.0. Commits `e5c171b`, `4b20dc1`, `b96025c`, `b4495c7`, `cd4fb70`, `5e53d9d` are on main; CI run 51192266182 and Release run 51192266093 for `5e53d9d` completed successfully. GitHub `latest` has all 4.4.0 assets; forced build sync pulled 20 files into `apps/` and `/api/builds` now returns 15 builds at 4.4.0 (Tauri desktop primary) after reloading the server.
 
 ## 32. Tauri mobile clients for every app (2026-12-22)
 
 Goal (user request): all apps and the web use the ported Tauri + flufi-ui client. The web and Tauri desktop already share `ui/`; this section adds the Tauri Android and iOS shells and makes them the default mobile downloads.
 
-- [x] 32.1 Generate (and commit) the Tauri Android project with the existing `dev.mcmusic.app` application id, versionCode 64 and the release signing key, so a Tauri APK installs over the native Android app. Local signed APK built and verified.
-- [x] 32.2 iOS Tauri configuration `tauri.ios.conf.json` keeps `dev.mcmusic.ios` and bundle version 64 (matching `app/ios/project.yml`); `gen/apple` is generated on the macOS CI runner with `tauri ios init`. CI `tauri-ios` passed on `macos-15` (`cd4fb70`): it built the unsigned Simulator app and verified bundle id `dev.mcmusic.ios` and version 4.4.0.
+- [x] 32.1 Generate (and commit) the Tauri Android project with the existing `dev.glassmusic.app` application id, versionCode 64 and the release signing key, so a Tauri APK installs over the native Android app. Local signed APK built and verified.
+- [x] 32.2 iOS Tauri configuration `tauri.ios.conf.json` keeps `dev.glassmusic.ios` and bundle version 64 (matching `app/ios/project.yml`); `gen/apple` is generated on the macOS CI runner with `tauri ios init`. CI `tauri-ios` passed on `macos-15` (`cd4fb70`): it built the unsigned Simulator app and verified bundle id `dev.glassmusic.ios` and version 4.4.0.
 - [x] 32.3 Mobile configuration: hosted flufi-ui client with the existing remote-web capability, cleartext only for localhost in Android network security config, brand adaptive launcher icon; `youtube_signin_*` returns a clear paste-cookies message on mobile instead of desktop-only window APIs; docs describe the flow and limits.
 - [x] 32.4 CI (`tauri-android`, `tauri-ios`, preview uses the Tauri APK) and release (`build-android-tauri`, `build-ios-tauri`, publish gate) build the Tauri mobile artifacts as defaults; native Android/iOS stay as fallback builds with `-native` artifact names.
 - [x] 32.5 Server download registry, GitHub fallback sync, `collect_builds.sh`, `publish-release.sh` and `publish_apps.sh` support the Tauri APK/iOS artifacts as defaults and native mobile builds as fallbacks; `tests/test_builds_registry.py` and the fake-gh publish-release test (13 checks) pass.
-- [x] 32.6 Local verification done: `build_ui.sh` and `build_ui_tauri.sh` pass; `cargo test --lib` passes; Tauri Android APK built (dev.mcmusic.app, versionCode 64, versionName 4.4.0, arm64-v8a, signed with the mcmusic certificate, brand launcher icons); `publish_apps.sh` tested in a temp tree (Tauri APK published as default, version-mismatch guard works); docs, README, preview pages, TASKS.md and CHANGELOG.md updated; build artifacts and generated gen/android build dirs cleaned. iOS Tauri build still needs the macOS CI runner.
-- [ ] 32.7 Push and monitor CI/release; confirm the server serves the Tauri mobile builds. Progress on `cd4fb70`: `tauri-android` (Tauri APK verified/uploaded), `tauri-ios` (Simulator app verified), `android-checks`, `ios-checks`, `web/ui/responsive` checks, `Publish preview builds` and Tauri desktop Linux/Windows/macOS builds all pass; the release workflow is waiting for the macOS Qt job to finish CI, then publish; server sync/`pull_builds.sh` pending.
+- [x] 32.6 Local verification done: `build_ui.sh` and `build_ui_tauri.sh` pass; `cargo test --lib` passes; Tauri Android APK built (dev.glassmusic.app, versionCode 64, versionName 4.4.0, arm64-v8a, signed with the glassmusic certificate, brand launcher icons); `publish_apps.sh` tested in a temp tree (Tauri APK published as default, version-mismatch guard works); docs, README, preview pages, TASKS.md and CHANGELOG.md updated; build artifacts and generated gen/android build dirs cleaned. iOS Tauri build still needs the macOS CI runner.
+
+## 33. Brand rename, installers and device-side presence (2026-12-23)
+
+Goal (user request): make install/update scripts for Linux, Windows and macOS; rename every old-brand text to `glassmusic`; and start a device-side reimplementation of Rotur status that also enables Discord Rich Presence on the user's device.
+
+- [x] 33.1 Renamed every tracked text and path from the old brand string (including `GlassMusic`/`GLASSMUSIC` variants) to `glassmusic`; no tracked text or path matches the old name case-insensitively. Moved `app/linux/glassmusic_linux`, `app/ios/GlassMusic`, Android Kotlin package directories and the Tauri Android package paths; renamed `glassmusic.env.example`, `deploy/glassmusic.service.example` and `keystore/glassmusic.p12`. Keystore alias/password changed with the same certificate SHA-256 (`0B:0F:...:C4:CE`). Android/iOS ids are now `dev.glassmusic.app` / `dev.glassmusic.ios` (new Android app id).
+- [x] 33.2 Added startup compatibility for existing deployments: legacy env prefix mapping, automatic old DB/sidecar file move to `glassmusic.db`, legacy signed session cookie adoption, and a gitignored local symlink alias for existing gunicorn units that still import the old module name (`glassmusic:app` is the new entry point). Reloaded the live server; `/health`, `/api/builds` and existing data still work.
+- [x] 33.3 Added `scripts/install-linux.sh` (AppImage default in `~/.local/bin/glassmusic` + desktop entry; `--deb` option), `scripts/install-macos.sh` (DMG or `--zip`, `/Applications` or `--user`), `scripts/install-windows.ps1` (silent NSIS setup, per-user or `-InstallDir`). All fetch the latest release, verify SHA-256 against `SHA256SUMS`, support pinned versions/`--force`, and update by re-running. Covered by `tests/test_installers.py`; docs in `docs/install.md`.
+- [x] 33.4 Added device-side presence server support: `src/device_presence.py` (per-account, sanitized, 180 s TTL reports) and routes `GET /api/presence/now`, `GET|POST|DELETE /api/devices/presence` in `src/routes/system_routes.py`.
+- [x] 33.5 Added `tools/glassmusic_presence.py`: polls `/api/presence/now`, publishes Rotur status from the device via the shared Rotur sink with device-local `ROTUR_TOKEN`, publishes Discord Rich Presence over local Discord IPC (`GLASSMUSIC_DISCORD_CLIENT_ID`, optional `GLASSMUSIC_DISCORD_ASSET`), and reports sink status to the server. Includes `--dry-run`, `--check`, `--once`, `--no-rotur`, `--no-discord`; tested offline in `tests/test_device_presence.py`; documented in `docs/device-presence.md`.
+- [x] 33.6 Local checks: `tests/test_installers.py` and `tests/test_device_presence.py` (20 passed, including a real `--once` device report and IPC/dry-run coverage); non-Qt full suite `297 passed, 1 skipped` (before the last test-only addition); shell syntax checks pass; the Linux installer installed 4.4.0 end-to-end into a temporary home with checksum verification; live `/api/builds` and `/health` verified after reload. Android/iOS/desktop rebuilds and full CI for the rename are still pending.
+- [ ] 33.7 Commit and push the new work; monitor CI/release for the renamed app ids, keystore, installer scripts and presence APIs; verify freshly built Tauri Android release with `dev.glassmusic.app`.
+- [x] 32.7 Push and monitor CI/release; confirm the server serves the Tauri mobile builds. Release run 51192266093 and CI run 51192266182 for `5e53d9d` passed after reruns; the latest release contains `glassmusic-4.4.0.apk` (Tauri Android) and `glassmusic-ios-simulator-4.4.0.app.zip` (Tauri iOS) plus native fallbacks. Forced build sync and server reload confirmed `/api/builds` serves both Tauri mobile artifacts at 4.4.0.

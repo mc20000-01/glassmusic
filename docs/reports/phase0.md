@@ -1,4 +1,4 @@
-# mcmusic 4.2.0 — Phase 0 report
+# glassmusic 4.2.0 — Phase 0 report
 
 Branch: `design-4.2.0` (base `d108ef6`). This is the foundations phase; no version bump or release action is included.
 
@@ -17,7 +17,7 @@ Branch: `design-4.2.0` (base `d108ef6`). This is the foundations phase; no versi
 
 - `node scripts/gen-tokens.mjs --check` — pass.
 - `node scripts/gen-lucide.mjs --check` — pass.
-- `python -m py_compile app/linux/mcmusic_linux/theme.py app/linux/mcmusic_linux/icons.py` — pass.
+- `python -m py_compile app/linux/glassmusic_linux/theme.py app/linux/glassmusic_linux/icons.py` — pass.
 - `node --check web/embed/widgets.js` — pass.
 - `./scripts/build_ui.sh` — pass; `tsc --noEmit`, Vite build and CDN import strip all succeeded.
 - `python -m pytest tests/test_no_gradients.py tests/test_contrast.py tests/test_generated_fresh.py -q` — 3 passed.
@@ -38,7 +38,7 @@ Branch: `design-4.2.0` (base `d108ef6`). This is the foundations phase; no versi
 
 ## Full authored file contents
 
-The files below are reproduced in full. Generated outputs (`design/tokens.generated.json`, `ui/src/env.css`, `ui/src/common/theme.ts`, `ui/src/common/lucide.tsx`, `gui/android/.../Design.kt`, `gui/android/.../Lucide.kt`, `app/ios/McMusic/Theme.swift`, `app/ios/McMusic/Lucide.swift`, `app/linux/mcmusic_linux/theme.py`, `app/linux/mcmusic_linux/icons.py`, `web/embed/widgets.js` and the Android drawables) are committed and reproducible with the two generators; they are not duplicated here.
+The files below are reproduced in full. Generated outputs (`design/tokens.generated.json`, `ui/src/env.css`, `ui/src/common/theme.ts`, `ui/src/common/lucide.tsx`, `gui/android/.../Design.kt`, `gui/android/.../Lucide.kt`, `app/ios/GlassMusic/Theme.swift`, `app/ios/GlassMusic/Lucide.swift`, `app/linux/glassmusic_linux/theme.py`, `app/linux/glassmusic_linux/icons.py`, `web/embed/widgets.js` and the Android drawables) are committed and reproducible with the two generators; they are not duplicated here.
 
 ### `design/tokens.json`
 
@@ -511,7 +511,7 @@ const ktFamilies = tokens.families.map(f => {
   }).join("\n");
   return `    val ${f.id} = PaletteFamily(\n        id = "${f.id}",\n        label = "${f.name}",\n${modes}\n    )`;
 }).join("\n\n");
-replaceMarkers("gui/android/app/src/main/java/dev/mcmusic/app/ui/design/Design.kt",
+replaceMarkers("gui/android/app/src/main/java/dev/glassmusic/app/ui/design/Design.kt",
   "// BEGIN GENERATED PALETTES", "// END GENERATED PALETTES",
   `object Palettes {
     private fun color(hex: String) = Color(android.graphics.Color.parseColor("#$hex"))
@@ -578,7 +578,7 @@ const swiftFamilies = tokens.families.map(f => {
   }).join(",\n");
   return `    static let ${f.id} = PaletteFamily(\n        id: .${f.id},\n${modes}\n    )`;
 }).join("\n\n");
-replaceMarkers("app/ios/McMusic/Theme.swift", "// BEGIN GENERATED PALETTES", "// END GENERATED PALETTES",
+replaceMarkers("app/ios/GlassMusic/Theme.swift", "// BEGIN GENERATED PALETTES", "// END GENERATED PALETTES",
   `${swiftFamilies}\n\n    static let families: [PaletteFamily] = [${tokens.families.map(f => f.id).join(", ")}]`);
 
 // ── Python / Qt ─────────────────────────────────────────────────────────────
@@ -595,7 +595,7 @@ const pyFamilies = tokens.families.map(f => ["light", "dark"].map(mode => {
   ].join(", ");
   return `${f.id}_${mode} = _variant(${args})`;
 }).join("\n")).join("\n\n");
-replaceMarkers("app/linux/mcmusic_linux/theme.py", "# BEGIN GENERATED PALETTES", "# END GENERATED PALETTES",
+replaceMarkers("app/linux/glassmusic_linux/theme.py", "# BEGIN GENERATED PALETTES", "# END GENERATED PALETTES",
   `def _variant(bg, bg2, surface, surface2, fg, dim, dim2, line, line2, accent, accentText, accent_fg,
              ${pyParams}, dark, label):
     name = "%s-%s" % (label.lower(), "dark" if dark else "light")
@@ -757,10 +757,10 @@ const snake = name => kebab(name).replace(/-/g, "_");
 const tsSource = fs.readFileSync(path.join(ROOT, "ui/src/common/lucide.tsx"), "utf8");
 const tsLegacy = [...tsSource.matchAll(/^export const ([A-Za-z][A-Za-z0-9]*) = styled\(/gm)]
     .map(match => match[1]);
-const swiftSource = fs.readFileSync(path.join(ROOT, "app/ios/McMusic/Lucide.swift"), "utf8");
+const swiftSource = fs.readFileSync(path.join(ROOT, "app/ios/GlassMusic/Lucide.swift"), "utf8");
 const swiftLegacy = [...swiftSource.matchAll(/^        "([^"]+)": \[/gm)]
     .map(match => match[1]);
-const pySource = fs.readFileSync(path.join(ROOT, "app/linux/mcmusic_linux/icons.py"), "utf8");
+const pySource = fs.readFileSync(path.join(ROOT, "app/linux/glassmusic_linux/icons.py"), "utf8");
 const pyLegacy = [...pySource.matchAll(/^    "([^"]+)": /gm)]
     .map(match => match[1]);
 
@@ -987,7 +987,7 @@ replaceMarkers("ui/src/common/lucide.tsx", "// BEGIN GENERATED ICONS", "// END G
 
 // Kotlin: one vector drawable per canonical icon, plus val aliases for the old
 // names. The composable below the END marker is deliberately untouched.
-replaceMarkers("gui/android/app/src/main/java/dev/mcmusic/app/ui/Lucide.kt",
+replaceMarkers("gui/android/app/src/main/java/dev/glassmusic/app/ui/Lucide.kt",
     "    // BEGIN GENERATED ICONS", "    // END GENERATED ICONS",
     ktNames.map(name => `    @DrawableRes val ${name} = R.drawable.ic_lucide_${snake(canonical(name))}`).join("\n"));
 
@@ -1006,7 +1006,7 @@ function swiftPrimitives(icon) {
         return `.path(${JSON.stringify(d)})`;
     });
 }
-replaceMarkers("app/ios/McMusic/Lucide.swift",
+replaceMarkers("app/ios/GlassMusic/Lucide.swift",
     "    // BEGIN GENERATED ICONS", "    // END GENERATED ICONS",
     "    static let paths: [String: [Primitive]] = [\n"
     + swiftNames.map(name => `        ${JSON.stringify(name)}: [${swiftPrimitives(canonical(name)).join(", ")}],`).join("\n")
@@ -1031,7 +1031,7 @@ function pythonBody(icon) {
         return `<path d="${d}"${fill}/>`;
     }).join("");
 }
-replaceMarkers("app/linux/mcmusic_linux/icons.py",
+replaceMarkers("app/linux/glassmusic_linux/icons.py",
     "# BEGIN GENERATED ICONS", "# END GENERATED ICONS",
     "PATHS = {\n"
     + pyNames.map(name => `    ${JSON.stringify(name)}: ${JSON.stringify(pythonBody(canonical(name)))},`).join("\n")
@@ -1298,7 +1298,7 @@ jobs:
       - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
-          name: mcmusic-apks
+          name: glassmusic-apks
           path: |
             gui/android/app/build/outputs/apk/debug/app-debug.apk
             gui/android/app/build/outputs/apk/release/app-release.apk
@@ -1330,7 +1330,7 @@ jobs:
       - name: Compile key Python modules
         run: |
           python -m py_compile \
-            src/mcmusic.py \
+            src/glassmusic.py \
             src/config.py \
             src/auth.py \
             src/database.py \
@@ -1386,11 +1386,11 @@ jobs:
       # GitHub runners have no sound card; constructing QAudioOutput there can
       # segfault inside Qt's platform plugin. The opt-in stub replaces only the
       # audio backend, so all client logic still runs for real.
-      MC_MUSIC_QT_AUDIO_STUB: "1"
+      GLASS_MUSIC_QT_AUDIO_STUB: "1"
       # QSettings caches its native path on first use, so isolate the whole
       # process before any Qt suite creates a QApplication. The runner context
       # is not available at job level; github.workspace is.
-      XDG_CONFIG_HOME: ${{ github.workspace }}/.mcmusic-config
+      XDG_CONFIG_HOME: ${{ github.workspace }}/.glassmusic-config
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v5
@@ -1437,15 +1437,15 @@ jobs:
       - name: Build native Qt .app and .dmg
         run: |
           set -euo pipefail
-          version=$(sed -n 's/^FALLBACK_VERSION[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' app/linux/mcmusic_linux/version.py | head -1)
+          version=$(sed -n 's/^FALLBACK_VERSION[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' app/linux/glassmusic_linux/version.py | head -1)
           MAKE_DMG=1 VERSION="$version" ./app/macos/build.sh
       - name: Verify the bundle contains no web engine or HTML
         run: |
           set -euo pipefail
-          app=app/macos/dist/mcmusic.app
-          test -f "$app/Contents/MacOS/mcmusic"
+          app=app/macos/dist/glassmusic.app
+          test -f "$app/Contents/MacOS/glassmusic"
           test -f "$app/Contents/Info.plist"
-          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Contents/Info.plist" | grep -qx 'dev.mcmusic.app'
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Contents/Info.plist" | grep -qx 'dev.glassmusic.app'
           if find "$app" \( -iname 'QtWebEngine*' -o -iname 'QtWebKit*' -o -iname 'index.html' \) | grep -q .; then
             echo "macOS bundle contains a web engine or HTML assets" >&2
             exit 1
@@ -1453,10 +1453,10 @@ jobs:
           echo "verified: native Qt bundle, no HTML/WebView"
       - uses: actions/upload-artifact@v4
         with:
-          name: mcmusic-macos
+          name: glassmusic-macos
           path: |
-            app/macos/dist/mcmusic.app
-            app/macos/dist/mcmusic-*.dmg
+            app/macos/dist/glassmusic.app
+            app/macos/dist/glassmusic-*.dmg
           if-no-files-found: error
 
   windows-checks:
@@ -1471,25 +1471,25 @@ jobs:
       - name: Build native Qt .exe and .zip
         shell: pwsh
         run: |
-          $version = (Select-String -Path 'app/linux/mcmusic_linux/version.py' -Pattern 'FALLBACK_VERSION\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value
+          $version = (Select-String -Path 'app/linux/glassmusic_linux/version.py' -Pattern 'FALLBACK_VERSION\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value
           ./app/windows/build.ps1 -Version $version -Zip
       - name: Verify the build contains no web engine or HTML
         shell: pwsh
         run: |
-          $exe = "app/windows/dist/mcmusic/mcmusic.exe"
+          $exe = "app/windows/dist/glassmusic/glassmusic.exe"
           if (-not (Test-Path $exe)) { throw "missing $exe" }
-          $web = Get-ChildItem -Path "app/windows/dist/mcmusic" -Recurse -File |
+          $web = Get-ChildItem -Path "app/windows/dist/glassmusic" -Recurse -File |
             Where-Object { $_.Name -match 'QtWebEngine|QtWebKit|index\.html' }
           if ($web) { throw "Windows build contains a web engine or HTML: $($web.FullName -join ', ')" }
-          $meta = Get-Content "app/windows/dist/mcmusic/version.json" -Raw | ConvertFrom-Json
-          if ($meta.name -ne 'mcmusic') { throw "unexpected version metadata" }
+          $meta = Get-Content "app/windows/dist/glassmusic/version.json" -Raw | ConvertFrom-Json
+          if ($meta.name -ne 'glassmusic') { throw "unexpected version metadata" }
           Write-Host "verified: native Qt exe, no HTML/WebView"
       - uses: actions/upload-artifact@v4
         with:
-          name: mcmusic-windows
+          name: glassmusic-windows
           path: |
-            app/windows/dist/mcmusic
-            app/windows/dist/mcmusic-windows-*.zip
+            app/windows/dist/glassmusic
+            app/windows/dist/glassmusic-windows-*.zip
           if-no-files-found: error
 
   ios-checks:
@@ -1503,8 +1503,8 @@ jobs:
       - name: Prepare app icon
         run: |
           set -euo pipefail
-          mkdir -p app/ios/McMusic/Assets.xcassets/AppIcon.appiconset
-          sips -z 1024 1024 web/icon-512.png --out app/ios/McMusic/Assets.xcassets/AppIcon.appiconset/icon-1024.png >/dev/null
+          mkdir -p app/ios/GlassMusic/Assets.xcassets/AppIcon.appiconset
+          sips -z 1024 1024 web/icon-512.png --out app/ios/GlassMusic/Assets.xcassets/AppIcon.appiconset/icon-1024.png >/dev/null
       - name: Generate Xcode project
         run: xcodegen generate --spec app/ios/project.yml --project app/ios
       - name: Build and test unsigned iOS Simulator app
@@ -1513,14 +1513,14 @@ jobs:
           # Build the shippable app on its own so XCTest frameworks do not end
           # up embedded in the uploaded bundle.
           derived=build/ios
-          common=(-project app/ios/McMusic.xcodeproj -configuration Release CODE_SIGNING_ALLOWED=NO)
-          xcodebuild "${common[@]}" -scheme McMusicApp -derivedDataPath "$derived" \
+          common=(-project app/ios/GlassMusic.xcodeproj -configuration Release CODE_SIGNING_ALLOWED=NO)
+          xcodebuild "${common[@]}" -scheme GlassMusicApp -derivedDataPath "$derived" \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             ARCHS='arm64 x86_64' ONLY_ACTIVE_ARCH=NO build
           # Tests get a separate derived-data path for the same reason.
           sim_id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin); devs=[x for r in d["devices"].values() for x in r if x.get("isAvailable") and x["name"].startswith("iPhone")]; print(devs[0]["udid"] if devs else "")')
           if [ -n "$sim_id" ]; then
-            xcodebuild "${common[@]}" -scheme McMusic -derivedDataPath build/ios-tests \
+            xcodebuild "${common[@]}" -scheme GlassMusic -derivedDataPath build/ios-tests \
               -sdk iphonesimulator -destination "platform=iOS Simulator,id=$sim_id" \
               test
           else
@@ -1529,11 +1529,11 @@ jobs:
       - name: Verify the iOS bundle is native
         run: |
           set -euo pipefail
-          app=$(find build/ios/Build/Products -maxdepth 2 -type d -name 'McMusic.app' | head -1)
+          app=$(find build/ios/Build/Products -maxdepth 2 -type d -name 'GlassMusic.app' | head -1)
           test -n "$app"
-          test -f "$app/McMusic"
+          test -f "$app/GlassMusic"
           plutil -lint "$app/Info.plist"
-          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Info.plist" | grep -qx 'dev.mcmusic.ios'
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Info.plist" | grep -qx 'dev.glassmusic.ios'
           if find "$app" \( -iname '*WebView*' -o -iname 'index.html' -o -iname '*XCTest*' \) | grep -q .; then
             echo "iOS bundle contains a web view, HTML or test frameworks" >&2
             exit 1
@@ -1541,8 +1541,8 @@ jobs:
           echo "verified: native SwiftUI app, no HTML/WebView/test frameworks"
       - uses: actions/upload-artifact@v4
         with:
-          name: mcmusic-ios-simulator
-          path: build/ios/Build/Products/Release-iphonesimulator/McMusic.app
+          name: glassmusic-ios-simulator
+          path: build/ios/Build/Products/Release-iphonesimulator/GlassMusic.app
           if-no-files-found: error
 ```
 
@@ -1570,8 +1570,8 @@ SCAN_ROOTS = (
     "web/embed",
     "gui/android/app/src/main/java",
     "gui/android/app/src/main/res",
-    "app/ios/McMusic",
-    "app/linux/mcmusic_linux",
+    "app/ios/GlassMusic",
+    "app/linux/glassmusic_linux",
 )
 EXTENSIONS = frozenset({".css", ".ts", ".tsx", ".js", ".html", ".kt", ".swift", ".py", ".xml"})
 
@@ -1919,7 +1919,7 @@ def test_generated_files_are_fresh():
 ### `docs/design-4.2.md`
 
 ```markdown
-# mcmusic 4.2.0 — Phase 0 design / feature specification
+# glassmusic 4.2.0 — Phase 0 design / feature specification
 
 ## 0. Status and inputs
 
@@ -1931,14 +1931,14 @@ def test_generated_files_are_fresh():
 
 - `design/tokens.json` is the single source of truth for 4.2.0. Its own note says to change values there and run `node scripts/gen-tokens.mjs` and `node scripts/gen-lucide.mjs` (`design/tokens.json:3`).
 - Generated targets are produced by **both** generators, both of which are present in Phase 0 and support `--check`:
-  - `scripts/gen-tokens.mjs` reads `design/tokens.json`, derives Material 3 roles with `@material/material-color-utilities@0.3.0` HCT, and writes `design/tokens.generated.json`, `ui/src/env.css`, and the marked blocks in `ui/src/common/theme.ts`, `gui/android/.../Design.kt`, `app/ios/McMusic/Theme.swift`, `app/linux/mcmusic_linux/theme.py` and `web/embed/widgets.js`.
-  - `scripts/gen-lucide.mjs` reads every glyph from `ui/node_modules/lucide-static/icons/*.svg` and writes the marked blocks in `ui/src/common/lucide.tsx`, `gui/android/.../Lucide.kt`, `app/ios/McMusic/Lucide.swift`, `app/linux/mcmusic_linux/icons.py` plus 127 Android vector drawables. No glyph geometry is hand-copied.
+  - `scripts/gen-tokens.mjs` reads `design/tokens.json`, derives Material 3 roles with `@material/material-color-utilities@0.3.0` HCT, and writes `design/tokens.generated.json`, `ui/src/env.css`, and the marked blocks in `ui/src/common/theme.ts`, `gui/android/.../Design.kt`, `app/ios/GlassMusic/Theme.swift`, `app/linux/glassmusic_linux/theme.py` and `web/embed/widgets.js`.
+  - `scripts/gen-lucide.mjs` reads every glyph from `ui/node_modules/lucide-static/icons/*.svg` and writes the marked blocks in `ui/src/common/lucide.tsx`, `gui/android/.../Lucide.kt`, `app/ios/GlassMusic/Lucide.swift`, `app/linux/glassmusic_linux/icons.py` plus 127 Android vector drawables. No glyph geometry is hand-copied.
 - Generated files must never be hand-edited. `ui/src/env.css:1-2` is already marked as generated and flat-only.
 
 ### Palette and aliases
 
-- Family ids and displayed family names are unchanged: `violet`/Violet, `indigo`/Indigo, `sky`/Sky, `aqua`/Aqua, `mint`/Mint (`design/tokens.json:54-130`; iOS `app/ios/McMusic/Theme.swift:6-10`).
-- All legacy aliases must keep resolving: empty, `auto`, `system`, `flufi`, `dark`, `dusk`, `paper`, `light`, `ink`, `amoled`, `midnight`, `tide`, `forest`, `rose`, `copper`, `mocha` (`design/tokens.json:36-53`). Existing resolvers already implement the contract: web `ui/src/common/theme.ts:1-10,839-859`, Android `gui/android/.../Design.kt:221-252`, iOS `app/ios/McMusic/Theme.swift:12-28`, embed palette docs `src/routes/system_routes.py:505,512`.
+- Family ids and displayed family names are unchanged: `violet`/Violet, `indigo`/Indigo, `sky`/Sky, `aqua`/Aqua, `mint`/Mint (`design/tokens.json:54-130`; iOS `app/ios/GlassMusic/Theme.swift:6-10`).
+- All legacy aliases must keep resolving: empty, `auto`, `system`, `flufi`, `dark`, `dusk`, `paper`, `light`, `ink`, `amoled`, `midnight`, `tide`, `forest`, `rose`, `copper`, `mocha` (`design/tokens.json:36-53`). Existing resolvers already implement the contract: web `ui/src/common/theme.ts:1-10,839-859`, Android `gui/android/.../Design.kt:221-252`, iOS `app/ios/GlassMusic/Theme.swift:12-28`, embed palette docs `src/routes/system_routes.py:505,512`.
 - Legacy swatches stay byte-identical so stored user settings and embed tags keep working (`design/tokens.json:3`; `ui/src/common/theme.ts:31-35`; `src/database.py` track data is unaffected).
 
 ### Shape, spacing, type
@@ -1956,13 +1956,13 @@ def test_generated_files_are_fresh():
 
 - Flat tonal containers only. No gradients, blur, glass, backdrop effects or decorative shadows. The generated baseline already sets `--elevation-1/2: none` and `--shadow-raised: none` (`ui/src/env.css:24-29`).
 - Pre-4.2 exceptions (canvas gradients, widget washes, glass brush/highlight, `Glass.kt`, kyant backdrop dependency) are removed in Phase 0 so `tests/test_no_gradients.py` can gate every later phase with no allowlist.
-- Icons are Lucide only: web registry `ui/src/common/lucide.tsx:1-20`, policy `docs/ui-references.md:26-28`, Android `gui/android/.../ui/Lucide.kt`, iOS `app/ios/McMusic/Lucide.swift:3-9`, Qt `app/linux/mcmusic_linux/icons.py:1-5`. No emoji, icon fonts, SF Symbols or hand-written one-off SVGs.
+- Icons are Lucide only: web registry `ui/src/common/lucide.tsx:1-20`, policy `docs/ui-references.md:26-28`, Android `gui/android/.../ui/Lucide.kt`, iOS `app/ios/GlassMusic/Lucide.swift:3-9`, Qt `app/linux/glassmusic_linux/icons.py:1-5`. No emoji, icon fonts, SF Symbols or hand-written one-off SVGs.
 - Cover placeholders: a flat tonal container with a Lucide glyph/shape rotating among circle, squircle (rounded rect), cookie, flower and pentagon. Real artwork is shown as-is — never re-tinted or gradient-washed. Current fallback is a text-initial SVG (`ui/src/common/net/api.ts:176-180`) and must be replaced in Phase 1; the new glyph names must be included in the Lucide generated target.
 
 ## 3. Dynamic colour
 
 - Web and Android are first-class for dynamic colour: derive a tonal scheme from the current cover's dominant colour through HCT, then fall back to the selected family palette when there is no artwork or extraction fails. The HCT machinery already exists in the shared generator (`scripts/gen-tokens.mjs:7-19,41-48`; `ui/src/common/theme.ts:13-19`).
-- iOS and Qt stay on static family palettes in 4.2.0 (`app/ios/McMusic/Theme.swift:4-10,72-80`; `app/linux/mcmusic_linux/theme.py:3-30`).
+- iOS and Qt stay on static family palettes in 4.2.0 (`app/ios/GlassMusic/Theme.swift:4-10,72-80`; `app/linux/glassmusic_linux/theme.py:3-30`).
 - Android additionally supports the Wallpaper palette (Material You, Android 12+). The app's `minSdk`/`targetSdk` are 34 (`gui/android/app/build.gradle.kts:13-14`), so the platform APIs are available; there is no current `DynamicColors`/wallpaper usage in `gui/android/app/src/main`, so this is new Phase 2 work.
 - Dynamic schemes never change a family id or a legacy alias; they only supply tonal role values for the active surface.
 
@@ -1982,7 +1982,7 @@ def test_generated_files_are_fresh():
 | Lossless badge / codec | `src/config.py:89` allows `.mp3/.m4a/.aac/.opus/.flac/.wav/.webm/.ogg`; `src/yt_playlist_to_mp3.py:25,143` exposes the same download formats. Metadata read in `src/routes/library_routes.py:30-54` has no codec/bitrate; `tracks` schema has no codec/bitrate columns (`src/database.py:25-44`). | Show `Lossless` only for real `flac`, `alac` or `wav`. Otherwise show actual codec/bitrate from file metadata; never infer quality from a container or extension alone. |
 | Explicit `E` | Real flag chain exists: `explicit_auto`/`explicit_ovr` (`src/database.py:40-41`), override wins in `track_dict` (`src/database.py:468-474`), auto detection from YouTube `age_limit >= 18` or an `[explicit]` title marker (`src/library_scan.py:302-304`), admin override endpoint (`src/routes/library_routes.py:273-280`), web `hide_explicit` pref and info dialog (`ui/src/common/prefs.ts:43,71,90`; `ui/src/components/TrackInfo/TrackInfoDialog.tsx:62,103-116`). | Show `E` only when the resolved flag is true from a real tag/age limit/admin override. Never infer it from genre, mood or artwork. |
 | `Made for you` | Real: `/api/home` emits it from `recommend(uid, 30)` (`src/routes/personal_routes.py:458-486`); `recommend` uses plays/likes/genre affinity and calls `rank_for` from the model (`src/routes/personal_routes.py:382-455`). The model is gated by observations/work rate (`src/next_song_model.py:146-152,162-170`) and the affinity fallback remains real. Faves is rebuilt from `listening_events` (`src/routes/personal_routes.py:168-192`). Empty sections are dropped (`src/routes/personal_routes.py:484`). | Keep `Made for you`. If no recommendation/history backs it, use `Pick up where you left off` (recent plays) or `Most played` (play counts), not a fake personalised claim. |
-| Radio / Mixes | The brief’s rule is `no Radio backend -> Mixes only if real else omit`. Source check finds a real similarity endpoint: `GET /api/radio/<tid>` returns up to 40 similar tracks (`src/routes/personal_routes.py:509-532`), used by web `ui/src/common/net/api.ts:387-391`, Android `gui/android/.../data/Api.kt:394-396` and iOS `app/ios/McMusic/Repo.swift:179-180`. There is no dedicated curated Radio/Mixes product backend. | Do not present a curated `Radio` destination or `Mixes` tab. Keep the existing `Start radio` action because it is backed by real data; label it Radio, not Mix. If that endpoint is ever removed, omit the surface entirely. |
+| Radio / Mixes | The brief’s rule is `no Radio backend -> Mixes only if real else omit`. Source check finds a real similarity endpoint: `GET /api/radio/<tid>` returns up to 40 similar tracks (`src/routes/personal_routes.py:509-532`), used by web `ui/src/common/net/api.ts:387-391`, Android `gui/android/.../data/Api.kt:394-396` and iOS `app/ios/GlassMusic/Repo.swift:179-180`. There is no dedicated curated Radio/Mixes product backend. | Do not present a curated `Radio` destination or `Mixes` tab. Keep the existing `Start radio` action because it is backed by real data; label it Radio, not Mix. If that endpoint is ever removed, omit the surface entirely. |
 | Browse / Charts | Genres are real tag data shown via `ui/src/components/GenreList/GenreList.tsx:1-12` and carried in API state (`ui/src/common/net/api.ts:230,248`). User-visible ranking shelves come from plays/YouTube likes (`src/routes/personal_routes.py:464-477`); detailed listening top-tracks exist only behind the admin gate (`src/routes/system_routes.py:1618-1654`). | Build Browse from actual genre tags. Build Charts from real listening stats or likes; use `Your top tracks` / `Most liked on YouTube` for user-facing shelves until a public stats endpoint exists. No fabricated global chart. |
 | Sing Mode | Synced vs plain lyrics are distinguished at source (`src/lyrics.py:36-41,49-52`) and exposed with `source` (`src/routes/library_routes.py:354-372`). Web parses LRC (`ui/src/components/Lyrics/LyricsPanel.tsx:1-4,44-65`); Android parses LRC timestamps and highlights by playback position (`gui/android/.../ui/screens/Player.kt:527-560,587-597`). | Enable Sing Mode only for genuine time-synced LRC/`lrclib-synced` lyrics. Plain lyrics get a read-only lyrics sheet. |
 
@@ -1997,7 +1997,7 @@ Each phase is a **separate commit** and must be **CI-green before the next phase
 | Phase 2 — Android | `gui/android/`: generated palette/Lucide targets, cover-derived HCT dynamic colour, Wallpaper palette (Android 12+), haptics, motion, truth-checked labels. | CI green; Android build/tests pass. |
 | Phase 3 — iOS | `app/ios/`: static family palettes, generated tokens/icons, motion settings, haptics, truth-checked labels. | CI green; unsigned Simulator build passes. |
 | Phase 4 — Qt | `app/linux/`: static family palettes, generated tokens/icons, flat painting, motion settings, truth-checked labels. | CI green; Linux/deb build passes. |
-| Phase 5 — version/release | Align version surfaces: Android `versionName`/`versionCode` (`gui/android/app/build.gradle.kts:15-16`), iOS `MARKETING_VERSION`/`CURRENT_PROJECT_VERSION` (`app/ios/project.yml:48-49`), Qt `app/linux/mcmusic_linux/version.py:9-21`, and server `BUILD`/`SHELL_VERSION` reporting (`src/config.py:124`, `src/mcmusic.py:371-376`). Publish via the existing release workflow. | CI green plus release verification; no phase after this. |
+| Phase 5 — version/release | Align version surfaces: Android `versionName`/`versionCode` (`gui/android/app/build.gradle.kts:15-16`), iOS `MARKETING_VERSION`/`CURRENT_PROJECT_VERSION` (`app/ios/project.yml:48-49`), Qt `app/linux/glassmusic_linux/version.py:9-21`, and server `BUILD`/`SHELL_VERSION` reporting (`src/config.py:124`, `src/glassmusic.py:371-376`). Publish via the existing release workflow. | CI green plus release verification; no phase after this. |
 
 ## 7. Verification limits
 

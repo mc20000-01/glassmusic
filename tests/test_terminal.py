@@ -63,7 +63,7 @@ def app_and_dirs(tmp_path, monkeypatch):
     monkeypatch.setattr(terminal_routes, "DATA_DIR", str(data))
     monkeypatch.setattr(terminal_routes, "MUSIC_DIR", str(music))
     monkeypatch.setattr(terminal_routes, "AUDIT_PATH", str(data / "admin-terminal.log"))
-    monkeypatch.setenv("MCMUSIC_ADMIN_SHELL", "0")
+    monkeypatch.setenv("GLASSMUSIC_ADMIN_SHELL", "0")
 
     app = Flask(__name__)
     app.config["TESTING"] = True
@@ -90,7 +90,7 @@ def clients(app_and_dirs):
 def test_status_is_admin_only_and_has_the_documented_shape(clients, app_and_dirs, monkeypatch):
     _app, data, _music = app_and_dirs
     admin, guest, anon = clients(1), clients(2), clients()
-    monkeypatch.setenv("MCMUSIC_ADMIN_SHELL", "1")
+    monkeypatch.setenv("GLASSMUSIC_ADMIN_SHELL", "1")
 
     assert anon.get(STATUS_URL).status_code == 401
     assert guest.get(STATUS_URL).status_code == 403
@@ -111,7 +111,7 @@ def test_status_is_admin_only_and_has_the_documented_shape(clients, app_and_dirs
 
 def test_raw_shell_is_disabled_by_default(clients, monkeypatch):
     admin = clients(1)
-    monkeypatch.setenv("MCMUSIC_ADMIN_SHELL", "0")
+    monkeypatch.setenv("GLASSMUSIC_ADMIN_SHELL", "0")
 
     def no_run(*_args, **_kwargs):
         raise AssertionError("subprocess must not start while shell is disabled")
@@ -146,7 +146,7 @@ def test_run_enforces_the_allowlist(clients):
 ])
 def test_shell_refuses_metacharacters_and_foreign_cwd(clients, monkeypatch, command):
     admin = clients(1)
-    monkeypatch.setenv("MCMUSIC_ADMIN_SHELL", "1")
+    monkeypatch.setenv("GLASSMUSIC_ADMIN_SHELL", "1")
     calls = []
 
     def fake_run(argv, **_kwargs):
@@ -167,8 +167,8 @@ def test_shell_refuses_metacharacters_and_foreign_cwd(clients, monkeypatch, comm
 def test_shell_audits_runs_with_clean_env_and_redacted_output(clients, app_and_dirs, monkeypatch):
     admin = clients(1)
     _app, data, _music = app_and_dirs
-    monkeypatch.setenv("MCMUSIC_ADMIN_SHELL", "1")
-    monkeypatch.setenv("MCMUSIC_BOT_TOKEN", "bot-secret-123456")
+    monkeypatch.setenv("GLASSMUSIC_ADMIN_SHELL", "1")
+    monkeypatch.setenv("GLASSMUSIC_BOT_TOKEN", "bot-secret-123456")
     monkeypatch.setenv("ROTUR_SECRET", "rotur-secret-123456")
 
     captured = {}
@@ -197,7 +197,7 @@ def test_shell_audits_runs_with_clean_env_and_redacted_output(clients, app_and_d
     assert kwargs["timeout"] <= 10
     assert kwargs.get("shell", False) is False
     assert not any(CREDENTIAL_NAME.search(name) for name in kwargs["env"])
-    assert "MCMUSIC_BOT_TOKEN" not in kwargs["env"]
+    assert "GLASSMUSIC_BOT_TOKEN" not in kwargs["env"]
     assert "ROTUR_SECRET" not in kwargs["env"]
 
     audit = data / "admin-terminal.log"
@@ -215,7 +215,7 @@ def test_shell_audits_runs_with_clean_env_and_redacted_output(clients, app_and_d
 def test_shell_timeout_is_bounded_and_audited(clients, app_and_dirs, monkeypatch):
     admin = clients(1)
     _app, data, _music = app_and_dirs
-    monkeypatch.setenv("MCMUSIC_ADMIN_SHELL", "1")
+    monkeypatch.setenv("GLASSMUSIC_ADMIN_SHELL", "1")
 
     def timeout(argv, **kwargs):
         raise subprocess.TimeoutExpired(argv, kwargs["timeout"])

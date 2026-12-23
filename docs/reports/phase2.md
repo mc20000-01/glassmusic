@@ -1,4 +1,4 @@
-# mcmusic 4.2.0 — Phase 2 report
+# glassmusic 4.2.0 — Phase 2 report
 
 Branch: `design-4.2.0`. Parent commit: `a1c32e2` (Phase 1). This phase is the Android client only; no version bump or release action is included.
 
@@ -52,35 +52,35 @@ plugins {
 }
 
 android {
-    namespace = "dev.mcmusic.app"
+    namespace = "dev.glassmusic.app"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "dev.mcmusic.app"
+        applicationId = "dev.glassmusic.app"
         minSdk = 34
         targetSdk = 34
         versionCode = 54
         versionName = "4.1.0"
-        buildConfigField("String", "DEFAULT_SERVER", "\"https://mcmusic.sdisk.us\"")
+        buildConfigField("String", "DEFAULT_SERVER", "\"https://glassmusic.sdisk.us\"")
     }
 
     // Same key as every previous release, so an update installs over an existing
     // copy instead of failing with "conflicts with another package".
-    val projectKey = file("../../../keystore/mcmusic.p12")
-    if (!projectKey.exists()) error("Missing keystore/mcmusic.p12 — refusing unsigned release")
+    val projectKey = file("../../../keystore/glassmusic.p12")
+    if (!projectKey.exists()) error("Missing keystore/glassmusic.p12 — refusing unsigned release")
     signingConfigs {
-        create("mcmusic") {
+        create("glassmusic") {
             storeFile = projectKey
             storeType = "pkcs12"
-            storePassword = "mcmusic"
-            keyAlias = "mcmusic"
-            keyPassword = "mcmusic"
+            storePassword = "glassmusic"
+            keyAlias = "glassmusic"
+            keyPassword = "glassmusic"
         }
     }
 
     buildTypes {
         getByName("debug") {
-            signingConfig = if (projectKey.exists()) signingConfigs.getByName("mcmusic") else null
+            signingConfig = if (projectKey.exists()) signingConfigs.getByName("glassmusic") else null
         }
         release {
             // Keep rules in proguard-rules.pro cover the manifest/AppWidget
@@ -89,7 +89,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = if (projectKey.exists()) signingConfigs.getByName("mcmusic") else null
+            signingConfig = if (projectKey.exists()) signingConfigs.getByName("glassmusic") else null
         }
     }
 
@@ -163,7 +163,7 @@ dependencies {
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.MCMusic"
+        android:theme="@style/Theme.GlassMusic"
         android:networkSecurityConfig="@xml/network_security_config">
 
         <activity
@@ -178,7 +178,7 @@ dependencies {
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="mcmusic" android:host="oauth" />
+                <data android:scheme="glassmusic" android:host="oauth" />
             </intent-filter>
         </activity>
 
@@ -241,10 +241,10 @@ dependencies {
 </manifest>
 ```
 
-### `gui/android/app/src/main/java/dev/mcmusic/app/MainActivity.kt`
+### `gui/android/app/src/main/java/dev/glassmusic/app/MainActivity.kt`
 
 ```kotlin
-package dev.mcmusic.app
+package dev.glassmusic.app
 
 import android.Manifest
 import android.content.Intent
@@ -266,19 +266,19 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
-import dev.mcmusic.app.data.Account
-import dev.mcmusic.app.data.Api
-import dev.mcmusic.app.data.AutoDownload
-import dev.mcmusic.app.data.Downloads
-import dev.mcmusic.app.data.LinkEvents
-import dev.mcmusic.app.data.Prefs
-import dev.mcmusic.app.ui.McShell
-import dev.mcmusic.app.ui.design.DesignLanguage
-import dev.mcmusic.app.ui.design.DynamicColour
-import dev.mcmusic.app.ui.design.McTheme
-import dev.mcmusic.app.ui.design.Palettes
-import dev.mcmusic.app.playback.Playback
-import dev.mcmusic.app.widget.Widgets
+import dev.glassmusic.app.data.Account
+import dev.glassmusic.app.data.Api
+import dev.glassmusic.app.data.AutoDownload
+import dev.glassmusic.app.data.Downloads
+import dev.glassmusic.app.data.LinkEvents
+import dev.glassmusic.app.data.Prefs
+import dev.glassmusic.app.ui.McShell
+import dev.glassmusic.app.ui.design.DesignLanguage
+import dev.glassmusic.app.ui.design.DynamicColour
+import dev.glassmusic.app.ui.design.McTheme
+import dev.glassmusic.app.ui.design.Palettes
+import dev.glassmusic.app.playback.Playback
+import dev.glassmusic.app.widget.Widgets
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -354,7 +354,7 @@ class MainActivity : ComponentActivity() {
 
     private fun handleOAuthIntent(intent: Intent?) {
         val data = intent?.data ?: return
-        if (data.scheme != "mcmusic" || data.host != "oauth") return
+        if (data.scheme != "glassmusic" || data.host != "oauth") return
         intent.data = null
         val linked = data.getQueryParameter("linked")
         if (!linked.isNullOrBlank()) {
@@ -363,7 +363,7 @@ class MainActivity : ComponentActivity() {
                 "discord" -> "Discord"
                 else -> linked.replaceFirstChar { it.uppercase() }
             }
-            Toast.makeText(this, "$label linked to your mcmusic account", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "$label linked to your glassmusic account", Toast.LENGTH_LONG).show()
             LinkEvents.changed()
             return
         }
@@ -394,16 +394,16 @@ class MainActivity : ComponentActivity() {
 }
 ```
 
-### `gui/android/app/src/main/java/dev/mcmusic/app/data/Prefs.kt`
+### `gui/android/app/src/main/java/dev/glassmusic/app/data/Prefs.kt`
 
 ```kotlin
-package dev.mcmusic.app.data
+package dev.glassmusic.app.data
 
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import dev.mcmusic.app.BuildConfig
+import dev.glassmusic.app.BuildConfig
 import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.math.abs
@@ -448,7 +448,7 @@ data class DownloadSource(
 )
 
 object Prefs {
-    private const val FILE = "mcmusic"
+    private const val FILE = "glassmusic"
     private var sp: android.content.SharedPreferences? = null
 
     const val DEFAULT_SERVER = BuildConfig.DEFAULT_SERVER
@@ -457,7 +457,7 @@ object Prefs {
     var language by mutableStateOf("ios")
         private set
 
-    /** Palette id from [dev.mcmusic.app.ui.design.Palettes], or "auto". */
+    /** Palette id from [dev.glassmusic.app.ui.design.Palettes], or "auto". */
     var palette by mutableStateOf("auto")
         private set
 
@@ -834,10 +834,10 @@ data class QueueSnapshot(
 )
 ```
 
-### `gui/android/app/src/main/java/dev/mcmusic/app/ui/Components.kt`
+### `gui/android/app/src/main/java/dev/glassmusic/app/ui/Components.kt`
 
 ```kotlin
-package dev.mcmusic.app.ui
+package dev.glassmusic.app.ui
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.RepeatMode
@@ -916,18 +916,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.mcmusic.app.data.Account
-import dev.mcmusic.app.data.Api
-import dev.mcmusic.app.data.LibraryState
-import dev.mcmusic.app.data.Playlist
-import dev.mcmusic.app.data.Prefs
-import dev.mcmusic.app.data.Track
-import dev.mcmusic.app.ui.design.DynamicColour
-import dev.mcmusic.app.ui.design.LocalDesign
-import dev.mcmusic.app.ui.design.PlayfulMotion
-import dev.mcmusic.app.ui.design.mcSurface
-import dev.mcmusic.app.ui.design.playfulMotionEnabled
-import dev.mcmusic.app.ui.design.rememberPlayfulHaptic
+import dev.glassmusic.app.data.Account
+import dev.glassmusic.app.data.Api
+import dev.glassmusic.app.data.LibraryState
+import dev.glassmusic.app.data.Playlist
+import dev.glassmusic.app.data.Prefs
+import dev.glassmusic.app.data.Track
+import dev.glassmusic.app.ui.design.DynamicColour
+import dev.glassmusic.app.ui.design.LocalDesign
+import dev.glassmusic.app.ui.design.PlayfulMotion
+import dev.glassmusic.app.ui.design.mcSurface
+import dev.glassmusic.app.ui.design.playfulMotionEnabled
+import dev.glassmusic.app.ui.design.rememberPlayfulHaptic
 import kotlinx.coroutines.launch
 import android.widget.Toast
 import kotlin.math.PI
@@ -1368,7 +1368,7 @@ fun TrackRow(
     val design = LocalDesign.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val current = dev.mcmusic.app.playback.Playback.state.track?.id == track.id
+    val current = dev.glassmusic.app.playback.Playback.state.track?.id == track.id
     var menuOpen by remember { mutableStateOf(false) }
     var confirmRemove by remember { mutableStateOf(false) }
 
@@ -1403,9 +1403,9 @@ fun TrackRow(
         scope.launch {
             Api.deleteTrack(track.id).fold(
                 onSuccess = {
-                    dev.mcmusic.app.playback.Playback.removeTrack(track.id)
+                    dev.glassmusic.app.playback.Playback.removeTrack(track.id)
                     LibraryState.changed()
-                    Toast.makeText(context, "Removed ${track.title} from mcmusic", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Removed ${track.title} from glassmusic", Toast.LENGTH_SHORT).show()
                 },
                 onFailure = {
                     Toast.makeText(context, it.message ?: "Could not remove track", Toast.LENGTH_SHORT).show()
@@ -1508,7 +1508,7 @@ fun TrackRow(
             title = { Text("Remove track?") },
             text = {
                 Text(
-                    "\"${track.title}\" will be deleted from mcmusic for everyone. " +
+                    "\"${track.title}\" will be deleted from glassmusic for everyone. " +
                         "Playlists, likes and queues pointing at it are updated too.",
                 )
             },
@@ -1525,7 +1525,7 @@ fun TrackRow(
 /**
  * Track actions: like, playlist, radio, artist and info. The playlists load
  * when the menu opens (also on a long press), so ordinary browsing makes no
- * extra requests. Admins also get Remove from mcmusic. [onOpenArtist] is only
+ * extra requests. Admins also get Remove from glassmusic. [onOpenArtist] is only
  * supplied from screens that can show an artist collection.
  */
 @Composable
@@ -1579,7 +1579,7 @@ fun TrackActionsMenu(
                 leadingIcon = { LucideIcon(Lucide.ListPlus, design.accentText, size = 16.dp) },
                 onClick = {
                     onExpandedChange(false)
-                    dev.mcmusic.app.playback.Playback.playNext(track)
+                    dev.glassmusic.app.playback.Playback.playNext(track)
                     Toast.makeText(context, "Playing ${track.title} next", Toast.LENGTH_SHORT).show()
                 },
             )
@@ -1588,7 +1588,7 @@ fun TrackActionsMenu(
                 leadingIcon = { LucideIcon(Lucide.ListMusic, design.accentText, size = 16.dp) },
                 onClick = {
                     onExpandedChange(false)
-                    dev.mcmusic.app.playback.Playback.addToQueue(track)
+                    dev.glassmusic.app.playback.Playback.addToQueue(track)
                     Toast.makeText(context, "Added ${track.title} to the queue", Toast.LENGTH_SHORT).show()
                 },
             )
@@ -1612,7 +1612,7 @@ fun TrackActionsMenu(
                                         .distinctBy { it.id }
                                         .forEach { add(it) }
                                 }
-                                dev.mcmusic.app.playback.Playback.play(queue, 0)
+                                dev.glassmusic.app.playback.Playback.play(queue, 0)
                                 Toast.makeText(
                                     context,
                                     "Radio started from ${track.title}",
@@ -1640,7 +1640,7 @@ fun TrackActionsMenu(
             )
             if (Account.isAdmin) {
                 DropdownMenuItem(
-                    text = { Text("Remove from mcmusic", color = design.palette.error, fontSize = 13.sp) },
+                    text = { Text("Remove from glassmusic", color = design.palette.error, fontSize = 13.sp) },
                     leadingIcon = { LucideIcon(Lucide.Trash, design.palette.error, size = 16.dp) },
                     onClick = { onExpandedChange(false); onRemove() },
                 )
@@ -1869,10 +1869,10 @@ fun trackCoverUrl(id: Int): String = Api.url("/api/tracks/$id/cover")
 fun emptyModifier(): Modifier = Modifier.fillMaxSize()
 ```
 
-### `gui/android/app/src/main/java/dev/mcmusic/app/ui/Cover.kt`
+### `gui/android/app/src/main/java/dev/glassmusic/app/ui/Cover.kt`
 
 ```kotlin
-package dev.mcmusic.app.ui
+package dev.glassmusic.app.ui
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -1897,10 +1897,10 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import dev.mcmusic.app.data.Api
-import dev.mcmusic.app.data.Prefs
-import dev.mcmusic.app.ui.design.DynamicColour
-import dev.mcmusic.app.ui.design.LocalDesign
+import dev.glassmusic.app.data.Api
+import dev.glassmusic.app.data.Prefs
+import dev.glassmusic.app.ui.design.DynamicColour
+import dev.glassmusic.app.ui.design.LocalDesign
 
 private val cache = LruCache<String, Bitmap>(64)
 
@@ -1982,10 +1982,10 @@ fun Cover(
 }
 ```
 
-### `gui/android/app/src/main/java/dev/mcmusic/app/ui/Shell.kt`
+### `gui/android/app/src/main/java/dev/glassmusic/app/ui/Shell.kt`
 
 ```kotlin
-package dev.mcmusic.app.ui
+package dev.glassmusic.app.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
@@ -2023,26 +2023,26 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.mcmusic.app.data.Account
-import dev.mcmusic.app.data.Prefs
-import dev.mcmusic.app.playback.Playback
-import dev.mcmusic.app.ui.design.LocalDesign
-import dev.mcmusic.app.ui.design.PlayfulMotion
-import dev.mcmusic.app.ui.design.mcSurface
-import dev.mcmusic.app.ui.design.playfulMotionEnabled
-import dev.mcmusic.app.ui.design.rememberPlayfulHaptic
-import dev.mcmusic.app.ui.screens.AdminScreen
-import dev.mcmusic.app.ui.screens.DownloadsScreen
-import dev.mcmusic.app.ui.screens.HomeScreen
-import dev.mcmusic.app.ui.screens.LikesScreen
-import dev.mcmusic.app.ui.screens.LibraryScreen
-import dev.mcmusic.app.ui.screens.PlaylistsScreen
-import dev.mcmusic.app.ui.screens.PlayerScreen
-import dev.mcmusic.app.ui.screens.SearchScreen
-import dev.mcmusic.app.ui.screens.AuthSplash
-import dev.mcmusic.app.ui.screens.SignInScreen
-import dev.mcmusic.app.ui.screens.SettingsScreen
-import dev.mcmusic.app.ui.screens.VideosScreen
+import dev.glassmusic.app.data.Account
+import dev.glassmusic.app.data.Prefs
+import dev.glassmusic.app.playback.Playback
+import dev.glassmusic.app.ui.design.LocalDesign
+import dev.glassmusic.app.ui.design.PlayfulMotion
+import dev.glassmusic.app.ui.design.mcSurface
+import dev.glassmusic.app.ui.design.playfulMotionEnabled
+import dev.glassmusic.app.ui.design.rememberPlayfulHaptic
+import dev.glassmusic.app.ui.screens.AdminScreen
+import dev.glassmusic.app.ui.screens.DownloadsScreen
+import dev.glassmusic.app.ui.screens.HomeScreen
+import dev.glassmusic.app.ui.screens.LikesScreen
+import dev.glassmusic.app.ui.screens.LibraryScreen
+import dev.glassmusic.app.ui.screens.PlaylistsScreen
+import dev.glassmusic.app.ui.screens.PlayerScreen
+import dev.glassmusic.app.ui.screens.SearchScreen
+import dev.glassmusic.app.ui.screens.AuthSplash
+import dev.glassmusic.app.ui.screens.SignInScreen
+import dev.glassmusic.app.ui.screens.SettingsScreen
+import dev.glassmusic.app.ui.screens.VideosScreen
 
 enum class Tab(val label: String, @param:DrawableRes val icon: Int) {
     Home("Home", Lucide.House),
@@ -2080,7 +2080,7 @@ private fun TopBar(onAccount: () -> Unit) {
             Text("m", color = design.onAccent, fontSize = 18.sp, fontWeight = FontWeight.Black)
         }
         Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Text("mcmusic", color = design.fg, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text("glassmusic", color = design.fg, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             Text(
                 Account.status ?: "your room, your rules",
                 color = if (Account.status != null) design.accentText else design.dim,
@@ -2380,10 +2380,10 @@ fun McShell() {
 }
 ```
 
-### `gui/android/app/src/main/java/dev/mcmusic/app/ui/design/Design.kt`
+### `gui/android/app/src/main/java/dev/glassmusic/app/ui/design/Design.kt`
 
 ```kotlin
-package dev.mcmusic.app.ui.design
+package dev.glassmusic.app.ui.design
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -2409,7 +2409,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.mcmusic.app.data.Prefs
+import dev.glassmusic.app.data.Prefs
 
 /**
  * Material 3 shape, type and colour roles with Lucide as the only icon source.
@@ -2820,10 +2820,10 @@ fun Modifier.mcSurface(
 fun currentDesignLanguage(): DesignLanguage = DesignLanguage.from(null)
 ```
 
-### `gui/android/app/src/main/java/dev/mcmusic/app/ui/design/DynamicColour.kt`
+### `gui/android/app/src/main/java/dev/glassmusic/app/ui/design/DynamicColour.kt`
 
 ```kotlin
-package dev.mcmusic.app.ui.design
+package dev.glassmusic.app.ui.design
 
 import android.app.WallpaperColors
 import android.app.WallpaperManager
@@ -2835,7 +2835,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.Color
 import com.materialkolor.hct.Hct
 import com.materialkolor.scheme.SchemeTonalSpot
-import dev.mcmusic.app.data.Prefs
+import dev.glassmusic.app.data.Prefs
 
 /**
  * Runtime colour seeds for the 4.2.0 Android theme.
@@ -2984,10 +2984,10 @@ object DynamicColour {
 }
 ```
 
-### `gui/android/app/src/main/java/dev/mcmusic/app/ui/design/Motion.kt`
+### `gui/android/app/src/main/java/dev/glassmusic/app/ui/design/Motion.kt`
 
 ```kotlin
-package dev.mcmusic.app.ui.design
+package dev.glassmusic.app.ui.design
 
 import android.content.Context
 import android.provider.Settings
@@ -2998,7 +2998,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
-import dev.mcmusic.app.data.Prefs
+import dev.glassmusic.app.data.Prefs
 
 /** Shared 4.2.0 motion values. All are flat, short and dismissible. */
 object PlayfulMotion {
@@ -3047,10 +3047,10 @@ fun platformMotionScale(context: Context): Float = runCatching {
 }.getOrDefault(1f)
 ```
 
-### `gui/android/app/src/main/java/dev/mcmusic/app/ui/screens/Admin.kt`
+### `gui/android/app/src/main/java/dev/glassmusic/app/ui/screens/Admin.kt`
 
 ```kotlin
-package dev.mcmusic.app.ui.screens
+package dev.glassmusic.app.ui.screens
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -3079,25 +3079,25 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.mcmusic.app.data.Account
-import dev.mcmusic.app.data.AdminStats
-import dev.mcmusic.app.data.AdminUser
-import dev.mcmusic.app.data.Api
-import dev.mcmusic.app.data.DownloadRequest
-import dev.mcmusic.app.data.InviteCode
-import dev.mcmusic.app.ui.EmptyState
-import dev.mcmusic.app.ui.ErrorLine
-import dev.mcmusic.app.ui.GhostButton
-import dev.mcmusic.app.ui.Loading
-import dev.mcmusic.app.ui.Lucide
-import dev.mcmusic.app.ui.Muted
-import dev.mcmusic.app.ui.PrimaryButton
-import dev.mcmusic.app.ui.ScreenBack
-import dev.mcmusic.app.ui.SectionLabel
-import dev.mcmusic.app.ui.ScreenTitle
-import dev.mcmusic.app.ui.design.LocalDesign
-import dev.mcmusic.app.ui.design.mcSurface
-import dev.mcmusic.app.ui.formatBytes
+import dev.glassmusic.app.data.Account
+import dev.glassmusic.app.data.AdminStats
+import dev.glassmusic.app.data.AdminUser
+import dev.glassmusic.app.data.Api
+import dev.glassmusic.app.data.DownloadRequest
+import dev.glassmusic.app.data.InviteCode
+import dev.glassmusic.app.ui.EmptyState
+import dev.glassmusic.app.ui.ErrorLine
+import dev.glassmusic.app.ui.GhostButton
+import dev.glassmusic.app.ui.Loading
+import dev.glassmusic.app.ui.Lucide
+import dev.glassmusic.app.ui.Muted
+import dev.glassmusic.app.ui.PrimaryButton
+import dev.glassmusic.app.ui.ScreenBack
+import dev.glassmusic.app.ui.SectionLabel
+import dev.glassmusic.app.ui.ScreenTitle
+import dev.glassmusic.app.ui.design.LocalDesign
+import dev.glassmusic.app.ui.design.mcSurface
+import dev.glassmusic.app.ui.formatBytes
 import kotlinx.coroutines.launch
 
 /**
@@ -3252,13 +3252,13 @@ fun AdminScreen(onBack: () -> Unit) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             Box(Modifier.weight(1f)) {
-                                dev.mcmusic.app.ui.McField(inviteUses, { inviteUses = it }, "Uses")
+                                dev.glassmusic.app.ui.McField(inviteUses, { inviteUses = it }, "Uses")
                             }
                             Box(Modifier.weight(1f)) {
-                                dev.mcmusic.app.ui.McField(inviteHours, { inviteHours = it }, "Hours")
+                                dev.glassmusic.app.ui.McField(inviteHours, { inviteHours = it }, "Hours")
                             }
                         }
-                        dev.mcmusic.app.ui.McField(inviteNote, { inviteNote = it }, "Note (optional)")
+                        dev.glassmusic.app.ui.McField(inviteNote, { inviteNote = it }, "Note (optional)")
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             PrimaryButton("Create") {
                                 scope.launch {
@@ -3379,10 +3379,10 @@ private fun StatTile(label: String, value: String, modifier: Modifier = Modifier
 }
 ```
 
-### `gui/android/app/src/main/java/dev/mcmusic/app/ui/screens/Detail.kt`
+### `gui/android/app/src/main/java/dev/glassmusic/app/ui/screens/Detail.kt`
 
 ```kotlin
-package dev.mcmusic.app.ui.screens
+package dev.glassmusic.app.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -3405,20 +3405,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import dev.mcmusic.app.data.Api
-import dev.mcmusic.app.data.ArtistSummary
-import dev.mcmusic.app.data.LibraryState
-import dev.mcmusic.app.data.Track
-import dev.mcmusic.app.playback.Playback
-import dev.mcmusic.app.ui.EmptyState
-import dev.mcmusic.app.ui.ErrorLine
-import dev.mcmusic.app.ui.Loading
-import dev.mcmusic.app.ui.Lucide
-import dev.mcmusic.app.ui.ScreenBack
-import dev.mcmusic.app.ui.TrackRow
-import dev.mcmusic.app.ui.visibleTracks
-import dev.mcmusic.app.ui.design.LocalDesign
-import dev.mcmusic.app.ui.design.mcSurface
+import dev.glassmusic.app.data.Api
+import dev.glassmusic.app.data.ArtistSummary
+import dev.glassmusic.app.data.LibraryState
+import dev.glassmusic.app.data.Track
+import dev.glassmusic.app.playback.Playback
+import dev.glassmusic.app.ui.EmptyState
+import dev.glassmusic.app.ui.ErrorLine
+import dev.glassmusic.app.ui.Loading
+import dev.glassmusic.app.ui.Lucide
+import dev.glassmusic.app.ui.ScreenBack
+import dev.glassmusic.app.ui.TrackRow
+import dev.glassmusic.app.ui.visibleTracks
+import dev.glassmusic.app.ui.design.LocalDesign
+import dev.glassmusic.app.ui.design.mcSurface
 
 enum class CollectionKind { Album, Artist, Playlist }
 
@@ -3507,10 +3507,10 @@ fun CollectionSheet(
 }
 ```
 
-### `gui/android/app/src/main/java/dev/mcmusic/app/ui/screens/Home.kt`
+### `gui/android/app/src/main/java/dev/glassmusic/app/ui/screens/Home.kt`
 
 ```kotlin
-package dev.mcmusic.app.ui.screens
+package dev.glassmusic.app.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -3544,29 +3544,29 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.mcmusic.app.data.Account
-import dev.mcmusic.app.data.AlbumSummary
-import dev.mcmusic.app.data.Api
-import dev.mcmusic.app.data.ArtistSummary
-import dev.mcmusic.app.data.HomeFeed
-import dev.mcmusic.app.data.LibraryState
-import dev.mcmusic.app.data.Listener
-import dev.mcmusic.app.data.Track
-import dev.mcmusic.app.playback.Playback
-import dev.mcmusic.app.ui.Cover
-import dev.mcmusic.app.ui.EmptyState
-import dev.mcmusic.app.ui.ErrorLine
-import dev.mcmusic.app.ui.Loading
-import dev.mcmusic.app.ui.Lucide
-import dev.mcmusic.app.ui.MediaCard
-import dev.mcmusic.app.ui.Pill
-import dev.mcmusic.app.ui.SectionLabel
-import dev.mcmusic.app.ui.ScreenTitle
-import dev.mcmusic.app.ui.TrackRow
-import dev.mcmusic.app.ui.visibleTracks
-import dev.mcmusic.app.ui.design.LocalDesign
-import dev.mcmusic.app.ui.design.mcSurface
-import dev.mcmusic.app.ui.formatDuration
+import dev.glassmusic.app.data.Account
+import dev.glassmusic.app.data.AlbumSummary
+import dev.glassmusic.app.data.Api
+import dev.glassmusic.app.data.ArtistSummary
+import dev.glassmusic.app.data.HomeFeed
+import dev.glassmusic.app.data.LibraryState
+import dev.glassmusic.app.data.Listener
+import dev.glassmusic.app.data.Track
+import dev.glassmusic.app.playback.Playback
+import dev.glassmusic.app.ui.Cover
+import dev.glassmusic.app.ui.EmptyState
+import dev.glassmusic.app.ui.ErrorLine
+import dev.glassmusic.app.ui.Loading
+import dev.glassmusic.app.ui.Lucide
+import dev.glassmusic.app.ui.MediaCard
+import dev.glassmusic.app.ui.Pill
+import dev.glassmusic.app.ui.SectionLabel
+import dev.glassmusic.app.ui.ScreenTitle
+import dev.glassmusic.app.ui.TrackRow
+import dev.glassmusic.app.ui.visibleTracks
+import dev.glassmusic.app.ui.design.LocalDesign
+import dev.glassmusic.app.ui.design.mcSurface
+import dev.glassmusic.app.ui.formatDuration
 
 /**
  * The signed-in feed the website shows, plus the public "listening now" row that
@@ -3623,7 +3623,7 @@ fun HomeScreen(onOpenSearch: () -> Unit, onOpenPlayer: () -> Unit) {
     ) {
         item {
             ScreenTitle(
-                if (me != null) "Hi, ${me.username}" else "mcmusic",
+                if (me != null) "Hi, ${me.username}" else "glassmusic",
                 subtitle = when {
                     feed?.sections?.isNotEmpty() == true ->
                         "A shelf built from your listening, the live room and what just landed."
@@ -3748,7 +3748,7 @@ private fun ListenerCard(listener: Listener) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text(listener.username, color = design.accentText, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1)
-                dev.mcmusic.app.ui.LiveDot(listener.listening, 5.dp)
+                dev.glassmusic.app.ui.LiveDot(listener.listening, 5.dp)
             }
             Text(
                 track?.let { "${it.title} · ${it.artist}" }
@@ -3781,7 +3781,7 @@ private fun TrackCard(track: Track, onPlay: () -> Unit) {
     ) {
         Box {
             Cover(
-                url = dev.mcmusic.app.ui.trackCoverUrl(track.id),
+                url = dev.glassmusic.app.ui.trackCoverUrl(track.id),
                 shape = RoundedCornerShape(20.dp),
                 modifier = Modifier.size(132.dp),
                 fallback = design.accentSoft,
@@ -3791,7 +3791,7 @@ private fun TrackCard(track: Track, onPlay: () -> Unit) {
                     .background(design.accent),
                 Alignment.Center,
             ) {
-                dev.mcmusic.app.ui.LucideIcon(Lucide.Play, design.onAccent, size = 11.dp)
+                dev.glassmusic.app.ui.LucideIcon(Lucide.Play, design.onAccent, size = 11.dp)
             }
         }
         Text(track.title, color = design.fg, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -3805,10 +3805,10 @@ private fun TrackCard(track: Track, onPlay: () -> Unit) {
 fun albumCoverUrl(coverId: Int?): String = coverId?.let { Api.url("/api/tracks/$it/cover") } ?: ""
 ```
 
-### `gui/android/app/src/main/java/dev/mcmusic/app/ui/screens/LyricVisualizer.kt`
+### `gui/android/app/src/main/java/dev/glassmusic/app/ui/screens/LyricVisualizer.kt`
 
 ```kotlin
-package dev.mcmusic.app.ui.screens
+package dev.glassmusic.app.ui.screens
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -3826,8 +3826,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
-import dev.mcmusic.app.ui.design.LocalDesign
-import dev.mcmusic.app.ui.design.playfulMotionEnabled
+import dev.glassmusic.app.ui.design.LocalDesign
+import dev.glassmusic.app.ui.design.playfulMotionEnabled
 import kotlin.math.PI
 import kotlin.math.sin
 
@@ -3925,10 +3925,10 @@ fun LyricVisualizer(
 }
 ```
 
-### `gui/android/app/src/main/java/dev/mcmusic/app/ui/screens/Player.kt`
+### `gui/android/app/src/main/java/dev/glassmusic/app/ui/screens/Player.kt`
 
 ```kotlin
-package dev.mcmusic.app.ui.screens
+package dev.glassmusic.app.ui.screens
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -3979,31 +3979,31 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.mcmusic.app.data.Api
-import dev.mcmusic.app.data.Lyrics
-import dev.mcmusic.app.playback.Playback
-import dev.mcmusic.app.ui.Cover
-import dev.mcmusic.app.ui.EmptyState
-import dev.mcmusic.app.ui.ErrorLine
-import dev.mcmusic.app.ui.GhostButton
-import dev.mcmusic.app.ui.IconButton
-import dev.mcmusic.app.ui.Loading
-import dev.mcmusic.app.ui.Lucide
-import dev.mcmusic.app.ui.LucideIcon
-import dev.mcmusic.app.ui.Muted
-import dev.mcmusic.app.ui.PlayPauseButton
-import dev.mcmusic.app.ui.PlayfulSeek
-import dev.mcmusic.app.ui.ScreenBack
-import dev.mcmusic.app.ui.SectionLabel
-import dev.mcmusic.app.ui.SwitchRow
-import dev.mcmusic.app.ui.design.DynamicColour
-import dev.mcmusic.app.ui.design.LocalDesign
-import dev.mcmusic.app.ui.design.mcSurface
-import dev.mcmusic.app.ui.design.playfulMotionEnabled
-import dev.mcmusic.app.ui.formatMillis
-import dev.mcmusic.app.ui.formatDuration
-import dev.mcmusic.app.ui.trackCoverUrl
-import dev.mcmusic.app.data.Track
+import dev.glassmusic.app.data.Api
+import dev.glassmusic.app.data.Lyrics
+import dev.glassmusic.app.playback.Playback
+import dev.glassmusic.app.ui.Cover
+import dev.glassmusic.app.ui.EmptyState
+import dev.glassmusic.app.ui.ErrorLine
+import dev.glassmusic.app.ui.GhostButton
+import dev.glassmusic.app.ui.IconButton
+import dev.glassmusic.app.ui.Loading
+import dev.glassmusic.app.ui.Lucide
+import dev.glassmusic.app.ui.LucideIcon
+import dev.glassmusic.app.ui.Muted
+import dev.glassmusic.app.ui.PlayPauseButton
+import dev.glassmusic.app.ui.PlayfulSeek
+import dev.glassmusic.app.ui.ScreenBack
+import dev.glassmusic.app.ui.SectionLabel
+import dev.glassmusic.app.ui.SwitchRow
+import dev.glassmusic.app.ui.design.DynamicColour
+import dev.glassmusic.app.ui.design.LocalDesign
+import dev.glassmusic.app.ui.design.mcSurface
+import dev.glassmusic.app.ui.design.playfulMotionEnabled
+import dev.glassmusic.app.ui.formatMillis
+import dev.glassmusic.app.ui.formatDuration
+import dev.glassmusic.app.ui.trackCoverUrl
+import dev.glassmusic.app.data.Track
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
 import kotlin.math.abs
@@ -4347,7 +4347,7 @@ private fun LazyListState.nearestQueueIndex(centerY: Float): Int? =
 private fun QueueRow(
     index: Int,
     item: Track,
-    state: dev.mcmusic.app.playback.PlaybackState,
+    state: dev.glassmusic.app.playback.PlaybackState,
     drag: QueueDragState,
 ) {
     val design = LocalDesign.current
@@ -4610,10 +4610,10 @@ private fun NowLyric(trackId: Int, onOpen: () -> Unit) {
 }
 ```
 
-### `gui/android/app/src/main/java/dev/mcmusic/app/ui/screens/Playlists.kt`
+### `gui/android/app/src/main/java/dev/glassmusic/app/ui/screens/Playlists.kt`
 
 ```kotlin
-package dev.mcmusic.app.ui.screens
+package dev.glassmusic.app.ui.screens
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -4643,29 +4643,29 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.mcmusic.app.data.Account
-import dev.mcmusic.app.data.Api
-import dev.mcmusic.app.data.ArtistSummary
-import dev.mcmusic.app.data.LibraryState
-import dev.mcmusic.app.data.Playlist
-import dev.mcmusic.app.data.Track
-import dev.mcmusic.app.playback.Playback
-import dev.mcmusic.app.ui.Cover
-import dev.mcmusic.app.ui.EmptyState
-import dev.mcmusic.app.ui.ErrorLine
-import dev.mcmusic.app.ui.GhostButton
-import dev.mcmusic.app.ui.IconButton
-import dev.mcmusic.app.ui.Loading
-import dev.mcmusic.app.ui.Lucide
-import dev.mcmusic.app.ui.McField
-import dev.mcmusic.app.ui.Muted
-import dev.mcmusic.app.ui.PrimaryButton
-import dev.mcmusic.app.ui.ScreenBack
-import dev.mcmusic.app.ui.ScreenTitle
-import dev.mcmusic.app.ui.SectionLabel
-import dev.mcmusic.app.ui.TrackRow
-import dev.mcmusic.app.ui.design.LocalDesign
-import dev.mcmusic.app.ui.design.mcSurface
+import dev.glassmusic.app.data.Account
+import dev.glassmusic.app.data.Api
+import dev.glassmusic.app.data.ArtistSummary
+import dev.glassmusic.app.data.LibraryState
+import dev.glassmusic.app.data.Playlist
+import dev.glassmusic.app.data.Track
+import dev.glassmusic.app.playback.Playback
+import dev.glassmusic.app.ui.Cover
+import dev.glassmusic.app.ui.EmptyState
+import dev.glassmusic.app.ui.ErrorLine
+import dev.glassmusic.app.ui.GhostButton
+import dev.glassmusic.app.ui.IconButton
+import dev.glassmusic.app.ui.Loading
+import dev.glassmusic.app.ui.Lucide
+import dev.glassmusic.app.ui.McField
+import dev.glassmusic.app.ui.Muted
+import dev.glassmusic.app.ui.PrimaryButton
+import dev.glassmusic.app.ui.ScreenBack
+import dev.glassmusic.app.ui.ScreenTitle
+import dev.glassmusic.app.ui.SectionLabel
+import dev.glassmusic.app.ui.TrackRow
+import dev.glassmusic.app.ui.design.LocalDesign
+import dev.glassmusic.app.ui.design.mcSurface
 import kotlinx.coroutines.launch
 
 /**
@@ -4759,7 +4759,7 @@ private fun PlaylistIndex(onOpenPlaylist: (Int) -> Unit) {
                         Text(playlist.name, color = design.fg, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text("${playlist.count} tracks", color = design.dim, fontSize = 11.sp)
                     }
-                    dev.mcmusic.app.ui.LucideIcon(Lucide.ChevronRight, design.dim, size = 16.dp)
+                    dev.glassmusic.app.ui.LucideIcon(Lucide.ChevronRight, design.dim, size = 16.dp)
                 }
             }
         }
@@ -4882,10 +4882,10 @@ private fun PlaylistDetail(id: Int, onOpenPlayer: () -> Unit, onBack: () -> Unit
 }
 ```
 
-### `gui/android/app/src/main/java/dev/mcmusic/app/ui/screens/Search.kt`
+### `gui/android/app/src/main/java/dev/glassmusic/app/ui/screens/Search.kt`
 
 ```kotlin
-package dev.mcmusic.app.ui.screens
+package dev.glassmusic.app.ui.screens
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -4916,27 +4916,27 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.mcmusic.app.data.Account
-import dev.mcmusic.app.data.AlbumSummary
-import dev.mcmusic.app.data.Api
-import dev.mcmusic.app.data.ArtistSummary
-import dev.mcmusic.app.data.LibraryState
-import dev.mcmusic.app.data.Listener
-import dev.mcmusic.app.data.SearchResults
-import dev.mcmusic.app.playback.Playback
-import dev.mcmusic.app.ui.Cover
-import dev.mcmusic.app.ui.EmptyState
-import dev.mcmusic.app.ui.ErrorLine
-import dev.mcmusic.app.ui.Loading
-import dev.mcmusic.app.ui.Lucide
-import dev.mcmusic.app.ui.McField
-import dev.mcmusic.app.ui.Muted
-import dev.mcmusic.app.ui.SectionLabel
-import dev.mcmusic.app.ui.ScreenTitle
-import dev.mcmusic.app.ui.TrackRow
-import dev.mcmusic.app.ui.visibleTracks
-import dev.mcmusic.app.ui.design.LocalDesign
-import dev.mcmusic.app.ui.design.mcSurface
+import dev.glassmusic.app.data.Account
+import dev.glassmusic.app.data.AlbumSummary
+import dev.glassmusic.app.data.Api
+import dev.glassmusic.app.data.ArtistSummary
+import dev.glassmusic.app.data.LibraryState
+import dev.glassmusic.app.data.Listener
+import dev.glassmusic.app.data.SearchResults
+import dev.glassmusic.app.playback.Playback
+import dev.glassmusic.app.ui.Cover
+import dev.glassmusic.app.ui.EmptyState
+import dev.glassmusic.app.ui.ErrorLine
+import dev.glassmusic.app.ui.Loading
+import dev.glassmusic.app.ui.Lucide
+import dev.glassmusic.app.ui.McField
+import dev.glassmusic.app.ui.Muted
+import dev.glassmusic.app.ui.SectionLabel
+import dev.glassmusic.app.ui.ScreenTitle
+import dev.glassmusic.app.ui.TrackRow
+import dev.glassmusic.app.ui.visibleTracks
+import dev.glassmusic.app.ui.design.LocalDesign
+import dev.glassmusic.app.ui.design.mcSurface
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -5057,7 +5057,7 @@ fun SearchScreen(onPlaylist: (Int) -> Unit, onOpenPlayer: () -> Unit) {
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    dev.mcmusic.app.ui.LucideIcon(Lucide.User, design.dim, size = 16.dp)
+                    dev.glassmusic.app.ui.LucideIcon(Lucide.User, design.dim, size = 16.dp)
                 }
             }
         }
@@ -5146,10 +5146,10 @@ fun SearchScreen(onPlaylist: (Int) -> Unit, onOpenPlayer: () -> Unit) {
 }
 ```
 
-### `gui/android/app/src/main/java/dev/mcmusic/app/ui/screens/Settings.kt`
+### `gui/android/app/src/main/java/dev/glassmusic/app/ui/screens/Settings.kt`
 
 ```kotlin
-package dev.mcmusic.app.ui.screens
+package dev.glassmusic.app.ui.screens
 
 import android.content.Intent
 import android.net.Uri
@@ -5182,38 +5182,38 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.mcmusic.app.BuildConfig
-import dev.mcmusic.app.data.Account
-import dev.mcmusic.app.data.Api
-import dev.mcmusic.app.data.AppUpdate
-import dev.mcmusic.app.data.IconStroke
-import dev.mcmusic.app.data.SELFHOST_GUIDE_URL
-import dev.mcmusic.app.data.AutoDownload
-import dev.mcmusic.app.data.Downloads
-import dev.mcmusic.app.data.DownloadSource
-import dev.mcmusic.app.data.LinkEvents
-import dev.mcmusic.app.data.LinkStatus
-import dev.mcmusic.app.data.Prefs
-import dev.mcmusic.app.data.Updater
-import dev.mcmusic.app.ui.ErrorLine
-import dev.mcmusic.app.ui.GhostButton
-import dev.mcmusic.app.ui.IconButton
-import dev.mcmusic.app.ui.Lucide
-import dev.mcmusic.app.ui.McField
-import dev.mcmusic.app.ui.Muted
-import dev.mcmusic.app.ui.ScreenTitle
-import dev.mcmusic.app.ui.SectionLabel
-import dev.mcmusic.app.ui.SettingCard
-import dev.mcmusic.app.ui.SettingDivider
-import dev.mcmusic.app.ui.SettingRow
-import dev.mcmusic.app.ui.SwitchRow
-import dev.mcmusic.app.playback.Playback
-import dev.mcmusic.app.ui.design.DesignLanguage
-import dev.mcmusic.app.ui.design.DynamicColour
-import dev.mcmusic.app.ui.design.LocalDesign
-import dev.mcmusic.app.ui.design.Palettes
-import dev.mcmusic.app.ui.formatBytes
-import dev.mcmusic.app.widget.Widgets
+import dev.glassmusic.app.BuildConfig
+import dev.glassmusic.app.data.Account
+import dev.glassmusic.app.data.Api
+import dev.glassmusic.app.data.AppUpdate
+import dev.glassmusic.app.data.IconStroke
+import dev.glassmusic.app.data.SELFHOST_GUIDE_URL
+import dev.glassmusic.app.data.AutoDownload
+import dev.glassmusic.app.data.Downloads
+import dev.glassmusic.app.data.DownloadSource
+import dev.glassmusic.app.data.LinkEvents
+import dev.glassmusic.app.data.LinkStatus
+import dev.glassmusic.app.data.Prefs
+import dev.glassmusic.app.data.Updater
+import dev.glassmusic.app.ui.ErrorLine
+import dev.glassmusic.app.ui.GhostButton
+import dev.glassmusic.app.ui.IconButton
+import dev.glassmusic.app.ui.Lucide
+import dev.glassmusic.app.ui.McField
+import dev.glassmusic.app.ui.Muted
+import dev.glassmusic.app.ui.ScreenTitle
+import dev.glassmusic.app.ui.SectionLabel
+import dev.glassmusic.app.ui.SettingCard
+import dev.glassmusic.app.ui.SettingDivider
+import dev.glassmusic.app.ui.SettingRow
+import dev.glassmusic.app.ui.SwitchRow
+import dev.glassmusic.app.playback.Playback
+import dev.glassmusic.app.ui.design.DesignLanguage
+import dev.glassmusic.app.ui.design.DynamicColour
+import dev.glassmusic.app.ui.design.LocalDesign
+import dev.glassmusic.app.ui.design.Palettes
+import dev.glassmusic.app.ui.formatBytes
+import dev.glassmusic.app.widget.Widgets
 import kotlinx.coroutines.launch
 
 /**
@@ -5259,7 +5259,7 @@ fun SettingsScreen(onAdmin: () -> Unit, onSignedOut: () -> Unit) {
         }
     }
 
-    // The browser hands the finished OAuth flow back through mcmusic://oauth.
+    // The browser hands the finished OAuth flow back through glassmusic://oauth.
     LaunchedEffect(LinkEvents.revision) { loadLinkStatus() }
 
     fun beginLink(provider: String) {
@@ -5432,7 +5432,7 @@ fun SettingsScreen(onAdmin: () -> Unit, onSignedOut: () -> Unit) {
                 SettingDivider()
                 SettingRow(
                     "Self-hosting guide",
-                    "Run mcmusic on your own server",
+                    "Run glassmusic on your own server",
                     icon = Lucide.House,
                     onClick = {
                         runCatching {
@@ -5826,7 +5826,7 @@ fun SettingsScreen(onAdmin: () -> Unit, onSignedOut: () -> Unit) {
         item { SectionLabel("About") }
         item {
             SettingCard {
-                SettingRow("mcmusic Android", "Native client for the mcmusic server", icon = Lucide.Info)
+                SettingRow("glassmusic Android", "Native client for the glassmusic server", icon = Lucide.Info)
                 SettingDivider()
                 SettingRow("Server", Prefs.server.removePrefix("https://").removePrefix("http://"), icon = Lucide.Server)
                 SettingDivider()
@@ -5860,9 +5860,9 @@ private fun networkLabel(network: String): String = when (network) {
 /** Picker for the managed offline sources shown in the Auto-download card. */
 @Composable
 private fun AddSourceDialog(dismiss: () -> Unit, add: (DownloadSource) -> Unit) {
-    var playlists by remember { mutableStateOf<List<dev.mcmusic.app.data.Playlist>>(emptyList()) }
-    var artists by remember { mutableStateOf<List<dev.mcmusic.app.data.ArtistSummary>>(emptyList()) }
-    var albums by remember { mutableStateOf<List<dev.mcmusic.app.data.AlbumSummary>>(emptyList()) }
+    var playlists by remember { mutableStateOf<List<dev.glassmusic.app.data.Playlist>>(emptyList()) }
+    var artists by remember { mutableStateOf<List<dev.glassmusic.app.data.ArtistSummary>>(emptyList()) }
+    var albums by remember { mutableStateOf<List<dev.glassmusic.app.data.AlbumSummary>>(emptyList()) }
     LaunchedEffect(Unit) {
         Api.playlists().onSuccess { playlists = it }
         Api.search("").onSuccess {
@@ -5900,10 +5900,10 @@ private fun AddSourceDialog(dismiss: () -> Unit, add: (DownloadSource) -> Unit) 
 }
 ```
 
-### `gui/android/app/src/main/java/dev/mcmusic/app/ui/screens/SignIn.kt`
+### `gui/android/app/src/main/java/dev/glassmusic/app/ui/screens/SignIn.kt`
 
 ```kotlin
-package dev.mcmusic.app.ui.screens
+package dev.glassmusic.app.ui.screens
 
 import android.content.Intent
 import android.net.Uri
@@ -5958,15 +5958,15 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.mcmusic.app.data.Account
-import dev.mcmusic.app.data.Api
-import dev.mcmusic.app.data.Prefs
-import dev.mcmusic.app.data.SELFHOST_GUIDE_URL
-import dev.mcmusic.app.ui.ErrorLine
-import dev.mcmusic.app.ui.Lucide
-import dev.mcmusic.app.ui.LucideIcon
-import dev.mcmusic.app.ui.design.LocalDesign
-import dev.mcmusic.app.ui.design.mcSurface
+import dev.glassmusic.app.data.Account
+import dev.glassmusic.app.data.Api
+import dev.glassmusic.app.data.Prefs
+import dev.glassmusic.app.data.SELFHOST_GUIDE_URL
+import dev.glassmusic.app.ui.ErrorLine
+import dev.glassmusic.app.ui.Lucide
+import dev.glassmusic.app.ui.LucideIcon
+import dev.glassmusic.app.ui.design.LocalDesign
+import dev.glassmusic.app.ui.design.mcSurface
 import kotlinx.coroutines.launch
 
 /** The brief flat screen while a saved token is verified on cold start. */
@@ -5984,7 +5984,7 @@ fun AuthSplash() {
             ) {
                 Text("m", color = design.onAccent, fontSize = 24.sp, fontWeight = FontWeight.Bold)
             }
-            Text("mcmusic", color = design.fg, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+            Text("glassmusic", color = design.fg, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
             LinearProgressIndicator(
                 modifier = Modifier.width(120.dp).height(3.dp).clip(RoundedCornerShape(4.dp)),
                 color = design.accentText,
@@ -6077,7 +6077,7 @@ fun SignInScreen() {
                 }
                 Spacer(Modifier.width(10.dp))
                 Column {
-                    Text("mcmusic", color = design.fg, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+                    Text("glassmusic", color = design.fg, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
                     Text("your room, your rules", color = design.dim, fontSize = 10.sp)
                 }
             }
@@ -6256,7 +6256,7 @@ fun SignInScreen() {
                 Column {
                     Text("Self-hosting guide", color = design.accentText, fontSize = 11.sp, fontWeight = FontWeight.Medium)
                     Text(
-                        "Point this app at your own mcmusic server.",
+                        "Point this app at your own glassmusic server.",
                         color = design.dim,
                         fontSize = 10.sp,
                     )
@@ -6326,10 +6326,10 @@ private fun FeatureChip(icon: Int, label: String) {
 }
 ```
 
-### `gui/android/app/src/main/java/dev/mcmusic/app/ui/screens/Videos.kt`
+### `gui/android/app/src/main/java/dev/glassmusic/app/ui/screens/Videos.kt`
 
 ```kotlin
-package dev.mcmusic.app.ui.screens
+package dev.glassmusic.app.ui.screens
 
 import android.view.SurfaceView
 import androidx.compose.foundation.background
@@ -6373,23 +6373,23 @@ import androidx.media3.common.Player
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
-import dev.mcmusic.app.data.Api
-import dev.mcmusic.app.data.VideoInfo
-import dev.mcmusic.app.playback.Playback
-import dev.mcmusic.app.playback.checkedFactory
-import dev.mcmusic.app.ui.Cover
-import dev.mcmusic.app.ui.EmptyState
-import dev.mcmusic.app.ui.ErrorLine
-import dev.mcmusic.app.ui.IconButton
-import dev.mcmusic.app.ui.Loading
-import dev.mcmusic.app.ui.Lucide
-import dev.mcmusic.app.ui.Muted
-import dev.mcmusic.app.ui.ScreenTitle
-import dev.mcmusic.app.ui.SectionLabel
-import dev.mcmusic.app.ui.design.LocalDesign
-import dev.mcmusic.app.ui.design.mcSurface
-import dev.mcmusic.app.ui.formatMillis
-import dev.mcmusic.app.ui.trackCoverUrl
+import dev.glassmusic.app.data.Api
+import dev.glassmusic.app.data.VideoInfo
+import dev.glassmusic.app.playback.Playback
+import dev.glassmusic.app.playback.checkedFactory
+import dev.glassmusic.app.ui.Cover
+import dev.glassmusic.app.ui.EmptyState
+import dev.glassmusic.app.ui.ErrorLine
+import dev.glassmusic.app.ui.IconButton
+import dev.glassmusic.app.ui.Loading
+import dev.glassmusic.app.ui.Lucide
+import dev.glassmusic.app.ui.Muted
+import dev.glassmusic.app.ui.ScreenTitle
+import dev.glassmusic.app.ui.SectionLabel
+import dev.glassmusic.app.ui.design.LocalDesign
+import dev.glassmusic.app.ui.design.mcSurface
+import dev.glassmusic.app.ui.formatMillis
+import dev.glassmusic.app.ui.trackCoverUrl
 import kotlinx.coroutines.delay
 
 /**
@@ -6478,7 +6478,7 @@ fun VideosScreen(
         }
         item {
             Muted(
-                "Videos play from mcmusic's own cache. Watching one keeps it for another four hours.",
+                "Videos play from glassmusic's own cache. Watching one keeps it for another four hours.",
                 size = 11,
             )
         }
@@ -6543,7 +6543,7 @@ private fun VideoPlaybackScreen(
 
     val player = remember(url) {
         val source = checkedFactory(DefaultHttpDataSource.Factory()
-            .setUserAgent("mcmusic-android")
+            .setUserAgent("glassmusic-android")
             .setDefaultRequestProperties(Api.authHeaders()))
         ExoPlayer.Builder(context)
             .setMediaSourceFactory(DefaultMediaSourceFactory(source))
@@ -6657,7 +6657,7 @@ private fun VideoPlaybackScreen(
                     },
                 Alignment.Center,
             ) {
-                dev.mcmusic.app.ui.LucideIcon(
+                dev.glassmusic.app.ui.LucideIcon(
                     if (playing) Lucide.Pause else Lucide.Play,
                     design.onAccent,
                     size = 20.dp,

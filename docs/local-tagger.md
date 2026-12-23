@@ -23,7 +23,7 @@ Optional extras:
 
 - `pip install llama-cpp-python` — in-process GGUF inference.
 - A local llama.cpp binary (`llama-cli`, older `main`), given as `--llama-bin`
-  or `MCMUSIC_LLAMA_BIN`.
+  or `GLASSMUSIC_LLAMA_BIN`.
 - `pip install Pillow` — only for reading JPEG/WebP cover art. PNG covers are
   decoded with `zlib`/`struct` without Pillow. If neither can read a cover, the
   colour signal is simply skipped; the tool still works.
@@ -52,14 +52,14 @@ python tools/tag_songs.py --dry-run --limit 20
 python tools/tag_songs.py --only-untagged
 
 # Force the always-available deterministic backend
-python tools/tag_songs.py --backend heuristic --db data/mcmusic.db
+python tools/tag_songs.py --backend heuristic --db data/glassmusic.db
 
 # Local llama.cpp via Python package, then fall back if it is missing/broken
 python tools/tag_songs.py --backend llama-cpp --model models/tagger.gguf
 
 # Local llama.cpp executable via environment variables
-MCMUSIC_TAGGER_MODEL=models/tagger.gguf \
-MCMUSIC_LLAMA_BIN=/opt/llama.cpp/llama-cli \
+GLASSMUSIC_TAGGER_MODEL=models/tagger.gguf \
+GLASSMUSIC_LLAMA_BIN=/opt/llama.cpp/llama-cli \
 python tools/tag_songs.py --backend llama-cpp
 
 # Fail loudly instead of using the heuristic
@@ -69,7 +69,7 @@ python tools/tag_songs.py --backend llama-cpp --model models/tagger.gguf --no-fa
 python tools/tag_songs.py --limit 5 --cover /mnt/art/mixtape.jpg
 ```
 
-Useful flags: `--db` (default `$MCMUSIC_DB` or `data/mcmusic.db`), `--music-dir`,
+Useful flags: `--db` (default `$GLASSMUSIC_DB` or `data/glassmusic.db`), `--music-dir`,
 `--limit N`, `--only-untagged`, `--max-tags N` (default 12), `--dry-run`,
 `--backend {auto,heuristic,llama-cpp}`, `--model`, `--llama-bin`, `--timeout`,
 `--cover`, `--no-fallback`.
@@ -151,4 +151,4 @@ python -m unittest tests.test_tag_songs -v
 ```
 
 The tests use a fake backend, a temp SQLite DB and a hand-built 8x8 PNG. They
-are offline and deterministic and never touch `data/mcmusic.db`.
+are offline and deterministic and never touch `data/glassmusic.db`.

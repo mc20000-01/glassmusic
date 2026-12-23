@@ -2,7 +2,7 @@
 
 Security model (task 6): the allowlisted ``/run`` commands are fixed server-side
 and never build a shell string. Raw ``/shell`` is OFF unless the server operator
-sets ``MCMUSIC_ADMIN_SHELL=1`` in the server environment; it runs an argv list
+sets ``GLASSMUSIC_ADMIN_SHELL=1`` in the server environment; it runs an argv list
 with no shell, a hard 5s timeout, a minimal environment stripped of credentials,
 a cwd limited to the configured data/music folders, and an audit line in
 ``data/admin-terminal.log``. Admin session/bearer auth is required for all three
@@ -22,7 +22,7 @@ from database import _db
 
 bp = Blueprint("terminal", __name__)
 
-SHELL_FLAG = "MCMUSIC_ADMIN_SHELL"
+SHELL_FLAG = "GLASSMUSIC_ADMIN_SHELL"
 SHELL_TIMEOUT = 5  # hard cap: never read from the request
 MAX_ARGUMENTS = 16
 MAX_TOKEN_LENGTH = 128
@@ -33,7 +33,7 @@ CREDENTIAL_NAME = re.compile(
     r"(TOKEN|PASSWORD|PASSWD|SECRET|KEY|CREDENTIAL|COOKIE|AUTH|SESSION|PRIVATE)",
     re.IGNORECASE,
 )
-# Only locale/path basics reach a child process. In particular no MCMUSIC_*,
+# Only locale/path basics reach a child process. In particular no GLASSMUSIC_*,
 # ROTUR_* or other credential-bearing environment variables.
 SAFE_ENV_KEYS = ("PATH", "LANG", "LC_ALL", "HOME", "TMPDIR", "PYTHONIOENCODING")
 AUDIT_PATH = os.path.join(DATA_DIR, "admin-terminal.log")
@@ -228,7 +228,7 @@ def terminal_shell():
         return jsonify(error="cwd must be 'data' or 'music'"), 400
     if not shell_enabled():
         _audit("disabled", command, args, cwd_key)
-        return jsonify(error=("raw shell is disabled; set MCMUSIC_ADMIN_SHELL=1 "
+        return jsonify(error=("raw shell is disabled; set GLASSMUSIC_ADMIN_SHELL=1 "
                               "in the server environment to enable it")), 403
 
     cwd = {"data": DATA_DIR, "music": MUSIC_DIR}[cwd_key]

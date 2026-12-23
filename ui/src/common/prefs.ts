@@ -52,7 +52,7 @@ export const roturActivity = signal(false);
 /** Autoplay is on by default; a local choice (queue toggle/repeat) wins over
  *  the server default so a reload doesn't silently turn it back on. */
 function localAutoplayValue(): string | null {
-    try { return localStorage.getItem("mcmusic:autoplay"); } catch { return null; }
+    try { return localStorage.getItem("glassmusic:autoplay"); } catch { return null; }
 }
 function localAutoplay(): boolean {
     const v = localAutoplayValue();
@@ -61,12 +61,12 @@ function localAutoplay(): boolean {
 export const autoplay = signal(localAutoplay());
 export function setAutoplayPreference(on: boolean) {
     autoplay.value = on;
-    try { localStorage.setItem("mcmusic:autoplay", on ? "true" : "false"); } catch { /* noop */ }
+    try { localStorage.setItem("glassmusic:autoplay", on ? "true" : "false"); } catch { /* noop */ }
 }
 
 /** Playful motion is local to this device: the server's settings whitelist does
  *  not carry it yet, so it never becomes a phantom server preference. */
-const PLAYFUL_KEY = `mcmusic:${DESIGN_MOTION.settingsKey}`;
+const PLAYFUL_KEY = `glassmusic:${DESIGN_MOTION.settingsKey}`;
 function localPlayfulMotion(): boolean {
     try {
         const value = localStorage.getItem(PLAYFUL_KEY);

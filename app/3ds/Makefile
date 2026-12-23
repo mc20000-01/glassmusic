@@ -1,10 +1,10 @@
 #---------------------------------------------------------------------------------
-# mcmusic for Nintendo 3DS / 2DS — devkitARM homebrew build
+# glassmusic for Nintendo 3DS / 2DS — devkitARM homebrew build
 #
 #   export DEVKITPRO=/opt/devkitpro
 #   make
 #
-# Produces mcmusic.3dsx. Add an smdh/banner and run makerom for a .cia.
+# Produces glassmusic.3dsx. Add an smdh/banner and run makerom for a .cia.
 #---------------------------------------------------------------------------------
 ifeq ($(strip $(DEVKITARM)),)
 $(error "Please set DEVKITARM in your environment (usually /opt/devkitpro/devkitARM)")
@@ -13,7 +13,7 @@ endif
 TOPDIR ?= $(CURDIR)
 include $(DEVKITARM)/3ds_rules
 
-TARGET   := mcmusic
+TARGET   := glassmusic
 BUILD    := build
 SOURCES  := source
 INCLUDES := include

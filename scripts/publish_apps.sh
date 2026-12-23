@@ -90,7 +90,7 @@ for dir in apps/android apps/android-native; do
   newest "$dir" 'mainbuild-*.apk' 11
   newest "$dir" 'glassmusic*.apk' 3
   # Pre-rename copies are superseded by the glassmusic-named ones.
-  find "$dir" -maxdepth 1 -type f -name 'mcmusic-*.apk' -delete 2>/dev/null || true
+  find "$dir" -maxdepth 1 -type f -name 'glassmusic-*.apk' -delete 2>/dev/null || true
 done
 
 if [ -d app/linux ]; then

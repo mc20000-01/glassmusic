@@ -58,7 +58,7 @@ def flufi_document(title, body, *, description="", css="", head=""):
         )
     return f"""<!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{escape(title)} · mcmusic</title>
+<title>{escape(title)} · glassmusic</title>
 {meta}
 <link rel="stylesheet" href="{FLUFI_CSS}">
 <style>{_LAYOUT_CSS}{css}</style>

@@ -37,9 +37,9 @@ def test_every_client_carries_authored_geometry():
     blobs = authored()["blobs"]
     targets = (
         ROOT / "ui/src/common/blobs.generated.ts",
-        ROOT / "gui/android/app/src/main/java/dev/mcmusic/app/ui/design/Blobs.kt",
-        ROOT / "app/ios/McMusic/Blobs.swift",
-        ROOT / "app/linux/mcmusic_linux/blobs.py",
+        ROOT / "gui/android/app/src/main/java/dev/glassmusic/app/ui/design/Blobs.kt",
+        ROOT / "app/ios/GlassMusic/Blobs.swift",
+        ROOT / "app/linux/glassmusic_linux/blobs.py",
     )
     for target in targets:
         assert target.is_file(), f"missing generated blob module: {target}"

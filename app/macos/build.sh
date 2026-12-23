@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Build the macOS .app from the shared Qt client in app/linux.
 #
-#   ./build.sh              -> dist/mcmusic.app
-#   MAKE_DMG=1 ./build.sh   -> dist/mcmusic.app + dist/mcmusic-<version>.dmg
+#   ./build.sh              -> dist/glassmusic.app
+#   MAKE_DMG=1 ./build.sh   -> dist/glassmusic.app + dist/glassmusic-<version>.dmg
 #
 # Everything is written under app/macos/{.venv-macos,build,dist}, none of which
 # is committed.
@@ -19,12 +19,12 @@ ROOT="$(cd ../.. && pwd)"
 LINUX="$ROOT/app/linux"
 # The shared client version.py is the single source of truth for every bundle.
 VERSION="${VERSION:-$(sed -n 's/^FALLBACK_VERSION = "\(.*\)"/\1/p' \
-  "$LINUX/mcmusic_linux/version.py" | head -n 1)}"
+  "$LINUX/glassmusic_linux/version.py" | head -n 1)}"
 PYTHON="${PYTHON:-python3}"
 ARCH="${ARCH:-}"
 MAKE_DMG="${MAKE_DMG:-0}"
 PUBLISH_APPS="${PUBLISH_APPS:-1}"
-APP="dist/mcmusic.app"
+APP="dist/glassmusic.app"
 
 if [[ "$(uname -s)" != "Darwin" ]]; then
   echo "build.sh needs macOS: PyInstaller cannot cross-build a .app from Linux." >&2
@@ -52,7 +52,7 @@ echo "==> Icon"
 mkdir -p build
 # The repo keeps a 512px PNG; sips can expand it cleanly for the 1024 slot.
 sips -z 1024 1024 "$ROOT/web/icon-512.png" --out build/icon-1024.png >/dev/null
-iconset=build/mcmusic.iconset
+iconset=build/glassmusic.iconset
 rm -rf "$iconset" && mkdir -p "$iconset"
 # iconutil wants the exact @1x/@2x names; render each slot from the master
 # image directly so a missing intermediate size can never break the build.
@@ -70,23 +70,23 @@ icon_256x256@2x.png 512
 icon_512x512.png 512
 icon_512x512@2x.png 1024
 ICONS
-iconutil -c icns "$iconset" -o build/mcmusic.icns
+iconutil -c icns "$iconset" -o build/glassmusic.icns
 rm -rf "$iconset" build/icon-1024.png
 
 echo "==> PyInstaller"
-rm -rf build/mcmusic "$APP"
+rm -rf build/glassmusic "$APP"
 arch_args=()
 if [ -n "$ARCH" ]; then arch_args=(--target-arch "$ARCH"); fi
 
 python -m PyInstaller \
   --noconfirm --clean --windowed \
-  --name mcmusic \
-  --icon build/mcmusic.icns \
-  --osx-bundle-identifier dev.mcmusic.app \
+  --name glassmusic \
+  --icon build/glassmusic.icns \
+  --osx-bundle-identifier dev.glassmusic.app \
   --paths "$LINUX" \
-  --hidden-import mcmusic_linux.cli \
-  --collect-submodules mcmusic_linux \
-  --collect-data mcmusic_linux \
+  --hidden-import glassmusic_linux.cli \
+  --collect-submodules glassmusic_linux \
+  --collect-data glassmusic_linux \
   --hidden-import Foundation --hidden-import MediaPlayer --hidden-import objc \
   ${arch_args[@]+"${arch_args[@]}"} \
   launcher.py
@@ -130,7 +130,7 @@ if [ "$MAKE_DMG" = "1" ]; then
   echo "==> Disk image"
   rm -rf build/dmg && mkdir -p build/dmg
   # ditto keeps symlinks, permissions and extended attributes intact.
-  ditto "$APP" build/dmg/mcmusic.app
+  ditto "$APP" build/dmg/glassmusic.app
   ln -s /Applications build/dmg/Applications
   hdiutil create -volname "glassmusic" -srcfolder build/dmg \
     -ov -format UDZO "dist/glassmusic-$VERSION.dmg" >/dev/null
@@ -155,4 +155,4 @@ fi
 
 echo
 echo "Done: $APP"
-echo "Unsigned/ad-hoc builds: if macOS blocks it, run: xattr -cr /Applications/mcmusic.app"
+echo "Unsigned/ad-hoc builds: if macOS blocks it, run: xattr -cr /Applications/glassmusic.app"

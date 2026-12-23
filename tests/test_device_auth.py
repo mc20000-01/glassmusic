@@ -119,7 +119,7 @@ class DeviceAuthTest(unittest.TestCase):
 
     def test_07_expired_code_is_rejected(self):
         expired = "ZZZZZZZZ"
-        db = sqlite3.connect(os.path.join(self.server.data_dir, "mcmusic.db"))
+        db = sqlite3.connect(os.path.join(self.server.data_dir, "glassmusic.db"))
         try:
             db.execute(
                 "insert into device_codes(code,user_id,created,expires,used)"

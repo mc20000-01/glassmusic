@@ -1,6 +1,6 @@
 """Shipped Python must not pass shell=True to subprocess.
 
-The original security report cited ``src/mcmusic.py:376``; in the audited tree
+The original security report cited ``src/glassmusic.py:376``; in the audited tree
 that line is a JSON response field (``shell=SHELL_VERSION``), not a subprocess
 call, and no tracked Python source uses a shell interpreter. This guard keeps
 that property from regressing. Legitimate shell use would need an explicit

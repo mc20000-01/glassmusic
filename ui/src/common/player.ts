@@ -46,7 +46,7 @@ export type NowPlayingTab = "lyrics" | "queue" | "devices";
 
 function readNowPlayingTab(): NowPlayingTab | null {
     try {
-        return localStorage.getItem("mcmusic:lyricsOpen") === "true" ? "lyrics" : null;
+        return localStorage.getItem("glassmusic:lyricsOpen") === "true" ? "lyrics" : null;
     } catch {
         return null;
     }
@@ -79,7 +79,7 @@ export { autoplay };
 // ---------------------------------------------------------------- persistence
 // Mirrors the legacy player snapshot: a reload or background update restores
 // the paused queue and position, without ever auto-resuming audio.
-const SNAPSHOT_KEY = "mcmusic:player:v1";
+const SNAPSHOT_KEY = "glassmusic:player:v1";
 const SNAPSHOT_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
 const STALE_POSITION_AGE = 30 * 60 * 1000;
 type Snapshot = {

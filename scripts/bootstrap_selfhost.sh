@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Idempotent first-run setup for a self-hosted mcmusic server.
+# Idempotent first-run setup for a self-hosted glassmusic server.
 # Run from the repository root: ./scripts/bootstrap_selfhost.sh
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-echo "== mcmusic self-host bootstrap =="
+echo "== glassmusic self-host bootstrap =="
 
 command -v python3 >/dev/null || { echo "python3 is required" >&2; exit 1; }
 command -v npm >/dev/null || { echo "npm is required to build the web client" >&2; exit 1; }
@@ -19,16 +19,16 @@ echo "Installing Python requirements"
 .venv/bin/pip install --upgrade pip >/dev/null
 .venv/bin/pip install -r requirements.txt
 
-if [ ! -f mcmusic.env ]; then
-  cp mcmusic.env.example mcmusic.env
-  echo "Created mcmusic.env — edit PUBLIC_URL, MUSIC_DIR, DATA_DIR and INVITE_CODE before starting."
+if [ ! -f glassmusic.env ]; then
+  cp glassmusic.env.example glassmusic.env
+  echo "Created glassmusic.env — edit PUBLIC_URL, MUSIC_DIR, DATA_DIR and INVITE_CODE before starting."
 else
-  echo "mcmusic.env already exists; leaving it alone."
+  echo "glassmusic.env already exists; leaving it alone."
 fi
 
 value() {
   local key="$1"
-  sed -n "s/^${key}=//p" mcmusic.env | head -n 1 | sed 's/^"//; s/"$//' || true
+  sed -n "s/^${key}=//p" glassmusic.env | head -n 1 | sed 's/^"//; s/"$//' || true
 }
 
 data_dir="$(value DATA_DIR)"
@@ -48,7 +48,7 @@ echo "Building web client into web/ui/"
 
 echo
 echo "Done. Next:"
-echo "  1. Edit mcmusic.env"
+echo "  1. Edit glassmusic.env"
 echo "  2. Smoke test: ./scripts/run.sh"
-echo "  3. Install deploy/mcmusic.service.example as a systemd unit (see docs/selfhost.md)"
+echo "  3. Install deploy/glassmusic.service.example as a systemd unit (see docs/selfhost.md)"
 echo "  4. Put HTTPS in front and open PUBLIC_URL/auth"

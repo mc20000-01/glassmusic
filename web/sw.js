@@ -1,5 +1,5 @@
 /* ==========================================================================
-   mcmusic service worker
+   glassmusic service worker
    · app shell: network-first, cached fallback (updates never break offline)
    · read-only API GETs: revalidated in the background; a cached body is
      served once the network has been given a short grace period
@@ -8,11 +8,11 @@
      JSON shapes never outlive the app that wrote them; media survives updates
    ========================================================================== */
 
-const SHELL = "mcmusic-shell-v25";
-const API = "mcmusic-api-v2";
-const MEDIA = "mcmusic-media-v1";
+const SHELL = "glassmusic-shell-v25";
+const API = "glassmusic-api-v2";
+const MEDIA = "glassmusic-media-v1";
 const MEDIA_MAX = 400;                        // tracks + artwork kept offline
-const MEDIA_INDEX = "/__mcmusic_media_index"; // eviction order; never fetched
+const MEDIA_INDEX = "/__glassmusic_media_index"; // eviction order; never fetched
 const API_SWR_MS = 900;                       // grace period for a cached API body
 
 /* The v3 client's bundles are content-hashed and cached on first use, so the
@@ -62,8 +62,8 @@ self.addEventListener("activate", (event) => {
       keys
         .filter(
           (k) =>
-            (k.startsWith("mcmusic-shell-") && k !== SHELL) ||
-            (k.startsWith("mcmusic-api-") && k !== API)
+            (k.startsWith("glassmusic-shell-") && k !== SHELL) ||
+            (k.startsWith("glassmusic-api-") && k !== API)
         )
         .map((k) => caches.delete(k))
     );

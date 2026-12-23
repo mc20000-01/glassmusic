@@ -45,16 +45,16 @@ const PAYLOAD = {
 };
 
 const TAGS = [
-  "mcmusic-now", "mcmusic-turntable", "mcmusic-card",
-  "mcmusic-bar", "mcmusic-marquee", "mcmusic-badge",
-  "mcmusic-now-playing", "mcmusic-profile", "mcmusic-ticker",
+  "glassmusic-now", "glassmusic-turntable", "glassmusic-card",
+  "glassmusic-bar", "glassmusic-marquee", "glassmusic-badge",
+  "glassmusic-now-playing", "glassmusic-profile", "glassmusic-ticker",
 ];
 /* The ticker is text only — no artwork slot at all, so it has no cover to render. */
-const NO_COVER = new Set(["mcmusic-marquee", "mcmusic-ticker"]);
+const NO_COVER = new Set(["glassmusic-marquee", "glassmusic-ticker"]);
 const ALIASES = [
-  ["mcmusic-now-playing", "mcmusic-now"],
-  ["mcmusic-profile", "mcmusic-card"],
-  ["mcmusic-ticker", "mcmusic-marquee"],
+  ["glassmusic-now-playing", "glassmusic-now"],
+  ["glassmusic-profile", "glassmusic-card"],
+  ["glassmusic-ticker", "glassmusic-marquee"],
 ];
 
 /* The smallest element the widgets touch: attributes, a style declaration
@@ -183,7 +183,7 @@ async function main() {
   }
 
   /* `maxlen` turns over-long lines into a ticker instead of an ellipsis. */
-  const Limit = customElements.get("mcmusic-now");
+  const Limit = customElements.get("glassmusic-now");
   const head = (text) => {
     const names = new Set();
     return {
@@ -224,7 +224,7 @@ async function main() {
      a draft page shows the widgets before anyone is playing. */
   const offline = loadWidgets();
   offline.context.fetch = async () => { throw new Error("demo must not hit the network"); };
-  const DemoNow = offline.customElements.get("mcmusic-now");
+  const DemoNow = offline.customElements.get("glassmusic-now");
   const demo = new DemoNow();
   demo.setAttribute("demo", "");
   demo.connectedCallback();
@@ -236,7 +236,7 @@ async function main() {
   ok("demo is an observed attribute", DemoNow.observedAttributes.includes("demo"));
 
   /* A real user still wins over demo. */
-  const mixed = new (customElements.get("mcmusic-now"))();
+  const mixed = new (customElements.get("glassmusic-now"))();
   mixed.setAttribute("user", "sandisk");
   mixed.setAttribute("demo", "");
   mixed.connectedCallback();

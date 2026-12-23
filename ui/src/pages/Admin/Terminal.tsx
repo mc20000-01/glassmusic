@@ -81,7 +81,7 @@ export function Terminal() {
             `Run this raw command on the server?\n\n${command}\n\n` +
             `It runs directly in the ${cwd} folder, with no shell, a 5s ` +
             `timeout and an audit entry. Raw shell is DISABLED BY DEFAULT and ` +
-            `only exists when the server operator set MCMUSIC_ADMIN_SHELL=1. ` +
+            `only exists when the server operator set GLASSMUSIC_ADMIN_SHELL=1. ` +
             `It can change or delete server files — continue only if you are authorised.`
         );
         if (confirmed) void execute("admin/terminal/shell", { command, args: [], cwd });

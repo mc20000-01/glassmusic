@@ -13,7 +13,7 @@ against the repo, not against intentions.
 | Warmer web home | `web/js/views.js` (`renderHome`) | ✅ greeting + shelf counts + “Shuffle everything” + “Jump back in” |
 | Android home | `app/android/.../ui/Screens.kt` | ✅ same lead/subtitle/shuffle pattern, native Compose |
 | Android now playing | `app/android/.../ui/NowPlaying.kt` | ✅ centred type, soft accent halo behind the art |
-| New-user palette is Violet | web defaults, `src/mcmusic.py`, Android `Settings` | ✅ five swappable families, no brass default |
+| New-user palette is Violet | web defaults, `src/glassmusic.py`, Android `Settings` | ✅ five swappable families, no brass default |
 | Installed on the phone | `apps/android/mainbuild.apk` via adb | ✅ device `79SOE6VGSGSODU4P` (SN509C, Android 14) |
 | Binaries in git | none | ✅ GitHub Releases + ignored `apps/` cache; only text manifest tracked |
 | Cookieless device sign-in | `src/auth.py`, `src/routes/system_routes.py` | ✅ short code → `mcd_…` bearer token, revocable |
@@ -24,7 +24,7 @@ against the repo, not against intentions.
 
 The macOS build is the **same PySide6 Qt client** as `app/linux`, not a second
 app. `app/macos/` holds a launcher, an icon pipeline and a PyInstaller script
-that produce `mcmusic.app` and an optional `.dmg`.
+that produce `glassmusic.app` and an optional `.dmg`.
 
 - **Why first:** zero new UI code; the shared client already has parity with the
   web contracts.
@@ -36,9 +36,9 @@ that produce `mcmusic.app` and an optional `.dmg`.
 
 `app/linux` is Qt 6 + PySide6 and already platform-neutral apart from MPRIS.
 `app/windows/` holds the launcher and a `build.ps1` that produces
-`dist\mcmusic\mcmusic.exe` (plus an optional zip):
+`dist\glassmusic\glassmusic.exe` (plus an optional zip):
 
-- `python -m PyInstaller --noconfirm --clean --windowed --name mcmusic --icon build\mcmusic.ico --paths app\linux --hidden-import mcmusic_linux.cli --collect-submodules mcmusic_linux --collect-data mcmusic_linux --hidden-import winsdk.windows.media launcher.py`
+- `python -m PyInstaller --noconfirm --clean --windowed --name glassmusic --icon build\glassmusic.ico --paths app\linux --hidden-import glassmusic_linux.cli --collect-submodules glassmusic_linux --collect-data glassmusic_linux --hidden-import winsdk.windows.media launcher.py`
 - Icon is generated from `web/icon-512.png` into a multi-size `.ico`.
 - MPRIS is skipped on Windows; the shared `MediaBridge` supplies SMTC instead.
 - Audio currently goes through QtMultimedia; verify the WASAPI backend.

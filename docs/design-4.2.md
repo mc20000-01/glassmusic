@@ -1,4 +1,4 @@
-# mcmusic 4.2.0 — Phase 0 design / feature specification
+# glassmusic 4.2.0 — Phase 0 design / feature specification
 
 ## 0. Status and inputs
 
@@ -10,14 +10,14 @@
 
 - `design/tokens.json` is the single source of truth for 4.2.0. Its own note says to change values there and run `node scripts/gen-tokens.mjs` and `node scripts/gen-lucide.mjs` (`design/tokens.json:3`).
 - Generated targets are produced by **both** generators, both of which are present in Phase 0 and support `--check`:
-  - `scripts/gen-tokens.mjs` reads `design/tokens.json`, derives Material 3 roles with `@material/material-color-utilities@0.3.0` HCT, and writes `design/tokens.generated.json`, `ui/src/env.css`, and the marked blocks in `ui/src/common/theme.ts`, `gui/android/.../Design.kt`, `app/ios/McMusic/Theme.swift`, `app/linux/mcmusic_linux/theme.py` and `web/embed/widgets.js`.
-  - `scripts/gen-lucide.mjs` reads every glyph from `ui/node_modules/lucide-static/icons/*.svg` and writes the marked blocks in `ui/src/common/lucide.tsx`, `gui/android/.../Lucide.kt`, `app/ios/McMusic/Lucide.swift`, `app/linux/mcmusic_linux/icons.py` plus 127 Android vector drawables. No glyph geometry is hand-copied.
+  - `scripts/gen-tokens.mjs` reads `design/tokens.json`, derives Material 3 roles with `@material/material-color-utilities@0.3.0` HCT, and writes `design/tokens.generated.json`, `ui/src/env.css`, and the marked blocks in `ui/src/common/theme.ts`, `gui/android/.../Design.kt`, `app/ios/GlassMusic/Theme.swift`, `app/linux/glassmusic_linux/theme.py` and `web/embed/widgets.js`.
+  - `scripts/gen-lucide.mjs` reads every glyph from `ui/node_modules/lucide-static/icons/*.svg` and writes the marked blocks in `ui/src/common/lucide.tsx`, `gui/android/.../Lucide.kt`, `app/ios/GlassMusic/Lucide.swift`, `app/linux/glassmusic_linux/icons.py` plus 127 Android vector drawables. No glyph geometry is hand-copied.
 - Generated files must never be hand-edited. `ui/src/env.css:1-2` is already marked as generated and flat-only.
 
 ### Palette and aliases
 
-- Family ids and displayed family names are unchanged: `violet`/Violet, `indigo`/Indigo, `sky`/Sky, `aqua`/Aqua, `mint`/Mint (`design/tokens.json:54-130`; iOS `app/ios/McMusic/Theme.swift:6-10`).
-- All legacy aliases must keep resolving: empty, `auto`, `system`, `flufi`, `dark`, `dusk`, `paper`, `light`, `ink`, `amoled`, `midnight`, `tide`, `forest`, `rose`, `copper`, `mocha` (`design/tokens.json:36-53`). Existing resolvers already implement the contract: web `ui/src/common/theme.ts:1-10,839-859`, Android `gui/android/.../Design.kt:221-252`, iOS `app/ios/McMusic/Theme.swift:12-28`, embed palette docs `src/routes/system_routes.py:505,512`.
+- Family ids and displayed family names are unchanged: `violet`/Violet, `indigo`/Indigo, `sky`/Sky, `aqua`/Aqua, `mint`/Mint (`design/tokens.json:54-130`; iOS `app/ios/GlassMusic/Theme.swift:6-10`).
+- All legacy aliases must keep resolving: empty, `auto`, `system`, `flufi`, `dark`, `dusk`, `paper`, `light`, `ink`, `amoled`, `midnight`, `tide`, `forest`, `rose`, `copper`, `mocha` (`design/tokens.json:36-53`). Existing resolvers already implement the contract: web `ui/src/common/theme.ts:1-10,839-859`, Android `gui/android/.../Design.kt:221-252`, iOS `app/ios/GlassMusic/Theme.swift:12-28`, embed palette docs `src/routes/system_routes.py:505,512`.
 - Legacy swatches stay byte-identical so stored user settings and embed tags keep working (`design/tokens.json:3`; `ui/src/common/theme.ts:31-35`; `src/database.py` track data is unaffected).
 
 ### Shape, spacing, type
@@ -35,13 +35,13 @@
 
 - Flat tonal containers only. No gradients, blur, glass, backdrop effects or decorative shadows. The generated baseline already sets `--elevation-1/2: none` and `--shadow-raised: none` (`ui/src/env.css:24-29`).
 - Pre-4.2 exceptions (canvas gradients, widget washes, glass brush/highlight, `Glass.kt`, kyant backdrop dependency) are removed in Phase 0 so `tests/test_no_gradients.py` can gate every later phase with no allowlist.
-- Icons are Lucide only: web registry `ui/src/common/lucide.tsx:1-20`, policy `docs/ui-references.md:26-28`, Android `gui/android/.../ui/Lucide.kt`, iOS `app/ios/McMusic/Lucide.swift:3-9`, Qt `app/linux/mcmusic_linux/icons.py:1-5`. No emoji, icon fonts, SF Symbols or hand-written one-off SVGs.
+- Icons are Lucide only: web registry `ui/src/common/lucide.tsx:1-20`, policy `docs/ui-references.md:26-28`, Android `gui/android/.../ui/Lucide.kt`, iOS `app/ios/GlassMusic/Lucide.swift:3-9`, Qt `app/linux/glassmusic_linux/icons.py:1-5`. No emoji, icon fonts, SF Symbols or hand-written one-off SVGs.
 - Cover placeholders: a flat tonal container with a Lucide glyph/shape rotating among circle, squircle (rounded rect), cookie, flower and pentagon. Real artwork is shown as-is — never re-tinted or gradient-washed. Current fallback is a text-initial SVG (`ui/src/common/net/api.ts:176-180`) and must be replaced in Phase 1; the new glyph names must be included in the Lucide generated target.
 
 ## 3. Dynamic colour
 
 - Web and Android are first-class for dynamic colour: derive a tonal scheme from the current cover's dominant colour through HCT, then fall back to the selected family palette when there is no artwork or extraction fails. The HCT machinery already exists in the shared generator (`scripts/gen-tokens.mjs:7-19,41-48`; `ui/src/common/theme.ts:13-19`).
-- iOS and Qt stay on static family palettes in 4.2.0 (`app/ios/McMusic/Theme.swift:4-10,72-80`; `app/linux/mcmusic_linux/theme.py:3-30`).
+- iOS and Qt stay on static family palettes in 4.2.0 (`app/ios/GlassMusic/Theme.swift:4-10,72-80`; `app/linux/glassmusic_linux/theme.py:3-30`).
 - Android additionally supports the Wallpaper palette (Material You, Android 12+). The app's `minSdk`/`targetSdk` are 34 (`gui/android/app/build.gradle.kts:13-14`), so the platform APIs are available; there is no current `DynamicColors`/wallpaper usage in `gui/android/app/src/main`, so this is new Phase 2 work.
 - Dynamic schemes never change a family id or a legacy alias; they only supply tonal role values for the active surface.
 
@@ -61,7 +61,7 @@
 | Lossless badge / codec | `src/config.py:89` allows `.mp3/.m4a/.aac/.opus/.flac/.wav/.webm/.ogg`; `src/yt_playlist_to_mp3.py:25,143` exposes the same download formats. Metadata read in `src/routes/library_routes.py:30-54` has no codec/bitrate; `tracks` schema has no codec/bitrate columns (`src/database.py:25-44`). | Show `Lossless` only for real `flac`, `alac` or `wav`. Otherwise show actual codec/bitrate from file metadata; never infer quality from a container or extension alone. |
 | Explicit `E` | Real flag chain exists: `explicit_auto`/`explicit_ovr` (`src/database.py:40-41`), override wins in `track_dict` (`src/database.py:468-474`), auto detection from YouTube `age_limit >= 18` or an `[explicit]` title marker (`src/library_scan.py:302-304`), admin override endpoint (`src/routes/library_routes.py:273-280`), web `hide_explicit` pref and info dialog (`ui/src/common/prefs.ts:43,71,90`; `ui/src/components/TrackInfo/TrackInfoDialog.tsx:62,103-116`). | Show `E` only when the resolved flag is true from a real tag/age limit/admin override. Never infer it from genre, mood or artwork. |
 | `Made for you` | Real: `/api/home` emits it from `recommend(uid, 30)` in `src/routes/personal_routes.py`, using plays/likes/genre affinity. Ordering is deterministic; no ranking model or work-rate gate is involved. Faves are rebuilt from `listening_events`; empty sections are dropped. | Keep `Made for you`. If no recommendation/history backs it, use `Pick up where you left off` (recent plays) or `Most played` (play counts), not a fake personalised claim. |
-| Radio / Mixes | The brief’s rule is `no Radio backend -> Mixes only if real else omit`. Source check finds a real similarity endpoint: `GET /api/radio/<tid>` returns up to 40 similar tracks (`src/routes/personal_routes.py:509-532`), used by web `ui/src/common/net/api.ts:387-391`, Android `gui/android/.../data/Api.kt:394-396` and iOS `app/ios/McMusic/Repo.swift:179-180`. There is no dedicated curated Radio/Mixes product backend. | Do not present a curated `Radio` destination or `Mixes` tab. Keep the existing `Start radio` action because it is backed by real data; label it Radio, not Mix. If that endpoint is ever removed, omit the surface entirely. |
+| Radio / Mixes | The brief’s rule is `no Radio backend -> Mixes only if real else omit`. Source check finds a real similarity endpoint: `GET /api/radio/<tid>` returns up to 40 similar tracks (`src/routes/personal_routes.py:509-532`), used by web `ui/src/common/net/api.ts:387-391`, Android `gui/android/.../data/Api.kt:394-396` and iOS `app/ios/GlassMusic/Repo.swift:179-180`. There is no dedicated curated Radio/Mixes product backend. | Do not present a curated `Radio` destination or `Mixes` tab. Keep the existing `Start radio` action because it is backed by real data; label it Radio, not Mix. If that endpoint is ever removed, omit the surface entirely. |
 | Browse / Charts | Genres are real tag data shown via `ui/src/components/GenreList/GenreList.tsx:1-12` and carried in API state (`ui/src/common/net/api.ts:230,248`). User-visible ranking shelves come from plays/YouTube likes (`src/routes/personal_routes.py:464-477`); detailed listening top-tracks exist only behind the admin gate (`src/routes/system_routes.py:1618-1654`). | Build Browse from actual genre tags. Build Charts from real listening stats or likes; use `Your top tracks` / `Most liked on YouTube` for user-facing shelves until a public stats endpoint exists. No fabricated global chart. |
 | Sing Mode | Synced vs plain lyrics are distinguished at source (`src/lyrics.py:36-41,49-52`) and exposed with `source` (`src/routes/library_routes.py:354-372`). Web parses LRC (`ui/src/components/Lyrics/LyricsPanel.tsx:1-4,44-65`); Android parses LRC timestamps and highlights by playback position (`gui/android/.../ui/screens/Player.kt:527-560,587-597`). | Enable Sing Mode only for genuine time-synced LRC/`lrclib-synced` lyrics. Plain lyrics get a read-only lyrics sheet. |
 
@@ -76,7 +76,7 @@ Each phase is a **separate commit** and must be **CI-green before the next phase
 | Phase 2 — Android | `gui/android/`: generated palette/Lucide targets, cover-derived HCT dynamic colour, Wallpaper palette (Android 12+), haptics, motion, truth-checked labels. | CI green; Android build/tests pass. |
 | Phase 3 — iOS | `app/ios/`: static family palettes, generated tokens/icons, motion settings, haptics, truth-checked labels. | CI green; unsigned Simulator build passes. |
 | Phase 4 — Qt | `app/linux/`: static family palettes, generated tokens/icons, flat painting, motion settings, truth-checked labels. | CI green; Linux/deb build passes. |
-| Phase 5 — version/release | Align version surfaces: Android `versionName`/`versionCode` (`gui/android/app/build.gradle.kts:15-16`), iOS `MARKETING_VERSION`/`CURRENT_PROJECT_VERSION` (`app/ios/project.yml:48-49`), Qt `app/linux/mcmusic_linux/version.py:9-21`, and server `BUILD`/`SHELL_VERSION` reporting (`src/config.py:124`, `src/mcmusic.py:371-376`). Publish via the existing release workflow. | CI green plus release verification; no phase after this. |
+| Phase 5 — version/release | Align version surfaces: Android `versionName`/`versionCode` (`gui/android/app/build.gradle.kts:15-16`), iOS `MARKETING_VERSION`/`CURRENT_PROJECT_VERSION` (`app/ios/project.yml:48-49`), Qt `app/linux/glassmusic_linux/version.py:9-21`, and server `BUILD`/`SHELL_VERSION` reporting (`src/config.py:124`, `src/glassmusic.py:371-376`). Publish via the existing release workflow. | CI green plus release verification; no phase after this. |
 
 ## 7. Verification limits
 

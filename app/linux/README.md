@@ -1,6 +1,6 @@
 # glassmusic desktop (Linux)
 
-A **native Linux client** for the mcmusic server, written with Qt 6 Widgets and
+A **native Linux client** for the glassmusic server, written with Qt 6 Widgets and
 PySide6. It is not the web app in a window: there is no QWebEngine, no HTML and
 no embedded website. Every control is drawn by Qt, using the same design tokens
 (`web/css/variables.css`) and the same Lucide icon geometry (`web/js/icons.js`)
@@ -11,12 +11,12 @@ terminal client (`--tui`). The terminal client needs no display, no Qt and no
 third-party packages, so the same server is reachable over SSH on a headless
 box.
 
-New to mcmusic? The [self-hosting guide](../../docs/selfhost.md) covers server
+New to glassmusic? The [self-hosting guide](../../docs/selfhost.md) covers server
 setup, HTTPS and connecting this desktop client.
 
 ```
 ┌─────────────┬───────────────────────────────────────────────┐
-│  mcmusic    │  ←  search                    queue   user   │
+│  glassmusic    │  ←  search                    queue   user   │
 │  Home       ├───────────────────────────────────────────────┤
 │  Search     │                                               │
 │  Library    │   content: home / library / album / artist    │
@@ -35,7 +35,7 @@ setup, HTTPS and connecting this desktop client.
 * Qt 6 runs on **Wayland and X11**, including KDE Plasma, GNOME, Hyprland,
   sway/wlroots, XFCE, Cinnamon and bare window managers.
 * The app forces Qt's **Fusion** style and installs its own palette, so buttons,
-  menus, inputs and dialogs keep the mcmusic look under every desktop instead
+  menus, inputs and dialogs keep the glassmusic look under every desktop instead
   of picking up Breeze/Adwaita chrome.
 * All painting is DPI-aware vector/QPainter work; icons stay crisp on HiDPI and
   fractional scaling.
@@ -81,22 +81,22 @@ not include QtMultimedia.
 cd app/linux
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-./mcmusic-desktop
+./glassmusic-desktop
 ```
 
 or run the module directly:
 
 ```bash
-.venv/bin/python -m mcmusic_linux
+.venv/bin/python -m glassmusic_linux
 ```
 
 The terminal client runs from the same checkout with the system Python — it is
 standard library only:
 
 ```bash
-python3 -m mcmusic_linux --tui
-./mcmusic-desktop --tui          # same thing, no flags means the Qt window
-./mcmusic-desktop --help         # front-end flags
+python3 -m glassmusic_linux --tui
+./glassmusic-desktop --tui          # same thing, no flags means the Qt window
+./glassmusic-desktop --help         # front-end flags
 ```
 
 ### Install for the application menu
@@ -107,8 +107,8 @@ cd app/linux
 ```
 
 This creates `.venv`, installs the package, and writes
-`~/.local/share/applications/mcmusic.desktop` plus the scalable icon. Launch
-* mcmusic* from your app menu afterwards.
+`~/.local/share/applications/glassmusic.desktop` plus the scalable icon. Launch
+* glassmusic* from your app menu afterwards.
 
 ### Pointing at a server
 
@@ -119,7 +119,7 @@ forms are accepted.
 ## Terminal client (`--tui`)
 
 `--tui` starts a curses front end that talks to the same `/api` endpoints as
-the other clients and keeps its own config at `~/.config/mcmusic/tui.json`, so
+the other clients and keeps its own config at `~/.config/glassmusic/tui.json`, so
 it never rewrites the Qt client's QSettings. Audio is played by an external
 process: **mpv** when installed (pause, volume and track changes through its
 IPC socket), otherwise **ffplay** (playback only). With neither, everything
@@ -132,7 +132,7 @@ to the server so bots, the dashboard and other devices see the terminal
 session.
 
 ```
- mcmusic  Library                     mala · http://127.0.0.1:8000
+ glassmusic  Library                     mala · http://127.0.0.1:8000
  1 Home  2 Library  3 Albums  4 Artists  5 Liked  6 Playlists  7 Queue
  ▶ Midnight City                     M83 · 4:03            ♥
    Outro                             M83 · 4:07
@@ -164,7 +164,7 @@ session.
 | `?` | Key help |
 | `q` | Quit |
 
-Transcoded audio is cached under `~/.cache/mcmusic/tui-audio/` and trimmed to
+Transcoded audio is cached under `~/.cache/glassmusic/tui-audio/` and trimmed to
 the 300 most recent tracks. On first run the terminal client adopts the server
 address saved by the Qt client, then asks you to sign in.
 
@@ -186,22 +186,22 @@ Media keys work through MPRIS when your desktop routes them.
 
 | Path | Contents |
 | --- | --- |
-| `~/.config/mcmusic/mcmusic-desktop.conf` | server URL, session cookie, cached account, theme, volume |
-| `~/.cache/mcmusic/audio/` | streamed audio cache used by the player |
-| `mcmusic_linux/cli.py` | front-end dispatch: Qt window by default, `--tui` for the terminal |
-| `mcmusic_linux/tui.py` | standard-library curses client used by `--tui` |
-| `~/.config/mcmusic/tui.json` | terminal client server, session cookie, volume |
-| `~/.cache/mcmusic/tui-audio/` | audio cache used by the terminal client |
-| `mcmusic_linux/api.py` | HTTP client, cookie persistence, background runner, endpoint map |
-| `mcmusic_linux/models.py` | typed API payloads (`database.track_dict` contract) |
-| `mcmusic_linux/theme.py` | palette tokens, typography, QSS, Qt palette |
-| `mcmusic_linux/icons.py` | the exact web Lucide paths rendered through QtSvg |
-| `mcmusic_linux/widgets.py` | painted buttons, rows, tiles, shelves, sheets, toasts |
-| `mcmusic_linux/player.py` | queue, shuffle/repeat, prefetch, cache, QtMultimedia |
-| `mcmusic_linux/mpris.py` | MPRIS2 D-Bus service |
-| `mcmusic_linux/screens.py` | home, search, library, collections, likes, playlists, requests, settings, admin |
-| `mcmusic_linux/shell.py` | rail, masthead, deck, queue drawer, now-playing, menus |
-| `mcmusic_linux/login.py` | splash and login/register card |
+| `~/.config/glassmusic/glassmusic-desktop.conf` | server URL, session cookie, cached account, theme, volume |
+| `~/.cache/glassmusic/audio/` | streamed audio cache used by the player |
+| `glassmusic_linux/cli.py` | front-end dispatch: Qt window by default, `--tui` for the terminal |
+| `glassmusic_linux/tui.py` | standard-library curses client used by `--tui` |
+| `~/.config/glassmusic/tui.json` | terminal client server, session cookie, volume |
+| `~/.cache/glassmusic/tui-audio/` | audio cache used by the terminal client |
+| `glassmusic_linux/api.py` | HTTP client, cookie persistence, background runner, endpoint map |
+| `glassmusic_linux/models.py` | typed API payloads (`database.track_dict` contract) |
+| `glassmusic_linux/theme.py` | palette tokens, typography, QSS, Qt palette |
+| `glassmusic_linux/icons.py` | the exact web Lucide paths rendered through QtSvg |
+| `glassmusic_linux/widgets.py` | painted buttons, rows, tiles, shelves, sheets, toasts |
+| `glassmusic_linux/player.py` | queue, shuffle/repeat, prefetch, cache, QtMultimedia |
+| `glassmusic_linux/mpris.py` | MPRIS2 D-Bus service |
+| `glassmusic_linux/screens.py` | home, search, library, collections, likes, playlists, requests, settings, admin |
+| `glassmusic_linux/shell.py` | rail, masthead, deck, queue drawer, now-playing, menus |
+| `glassmusic_linux/login.py` | splash and login/register card |
 
 ## Tests
 
@@ -227,7 +227,7 @@ with a stub, so approving a request never reaches YouTube.
   `QT_DEBUG_PLUGINS=1`.
 * **App uses the wrong display backend** — force one with
   `QT_QPA_PLATFORM=wayland` or `QT_QPA_PLATFORM=xcb`.
-* **MPRIS check** — `playerctl -l` should list `mcmusic` while the app is open.
+* **MPRIS check** — `playerctl -l` should list `glassmusic` while the app is open.
 * **`--tui` has no sound** — install `mpv` (full controls) or `ffplay`. The
   terminal client plays through an external process so it stays dependency-free.
 * **`--tui` starts without PySide6** — expected: that mode is standard library

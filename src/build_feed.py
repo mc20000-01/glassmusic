@@ -178,7 +178,7 @@ async def _serve_forever(host, port):
 
 
 def main():
-    port = int(os.environ.get("MCMUSIC_BUILD_FEED_PORT", DEFAULT_PORT))
+    port = int(os.environ.get("GLASSMUSIC_BUILD_FEED_PORT", DEFAULT_PORT))
     asyncio.run(_serve_forever(DEFAULT_HOST, port))
 
 

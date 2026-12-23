@@ -1,4 +1,4 @@
-# mcmusic 4.3.0 — Phase 2 report
+# glassmusic 4.3.0 — Phase 2 report
 
 Branch: `design-4.3.0`, based on the icon-generation fix (`dfb1496`) after Phases 0 and 1. Android-only phase: no version bump and no release action.
 
@@ -42,10 +42,10 @@ A separate CI-green commit (`dfb1496`) preceded this phase. The Lucide drawable 
 Every authored file in this phase is reproduced below in full. Generated blob modules from Phase 0 and regenerated Lucide drawables from `dfb1496` are unchanged by this phase.
 
 
-### `gui/android/app/src/main/java/dev/mcmusic/app/ui/Components.kt`
+### `gui/android/app/src/main/java/dev/glassmusic/app/ui/Components.kt`
 
 ```kotlin
-package dev.mcmusic.app.ui
+package dev.glassmusic.app.ui
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.RepeatMode
@@ -123,19 +123,19 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.mcmusic.app.data.Account
-import dev.mcmusic.app.data.Api
-import dev.mcmusic.app.data.LibraryState
-import dev.mcmusic.app.data.Playlist
-import dev.mcmusic.app.data.Prefs
-import dev.mcmusic.app.data.Track
-import dev.mcmusic.app.ui.design.DynamicColour
-import dev.mcmusic.app.ui.design.LocalDesign
-import dev.mcmusic.app.ui.design.blobShape
-import dev.mcmusic.app.ui.design.PlayfulMotion
-import dev.mcmusic.app.ui.design.mcSurface
-import dev.mcmusic.app.ui.design.playfulMotionEnabled
-import dev.mcmusic.app.ui.design.rememberPlayfulHaptic
+import dev.glassmusic.app.data.Account
+import dev.glassmusic.app.data.Api
+import dev.glassmusic.app.data.LibraryState
+import dev.glassmusic.app.data.Playlist
+import dev.glassmusic.app.data.Prefs
+import dev.glassmusic.app.data.Track
+import dev.glassmusic.app.ui.design.DynamicColour
+import dev.glassmusic.app.ui.design.LocalDesign
+import dev.glassmusic.app.ui.design.blobShape
+import dev.glassmusic.app.ui.design.PlayfulMotion
+import dev.glassmusic.app.ui.design.mcSurface
+import dev.glassmusic.app.ui.design.playfulMotionEnabled
+import dev.glassmusic.app.ui.design.rememberPlayfulHaptic
 import kotlinx.coroutines.launch
 import android.widget.Toast
 import kotlin.math.PI
@@ -581,7 +581,7 @@ fun TrackRow(
     val design = LocalDesign.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val current = dev.mcmusic.app.playback.Playback.state.track?.id == track.id
+    val current = dev.glassmusic.app.playback.Playback.state.track?.id == track.id
     var menuOpen by remember { mutableStateOf(false) }
     var confirmRemove by remember { mutableStateOf(false) }
 
@@ -616,9 +616,9 @@ fun TrackRow(
         scope.launch {
             Api.deleteTrack(track.id).fold(
                 onSuccess = {
-                    dev.mcmusic.app.playback.Playback.removeTrack(track.id)
+                    dev.glassmusic.app.playback.Playback.removeTrack(track.id)
                     LibraryState.changed()
-                    Toast.makeText(context, "Removed ${track.title} from mcmusic", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Removed ${track.title} from glassmusic", Toast.LENGTH_SHORT).show()
                 },
                 onFailure = {
                     Toast.makeText(context, it.message ?: "Could not remove track", Toast.LENGTH_SHORT).show()
@@ -721,7 +721,7 @@ fun TrackRow(
             title = { Text("Remove track?") },
             text = {
                 Text(
-                    "\"${track.title}\" will be deleted from mcmusic for everyone. " +
+                    "\"${track.title}\" will be deleted from glassmusic for everyone. " +
                         "Playlists, likes and queues pointing at it are updated too.",
                 )
             },
@@ -738,7 +738,7 @@ fun TrackRow(
 /**
  * Track actions: like, playlist, radio, artist and info. The playlists load
  * when the menu opens (also on a long press), so ordinary browsing makes no
- * extra requests. Admins also get Remove from mcmusic. [onOpenArtist] is only
+ * extra requests. Admins also get Remove from glassmusic. [onOpenArtist] is only
  * supplied from screens that can show an artist collection.
  */
 @Composable
@@ -792,7 +792,7 @@ fun TrackActionsMenu(
                 leadingIcon = { LucideIcon(Lucide.ListPlus, design.accentText, size = 16.dp) },
                 onClick = {
                     onExpandedChange(false)
-                    dev.mcmusic.app.playback.Playback.playNext(track)
+                    dev.glassmusic.app.playback.Playback.playNext(track)
                     Toast.makeText(context, "Playing ${track.title} next", Toast.LENGTH_SHORT).show()
                 },
             )
@@ -801,7 +801,7 @@ fun TrackActionsMenu(
                 leadingIcon = { LucideIcon(Lucide.ListMusic, design.accentText, size = 16.dp) },
                 onClick = {
                     onExpandedChange(false)
-                    dev.mcmusic.app.playback.Playback.addToQueue(track)
+                    dev.glassmusic.app.playback.Playback.addToQueue(track)
                     Toast.makeText(context, "Added ${track.title} to the queue", Toast.LENGTH_SHORT).show()
                 },
             )
@@ -825,7 +825,7 @@ fun TrackActionsMenu(
                                         .distinctBy { it.id }
                                         .forEach { add(it) }
                                 }
-                                dev.mcmusic.app.playback.Playback.play(queue, 0)
+                                dev.glassmusic.app.playback.Playback.play(queue, 0)
                                 Toast.makeText(
                                     context,
                                     "Radio started from ${track.title}",
@@ -853,7 +853,7 @@ fun TrackActionsMenu(
             )
             if (Account.isAdmin) {
                 DropdownMenuItem(
-                    text = { Text("Remove from mcmusic", color = design.palette.error, fontSize = 13.sp) },
+                    text = { Text("Remove from glassmusic", color = design.palette.error, fontSize = 13.sp) },
                     leadingIcon = { LucideIcon(Lucide.Trash, design.palette.error, size = 16.dp) },
                     onClick = { onExpandedChange(false); onRemove() },
                 )
@@ -1083,10 +1083,10 @@ fun emptyModifier(): Modifier = Modifier.fillMaxSize()
 ```
 
 
-### `gui/android/app/src/main/java/dev/mcmusic/app/ui/Cover.kt`
+### `gui/android/app/src/main/java/dev/glassmusic/app/ui/Cover.kt`
 
 ```kotlin
-package dev.mcmusic.app.ui
+package dev.glassmusic.app.ui
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -1111,12 +1111,12 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import dev.mcmusic.app.data.Api
-import dev.mcmusic.app.data.Prefs
-import dev.mcmusic.app.ui.design.BlobShapes
-import dev.mcmusic.app.ui.design.DynamicColour
-import dev.mcmusic.app.ui.design.LocalDesign
-import dev.mcmusic.app.ui.design.blobShape
+import dev.glassmusic.app.data.Api
+import dev.glassmusic.app.data.Prefs
+import dev.glassmusic.app.ui.design.BlobShapes
+import dev.glassmusic.app.ui.design.DynamicColour
+import dev.glassmusic.app.ui.design.LocalDesign
+import dev.glassmusic.app.ui.design.blobShape
 
 private val cache = LruCache<String, Bitmap>(64)
 
@@ -1203,10 +1203,10 @@ fun Cover(
 ```
 
 
-### `gui/android/app/src/main/java/dev/mcmusic/app/ui/design/BlobShapesUi.kt`
+### `gui/android/app/src/main/java/dev/glassmusic/app/ui/design/BlobShapesUi.kt`
 
 ```kotlin
-package dev.mcmusic.app.ui.design
+package dev.glassmusic.app.ui.design
 
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.ui.graphics.Path
@@ -1467,10 +1467,10 @@ fun blobShape(id: String): Shape = GenericShape { size, _ ->
 ```
 
 
-### `gui/android/app/src/test/java/dev/mcmusic/app/ui/design/BlobShapeTest.kt`
+### `gui/android/app/src/test/java/dev/glassmusic/app/ui/design/BlobShapeTest.kt`
 
 ```kotlin
-package dev.mcmusic.app.ui.design
+package dev.glassmusic.app.ui.design
 
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue

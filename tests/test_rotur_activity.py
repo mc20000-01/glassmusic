@@ -1,4 +1,4 @@
-"""Rotur status cards: song-specific art and both mcmusic links."""
+"""Rotur status cards: song-specific art and both glassmusic links."""
 import os
 import sys
 import unittest
@@ -45,7 +45,7 @@ class RoturActivityTests(unittest.TestCase):
         activity = self._activity()
         self.assertEqual(activity["buttons"], [
             {"label": "Play with me", "url": "https://glassmusic.sdisk.us/#room=abc"},
-            {"label": "mcmusic profile", "url": "https://glassmusic.sdisk.us/u/sandisk"},
+            {"label": "glassmusic profile", "url": "https://glassmusic.sdisk.us/u/sandisk"},
         ])
 
     def test_room_is_not_repeated_in_the_status_line(self):

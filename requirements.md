@@ -1,4 +1,4 @@
-# mcmusic implementation requirements
+# glassmusic implementation requirements
 
 Working checklist for the current round. Earlier redesign requests, the newest
 fixes, and the old-client parity audit are consolidated here. Anything marked
@@ -79,7 +79,7 @@ fixes, and the old-client parity audit are consolidated here. Anything marked
 - [x] Track menus: Like (`Api.toggleLike` already exists) and Add to playlist
       (`Api.addToPlaylist` already exists).
 - [x] Android track rows now support swipe-right like, long-press menu, and
-      admin swipe-left “Remove from mcmusic” with confirmation; the menu also
+      admin swipe-left “Remove from glassmusic” with confirmation; the menu also
       has Start radio, Go to artist and Track info.
 - [x] Android parity for Liked songs and the synced/plain lyrics panel; both
       are reachable from Library and the Player respectively.
@@ -99,7 +99,7 @@ fixes, and the old-client parity audit are consolidated here. Anything marked
 
 ## Emulator verification (time is not a constraint)
 
-- [x] Fresh Android 14 (API 34) AVD `mcmusic34fresh` booted successfully after
+- [x] Fresh Android 14 (API 34) AVD `glassmusic34fresh` booted successfully after
       switching from invalid `-accel kvm` to `-accel on`.
 - [x] Installed the `3.3.4` signed hotfix APK and launched the app. Android's
       POST_NOTIFICATIONS prompt appeared as expected and was accepted.
@@ -121,13 +121,13 @@ fixes, and the old-client parity audit are consolidated here. Anything marked
       green.
 - [x] Pull the bot commit that refreshes `builds/`.
 - [x] Confirm the exact GitHub `latest` APK is copied into
-  `apps/android/mainbuild.apk`, `apps/android/mcmusic-4.0.0.apk`, and a hashed
+  `apps/android/mainbuild.apk`, `apps/android/glassmusic-4.0.0.apk`, and a hashed
   `apps/android/mainbuild-<hash>.apk`. The 3.3.9 and 3.3.8 APKs and their
   hashes stay as rollback artifacts.
 - [x] Verify live `/get` SHA-256 matches the GitHub asset byte-for-byte:
       `sha256:43892ee2b36d9de3123a88f6c5b8f4ad05c0c0e09b9d4c35bfe2e5787e06f5ba`.
 - [x] Verify `/api/builds` reports `4.0.0` and “Android 14 and newer.”
-- [x] Verify package `dev.mcmusic.app`, `versionCode 52`, `minSdk 34`,
+- [x] Verify package `dev.glassmusic.app`, `versionCode 52`, `minSdk 34`,
       `targetSdk 34`, `compileSdk 36`, and signer SHA-256
       `0b0fd0fa35ff712901d42cab215d5e3cb706daef57bffa7ebef61cacda1dc4ce`.
 
@@ -144,18 +144,18 @@ fixes, and the old-client parity audit are consolidated here. Anything marked
       `[skip ci]`. CI run `45733658020` completed all seven jobs successfully
       (Android, iOS simulator, macOS, Windows, web UI, web checks, Python), and
       release run `45733674516` rebuilt the rolling `latest` assets.
-- [x] The signed 4.1.0 APK is `dev.mcmusic.app`, `versionCode 54`,
+- [x] The signed 4.1.0 APK is `dev.glassmusic.app`, `versionCode 54`,
       `versionName 4.1.0`, `minSdk 34`, `targetSdk 34`, `compileSdk 36`, with
       signer SHA-256
       `0b0fd0fa35ff712901d42cab215d5e3cb706daef57bffa7ebef61cacda1dc4ce`.
       CI verifies the embedded version and the same signer used by 4.0.1,
       so it installs over the previous release with the library intact.
 - [x] GitHub `latest`, live `/get`, `/api/builds`, and
-      `builds/mcmusic-4.1.0.apk` all serve
+      `builds/glassmusic-4.1.0.apk` all serve
       `sha256:3304792f3f24f3b717dff17d90beee90612befbb0ec845d5bb3b7029379cfd2d`
       (29,429,651 bytes), with the expected signer SHA-256.
 - [x] The rebuilt Windows zip is identical on GitHub, live `/apps/windows`, and
-      `builds/mcmusic-windows-4.1.0.zip` at
+      `builds/glassmusic-windows-4.1.0.zip` at
       `sha256:957179435a5dc9a3d281e422e28be40f324f9893a2395ac0c7a5e5d4f9a6e8f7`
       (76,976,377 bytes). It contains the `StatusStrip.update_button` fix, the
       shared metrics client code and `winsdk`, does not bundle
@@ -177,7 +177,7 @@ fixes, and the old-client parity audit are consolidated here. Anything marked
       client setup, backups and troubleshooting.
 - [x] Link the self-hosting guide from the top of `README.md`.
 - [x] **Server tasks:** ship a generic deploy unit template with placeholders
-      (`deploy/mcmusic.service.example`), add a one-command bootstrap script
+      (`deploy/glassmusic.service.example`), add a one-command bootstrap script
       (`scripts/bootstrap_selfhost.sh`), confirm health/version endpoints
       (`/api/ping`, `/api/version`), make `/api/docs` link to the self-hosting
       guide, and link the guide from the “build the UI” 503 page.
@@ -275,7 +275,7 @@ fixes, and the old-client parity audit are consolidated here. Anything marked
 
 - Native Kotlin/Compose Android app; no WebView/Capacitor rewrite.
 - Signed release APK only; no debug fallback.
-- Keep package/signing continuity for `dev.mcmusic.app`.
+- Keep package/signing continuity for `dev.glassmusic.app`.
 - Keep the five swappable palette families (Violet, Indigo, Sky, Aqua, Mint)
   shared by web, Android, iOS, macOS and Windows; each has a light variant from
   the top half of the supplied swatch sheet and a dark variant from the bottom

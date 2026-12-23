@@ -47,14 +47,14 @@ setup_case() {
     git push -q -u origin HEAD
   )
 
-  mkdir -p "$dir/src/app/linux/mcmusic_linux" "$dir/src/gui/android/app"
-  printf 'FALLBACK_VERSION = "4.1.0"\n' > "$dir/src/app/linux/mcmusic_linux/version.py"
+  mkdir -p "$dir/src/app/linux/glassmusic_linux" "$dir/src/gui/android/app"
+  printf 'FALLBACK_VERSION = "4.1.0"\n' > "$dir/src/app/linux/glassmusic_linux/version.py"
   printf 'versionName = "4.1.0"\n' > "$dir/src/gui/android/app/build.gradle.kts"
 
   local file
   for file in \
     glassmusic-4.1.0.apk glassmusic-android-native-4.1.0.apk glassmusic-4.0.1.apk \
-    mcmusic-desktop_4.1.0_all.deb \
+    glassmusic-desktop_4.1.0_all.deb \
     glassmusic-x86_64.AppImage glassmusic-macos-4.1.0.app.zip glassmusic-4.1.0.dmg \
     glassmusic-windows-4.1.0.zip glassmusic-ios-simulator-4.1.0.app.zip \
     glassmusic-ios-native-simulator-4.1.0.app.zip \
@@ -66,7 +66,7 @@ setup_case() {
   (
     cd "$dir/builds"
     sha256sum glassmusic-4.1.0.apk glassmusic-android-native-4.1.0.apk \
-      mcmusic-desktop_4.1.0_all.deb \
+      glassmusic-desktop_4.1.0_all.deb \
       glassmusic-x86_64.AppImage glassmusic-macos-4.1.0.app.zip glassmusic-4.1.0.dmg \
       glassmusic-windows-4.1.0.zip glassmusic-ios-simulator-4.1.0.app.zip \
       glassmusic-ios-native-simulator-4.1.0.app.zip \
@@ -243,7 +243,7 @@ run_case() {
     GITHUB_SHA="$(git rev-parse HEAD)" \
     GITHUB_REPOSITORY=owner/repo \
     BUILD_DIR="$dir/builds" \
-    VERSION_FILE="$dir/src/app/linux/mcmusic_linux/version.py" \
+    VERSION_FILE="$dir/src/app/linux/glassmusic_linux/version.py" \
     ANDROID_VERSION_FILE="$dir/src/gui/android/app/build.gradle.kts" \
     VERSION_CHECK="$dir/check-versions.sh" \
     GH="$dir/gh" \

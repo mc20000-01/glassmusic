@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "dev.mcmusic.app"
+    namespace = "dev.glassmusic.app"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "dev.mcmusic.app"
+        applicationId = "dev.glassmusic.app"
         minSdk = 34
         targetSdk = 34
         versionCode = 64
@@ -19,21 +19,21 @@ android {
 
     // Same key as every previous release, so an update installs over an existing
     // copy instead of failing with "conflicts with another package".
-    val projectKey = file("../../../keystore/mcmusic.p12")
-    if (!projectKey.exists()) error("Missing keystore/mcmusic.p12 — refusing unsigned release")
+    val projectKey = file("../../../keystore/glassmusic.p12")
+    if (!projectKey.exists()) error("Missing keystore/glassmusic.p12 — refusing unsigned release")
     signingConfigs {
-        create("mcmusic") {
+        create("glassmusic") {
             storeFile = projectKey
             storeType = "pkcs12"
-            storePassword = "mcmusic"
-            keyAlias = "mcmusic"
-            keyPassword = "mcmusic"
+            storePassword = "glassmusic"
+            keyAlias = "glassmusic"
+            keyPassword = "glassmusic"
         }
     }
 
     buildTypes {
         getByName("debug") {
-            signingConfig = if (projectKey.exists()) signingConfigs.getByName("mcmusic") else null
+            signingConfig = if (projectKey.exists()) signingConfigs.getByName("glassmusic") else null
         }
         release {
             // Keep rules in proguard-rules.pro cover the manifest/AppWidget
@@ -42,7 +42,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = if (projectKey.exists()) signingConfigs.getByName("mcmusic") else null
+            signingConfig = if (projectKey.exists()) signingConfigs.getByName("glassmusic") else null
         }
     }
 

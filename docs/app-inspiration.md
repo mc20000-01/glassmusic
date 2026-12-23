@@ -9,7 +9,7 @@ re-litigate it.
 **Rule for everything below: inspiration, not copy.** No source code, strings,
 drawables, layouts, or assets were lifted. What follows is a list of *behaviours*
 that were worth rethinking in our own idiom, and a list of behaviours that
-actively fight what mcmusic is.
+actively fight what glassmusic is.
 
 | Project | License | What it is |
 | --- | --- | --- |
@@ -60,7 +60,7 @@ styles is three sets of bugs.
 
 **Rejected on principle**
 
-- **Home / Charts / Podcasts / Moods.** A discovery feed is the thing mcmusic
+- **Home / Charts / Podcasts / Moods.** A discovery feed is the thing glassmusic
   exists to not have. "No feed. No algorithm. Only the records you put here." is
   a promise, not marketing.
 - **A public listening feed or yearly "Rewind".** Always-on metrics are kept
@@ -141,5 +141,5 @@ playlists.
 
 Everything here is written from scratch against our own theme tokens
 (`ui/theme/Theme.kt`), our own icon geometry (`ui/AppIcons.kt`, sourced from
-`lucide-static`), and our own copy. If a screenshot of mcmusic could be mistaken
+`lucide-static`), and our own copy. If a screenshot of glassmusic could be mistaken
 for a screenshot of one of these apps, the borrow went too far.

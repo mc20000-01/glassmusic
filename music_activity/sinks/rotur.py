@@ -36,7 +36,7 @@ class RoturSink:
         *,
         endpoint: str = ROTUR_WS,
         activity_id: str = ROTUR_ACTIVITY_ID,
-        app_name: str = "mcmusic",
+        app_name: str = "glassmusic",
         app_url: str = DEFAULT_PUBLIC_URL,
         token_provider=None,
         log=print,
@@ -212,7 +212,7 @@ class RoturSink:
         payload: dict = {
             "cmd": "add_activity",
             "id": self.activity_id,
-            "title": "Listening to mcmusic",
+            "title": "Listening to glassmusic",
             "application": {"name": self.app_name, "url": self.app_url},
             "status": s.status_line(),
         }
@@ -227,7 +227,7 @@ class RoturSink:
         if room.startswith(("http://", "https://")):
             buttons.append({"label": "Play with me", "url": room[:512]})
         if profile.startswith(("http://", "https://")) and profile != room:
-            buttons.append({"label": "mcmusic profile", "url": profile[:512]})
+            buttons.append({"label": "glassmusic profile", "url": profile[:512]})
         if buttons:
             payload["buttons"] = buttons
         media = t.media()

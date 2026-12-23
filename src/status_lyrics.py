@@ -6,7 +6,7 @@ The toggles live in the existing ``settings.data`` JSON (no schema change):
 ``rotur_lyrics``    Rotur override; falls back to the shared key
 
 Clients send the two keys through ``/api/settings``; adding them to
-``DEFAULT_SETTINGS`` in ``mcmusic.py`` makes that endpoint read/write them.
+``DEFAULT_SETTINGS`` in ``glassmusic.py`` makes that endpoint read/write them.
 ``/api/auth/status/lyrics`` in the auth blueprint offers the same persistence
 for clients that keep their own preference store (Android). Nothing in here
 fetches lyrics: the excerpt always comes from the row the activity already

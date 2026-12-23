@@ -1,4 +1,4 @@
-# mcmusic 4.3.0 — Phase 3 report
+# glassmusic 4.3.0 — Phase 3 report
 
 Branch: `design-4.3.0`, based on the CI-green Android phase (`7c19d88`). iOS-only phase: no version bump and no release action.
 
@@ -38,7 +38,7 @@ Branch: `design-4.3.0`, based on the CI-green Android phase (`7c19d88`). iOS-onl
 Every authored file in this phase is reproduced below in full. Generated blob modules from Phase 0 are unchanged.
 
 
-### `app/ios/McMusic/Components.swift`
+### `app/ios/GlassMusic/Components.swift`
 
 ```swift
 import SwiftUI
@@ -277,7 +277,7 @@ struct StateView: View {
 ```
 
 
-### `app/ios/McMusic/NowPlayingView.swift`
+### `app/ios/GlassMusic/NowPlayingView.swift`
 
 ```swift
 import SwiftUI
@@ -579,7 +579,7 @@ private struct MorphingPlayPauseButton: View {
 ```
 
 
-### `app/ios/McMusic/BlobShape.swift`
+### `app/ios/GlassMusic/BlobShape.swift`
 
 ```swift
 import SwiftUI
@@ -765,13 +765,13 @@ func blobId(for seed: String) -> String {
 ```
 
 
-### `app/ios/McMusicTests/McMusicTests.swift`
+### `app/ios/GlassMusicTests/GlassMusicTests.swift`
 
 ```swift
 import XCTest
-@testable import McMusic
+@testable import GlassMusic
 
-final class McMusicTests: XCTestCase {
+final class GlassMusicTests: XCTestCase {
     func testNormalizeAddsSchemeAndStripsTrailingSlash() {
         XCTAssertEqual(APIClient.normalize("example.com:8000/"), "http://example.com:8000")
         XCTAssertEqual(APIClient.normalize(" https://music.example.com "), "https://music.example.com")
@@ -814,7 +814,7 @@ final class McMusicTests: XCTestCase {
     }
 
     func testOutboxQueuesAndClearsReplayableWrites() {
-        let suite = "McMusicTests"
+        let suite = "GlassMusicTests"
         let defaults = UserDefaults(suiteName: suite)!
         defaults.removePersistentDomain(forName: suite)
         let outbox = Outbox(defaults: defaults)
@@ -828,7 +828,7 @@ final class McMusicTests: XCTestCase {
 
     func testAbsoluteURLAcceptsServerBuildPaths() throws {
         let client = APIClient(baseURL: "https://music.example.com")
-        let url = try XCTUnwrap(URL(string: client.baseURL + "/apps/macos/mcmusic-4.0.1.dmg"))
+        let url = try XCTUnwrap(URL(string: client.baseURL + "/apps/macos/glassmusic-4.0.1.dmg"))
         XCTAssertEqual(url.host, "music.example.com")
     }
 

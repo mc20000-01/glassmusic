@@ -17,8 +17,8 @@ SCAN_ROOTS = (
     "web/embed",
     "gui/android/app/src/main/java",
     "gui/android/app/src/main/res",
-    "app/ios/McMusic",
-    "app/linux/mcmusic_linux",
+    "app/ios/GlassMusic",
+    "app/linux/glassmusic_linux",
 )
 EXTENSIONS = frozenset({".css", ".ts", ".tsx", ".js", ".html", ".kt", ".swift", ".py", ".xml"})
 

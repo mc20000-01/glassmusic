@@ -251,15 +251,15 @@ class ChannelFollowTests(unittest.TestCase):
 
 class ScheduleTests(unittest.TestCase):
     def test_default_interval_is_four_hours(self):
-        old = os.environ.pop("MCMUSIC_FOLLOW_CHECK_SECONDS", None)
+        old = os.environ.pop("GLASSMUSIC_FOLLOW_CHECK_SECONDS", None)
         try:
             self.assertEqual(follows.check_interval(), FOUR_HOURS)
-            os.environ["MCMUSIC_FOLLOW_CHECK_SECONDS"] = "7"
+            os.environ["GLASSMUSIC_FOLLOW_CHECK_SECONDS"] = "7"
             self.assertEqual(follows.check_interval(), 60.0)
         finally:
-            os.environ.pop("MCMUSIC_FOLLOW_CHECK_SECONDS", None)
+            os.environ.pop("GLASSMUSIC_FOLLOW_CHECK_SECONDS", None)
             if old is not None:
-                os.environ["MCMUSIC_FOLLOW_CHECK_SECONDS"] = old
+                os.environ["GLASSMUSIC_FOLLOW_CHECK_SECONDS"] = old
 
     def test_due_boundary(self):
         follow = {"last_checked": NOON}

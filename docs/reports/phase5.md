@@ -1,4 +1,4 @@
-# mcmusic 4.2.0 — Phase 5 report
+# glassmusic 4.2.0 — Phase 5 report
 
 Branch: `design-4.2.0`. Parent commit: `db5e86c` (Phase 4). This phase aligns every live version carrier at 4.2.0 and prepares the release inputs; it does not publish a release or merge to `main`.
 
@@ -9,12 +9,12 @@ Branch: `design-4.2.0`. Parent commit: `db5e86c` (Phase 4). This phase aligns ev
 
 ## What changed
 
-- Desktop source of truth `app/linux/mcmusic_linux/version.py` now reports 4.2.0. The Qt `USER_AGENT` and TUI User-Agent are derived from that constant, so they move with it.
+- Desktop source of truth `app/linux/glassmusic_linux/version.py` now reports 4.2.0. The Qt `USER_AGENT` and TUI User-Agent are derived from that constant, so they move with it.
 - Android `versionName` is 4.2.0 and `versionCode` advances from 54 to 55, keeping installs over the previous signed APK valid.
-- iOS `MARKETING_VERSION` is 4.2.0 and `CURRENT_PROJECT_VERSION` advances from 54 to 55. The hardcoded iOS API User-Agent was also bumped from `mcmusic-ios/4.1.0` to `mcmusic-ios/4.2.0`, so the previously drifted carrier is aligned too.
+- iOS `MARKETING_VERSION` is 4.2.0 and `CURRENT_PROJECT_VERSION` advances from 54 to 55. The hardcoded iOS API User-Agent was also bumped from `glassmusic-ios/4.1.0` to `glassmusic-ios/4.2.0`, so the previously drifted carrier is aligned too.
 - Web `ui/package.json` is 4.2.0. `ui/package-lock.json` was regenerated with npm rather than hand-edited; only its two root version fields changed.
-- Server shell cache version advances from 11 to 12 in `src/config.py`. The 4.2.0 redesign changes the offline shell contract while audio and artwork caches stay separate. `src/mcmusic.py` needs no edit: `BUILD` is derived from `SHELL_VERSION` plus the shipped web files at startup, so `/api/version` now reports shell 12 and a fresh build fingerprint without inventing a new API field.
-- Built a real 4.2.0 Debian package from the Phase 4 Qt source and committed `builds/mcmusic-desktop_4.2.0_all.deb`. This is required by the existing `scripts/check-versions.sh` gate: the checker must verify a real matching `.deb`, and bypassing it would weaken release verification. The release workflow still rebuilds and recollects every current artifact and checksum on `main`.
+- Server shell cache version advances from 11 to 12 in `src/config.py`. The 4.2.0 redesign changes the offline shell contract while audio and artwork caches stay separate. `src/glassmusic.py` needs no edit: `BUILD` is derived from `SHELL_VERSION` plus the shipped web files at startup, so `/api/version` now reports shell 12 and a fresh build fingerprint without inventing a new API field.
+- Built a real 4.2.0 Debian package from the Phase 4 Qt source and committed `builds/glassmusic-desktop_4.2.0_all.deb`. This is required by the existing `scripts/check-versions.sh` gate: the checker must verify a real matching `.deb`, and bypassing it would weaken release verification. The release workflow still rebuilds and recollects every current artifact and checksum on `main`.
 - No design token, generated icon, UI shell, motion, palette, server API or feature-truth behavior changed in this phase. The 4.2.0 web bundle rebuilds byte-for-byte from the Phase 1 sources; only npm's reported package version changed.
 
 ## What was run
@@ -24,11 +24,11 @@ Branch: `design-4.2.0`. Parent commit: `db5e86c` (Phase 4). This phase aligns ev
 - `node scripts/gen-tokens.mjs --check && node scripts/gen-lucide.mjs --check` — pass.
 - `.venv/bin/python -m pytest tests/test_no_gradients.py tests/test_contrast.py tests/test_generated_fresh.py -q` — 3 passed.
 - `.venv/bin/python -m pytest tests -q` with CI's Qt/widget/update exclusions — 95 passed, 1 skipped, 2 subtests passed.
-- `QT_QPA_PLATFORM=offscreen MC_MUSIC_QT_AUDIO_STUB=1 .venv/bin/python -m pytest tests/test_qt_ui.py tests/test_qt_client.py tests/test_qt_icons.py tests/test_widgets.py tests/test_no_qt_shadowing.py tests/test_qt_selftest.py tests/test_updates.py -q` — 35 passed.
+- `QT_QPA_PLATFORM=offscreen GLASS_MUSIC_QT_AUDIO_STUB=1 .venv/bin/python -m pytest tests/test_qt_ui.py tests/test_qt_client.py tests/test_qt_icons.py tests/test_widgets.py tests/test_no_qt_shadowing.py tests/test_qt_selftest.py tests/test_updates.py -q` — 35 passed.
 - Local Android toolchain: `:app:assembleDebug :app:testDebugUnitTest --offline` — BUILD SUCCESSFUL, 45 actionable tasks.
 - `bash scripts/check-versions.sh` — all live carriers agree at 4.2.0, including the newly built deb.
 - `bash tests/test_check_versions.sh` — 4 checks passed; `bash tests/test_publish_release.sh` — 11 checks passed. These are hermetic fixtures; no tag or release was created.
-- `.venv/bin/python -m pyflakes app/linux src music_activity tools` — pass; `.venv/bin/python -m py_compile app/linux/mcmusic_linux/*.py src/config.py src/mcmusic.py` — pass.
+- `.venv/bin/python -m pyflakes app/linux src music_activity tools` — pass; `.venv/bin/python -m py_compile app/linux/glassmusic_linux/*.py src/config.py src/glassmusic.py` — pass.
 - `node --check web/sw.js`, `bash -n scripts/*.sh tests/*.sh`, `git diff --check` — pass.
 - Tool probe: `shellcheck` is not installed in this Linux workspace; CI installs it before the release-blocking shell gate. No shell script changed in this phase.
 - CI is triggered by pushing this separate phase commit to `design-4.2.0`; no CI result is claimed in this pre-push report.
@@ -47,9 +47,9 @@ Branch: `design-4.2.0`. Parent commit: `db5e86c` (Phase 4). This phase aligns ev
 
 ## Full authored file contents
 
-Generated artifacts (`ui/package-lock.json` and `builds/mcmusic-desktop_4.2.0_all.deb`) are committed and reproducible but are not duplicated here. The authored files below are reproduced in full.
+Generated artifacts (`ui/package-lock.json` and `builds/glassmusic-desktop_4.2.0_all.deb`) are committed and reproducible but are not duplicated here. The authored files below are reproduced in full.
 
-### `app/linux/mcmusic_linux/version.py`
+### `app/linux/glassmusic_linux/version.py`
 
 ```python
 """Single source of truth for the desktop client version.
@@ -66,13 +66,13 @@ FALLBACK_VERSION = "4.2.0"
 def app_version() -> str:
     try:
         from importlib.metadata import PackageNotFoundError, version
-        return version("mcmusic-desktop")
+        return version("glassmusic-desktop")
     except (ImportError, PackageNotFoundError, ValueError):
         return FALLBACK_VERSION
 
 
 VERSION = app_version()
-USER_AGENT = f"mcmusic-desktop/{VERSION} (Qt)"
+USER_AGENT = f"glassmusic-desktop/{VERSION} (Qt)"
 ```
 
 ### `gui/android/app/build.gradle.kts`
@@ -85,35 +85,35 @@ plugins {
 }
 
 android {
-    namespace = "dev.mcmusic.app"
+    namespace = "dev.glassmusic.app"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "dev.mcmusic.app"
+        applicationId = "dev.glassmusic.app"
         minSdk = 34
         targetSdk = 34
         versionCode = 55
         versionName = "4.2.0"
-        buildConfigField("String", "DEFAULT_SERVER", "\"https://mcmusic.sdisk.us\"")
+        buildConfigField("String", "DEFAULT_SERVER", "\"https://glassmusic.sdisk.us\"")
     }
 
     // Same key as every previous release, so an update installs over an existing
     // copy instead of failing with "conflicts with another package".
-    val projectKey = file("../../../keystore/mcmusic.p12")
-    if (!projectKey.exists()) error("Missing keystore/mcmusic.p12 — refusing unsigned release")
+    val projectKey = file("../../../keystore/glassmusic.p12")
+    if (!projectKey.exists()) error("Missing keystore/glassmusic.p12 — refusing unsigned release")
     signingConfigs {
-        create("mcmusic") {
+        create("glassmusic") {
             storeFile = projectKey
             storeType = "pkcs12"
-            storePassword = "mcmusic"
-            keyAlias = "mcmusic"
-            keyPassword = "mcmusic"
+            storePassword = "glassmusic"
+            keyAlias = "glassmusic"
+            keyPassword = "glassmusic"
         }
     }
 
     buildTypes {
         getByName("debug") {
-            signingConfig = if (projectKey.exists()) signingConfigs.getByName("mcmusic") else null
+            signingConfig = if (projectKey.exists()) signingConfigs.getByName("glassmusic") else null
         }
         release {
             // Keep rules in proguard-rules.pro cover the manifest/AppWidget
@@ -122,7 +122,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = if (projectKey.exists()) signingConfigs.getByName("mcmusic") else null
+            signingConfig = if (projectKey.exists()) signingConfigs.getByName("glassmusic") else null
         }
     }
 
@@ -182,10 +182,10 @@ dependencies {
 # The project file itself is generated in CI, so there is no Xcode project to
 # keep in sync by hand. Builds are unsigned simulator builds by design: no
 # Apple Developer credentials live in this repository.
-name: McMusic
+name: GlassMusic
 
 options:
-  bundleIdPrefix: dev.mcmusic
+  bundleIdPrefix: dev.glassmusic
   deploymentTarget:
     iOS: "17.0"
   createIntermediateGroups: true
@@ -196,21 +196,21 @@ configs:
   Release: release
 
 targets:
-  McMusic:
+  GlassMusic:
     type: application
     platform: iOS
     deploymentTarget: "17.0"
     sources:
-      - path: McMusic
+      - path: GlassMusic
     resources:
-      - path: McMusic/Assets.xcassets
-      - path: McMusic/PrivacyInfo.xcprivacy
+      - path: GlassMusic/Assets.xcassets
+      - path: GlassMusic/PrivacyInfo.xcprivacy
     info:
-      path: McMusic/Info.plist
+      path: GlassMusic/Info.plist
       properties:
-        CFBundleDisplayName: mcmusic
-        CFBundleIdentifier: dev.mcmusic.ios
-        CFBundleName: McMusic
+        CFBundleDisplayName: glassmusic
+        CFBundleIdentifier: dev.glassmusic.ios
+        CFBundleName: GlassMusic
         UILaunchScreen: {}
         UIBackgroundModes:
           - audio
@@ -222,8 +222,8 @@ targets:
           - arm64
     settings:
       base:
-        PRODUCT_NAME: McMusic
-        PRODUCT_BUNDLE_IDENTIFIER: dev.mcmusic.ios
+        PRODUCT_NAME: GlassMusic
+        PRODUCT_BUNDLE_IDENTIFIER: dev.glassmusic.ios
         MARKETING_VERSION: "4.2.0"
         CURRENT_PROJECT_VERSION: "55"
         SWIFT_VERSION: "5.10"
@@ -236,54 +236,54 @@ targets:
         PROVISIONING_PROFILE_SPECIFIER: ""
         ENABLE_TESTABILITY: YES
 
-  McMusicTests:
+  GlassMusicTests:
     type: bundle.unit-test
     platform: iOS
     deploymentTarget: "17.0"
     sources:
-      - path: McMusicTests
+      - path: GlassMusicTests
     dependencies:
-      - target: McMusic
+      - target: GlassMusic
     settings:
       base:
-        PRODUCT_NAME: McMusicTests
+        PRODUCT_NAME: GlassMusicTests
         SWIFT_VERSION: "5.10"
         CODE_SIGNING_ALLOWED: NO
 
 schemes:
   # App-only scheme: builds the shippable bundle without XCTest frameworks.
-  McMusicApp:
+  GlassMusicApp:
     build:
       targets:
-        McMusic: all
+        GlassMusic: all
     run:
-      target: McMusic
+      target: GlassMusic
     profile:
-      target: McMusic
+      target: GlassMusic
     analyze:
-      target: McMusic
+      target: GlassMusic
     archive:
-      target: McMusic
+      target: GlassMusic
 
-  McMusic:
+  GlassMusic:
     build:
       targets:
-        McMusic: all
-        McMusicTests: [test, run]
+        GlassMusic: all
+        GlassMusicTests: [test, run]
     test:
       targets:
-        - McMusicTests
+        - GlassMusicTests
     run:
-      target: McMusic
+      target: GlassMusic
     profile:
-      target: McMusic
+      target: GlassMusic
     analyze:
-      target: McMusic
+      target: GlassMusic
     archive:
-      target: McMusic
+      target: GlassMusic
 ```
 
-### `app/ios/McMusic/APIClient.swift`
+### `app/ios/GlassMusic/APIClient.swift`
 
 ```swift
 import Foundation
@@ -340,7 +340,7 @@ final class APIClient {
     }
 
     var isSignedIn: Bool {
-        let names = ["mcmusic_session", "session"]
+        let names = ["glassmusic_session", "session"]
         return cookieStorage.cookies?.contains { names.contains($0.name) && !$0.value.isEmpty } ?? false
     }
 
@@ -382,7 +382,7 @@ final class APIClient {
         var request = URLRequest(url: url)
         request.httpMethod = method
         request.setValue("application/json", forHTTPHeaderField: "Accept")
-        request.setValue("mcmusic-ios/4.2.0", forHTTPHeaderField: "User-Agent")
+        request.setValue("glassmusic-ios/4.2.0", forHTTPHeaderField: "User-Agent")
         if let form {
             request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
             let pairs = form.map { key, value in
@@ -466,7 +466,7 @@ final class APIClient {
 
 ```json
 {
-  "name": "mcmusic-ui",
+  "name": "glassmusic-ui",
   "private": true,
   "version": "4.2.0",
   "type": "module",
@@ -499,7 +499,7 @@ final class APIClient {
 ### `src/config.py`
 
 ```python
-"""mcmusic configuration — all environment-driven, with sensible defaults."""
+"""glassmusic configuration — all environment-driven, with sensible defaults."""
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -540,8 +540,8 @@ ROTUR_STATE_TTL = 600
 
 # ------------------------------------------------------------- control channels
 # Shared bot credential. Bots never hold user credentials.
-BOT_TOKEN = os.environ.get("MCMUSIC_BOT_TOKEN", "") or os.environ.get("DISCORD_ADMIN_TOKEN", "")
-BOT_USER = os.environ.get("MCMUSIC_BOT_USER", "")
+BOT_TOKEN = os.environ.get("GLASSMUSIC_BOT_TOKEN", "") or os.environ.get("DISCORD_ADMIN_TOKEN", "")
+BOT_USER = os.environ.get("GLASSMUSIC_BOT_USER", "")
 
 DISCORD_BOT_TOKEN = os.environ.get("DISCORD_BOT_TOKEN", "")
 DISCORD_GUILD_ID = os.environ.get("DISCORD_GUILD_ID", "")
@@ -583,7 +583,7 @@ API_AUTH_WINDOW = float(os.environ.get("API_AUTH_WINDOW", "300"))
 CORS_ORIGIN = os.environ.get("CORS_ORIGIN", "").strip()
 
 # ----------------------------------------------------------------------- paths
-DB_PATH = os.path.join(DATA_DIR, "mcmusic.db")
+DB_PATH = os.path.join(DATA_DIR, "glassmusic.db")
 LOG_DIR = os.path.join(DATA_DIR, "logs")
 
 # ----------------------------------------------------------------------- audio
@@ -598,7 +598,7 @@ os.makedirs(DATA_DIR, exist_ok=True)
 os.makedirs(LOG_DIR, exist_ok=True)
 
 # --------------------------------------------------------------------- session
-SESSION_COOKIE_NAME = "mcmusic_session"
+SESSION_COOKIE_NAME = "glassmusic_session"
 SESSION_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_HTTPONLY = True
 PERMANENT_SESSION_LIFETIME = 60 * 60 * 24 * 90  # 90 days
@@ -624,5 +624,5 @@ PUBLIC_URL = os.environ.get("PUBLIC_URL", "").rstrip("/")
 # from the shell cache so an update never discards downloaded media). Shell 12
 # is the 4.2.0 redesign; older cached shells are deliberately invalidated.
 SHELL_VERSION = os.environ.get("SHELL_VERSION", "12")
-MEDIA_CACHE = "mcmusic-media-v1"
+MEDIA_CACHE = "glassmusic-media-v1"
 ```

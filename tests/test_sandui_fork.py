@@ -73,13 +73,13 @@ class SanduiForkTests(unittest.TestCase):
         bridge = read("ui/src/sandui/app.css")
         self.assertIn("--sand-canvas: var(--back)", bridge)
         self.assertIn("--theme-primary: var(--accent)", bridge)
-        # Upstream's showcase table min-width would break mcmusic's scrollable
+        # Upstream's showcase table min-width would break glassmusic's scrollable
         # admin tables on phones; the app layer neutralises it.
         self.assertIn("min-width: 0", bridge)
 
     def test_server_still_serves_the_built_client(self):
-        import mcmusic
-        self.assertEqual(os.path.basename(mcmusic.UI_DIR), "ui")
+        import glassmusic
+        self.assertEqual(os.path.basename(glassmusic.UI_DIR), "ui")
 
 
 if __name__ == "__main__":

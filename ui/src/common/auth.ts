@@ -3,7 +3,7 @@ import type { Option } from "flufi-ui/types";
 import type { User } from "./net/types";
 import { API, userFromJson } from "./net/api";
 
-// mcmusic keeps the session in an HttpOnly cookie: the browser never holds a
+// glassmusic keeps the session in an HttpOnly cookie: the browser never holds a
 // token, so "auth" here is just a flag that we know the server accepted us.
 export type Auth = { type: "local"; token: "cookie" };
 
@@ -18,7 +18,7 @@ export const identityChanged: Signal<boolean> = signal(false);
 // A browser cookie can be reissued by the server after an account change. Keep
 // the last verified username outside the session so a reload cannot silently
 // inherit someone else's identity (and their admin flag).
-const SESSION_USER_KEY = "mcmusic:session-user:v1";
+const SESSION_USER_KEY = "glassmusic:session-user:v1";
 
 function rememberUser(user: User) {
     identityChanged.value = false;

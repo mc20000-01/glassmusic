@@ -149,7 +149,7 @@ jobs:
       - name: Compile key Python modules
         run: |
           python -m py_compile \
-            src/mcmusic.py \
+            src/glassmusic.py \
             src/config.py \
             src/auth.py \
             src/database.py \
@@ -210,7 +210,7 @@ jobs:
       - name: Pyflakes Python sources and tests
         run: python -m pyflakes src tests
       - name: Bandit security scan
-        run: python -m bandit -q -c .bandit -r src app/linux/mcmusic_linux
+        run: python -m bandit -q -c .bandit -r src app/linux/glassmusic_linux
       - name: Shellcheck shell scripts
         run: |
           sudo apt-get update
@@ -366,7 +366,7 @@ jobs:
           cp "$apk" "$GITHUB_WORKSPACE/artifacts/app-release.apk"
       - uses: actions/upload-artifact@v7
         with:
-          name: mcmusic-tauri-apk
+          name: glassmusic-tauri-apk
           path: artifacts/app-release.apk
           if-no-files-found: error
 
@@ -409,11 +409,11 @@ jobs:
           test -n "$app"
           plutil -lint "$app/Info.plist"
           bundle_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
-          if [ "$bundle_id" != "dev.mcmusic.ios" ]; then
-            echo "Tauri iOS bundle id is $bundle_id, expected dev.mcmusic.ios" >&2
+          if [ "$bundle_id" != "dev.glassmusic.ios" ]; then
+            echo "Tauri iOS bundle id is $bundle_id, expected dev.glassmusic.ios" >&2
             exit 1
           fi
-          version=$(sed -n 's/^FALLBACK_VERSION[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' ../../app/linux/mcmusic_linux/version.py | head -1)
+          version=$(sed -n 's/^FALLBACK_VERSION[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' ../../app/linux/glassmusic_linux/version.py | head -1)
           got=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Info.plist")
           if [ "$got" != "$version" ]; then
             echo "Tauri iOS app reports $got, expected $version" >&2
@@ -431,11 +431,11 @@ jobs:
       # GitHub runners have no sound card; constructing QAudioOutput there can
       # segfault inside Qt's platform plugin. The opt-in stub replaces only the
       # audio backend, so all client logic still runs for real.
-      MC_MUSIC_QT_AUDIO_STUB: "1"
+      GLASS_MUSIC_QT_AUDIO_STUB: "1"
       # QSettings caches its native path on first use, so isolate the whole
       # process before any Qt suite creates a QApplication. The runner context
       # is not available at job level; github.workspace is.
-      XDG_CONFIG_HOME: ${{ github.workspace }}/.mcmusic-config
+      XDG_CONFIG_HOME: ${{ github.workspace }}/.glassmusic-config
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -482,15 +482,15 @@ jobs:
       - name: Build native Qt .app and .dmg
         run: |
           set -euo pipefail
-          version=$(sed -n 's/^FALLBACK_VERSION[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' app/linux/mcmusic_linux/version.py | head -1)
+          version=$(sed -n 's/^FALLBACK_VERSION[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' app/linux/glassmusic_linux/version.py | head -1)
           MAKE_DMG=1 VERSION="$version" ./app/macos/build.sh
       - name: Verify the bundle contains no web engine or HTML
         run: |
           set -euo pipefail
-          app=app/macos/dist/mcmusic.app
-          test -f "$app/Contents/MacOS/mcmusic"
+          app=app/macos/dist/glassmusic.app
+          test -f "$app/Contents/MacOS/glassmusic"
           test -f "$app/Contents/Info.plist"
-          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Contents/Info.plist" | grep -qx 'dev.mcmusic.app'
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Contents/Info.plist" | grep -qx 'dev.glassmusic.app'
           if find "$app" \( -iname 'QtWebEngine*' -o -iname 'QtWebKit*' -o -iname 'index.html' \) | grep -q .; then
             echo "macOS bundle contains a web engine or HTML assets" >&2
             exit 1
@@ -498,9 +498,9 @@ jobs:
           echo "verified: native Qt bundle, no HTML/WebView"
       - uses: actions/upload-artifact@v7
         with:
-          name: mcmusic-macos
+          name: glassmusic-macos
           path: |
-            app/macos/dist/mcmusic.app
+            app/macos/dist/glassmusic.app
             app/macos/dist/glassmusic-*.dmg
           if-no-files-found: error
 
@@ -516,24 +516,24 @@ jobs:
       - name: Build native Qt .exe and .zip
         shell: pwsh
         run: |
-          $version = (Select-String -Path 'app/linux/mcmusic_linux/version.py' -Pattern 'FALLBACK_VERSION\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value
+          $version = (Select-String -Path 'app/linux/glassmusic_linux/version.py' -Pattern 'FALLBACK_VERSION\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value
           ./app/windows/build.ps1 -Version $version -Zip
       - name: Verify the build contains no web engine or HTML
         shell: pwsh
         run: |
-          $exe = "app/windows/dist/mcmusic/mcmusic.exe"
+          $exe = "app/windows/dist/glassmusic/glassmusic.exe"
           if (-not (Test-Path $exe)) { throw "missing $exe" }
-          $web = Get-ChildItem -Path "app/windows/dist/mcmusic" -Recurse -File |
+          $web = Get-ChildItem -Path "app/windows/dist/glassmusic" -Recurse -File |
             Where-Object { $_.Name -match 'QtWebEngine|QtWebKit|index\.html' }
           if ($web) { throw "Windows build contains a web engine or HTML: $($web.FullName -join ', ')" }
-          $meta = Get-Content "app/windows/dist/mcmusic/version.json" -Raw | ConvertFrom-Json
-          if ($meta.name -ne 'mcmusic') { throw "unexpected version metadata" }
+          $meta = Get-Content "app/windows/dist/glassmusic/version.json" -Raw | ConvertFrom-Json
+          if ($meta.name -ne 'glassmusic') { throw "unexpected version metadata" }
           Write-Host "verified: native Qt exe, no HTML/WebView"
       - uses: actions/upload-artifact@v7
         with:
-          name: mcmusic-windows
+          name: glassmusic-windows
           path: |
-            app/windows/dist/mcmusic
+            app/windows/dist/glassmusic
             app/windows/dist/glassmusic-windows-*.zip
           if-no-files-found: error
 
@@ -548,8 +548,8 @@ jobs:
       - name: Prepare app icon
         run: |
           set -euo pipefail
-          mkdir -p app/ios/McMusic/Assets.xcassets/AppIcon.appiconset
-          sips -z 1024 1024 web/icon-512.png --out app/ios/McMusic/Assets.xcassets/AppIcon.appiconset/icon-1024.png >/dev/null
+          mkdir -p app/ios/GlassMusic/Assets.xcassets/AppIcon.appiconset
+          sips -z 1024 1024 web/icon-512.png --out app/ios/GlassMusic/Assets.xcassets/AppIcon.appiconset/icon-1024.png >/dev/null
       - name: Generate Xcode project
         run: xcodegen generate --spec app/ios/project.yml --project app/ios
       - name: Build and test unsigned iOS Simulator app
@@ -558,14 +558,14 @@ jobs:
           # Build the shippable app on its own so XCTest frameworks do not end
           # up embedded in the uploaded bundle.
           derived=build/ios
-          common=(-project app/ios/McMusic.xcodeproj -configuration Release CODE_SIGNING_ALLOWED=NO)
-          xcodebuild "${common[@]}" -scheme McMusicApp -derivedDataPath "$derived" \
+          common=(-project app/ios/GlassMusic.xcodeproj -configuration Release CODE_SIGNING_ALLOWED=NO)
+          xcodebuild "${common[@]}" -scheme GlassMusicApp -derivedDataPath "$derived" \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             ARCHS='arm64 x86_64' ONLY_ACTIVE_ARCH=NO build
           # Tests get a separate derived-data path for the same reason.
           sim_id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin); devs=[x for r in d["devices"].values() for x in r if x.get("isAvailable") and x["name"].startswith("iPhone")]; print(devs[0]["udid"] if devs else "")')
           if [ -n "$sim_id" ]; then
-            xcodebuild "${common[@]}" -scheme McMusic -derivedDataPath build/ios-tests \
+            xcodebuild "${common[@]}" -scheme GlassMusic -derivedDataPath build/ios-tests \
               -sdk iphonesimulator -destination "platform=iOS Simulator,id=$sim_id" \
               test
           else
@@ -574,11 +574,11 @@ jobs:
       - name: Verify the iOS bundle is native
         run: |
           set -euo pipefail
-          app=$(find build/ios/Build/Products -maxdepth 2 -type d -name 'McMusic.app' | head -1)
+          app=$(find build/ios/Build/Products -maxdepth 2 -type d -name 'GlassMusic.app' | head -1)
           test -n "$app"
-          test -f "$app/McMusic"
+          test -f "$app/GlassMusic"
           plutil -lint "$app/Info.plist"
-          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Info.plist" | grep -qx 'dev.mcmusic.ios'
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Info.plist" | grep -qx 'dev.glassmusic.ios'
           # The app reads CFBundleShortVersionString for its update check, so a
           # plist that still says 1.0 would compare against the wrong version.
           expected_version=$(sed -n 's/.*MARKETING_VERSION:[[:space:]]*"\([^"]*\)".*/\1/p' app/ios/project.yml | head -1)
@@ -596,8 +596,8 @@ jobs:
           echo "verified: native SwiftUI app, no HTML/WebView/test frameworks"
       - uses: actions/upload-artifact@v7
         with:
-          name: mcmusic-ios-simulator
-          path: build/ios/Build/Products/Release-iphonesimulator/McMusic.app
+          name: glassmusic-ios-simulator
+          path: build/ios/Build/Products/Release-iphonesimulator/GlassMusic.app
           if-no-files-found: error
 
   responsive-checks:
@@ -649,7 +649,7 @@ jobs:
       - name: Download Tauri Android APK
         uses: actions/download-artifact@v8
         with:
-          name: mcmusic-tauri-apk
+          name: glassmusic-tauri-apk
           path: preview-artifacts/android
       - name: Stage preview release assets
         run: |

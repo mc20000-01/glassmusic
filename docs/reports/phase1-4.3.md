@@ -1,4 +1,4 @@
-# mcmusic 4.3.0 — Phase 1 report
+# glassmusic 4.3.0 — Phase 1 report
 
 Branch: `design-4.3.0`, based on Phase 0 (`078adfa`). Web-only phase: no version bump and no release action.
 
@@ -28,7 +28,7 @@ Branch: `design-4.3.0`, based on Phase 0 (`078adfa`). Web-only phase: no version
 `playful.spec.ts`:
 
 ```
-    npm notice run mcmusic-ui@4.2.0 test:e2e
+    npm notice run glassmusic-ui@4.2.0 test:e2e
     npm notice run playwright test playful.spec.ts --workers=1
     Running 6 tests using 1 worker
     ✓  1 e2e/playful.spec.ts:22:1 › placeholders use the generated canonical blob paths (30.5s)
@@ -1083,7 +1083,7 @@ import "./style.css";
 
 type LrcLine = { time: number; text: string };
 
-const SIZE_KEY = "mcmusic:lyricsSize";
+const SIZE_KEY = "glassmusic:lyricsSize";
 
 const VISUALIZER_ICONS = {
     bars: AudioLines,
@@ -1821,7 +1821,7 @@ export function PlayerBar() {
     const coverSrc = track ? API.getTrackCoverUrl(String(currentId.value ?? track.id)) : "";
     useCoverColour(coverSrc);
     const [showLyrics, setShowLyrics] = useState(() => {
-        const v = localStorage.getItem("mcmusic:lyricsOpen");
+        const v = localStorage.getItem("glassmusic:lyricsOpen");
         return v === "true";
     });
     const [muted, setMuted] = useState(false);
@@ -1842,7 +1842,7 @@ export function PlayerBar() {
 
     // Persist lyrics open/closed.
     useEffect(() => {
-        localStorage.setItem("mcmusic:lyricsOpen", showLyrics ? "true" : "false");
+        localStorage.setItem("glassmusic:lyricsOpen", showLyrics ? "true" : "false");
     }, [showLyrics]);
 
     // A drag can end outside the thin slider tracks; always release it.

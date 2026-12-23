@@ -27,7 +27,7 @@ from url_safety import require_https as _require_https
 
 from config import PROJECT_DIR
 
-REPO = os.environ.get("MCMUSIC_GITHUB_REPO", "mc20000-01/glassmusic").strip("/")
+REPO = os.environ.get("GLASSMUSIC_GITHUB_REPO", "mc20000-01/glassmusic").strip("/")
 RELEASE = f"https://api.github.com/repos/{REPO}/releases/latest"
 DOWNLOADS = f"https://github.com/{REPO}/releases/download/latest"
 APPS = os.path.join(PROJECT_DIR, "apps")
@@ -40,7 +40,7 @@ PREVIEW_APK = "glassmusic-preview-android.apk"
 PREVIEW_MANIFEST = "preview.json"
 CACHE_SECONDS = 300
 SYNC_SECONDS = 600
-UA = "mcmusic-selfhost/1.0"
+UA = "glassmusic-selfhost/1.0"
 
 _log = logging.getLogger(__name__)
 _lock = threading.RLock()
@@ -70,13 +70,13 @@ ASSETS: dict[str, tuple[str, str]] = {
 
 # Both brands match: released and cached artifacts predate the rename, and a
 # server that still holds old files must keep serving them.
-_PREFIX = r"^(?:mcmusic|glassmusic)-"
+_PREFIX = r"^(?:glassmusic|glassmusic)-"
 _APK = re.compile(_PREFIX + r"\d[\w.-]*\.apk$", re.I)
 _IOS_ZIP = re.compile(_PREFIX + r"ios-simulator-.+\.app\.zip$", re.I)
 _APPIMAGE = re.compile(_PREFIX + r"x86_64\.AppImage$", re.I)
-_DEB = re.compile(r"^mcmusic-desktop_.+_all\.deb$", re.I)
+_DEB = re.compile(r"^glassmusic-desktop_.+_all\.deb$", re.I)
 _MACOS_ZIP = re.compile(_PREFIX + r"macos-.+\.zip$", re.I)
-_MACOS_DMG = re.compile(r"^(?:mcmusic|glassmusic)-.+\.dmg$", re.I)
+_MACOS_DMG = re.compile(r"^(?:glassmusic|glassmusic)-.+\.dmg$", re.I)
 _WINDOWS_ZIP = re.compile(_PREFIX + r"windows-.+\.zip$", re.I)
 _SOURCE_ZIP = re.compile(_PREFIX + r"linux-source\.zip$", re.I)
 # Tauri desktop assets use their own prefix so the fallback never mixes them
@@ -366,7 +366,7 @@ def _download_to_temp(asset: dict, directory: str | None = None) -> str | None:
         url = _require_https(asset["url"])
         if directory:
             os.makedirs(directory, exist_ok=True)
-        fd, temp = tempfile.mkstemp(prefix="mcmusic-preview-", suffix=".part", dir=directory)
+        fd, temp = tempfile.mkstemp(prefix="glassmusic-preview-", suffix=".part", dir=directory)
         with os.fdopen(fd, "wb") as fh, urllib.request.urlopen(  # nosec B310
             urllib.request.Request(
                 url, headers={"User-Agent": UA, "Accept": "application/octet-stream"}

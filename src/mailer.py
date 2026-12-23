@@ -32,7 +32,7 @@ def send(to, subject, text):
         raise MailError("no recipient")
 
     msg = EmailMessage()
-    msg["From"] = formataddr(("mcmusic", SMTP_FROM))
+    msg["From"] = formataddr(("glassmusic", SMTP_FROM))
     msg["To"] = to
     msg["Subject"] = subject
     msg["Auto-Submitted"] = "auto-generated"
@@ -74,7 +74,7 @@ def send_with_attachment(to, subject, text, attachment_path=None, attachment_nam
         raise MailError("no recipient")
 
     msg = EmailMessage()
-    msg["From"] = formataddr(("mcmusic", SMTP_FROM))
+    msg["From"] = formataddr(("glassmusic", SMTP_FROM))
     msg["To"] = to
     msg["Subject"] = subject
     msg["Auto-Submitted"] = "auto-generated"

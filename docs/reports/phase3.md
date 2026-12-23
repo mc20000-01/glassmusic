@@ -1,4 +1,4 @@
-# mcmusic 4.2.0 — Phase 3 report
+# glassmusic 4.2.0 — Phase 3 report
 
 Branch: `design-4.2.0`. Parent commit: `8525e52` (Phase 2). This phase is the iOS client only; no version bump or release action is included.
 
@@ -17,7 +17,7 @@ Branch: `design-4.2.0`. Parent commit: `8525e52` (Phase 2). This phase is the iO
 ## What was run
 
 - `node scripts/gen-tokens.mjs --check && node scripts/gen-lucide.mjs --check` — pass; no token or icon source changed in this phase.
-- `.venv/bin/python -m pytest tests/test_no_gradients.py tests/test_contrast.py tests/test_generated_fresh.py -q` — 3 passed; this includes the no-allowlist flatness scan over `app/ios/McMusic`.
+- `.venv/bin/python -m pytest tests/test_no_gradients.py tests/test_contrast.py tests/test_generated_fresh.py -q` — 3 passed; this includes the no-allowlist flatness scan over `app/ios/GlassMusic`.
 - `.venv/bin/python -m pytest tests -q` with the same Qt/widget/update exclusions CI uses — 95 passed, 1 skipped, 2 subtests passed.
 - `bash tests/test_check_versions.sh` — 4 checks passed; `bash scripts/check-versions.sh` — all carriers still agree at 4.1.0.
 - `git diff --check` — pass.
@@ -39,7 +39,7 @@ Branch: `design-4.2.0`. Parent commit: `8525e52` (Phase 2). This phase is the iO
 
 The files below are reproduced in full. Generated marker blocks are shown only as context in the authored files that contain them; no generated output was changed in this phase.
 
-### `app/ios/McMusic/Design.swift`
+### `app/ios/GlassMusic/Design.swift`
 
 ```swift
 import SwiftUI
@@ -85,7 +85,7 @@ enum M3Type {
 }
 ```
 
-### `app/ios/McMusic/Motion.swift`
+### `app/ios/GlassMusic/Motion.swift`
 
 ```swift
 import Foundation
@@ -151,7 +151,7 @@ private struct PlayfulMotionModifier: ViewModifier {
 }
 
 extension View {
-    func mcmusicMotion() -> some View {
+    func glassmusicMotion() -> some View {
         modifier(PlayfulMotionModifier())
     }
 }
@@ -330,7 +330,7 @@ struct PlayfulSeek: View {
 }
 ```
 
-### `app/ios/McMusic/Components.swift`
+### `app/ios/GlassMusic/Components.swift`
 
 ```swift
 import SwiftUI
@@ -561,13 +561,13 @@ struct StateView: View {
 }
 ```
 
-### `app/ios/McMusic/McMusicApp.swift`
+### `app/ios/GlassMusic/GlassMusicApp.swift`
 
 ```swift
 import SwiftUI
 
 @main
-struct McMusicApp: App {
+struct GlassMusicApp: App {
     @StateObject private var app = AppState()
 
     var body: some Scene {
@@ -591,9 +591,9 @@ struct RootView: View {
                 SignInView()
             }
         }
-        .mcmusicPalette()
-        .mcmusicMotion()
-        .alert("mcmusic", isPresented: $app.showingMessage) {
+        .glassmusicPalette()
+        .glassmusicMotion()
+        .alert("glassmusic", isPresented: $app.showingMessage) {
             Button("OK", role: .cancel) {}
         } message: {
             Text(app.message ?? "")
@@ -695,7 +695,7 @@ struct MainTabs: View {
 }
 ```
 
-### `app/ios/McMusic/Navigation.swift`
+### `app/ios/GlassMusic/Navigation.swift`
 
 ```swift
 import SwiftUI
@@ -725,7 +725,7 @@ struct DetailNavigation: ViewModifier {
 }
 
 extension View {
-    func mcmusicNavigation() -> some View {
+    func glassmusicNavigation() -> some View {
         modifier(DetailNavigation())
     }
 }
@@ -752,7 +752,7 @@ struct CoverTile: View {
 }
 ```
 
-### `app/ios/McMusic/HomeView.swift`
+### `app/ios/GlassMusic/HomeView.swift`
 
 ```swift
 import SwiftUI
@@ -833,7 +833,7 @@ struct HomeView: View {
             }
             .navigationTitle("Home")
             .refreshable { await load() }
-            .mcmusicNavigation()
+            .glassmusicNavigation()
         }
         .task { await load() }
     }
@@ -856,7 +856,7 @@ struct HomeView: View {
 }
 ```
 
-### `app/ios/McMusic/SearchView.swift`
+### `app/ios/GlassMusic/SearchView.swift`
 
 ```swift
 import SwiftUI
@@ -950,7 +950,7 @@ struct SearchView: View {
                 }
             }
             .navigationTitle("Search")
-            .mcmusicNavigation()
+            .glassmusicNavigation()
         }
         .task {
             // `/` focuses search on the web; on iOS the field is already visible.
@@ -967,7 +967,7 @@ struct SearchView: View {
 }
 ```
 
-### `app/ios/McMusic/LibraryView.swift`
+### `app/ios/GlassMusic/LibraryView.swift`
 
 ```swift
 import SwiftUI
@@ -1009,7 +1009,7 @@ struct LibraryView: View {
             }
             .navigationTitle("Library")
             .refreshable { await load() }
-            .mcmusicNavigation()
+            .glassmusicNavigation()
         }
         .task { await load() }
     }
@@ -1160,7 +1160,7 @@ struct ArtistView: View {
 }
 ```
 
-### `app/ios/McMusic/ListeningView.swift`
+### `app/ios/GlassMusic/ListeningView.swift`
 
 ```swift
 import SwiftUI
@@ -1213,7 +1213,7 @@ struct ListeningView: View {
             }
             .navigationTitle("Listening")
             .refreshable { await load() }
-            .mcmusicNavigation()
+            .glassmusicNavigation()
             .task { await load() }
         }
     }
@@ -1226,7 +1226,7 @@ struct ListeningView: View {
 }
 ```
 
-### `app/ios/McMusic/ProfileView.swift`
+### `app/ios/GlassMusic/ProfileView.swift`
 
 ```swift
 import SwiftUI
@@ -1302,7 +1302,7 @@ struct ProfileView: View {
 }
 ```
 
-### `app/ios/McMusic/NowPlayingView.swift`
+### `app/ios/GlassMusic/NowPlayingView.swift`
 
 ```swift
 import SwiftUI
@@ -1501,7 +1501,7 @@ struct NowPlayingView: View {
 }
 ```
 
-### `app/ios/McMusic/LyricVisualizer.swift`
+### `app/ios/GlassMusic/LyricVisualizer.swift`
 
 ```swift
 import SwiftUI
@@ -1744,7 +1744,7 @@ struct LyricSheet: View {
 }
 ```
 
-### `app/ios/McMusic/SettingsView.swift`
+### `app/ios/GlassMusic/SettingsView.swift`
 
 ```swift
 import SwiftUI
@@ -1790,7 +1790,7 @@ struct SettingsView: View {
     @State private var resetToken = ""
     @State private var resetPassword = ""
 
-    private let guideURL = URL(string: "https://github.com/mc20000-01/mcmusic/blob/main/docs/selfhost.md")!
+    private let guideURL = URL(string: "https://github.com/mc20000-01/glassmusic/blob/main/docs/selfhost.md")!
 
     var body: some View {
         NavigationStack {

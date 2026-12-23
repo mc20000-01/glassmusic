@@ -16,11 +16,11 @@ are cached in the server's ignored `apps/` directory:
 
 | Artifact | Kind |
 | --- | --- |
-| `mcmusic-<version>.apk` | Signed Android client |
-| `mcmusic-desktop_<version>_all.deb` | Debian/Ubuntu desktop client |
+| `glassmusic-<version>.apk` | Signed Android client |
+| `glassmusic-desktop_<version>_all.deb` | Debian/Ubuntu desktop client |
 | `glassmusic-x86_64.AppImage` | Portable Linux desktop client |
 | `glassmusic-linux-source.zip` | Desktop sources, ready to run |
-| `glassmusic-macos-<version>.app.zip` / `mcmusic-<version>.dmg` | macOS client |
+| `glassmusic-macos-<version>.app.zip` / `glassmusic-<version>.dmg` | macOS client |
 | `glassmusic-windows-<version>.zip` | Windows client |
 | `glassmusic-ios-simulator-<version>.app.zip` | iOS Simulator build |
 
@@ -39,7 +39,7 @@ are never read by `/api/builds`, `/get` or the server's build cache.
 
 The APK stays installable over the previous copy only when it is signed with
 the same key. CI builds the signed APK from source with the committed
-`keystore/mcmusic.p12`, then verifies both the embedded version and the signer
+`keystore/glassmusic.p12`, then verifies both the embedded version and the signer
 certificate before publishing it. A missing keystore fails the build instead of
 producing an unsigned APK.
 

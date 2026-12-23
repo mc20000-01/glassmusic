@@ -24,6 +24,7 @@ from auth import (
     revoke_device_token,
 )
 from database import _db, track_dict, liked_ids, find_repeat_request, video_in_library
+import device_presence
 from auth_throttle import throttled, json_field, session_account
 from library_scan import scan_library
 from flufi_pages import flufi_page
@@ -68,7 +69,7 @@ def health():
     even while the library importer is saturating the worker.
     """
     return jsonify(
-        ok=True, service="mcmusic",
+        ok=True, service="glassmusic",
         uptime=round(time.time() - START_TIME, 1),
     )
 
@@ -88,7 +89,7 @@ def api_ping():
                 "is_admin": bool(r["is_admin"]),
             }
     return jsonify(
-        ok=True, service="mcmusic", api=3, user=user,
+        ok=True, service="glassmusic", api=3, user=user,
         uptime=round(time.time() - START_TIME, 1), time=time.time(),
     )
 
@@ -151,8 +152,8 @@ def public_profile(username):
             "Profile not found",
             '<section class="container box">'
             '<h1 class="header">Profile not found</h1>'
-            '<p class="text">That mcmusic user does not exist.</p>'
-            '<a class="button variant-accent" href="/">Open mcmusic</a>'
+            '<p class="text">That glassmusic user does not exist.</p>'
+            '<a class="button variant-accent" href="/">Open glassmusic</a>'
             '</section>',
             status=404,
         )
@@ -174,9 +175,9 @@ def public_profile(username):
     album = now["album"] if now and now["album"] else ""
     listening = bool(now and now["playing"] and track)
     detail = f"{track} — {artist}" if track else "Nothing playing at the moment"
-    state = ("Listening now" if listening else "Paused") if track else "mcmusic"
+    state = ("Listening now" if listening else "Paused") if track else "glassmusic"
     desc = f"{state}: {detail}" if track else detail
-    title = f"{name} · mcmusic"
+    title = f"{name} · glassmusic"
 
     head = (
         '<meta http-equiv="refresh" content="30">'
@@ -196,7 +197,7 @@ def public_profile(username):
   <div class="profile-head">
     <img class="profile-cover" src="{escape(cover_url)}" alt="">
     <div class="container text-gap">
-      <h6 class="header mini-header dim">mcmusic profile</h6>
+      <h6 class="header mini-header dim">glassmusic profile</h6>
       <h1 class="header">{escape(name)}</h1>
       <span class="text dim">{escape(state)}</span>
     </div>
@@ -209,7 +210,7 @@ def public_profile(username):
   </div>
   <div class="profile-foot">
     <span class="text profile-url selectable">{escape(profile_url)}</span>
-    <a class="button variant-accent" href="{escape(base)}">Open mcmusic</a>
+    <a class="button variant-accent" href="{escape(base)}">Open glassmusic</a>
   </div>
 </section>"""
     return flufi_page(name, body, description=desc, head=head, headers={
@@ -405,8 +406,8 @@ def embed_info():
     base = PUBLIC_URL or request.url_root.rstrip("/")
     html = r"""<!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>mcmusic embeds — live demo &amp; copy-paste widgets</title>
-<meta name="description" content="Live demos of every mcmusic embed widget, with copy-paste script tags, HTML tags and a basic CSS template.">
+<title>glassmusic embeds — live demo &amp; copy-paste widgets</title>
+<meta name="description" content="Live demos of every glassmusic embed widget, with copy-paste script tags, HTML tags and a basic CSS template.">
 <link rel="stylesheet" href="/static/ui/flufi-ui.css"><style>
 /* Layout only. Colours, controls, tags and tables come from flufi v3. */
 *,*::before,*::after{box-sizing:border-box}
@@ -468,7 +469,7 @@ footer{margin-top:30px;color:var(--text-dark);font-size:13px}
 </style></head><body><div class="wrap">
 
 <header class="hero">
-  <p class="eyebrow">mcmusic · public widgets</p>
+  <p class="eyebrow">glassmusic · public widgets</p>
   <h1>Embed what you're listening to</h1>
   <p class="lead">Every card below is live: it's rendered by the same script you paste into your own page. Pick a user, tweak the theme, then copy the tags.</p>
   <div class="pills">
@@ -531,7 +532,7 @@ footer{margin-top:30px;color:var(--text-dark);font-size:13px}
   <table class="table box">
     <thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>What it does</th></tr></thead>
     <tbody>
-      <tr><td><code>user</code></td><td data-label="Values">any mcmusic username</td><td data-label="Default">—</td><td data-label="What it does">Whose status to show. Required.</td></tr>
+      <tr><td><code>user</code></td><td data-label="Values">any glassmusic username</td><td data-label="Default">—</td><td data-label="What it does">Whose status to show. Required.</td></tr>
       <tr><td><code>theme</code></td><td data-label="Values"><code>system</code> <code>violet</code> <code>indigo</code> <code>sky</code> <code>aqua</code> <code>mint</code></td><td data-label="Default"><code>system</code></td><td data-label="What it does">Colour palette; each family follows the visitor's light/dark preference, and <code>system</code> uses Violet. Pin a half with <code>violet-light</code> or <code>violet-dark</code>, etc.</td></tr>
       <tr><td><code>accent</code></td><td data-label="Values">any CSS colour</td><td data-label="Default">theme accent</td><td data-label="What it does">Overrides the highlight colour (dot, progress bar, links). Page CSS <code>--mc-accent</code> beats it.</td></tr>
       <tr><td><code>compact</code></td><td data-label="Values">presence</td><td data-label="Default">off</td><td data-label="What it does">Smaller padding and artwork.</td></tr>
@@ -561,7 +562,7 @@ footer{margin-top:30px;color:var(--text-dark);font-size:13px}
 
 <script>
 const BASE = "__BASE__";
-const SCRIPT_TAG = '<script src="' + BASE + '/static/embed/widgets.js" data-mcmusic-base="' + BASE + '" defer></' + 'script>';
+const SCRIPT_TAG = '<script src="' + BASE + '/static/embed/widgets.js" data-glassmusic-base="' + BASE + '" defer></' + 'script>';
 
 const THEMES = ['system', 'violet', 'indigo', 'sky', 'aqua', 'mint'];
 
@@ -571,15 +572,15 @@ function savedTheme() {
 }
 
 const WIDGETS = [
-  {tag: 'mcmusic-now',         title: 'Now playing',           blurb: 'Cover, track, artist, live progress and listening state — the default card.'},
-  {tag: 'mcmusic-turntable',   title: 'Turntable',             blurb: 'Spinning vinyl that turns while they listen and stops when paused.'},
-  {tag: 'mcmusic-card',        title: 'Profile card',          blurb: 'Larger profile-style card with artwork and username up front.'},
-  {tag: 'mcmusic-bar',         title: 'Mini bar',              blurb: 'One-line horizontal bar for headers, footers and navs.'},
-  {tag: 'mcmusic-marquee',     title: 'Marquee',               blurb: 'Scrolling ticker for the tightest spaces.'},
-  {tag: 'mcmusic-badge',       title: 'Badge',                 blurb: 'Tiny inline pill for bios and link-in-bio pages.'},
-  {tag: 'mcmusic-now-playing', title: 'Alias · now-playing',   blurb: 'Same component as mcmusic-now.', alias: true},
-  {tag: 'mcmusic-profile',     title: 'Alias · profile',       blurb: 'Same component as mcmusic-card.', alias: true},
-  {tag: 'mcmusic-ticker',      title: 'Alias · ticker',        blurb: 'Same component as mcmusic-marquee.', alias: true},
+  {tag: 'glassmusic-now',         title: 'Now playing',           blurb: 'Cover, track, artist, live progress and listening state — the default card.'},
+  {tag: 'glassmusic-turntable',   title: 'Turntable',             blurb: 'Spinning vinyl that turns while they listen and stops when paused.'},
+  {tag: 'glassmusic-card',        title: 'Profile card',          blurb: 'Larger profile-style card with artwork and username up front.'},
+  {tag: 'glassmusic-bar',         title: 'Mini bar',              blurb: 'One-line horizontal bar for headers, footers and navs.'},
+  {tag: 'glassmusic-marquee',     title: 'Marquee',               blurb: 'Scrolling ticker for the tightest spaces.'},
+  {tag: 'glassmusic-badge',       title: 'Badge',                 blurb: 'Tiny inline pill for bios and link-in-bio pages.'},
+  {tag: 'glassmusic-now-playing', title: 'Alias · now-playing',   blurb: 'Same component as glassmusic-now.', alias: true},
+  {tag: 'glassmusic-profile',     title: 'Alias · profile',       blurb: 'Same component as glassmusic-card.', alias: true},
+  {tag: 'glassmusic-ticker',      title: 'Alias · ticker',        blurb: 'Same component as glassmusic-marquee.', alias: true},
 ];
 
 const state = {
@@ -613,7 +614,7 @@ function tagFor(w, refresh, demo) {
 
 function cssTemplate() {
   return [
-    '/* mcmusic embeds — flufi v3 template',
+    '/* glassmusic embeds — flufi v3 template',
     '   Widgets render inside a shadow root, so page CSS cannot reach their',
     '   internals. Style them from outside with width, margins, --mc-radius,',
     '   --mc-font and the --mc-* colour variables; the theme and accent',
@@ -624,9 +625,9 @@ function cssTemplate() {
     '   instead of clipping it, and speed="S" sets the seconds per pass',
     '   (3-60, default 18). Both are tag attributes, not CSS. */',
     '',
-    'mcmusic-now, mcmusic-now-playing,',
-    'mcmusic-card, mcmusic-profile,',
-    'mcmusic-turntable {',
+    'glassmusic-now, glassmusic-now-playing,',
+    'glassmusic-card, glassmusic-profile,',
+    'glassmusic-turntable {',
     '  display: block;',
     '  max-width: 360px;      /* card widgets read best at 320-420px */',
     '  margin: 16px 0;',
@@ -637,7 +638,7 @@ function cssTemplate() {
     '  /* --mc-dim: #AAAAB7;  --mc-line: #35344B;  --mc-accent: #9F7EFF; */',
     '}',
     '',
-    'mcmusic-bar, mcmusic-marquee, mcmusic-ticker {',
+    'glassmusic-bar, glassmusic-marquee, glassmusic-ticker {',
     '  display: block;',
     '  max-width: 520px;      /* full width for headers and footers */',
     '  margin: 12px 0;',
@@ -645,16 +646,16 @@ function cssTemplate() {
     '  --mc-font: inherit;',
     '}',
     '',
-    'mcmusic-badge {',
+    'glassmusic-badge {',
     '  display: inline-block; /* sits next to text in a bio */',
     '  vertical-align: middle;',
     '  --mc-font: inherit;',
     '}',
     '',
     '@media (max-width: 380px) {',
-    '  mcmusic-now, mcmusic-now-playing,',
-    '  mcmusic-card, mcmusic-profile,',
-    '  mcmusic-turntable { margin: 12px 0; }',
+    '  glassmusic-now, glassmusic-now-playing,',
+    '  glassmusic-card, glassmusic-profile,',
+    '  glassmusic-turntable { margin: 12px 0; }',
     '}',
   ].join('\n');
 }
@@ -697,7 +698,7 @@ function renderFull() {
     '  ' + bar,
     '  ' + badge,
     '',
-    '  <!-- mcmusic embeds: load once, after the tags -->',
+    '  <!-- glassmusic embeds: load once, after the tags -->',
     '  ' + SCRIPT_TAG,
     '</body>',
     '</html>',
@@ -875,7 +876,7 @@ async function loadListening() {
 
 init();
 </script>
-<script src="__SCRIPT__" data-mcmusic-base="__BASE__" defer></script>
+<script src="__SCRIPT__" data-glassmusic-base="__BASE__" defer></script>
 </body></html>"""
     html = html.replace("__BASE__", base).replace("__SCRIPT__", f"{base}/static/embed/widgets.js")
     return Response(html, mimetype="text/html", headers={"Cache-Control": "no-cache"})
@@ -1103,7 +1104,7 @@ def _download_direct(url, dest, rid):
     from urllib.request import Request, urlopen
     from url_safety import require_https
     require_https(url)
-    req = Request(url, headers={"User-Agent": f"mcmusic/{rid}"})
+    req = Request(url, headers={"User-Agent": f"glassmusic/{rid}"})
     # require_https() rejects file:/ and plaintext URLs before this point.
     with urlopen(req, timeout=120) as res:  # nosec B310
         length = int(res.headers.get("Content-Length") or 0)
@@ -1993,6 +1994,93 @@ def playback_push():
     save_playback(_db(), uid, tid, d.get("position") or 0,
                   d.get("duration") or 0, bool(d.get("playing")), ids, device)
     return jsonify(ok=True, active_device=active or "")
+
+
+@bp.get("/api/presence/now")
+@login_required
+def presence_now():
+    """Compact now-playing snapshot for the device-side presence agent."""
+    uid = session["uid"]
+    c = _db()
+    from database import get_playback
+    import status_lyrics
+    pb = get_playback(c, uid) or {}
+    empty = {
+        "playing": False, "position": 0.0, "duration": 0.0, "track": None,
+        "device": pb.get("device") or "", "cover_url": "", "profile_url": "",
+        "room_url": "", "status_room": "", "lyrics_excerpt": "",
+    }
+    row = None
+    if pb.get("track_id"):
+        row = c.execute("select * from tracks where id=?", (pb["track_id"],)).fetchone()
+    if not row:
+        return jsonify(empty)
+    settings = status_lyrics.load(uid)
+    room = room_url(uid)
+    user_row = c.execute("select username from users where id=?", (uid,)).fetchone()
+    username = user_row["username"] if user_row else ""
+    base = PUBLIC_URL or request.url_root.rstrip("/")
+    profile_url = f"{base}/u/{quote(username)}" if username else ""
+    cover_url = ""
+    if username:
+        song = quote(str(row["title"] or "song"), safe="")
+        cover_url = f"{base}/u/{quote(username)}/{song}.png?track={row['id']}"
+    playing = bool(pb.get("playing"))
+    duration = float(pb.get("duration") or row["duration"] or 0)
+    position = max(0.0, float(pb.get("position") or 0))
+    updated = float(pb.get("updated") or time.time())
+    if playing:
+        position += max(0.0, time.time() - updated)
+        if duration > 0:
+            position = min(position, duration)
+    lyrics_excerpt = ""
+    if status_lyrics.enabled(settings, "rotur"):
+        lyrics_excerpt = status_lyrics.excerpt(row["lyrics"] if "lyrics" in row.keys() else "")
+    return jsonify(
+        playing=playing,
+        position=position,
+        duration=duration,
+        track={
+            "id": row["id"], "title": row["title"], "artist": row["artist"],
+            "album": row["album"], "duration": row["duration"],
+        },
+        device=pb.get("device") or "",
+        cover_url=cover_url,
+        profile_url=profile_url,
+        room_url=room,
+        status_room=room if settings.get("show_room_url") else "",
+        lyrics_excerpt=lyrics_excerpt,
+        updated=updated,
+    )
+
+
+@bp.get("/api/devices/presence")
+@login_required
+def devices_presence_list():
+    """List the account's unexpired device-side presence reports."""
+    return jsonify(presence=device_presence.get(session["uid"]))
+
+
+@bp.post("/api/devices/presence")
+@login_required
+def devices_presence_report():
+    """Record which local presence sinks a device agent has connected."""
+    d = request.get_json(silent=True) or {}
+    try:
+        entry = device_presence.report(session["uid"], d.get("device"), d)
+    except ValueError as exc:
+        return jsonify(error=str(exc)), 400
+    return jsonify(ok=True, presence=entry)
+
+
+@bp.delete("/api/devices/presence")
+@login_required
+def devices_presence_delete():
+    """Remove a device's presence report when its agent stops cleanly."""
+    d = request.get_json(silent=True) or {}
+    device = d.get("device") or request.args.get("device")
+    removed = device_presence.remove(session["uid"], str(device) if device else None)
+    return jsonify(ok=True, removed=removed)
 
 
 @bp.get("/api/playback")

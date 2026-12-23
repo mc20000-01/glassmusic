@@ -817,7 +817,7 @@ def list_playlist_entries(url, max_retries, cookies=None, fast_client=False):
 # ---------------------------------------------------------------------------
 
 LYRICS_API = os.environ.get("LYRICS_API", "https://lrclib.net/api")
-UA = "mcmusic-downloader/1.0 (+https://glassmusic.sdisk.us)"
+UA = "glassmusic-downloader/1.0 (+https://glassmusic.sdisk.us)"
 BAD_NAME_RE = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 
 

@@ -24,7 +24,7 @@ sys.path.insert(0, str(ROOT / "app" / "linux"))
 import github_builds  # noqa: E402
 import system_routes  # noqa: E402
 import yt_playlist_to_mp3  # noqa: E402
-from mcmusic_linux.tui import Client, require_secure_server_url  # noqa: E402
+from glassmusic_linux.tui import Client, require_secure_server_url  # noqa: E402
 
 
 class FakeConfig:
@@ -82,7 +82,7 @@ class TuiUrlTest(unittest.TestCase):
 
     def test_api_call_rejects_insecure_base_before_urlopen(self):
         client = Client(FakeConfig("http://music.example.com"))
-        with mock.patch("mcmusic_linux.tui.urllib.request.urlopen") as opened:
+        with mock.patch("glassmusic_linux.tui.urllib.request.urlopen") as opened:
             with self.assertRaises(ValueError):
                 client.call("GET", "me")
         opened.assert_not_called()
@@ -90,7 +90,7 @@ class TuiUrlTest(unittest.TestCase):
     def test_download_stream_rejects_insecure_base_before_urlopen(self):
         client = Client(FakeConfig("http://music.example.com"))
         with tempfile.TemporaryDirectory() as tmp:
-            with mock.patch("mcmusic_linux.tui.urllib.request.urlopen") as opened:
+            with mock.patch("glassmusic_linux.tui.urllib.request.urlopen") as opened:
                 with self.assertRaises(ValueError):
                     client.download_stream(7, Path(tmp))
         opened.assert_not_called()
@@ -117,7 +117,7 @@ class SchemeTest(unittest.TestCase):
     def test_default_server_is_the_hosted_api(self):
         # The HTTP exemption is deliberately narrow: it must not become a
         # blanket allowance just because older builds shipped a loopback default.
-        from mcmusic_linux.tui import DEFAULT_SERVER
+        from glassmusic_linux.tui import DEFAULT_SERVER
         self.assertEqual(DEFAULT_SERVER, "https://glassmusic.sdisk.us")
         self.assertEqual(urlsplit(DEFAULT_SERVER).hostname, "glassmusic.sdisk.us")
 

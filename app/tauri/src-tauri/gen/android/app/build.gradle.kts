@@ -16,10 +16,10 @@ val tauriProperties = Properties().apply {
 
 android {
     compileSdk = 36
-    namespace = "dev.mcmusic.app"
+    namespace = "dev.glassmusic.app"
     defaultConfig {
         manifestPlaceholders["usesCleartextTraffic"] = "false"
-        applicationId = "dev.mcmusic.app"
+        applicationId = "dev.glassmusic.app"
         minSdk = 24
         targetSdk = 36
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()
@@ -28,18 +28,18 @@ android {
     // Same key as every previous release, so a Tauri APK installs over the
     // existing native glassmusic app instead of conflicting with it.
     signingConfigs {
-        create("mcmusic") {
-            storeFile = rootProject.file("../../../../../keystore/mcmusic.p12")
+        create("glassmusic") {
+            storeFile = rootProject.file("../../../../../keystore/glassmusic.p12")
             storeType = "pkcs12"
-            storePassword = "mcmusic"
-            keyAlias = "mcmusic"
-            keyPassword = "mcmusic"
+            storePassword = "glassmusic"
+            keyAlias = "glassmusic"
+            keyPassword = "glassmusic"
         }
     }
     buildTypes {
         getByName("debug") {
             manifestPlaceholders["usesCleartextTraffic"] = "true"
-            signingConfig = signingConfigs.getByName("mcmusic")
+            signingConfig = signingConfigs.getByName("glassmusic")
             isDebuggable = true
             isJniDebuggable = true
             isMinifyEnabled = false
@@ -51,7 +51,7 @@ android {
             }
         }
         getByName("release") {
-            signingConfig = signingConfigs.getByName("mcmusic")
+            signingConfig = signingConfigs.getByName("glassmusic")
             optimization {
                enable = true
             }

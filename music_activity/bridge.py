@@ -1,13 +1,13 @@
-"""Legacy single-account feed from mcmusic's playback table.
+"""Legacy single-account feed from glassmusic's playback table.
 
 The Flask server now keeps one Rotur session per account (see
 ``src/rotur_activity.py``) and posts activity from the account that is actually
-playing. This bridge still watches exactly one ``MCMUSIC_USER_ID`` and, if set,
+playing. This bridge still watches exactly one ``GLASSMUSIC_USER_ID`` and, if set,
 posts with the shared ``ROTUR_TOKEN`` — so only run it when that token belongs
 to the same account. Two publishers on one account fight over the activity id.
 
 Run next to the service, e.g.
-  MCMUSIC_USER_ID=1 ROTUR_TOKEN=... python -m music_activity.bridge
+  GLASSMUSIC_USER_ID=1 ROTUR_TOKEN=... python -m music_activity.bridge
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ import time
 import requests
 
 from music_activity.config import (
-    DATA_DIR, MCMUSIC_BASE, MCMUSIC_USER_ID, ROTUR_TOKEN, originchats_configured, rotur_rooms,
+    DATA_DIR, GLASSMUSIC_BASE, GLASSMUSIC_USER_ID, ROTUR_TOKEN, originchats_configured, rotur_rooms,
 )
 from music_activity.manager import Manager
 from music_activity.sinks.originchats import OriginChatsSink
@@ -38,8 +38,8 @@ def _track(row) -> Track | None:
         artist=row["artist"] or "",
         album=row["album"] or "",
         duration=float(row["duration"] or 0),
-        cover_url=f"{MCMUSIC_BASE}/api/tracks/{tid}/cover",
-        url=f"{MCMUSIC_BASE}/",
+        cover_url=f"{GLASSMUSIC_BASE}/api/tracks/{tid}/cover",
+        url=f"{GLASSMUSIC_BASE}/",
     )
 
 
@@ -55,7 +55,7 @@ def _status_extra(c, uid: int) -> str:
         return ""
     room = c.execute("select room_code from users where id=?", (uid,)).fetchone()
     code = (room["room_code"] if room else "") or ""
-    return f"{MCMUSIC_BASE}/#room={code}" if code else ""
+    return f"{GLASSMUSIC_BASE}/#room={code}" if code else ""
 
 
 def read_state(db_path: str, uid: int) -> PlayerState | None:
@@ -146,11 +146,11 @@ def load_token(db_path: str, uid: int) -> str:
 
 
 def main() -> int:
-    uid = int(MCMUSIC_USER_ID or "0")
+    uid = int(GLASSMUSIC_USER_ID or "0")
     if not uid:
-        print("MCMUSIC_USER_ID is not set")
+        print("GLASSMUSIC_USER_ID is not set")
         return 2
-    db_path = os.path.join(DATA_DIR, "mcmusic.db")
+    db_path = os.path.join(DATA_DIR, "glassmusic.db")
     sink = RoturSink(
         ROTUR_TOKEN, rotur_rooms(),
         token_provider=lambda: load_token(db_path, uid),

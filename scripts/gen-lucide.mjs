@@ -89,10 +89,10 @@ const snake = name => kebab(name).replace(/-/g, "_");
 const tsSource = fs.readFileSync(path.join(ROOT, "ui/src/common/lucide.tsx"), "utf8");
 const tsLegacy = [...tsSource.matchAll(/^export const ([A-Za-z][A-Za-z0-9]*) = styled\(/gm)]
     .map(match => match[1]);
-const swiftSource = fs.readFileSync(path.join(ROOT, "app/ios/McMusic/Lucide.swift"), "utf8");
+const swiftSource = fs.readFileSync(path.join(ROOT, "app/ios/GlassMusic/Lucide.swift"), "utf8");
 const swiftLegacy = [...swiftSource.matchAll(/^        "([^"]+)": \[/gm)]
     .map(match => match[1]);
-const pySource = fs.readFileSync(path.join(ROOT, "app/linux/mcmusic_linux/icons.py"), "utf8");
+const pySource = fs.readFileSync(path.join(ROOT, "app/linux/glassmusic_linux/icons.py"), "utf8");
 const pyLegacy = [...pySource.matchAll(/^    "([^"]+)": /gm)]
     .map(match => match[1]);
 
@@ -319,7 +319,7 @@ replaceMarkers("ui/src/common/lucide.tsx", "// BEGIN GENERATED ICONS", "// END G
 
 // Kotlin: one vector drawable per canonical icon, plus val aliases for the old
 // names. The composable below the END marker is deliberately untouched.
-replaceMarkers("gui/android/app/src/main/java/dev/mcmusic/app/ui/Lucide.kt",
+replaceMarkers("gui/android/app/src/main/java/dev/glassmusic/app/ui/Lucide.kt",
     "    // BEGIN GENERATED ICONS", "    // END GENERATED ICONS",
     ktNames.map(name => `    @DrawableRes val ${name} = R.drawable.ic_lucide_${snake(canonical(name))}`).join("\n"));
 
@@ -338,7 +338,7 @@ function swiftPrimitives(icon) {
         return `.path(${JSON.stringify(d)})`;
     });
 }
-replaceMarkers("app/ios/McMusic/Lucide.swift",
+replaceMarkers("app/ios/GlassMusic/Lucide.swift",
     "    // BEGIN GENERATED ICONS", "    // END GENERATED ICONS",
     "    static let paths: [String: [Primitive]] = [\n"
     + swiftNames.map(name => `        ${JSON.stringify(name)}: [${swiftPrimitives(canonical(name)).join(", ")}],`).join("\n")
@@ -363,7 +363,7 @@ function pythonBody(icon) {
         return `<path d="${d}"${fill}/>`;
     }).join("");
 }
-replaceMarkers("app/linux/mcmusic_linux/icons.py",
+replaceMarkers("app/linux/glassmusic_linux/icons.py",
     "# BEGIN GENERATED ICONS", "# END GENERATED ICONS",
     "PATHS = {\n"
     + pyNames.map(name => `    ${JSON.stringify(name)}: ${JSON.stringify(pythonBody(canonical(name)))},`).join("\n")

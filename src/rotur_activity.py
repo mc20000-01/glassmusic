@@ -12,7 +12,7 @@ import sys
 import threading
 from typing import Callable, Optional
 
-# ``src`` is on sys.path when gunicorn imports mcmusic; the shared activity
+# ``src`` is on sys.path when gunicorn imports glassmusic; the shared activity
 # package lives at the repository root.
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _ROOT not in sys.path:
@@ -33,7 +33,7 @@ def _new_sink(uid: int, token_provider: Callable[[], Optional[str]]) -> RoturSin
         "",
         ["originChats"],
         token_provider=token_provider,
-        app_name="mcmusic",
+        app_name="glassmusic",
         app_url=(os.environ.get("PUBLIC_URL") or DEFAULT_PUBLIC_URL).rstrip("/"),
         log=lambda msg: log.info("rotur[%s]: %s", uid, msg),
     )

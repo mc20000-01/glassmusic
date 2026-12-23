@@ -21,8 +21,8 @@ sys.path.insert(0, str(ROOT / "app" / "linux"))
 
 from PySide6.QtCore import QRectF  # noqa: E402
 
-from mcmusic_linux.blobs import BLOB_PATHS  # noqa: E402
-from mcmusic_linux.blob_paths import blob_id_for, blob_path  # noqa: E402
+from glassmusic_linux.blobs import BLOB_PATHS  # noqa: E402
+from glassmusic_linux.blob_paths import blob_id_for, blob_path  # noqa: E402
 
 EPS = 1e-6
 

@@ -1,11 +1,11 @@
-# mcmusic 4.2.0 — Phase 4 report
+# glassmusic 4.2.0 — Phase 4 report
 
 Branch: `design-4.2.0`. Parent commit: `4d837c4` (Phase 3). This phase is the Qt desktop client only; no version bump or release action is included.
 
 ## What changed
 
 - Added authored `design.py`, mirroring `design/tokens.json` for the 4/8/12/16/28/36 shape scale, pill, 20–28px covers, 28px cards, 36px hero corners, 48px touch targets, the 4px spacing grid and the Material 3 type scale. `placeholder_glyph()` intentionally mirrors the web `glyphIndex()` hash so the same name/kind picks the same Lucide cover glyph across clients.
-- Added authored `motion.py`: medium 0.7-damped springs, a 0.96 press scale, a 320ms pill-to-squircle morph, a 0.55Hz wavy progress line and the `playfulMotion` switch (default on). A local QSettings value is combined with best-effort platform Reduce Motion detection (`MC_MUSIC_REDUCED_MOTION`, Qt hints, macOS, Windows and Linux); Reduce Motion wins. Desktop feedback is visual only because Qt has no haptics API.
+- Added authored `motion.py`: medium 0.7-damped springs, a 0.96 press scale, a 320ms pill-to-squircle morph, a 0.55Hz wavy progress line and the `playfulMotion` switch (default on). A local QSettings value is combined with best-effort platform Reduce Motion detection (`GLASS_MUSIC_REDUCED_MOTION`, Qt hints, macOS, Windows and Linux); Reduce Motion wins. Desktop feedback is visual only because Qt has no haptics API.
 - Added `SessionStore.playful_motion` in `api.py` as a QSettings-only key. No server settings key, schema or stored server payload changed. `app.py` binds the store to motion at startup and sets `design.font("body")` as the application default.
 - Reworked `theme.py` stock-widget stylesheet and `QPalette` to flat M3 tonal roles: pill inputs/buttons with 48px minimum heights, 28px menu/card corners, tonal hover/selection surfaces and no alpha-blend elevations. The generated palette marker block, all five palette ids, displayed family names and stored aliases were left untouched.
 - Reworked `widgets.py` primitives around the shared scale: `Txt` uses authored M3 type roles, `IconButton` and `McButton` have 48px hit targets and spring press feedback, nav/playlist buttons are tonal pills, `Switch`, `Segmented`, `StatusChip`, `Sheet`, fields and rows use 28px containers, and `Artwork` draws deterministic flat tonal Lucide placeholders while showing real artwork untouched. `SeekBar` is a flat line when paused or reduced-motion and a wavy filled line only while playing.
@@ -19,8 +19,8 @@ Branch: `design-4.2.0`. Parent commit: `4d837c4` (Phase 3). This phase is the Qt
 - `node scripts/gen-tokens.mjs --check && node scripts/gen-lucide.mjs --check` — pass; no token or icon source changed in this phase.
 - `.venv/bin/python -m pytest tests/test_no_gradients.py tests/test_contrast.py tests/test_generated_fresh.py -q` — 3 passed; the no-allowlist flatness scan covers `app/linux` and no gradient, blur, glass or decorative shadow was introduced.
 - `.venv/bin/python -m pytest tests -q` with the same Qt/widget/update exclusions CI uses — 95 passed, 1 skipped, 2 subtests passed.
-- `QT_QPA_PLATFORM=offscreen MC_MUSIC_QT_AUDIO_STUB=1 .venv/bin/python -m pytest tests/test_qt_ui.py tests/test_qt_client.py tests/test_qt_icons.py tests/test_widgets.py tests/test_no_qt_shadowing.py tests/test_qt_selftest.py tests/test_updates.py -q` — 35 passed.
-- `.venv/bin/python -m pyflakes app/linux src music_activity tools` — pass; `.venv/bin/python -m py_compile app/linux/mcmusic_linux/*.py` — pass.
+- `QT_QPA_PLATFORM=offscreen GLASS_MUSIC_QT_AUDIO_STUB=1 .venv/bin/python -m pytest tests/test_qt_ui.py tests/test_qt_client.py tests/test_qt_icons.py tests/test_widgets.py tests/test_no_qt_shadowing.py tests/test_qt_selftest.py tests/test_updates.py -q` — 35 passed.
+- `.venv/bin/python -m pyflakes app/linux src music_activity tools` — pass; `.venv/bin/python -m py_compile app/linux/glassmusic_linux/*.py` — pass.
 - `bash tests/test_check_versions.sh` — 4 checks passed; `bash scripts/check-versions.sh` — all carriers still agree at 4.1.0; `bash tests/test_publish_release.sh` — 11 checks passed.
 - `git diff --check` — pass; `bash -n scripts/*.sh tests/*.sh` — pass.
 - Tool probe: `shellcheck` is not installed in this Linux workspace; CI installs it before the release-blocking shell gate. No shell script changed in this phase.
@@ -42,7 +42,7 @@ Branch: `design-4.2.0`. Parent commit: `4d837c4` (Phase 3). This phase is the Qt
 
 The files below are reproduced in full. Generated marker blocks are shown only as context in the authored files that contain them; no generated output was changed in this phase.
 
-### `app/linux/mcmusic_linux/design.py`
+### `app/linux/glassmusic_linux/design.py`
 
 ```python
 """Authored 4.2.0 design values mirrored from ``design/tokens.json``.
@@ -145,7 +145,7 @@ def placeholder_glyph(name: str, kind: str = "album") -> str:
     return PLACEHOLDER_GLYPHS[value % len(PLACEHOLDER_GLYPHS)]
 ```
 
-### `app/linux/mcmusic_linux/motion.py`
+### `app/linux/glassmusic_linux/motion.py`
 
 ```python
 """Authored 4.2.0 motion values and small Qt helpers.
@@ -203,7 +203,7 @@ def local_enabled(store: Any = None) -> bool:
 
 
 def _env_reduce() -> bool:
-    for key in ("MC_MUSIC_REDUCED_MOTION", "REDUCED_MOTION"):
+    for key in ("GLASS_MUSIC_REDUCED_MOTION", "REDUCED_MOTION"):
         value = os.environ.get(key, "")
         if value.casefold() in _TRUTHY:
             return True
@@ -247,7 +247,7 @@ def platform_reduced_motion() -> bool:
     """Best-effort platform Reduce Motion lookup, cached for the process.
 
     Qt 6 does not expose a cross-platform Reduce Motion hint yet. The explicit
-    ``MC_MUSIC_REDUCED_MOTION`` override is checked first, then a Qt hint when a
+    ``GLASS_MUSIC_REDUCED_MOTION`` override is checked first, then a Qt hint when a
     newer Qt supplies one, then the platform's own setting. Every failure
     falls back to "motion allowed" so a missing utility cannot freeze the UI.
     """
@@ -371,12 +371,12 @@ def wave_path(width: float, height: float, fraction: float, playing: bool,
     return path
 ```
 
-### `app/linux/mcmusic_linux/api.py`
+### `app/linux/glassmusic_linux/api.py`
 
 ```python
-"""HTTP + session layer for the mcmusic server.
+"""HTTP + session layer for the glassmusic server.
 
-The server authenticates with the signed ``mcmusic_session`` cookie, exactly
+The server authenticates with the signed ``glassmusic_session`` cookie, exactly
 like the browser and Android clients. Requests run off the GUI thread through a
 small thread pool; results are delivered back on the Qt main thread.
 """
@@ -477,7 +477,7 @@ class Async(QObject):
 
     def __init__(self, parent: QObject | None = None):
         super().__init__(parent)
-        self._pool = ThreadPoolExecutor(max_workers=8, thread_name_prefix="mcmusic-net")
+        self._pool = ThreadPoolExecutor(max_workers=8, thread_name_prefix="glassmusic-net")
         self._seq = 0
         self._lock = threading.Lock()
         self._callbacks: dict[int, tuple[Optional[Callable], Optional[Callable]]] = {}
@@ -539,7 +539,7 @@ class SessionStore:
             self._s = QSettings(str(path), QSettings.IniFormat)
         else:
             # Preserve the existing native QSettings location on Linux/macOS.
-            self._s = QSettings("mcmusic", "mcmusic-desktop")
+            self._s = QSettings("glassmusic", "glassmusic-desktop")
 
     # base url -------------------------------------------------------------
     @property
@@ -1507,10 +1507,10 @@ def query(params: dict[str, Any]) -> str:
     return "?" + urlencode(params)
 ```
 
-### `app/linux/mcmusic_linux/app.py`
+### `app/linux/glassmusic_linux/app.py`
 
 ```python
-"""mcmusic desktop — native Qt 6 client for the mcmusic server."""
+"""glassmusic desktop — native Qt 6 client for the glassmusic server."""
 from __future__ import annotations
 
 import sys
@@ -1541,11 +1541,11 @@ def main(argv: list[str] | None = None) -> int:
 
 def run_gui(argv: list[str] | None = None) -> int:
     argv = list(sys.argv if argv is None else argv)
-    # mcmusic://rotur?token=… / mcmusic-desktop://rotur?token=… from the browser.
+    # glassmusic://rotur?token=… / glassmusic-desktop://rotur?token=… from the browser.
     link_token = ""
     qt_args = [argv[0]] if argv else []
     for arg in argv[1:]:
-        if arg.startswith(("mcmusic://", "mcmusic-desktop://")):
+        if arg.startswith(("glassmusic://", "glassmusic-desktop://")):
             parsed = urlparse(arg)
             values = parse_qs(parsed.query)
             link_token = (
@@ -1556,17 +1556,17 @@ def run_gui(argv: list[str] | None = None) -> int:
         else:
             qt_args.append(arg)
     app = QApplication(qt_args)
-    app.setApplicationName("mcmusic")
-    app.setApplicationDisplayName("mcmusic")
+    app.setApplicationName("glassmusic")
+    app.setApplicationDisplayName("glassmusic")
     app.setApplicationVersion(VERSION)
-    app.setOrganizationName("mcmusic")
-    app.setOrganizationDomain("mcmusic.dev")
-    app.setDesktopFileName("mcmusic")
+    app.setOrganizationName("glassmusic")
+    app.setOrganizationDomain("glassmusic.dev")
+    app.setDesktopFileName("glassmusic")
     # Fusion keeps metrics and control chrome identical on KDE, GNOME,
     # Hyprland and plain X11 sessions; all colours come from the palette below.
     app.setStyle("Fusion")
 
-    icon_path = ASSETS / "mcmusic.svg"
+    icon_path = ASSETS / "glassmusic.svg"
     if icon_path.exists():
         app.setWindowIcon(QIcon(str(icon_path)))
 
@@ -1609,7 +1609,7 @@ if __name__ == "__main__":
     raise SystemExit(main())
 ```
 
-### `app/linux/mcmusic_linux/theme.py`
+### `app/linux/glassmusic_linux/theme.py`
 
 ```python
 """Design tokens shared with the web client (ui/src/env.css).
@@ -2100,10 +2100,10 @@ def theme_preview(name: str) -> tuple[str, str]:
     return p.surface_container, p.primary
 ```
 
-### `app/linux/mcmusic_linux/widgets.py`
+### `app/linux/glassmusic_linux/widgets.py`
 
 ```python
-"""Custom-painted widgets that carry the mcmusic 4.2.0 look natively.
+"""Custom-painted widgets that carry the glassmusic 4.2.0 look natively.
 
 Everything draws with QPainter from the generated palette and authored shape,
 type and motion tokens: flat tonal containers, very round pills and cards,
@@ -3999,7 +3999,7 @@ class Toast(QWidget):
                        self._message, Qt.TextElideMode.ElideRight, self.width() - 28))
 ```
 
-### `app/linux/mcmusic_linux/shell.py`
+### `app/linux/glassmusic_linux/shell.py`
 
 ```python
 """The native window: rail, masthead, content stack, deck and overlays."""
@@ -4261,7 +4261,7 @@ class Rail(QWidget):
         brand_line.setContentsMargins(10, 0, 10, 16)
         brand_line.setSpacing(9)
         brand_line.addWidget(Mark(26))
-        brand_line.addWidget(Txt("mcmusic", size=20, family="display", token="on_surface"))
+        brand_line.addWidget(Txt("glassmusic", size=20, family="display", token="on_surface"))
         brand_line.addStretch(1)
         brand_line.addWidget(Txt("LINUX", size=14, token="primary", weight=QFont.Weight.Bold))
         layout.addWidget(brand)
@@ -4545,7 +4545,7 @@ class Deck(QWidget):
         p.drawRoundedRect(card, design.Shape.card, design.Shape.card)
 
 
-QUEUE_MIME = "application/x-mcmusic-queue-index"
+QUEUE_MIME = "application/x-glassmusic-queue-index"
 
 
 class QueueRow(QWidget):
@@ -5184,7 +5184,7 @@ class McWindow(QMainWindow):
         self._notice = ""
         self._radio_busy = False
 
-        self.setWindowTitle("mcmusic")
+        self.setWindowTitle("glassmusic")
         self.resize(1280, 830)
         self.setMinimumSize(940, 620)
 
@@ -5232,7 +5232,7 @@ class McWindow(QMainWindow):
             self.run(lambda: self.repo.me(force=True), self.after_login,
                      self._restore_failed)
         elif self.store.pending_token:
-            # A mcmusic://oauth?token=… deep link arrived before any session.
+            # A glassmusic://oauth?token=… deep link arrived before any session.
             self.stack.setCurrentWidget(self.splash)
             self.run(self._restore_token_session, self.after_login,
                      self._token_restore_failed)
@@ -5876,9 +5876,9 @@ class McWindow(QMainWindow):
     def _update_window_title(self) -> None:
         track = self.player.current
         if track is None:
-            self.setWindowTitle("mcmusic")
+            self.setWindowTitle("glassmusic")
         else:
-            self.setWindowTitle(f"mcmusic — {track.title} · {track.artist}")
+            self.setWindowTitle(f"glassmusic — {track.title} · {track.artist}")
 
     def show_now_playing(self) -> None:
         self.drawer.hide()
@@ -6461,7 +6461,7 @@ class McWindow(QMainWindow):
         super().closeEvent(event)
 ```
 
-### `app/linux/mcmusic_linux/screens.py`
+### `app/linux/glassmusic_linux/screens.py`
 
 ```python
 """All routed views: home, search, library, collections, likes, playlists,
@@ -7701,7 +7701,7 @@ class SettingsScreen(Screen):
         self.add(panel, 16)
 
         about = Txt(
-            f"mcmusic desktop {VERSION} · native Qt 6 client. Same server API, "
+            f"glassmusic desktop {VERSION} · native Qt 6 client. Same server API, "
             "palette and icons as the web player and Android app.",
             size=14, token="on_surface_variant", wrap=True,
         )
@@ -7987,7 +7987,7 @@ class SettingsScreen(Screen):
 
     def _open_selfhost(self) -> None:
         QDesktopServices.openUrl(QUrl(
-            "https://github.com/mc20000-01/mcmusic/blob/main/docs/selfhost.md"
+            "https://github.com/mc20000-01/glassmusic/blob/main/docs/selfhost.md"
         ))
 
     def refresh_sync_state(self) -> None:
@@ -8643,7 +8643,7 @@ class DevicesScreen(Screen):
                 self.shell.after_login(me)
                 self.shell.toast("Device paired")
 
-            self.run(lambda: self.shell.repo.device_claim(value, "mcmusic desktop"),
+            self.run(lambda: self.shell.repo.device_claim(value, "glassmusic desktop"),
                      done, error=lambda _e: enter.setEnabled(True))
 
         enter.clicked.connect(claim)
@@ -8728,7 +8728,7 @@ class ListeningScreen(Screen):
         sheet.exec()
 ```
 
-### `app/linux/mcmusic_linux/lyric_visualizer.py`
+### `app/linux/glassmusic_linux/lyric_visualizer.py`
 
 ```python
 """A compact lyric-sheet visualizer for the Qt desktop client.

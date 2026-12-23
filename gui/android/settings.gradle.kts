@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "mcmusic"
+rootProject.name = "glassmusic"
 include(":app")

@@ -5,7 +5,7 @@
 set -euo pipefail
 
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-smoke_root=$(mktemp -d "${TMPDIR:-/tmp}/mcmusic-startup.XXXXXX")
+smoke_root=$(mktemp -d "${TMPDIR:-/tmp}/glassmusic-startup.XXXXXX")
 cleanup() {
     rm -rf "$smoke_root"
 }
@@ -14,7 +14,7 @@ trap cleanup EXIT
 mkdir -p "$smoke_root/data" "$smoke_root/music"
 export DATA_DIR="$smoke_root/data"
 export MUSIC_DIR="$smoke_root/music"
-export MCMUSIC_NO_BOT=1
+export GLASSMUSIC_NO_BOT=1
 export SCAN_ON_START=0
 
 probe() {
@@ -50,12 +50,12 @@ probe() {
 cd "$root"
 
 # 1. README: quick development server.
-probe dev-server .venv/bin/python src/mcmusic.py
+probe dev-server .venv/bin/python src/glassmusic.py
 
 # 2. README: explicit production command, with the documented relative PYTHONPATH.
 export PYTHONPATH=".:src"
 probe gunicorn .venv/bin/gunicorn -w 1 --threads 8 \
-    -b 127.0.0.1:8000 --timeout 600 mcmusic:app
+    -b 127.0.0.1:8000 --timeout 600 glassmusic:app
 
 # 3. README: cwd-independent launcher.
 probe run-sh ./scripts/run.sh

@@ -19,7 +19,7 @@ class UiDepsTest(unittest.TestCase):
             json.dumps({"version": "4.3.0"}), encoding="utf-8"
         )
         self.lock = {
-            "name": "mcmusic-ui",
+            "name": "glassmusic-ui",
             "version": "4.3.0",
             "lockfileVersion": 3,
             "packages": {"": {"version": "4.3.0"}},

@@ -1,4 +1,4 @@
-# mcmusic 4.2.0 — Phase 1 report
+# glassmusic 4.2.0 — Phase 1 report
 
 Branch: `design-4.2.0`. Parent commit: `b5ae6a2` (Phase 0). This phase is the web client only; no version bump or release action is included.
 
@@ -8,7 +8,7 @@ Branch: `design-4.2.0`. Parent commit: `b5ae6a2` (Phase 0). This phase is the we
 - Added a cover-derived HCT colour path. `dynamic-colour.ts` loads the same same-origin cover the player already displays, samples a dominant colour on a 24px canvas, and feeds `setCoverSeed()` into the existing `rolesFromSeed()`/`paletteVars()` helpers. Missing art, disabled covers, failed extraction and placeholder sentinels restore the selected family palette. `currentPaletteValue()` and palette subscribers now see the effective cover-seeded palette, so canvas visualisers follow the same colour as CSS.
 - Replaced the text-initial SVG fallback with a real flat tonal tile. `CoverArt.tsx` renders `placeholder:` results as a DOM surface with a deterministic Lucide glyph chosen from circle, squircle, cookie, flower and pentagon; real artwork is still rendered as-is. All cover call sites (library, search, profile, playlists and player) now use it.
 - Added the five placeholder glyphs to `design/tokens.json` and regenerated the web/Kotlin/Swift/Qt icon maps and four Android vector drawables. No glyph geometry was hand-copied and generated marker blocks were not hand-edited.
-- Added playful web motion from the committed tokens: medium-spring hover/press easing, 0.96 press scale, play/pause pill-to-squircle morph with icon rotation, and a wavy seek line only while playing. A local `mcmusic:playfulMotion` switch defaults on; `prefers-reduced-motion` and the switch both disable the wave, springs and slide/bob animations.
+- Added playful web motion from the committed tokens: medium-spring hover/press easing, 0.96 press scale, play/pause pill-to-squircle morph with icon rotation, and a wavy seek line only while playing. A local `glassmusic:playfulMotion` switch defaults on; `prefers-reduced-motion` and the switch both disable the wave, springs and slide/bob animations.
 - Reworked Home around real data: the first `/api/home` shelf is a flat tonal hero, remaining shelves are playable chips and track lists, and the album grid keeps real filtering/sorting/paging. No Mix, Radio destination or global Chart is invented; `Made for you` is never hard-coded.
 - Softened Search, Likes, Artists, Playlists, Lyrics and Up next with tonal surfaces, pill controls and readable two-line cards; Sing along is shown only when the lyrics are genuinely LRC time-synced, and plain lyrics stay a read-only sheet.
 - Fixed `scripts/strip-font-cdn.mjs` to catch Vite’s minified `@import"..."` form. The built CSS now contains no Google Fonts CDN import; local Lexend/Inter/JetBrains Mono remain the only font sources and no tracker or extra network call was added.
@@ -23,7 +23,7 @@ Branch: `design-4.2.0`. Parent commit: `b5ae6a2` (Phase 0). This phase is the we
 - `python -m pytest tests/test_no_gradients.py tests/test_contrast.py tests/test_generated_fresh.py -q` — 3 passed using `.venv/bin/python`.
 - Full non-Qt suite with the CI Qt ignores — 95 passed, 1 skipped, 2 subtests passed.
 - Qt offscreen suite (`QT_QPA_PLATFORM=offscreen`, audio stub) — 35 passed.
-- `node --check web/sw.js`, `node --check web/embed/widgets.js`, `python -m py_compile app/linux/mcmusic_linux/theme.py app/linux/mcmusic_linux/icons.py` — pass.
+- `node --check web/sw.js`, `node --check web/embed/widgets.js`, `python -m py_compile app/linux/glassmusic_linux/theme.py app/linux/glassmusic_linux/icons.py` — pass.
 - `./scripts/check-versions.sh`, `./tests/test_check_versions.sh`, `./tests/test_publish_release.sh` — pass; all version carriers still agree at 4.1.0.
 - `git diff --check` — pass.
 - CI is triggered by pushing this separate phase commit to `design-4.2.0`; no CI result is claimed in this pre-push report.
@@ -34,11 +34,11 @@ Branch: `design-4.2.0`. Parent commit: `b5ae6a2` (Phase 0). This phase is the we
 - No Android, iOS or Qt visual redesign yet: those are Phases 2–4. This phase only regenerates their committed Lucide assets from the shared token icon list; their authored UI sources are untouched here.
 - No mockup-driven visual parity check: no mockup images were supplied, so the written M3 Expressive contract is the only specification.
 - No device rendering verification locally: no browser/device farm is available here; CI covers builds, and real visual review must happen on devices later.
-- No server `playfulMotion` setting: `src/mcmusic.py::_sanitize_settings()` drops keys outside `DEFAULT_SETTINGS`, and adding one would exceed this phase's `ui/` scope. The switch is stored on this device only and never presented as a server preference.
+- No server `playfulMotion` setting: `src/glassmusic.py::_sanitize_settings()` drops keys outside `DEFAULT_SETTINGS`, and adding one would exceed this phase's `ui/` scope. The switch is stored on this device only and never presented as a server preference.
 - No curated Radio, Mixes tab, Mix chip, global Chart, Dolby/Spatial label, fake lossless badge or fake explicit badge: the backend and feature-truth audit do not support them.
 - No new external fonts, trackers, analytics or network endpoints: the only image load is the same same-origin cover already shown in the player.
 - No live database changes, branch sync, redeploy or secret rotation: those require explicit permission and are outside this design phase.
-- Generated artifacts are committed but not duplicated below: `ui/src/env.css`, `ui/src/common/lucide.tsx`, `gui/android/.../Lucide.kt`, `app/ios/McMusic/Lucide.swift`, `app/linux/mcmusic_linux/icons.py`, the four new Android drawables and the gitignored `web/ui/` build are all reproducible from their sources and generators.
+- Generated artifacts are committed but not duplicated below: `ui/src/env.css`, `ui/src/common/lucide.tsx`, `gui/android/.../Lucide.kt`, `app/ios/GlassMusic/Lucide.swift`, `app/linux/glassmusic_linux/icons.py`, the four new Android drawables and the gitignored `web/ui/` build are all reproducible from their sources and generators.
 
 ## Full authored file contents
 
@@ -522,7 +522,7 @@ const ktFamilies = tokens.families.map(f => {
   }).join("\n");
   return `    val ${f.id} = PaletteFamily(\n        id = "${f.id}",\n        label = "${f.name}",\n${modes}\n    )`;
 }).join("\n\n");
-replaceMarkers("gui/android/app/src/main/java/dev/mcmusic/app/ui/design/Design.kt",
+replaceMarkers("gui/android/app/src/main/java/dev/glassmusic/app/ui/design/Design.kt",
   "// BEGIN GENERATED PALETTES", "// END GENERATED PALETTES",
   `object Palettes {
     private fun color(hex: String) = Color(android.graphics.Color.parseColor("#$hex"))
@@ -589,7 +589,7 @@ const swiftFamilies = tokens.families.map(f => {
   }).join(",\n");
   return `    static let ${f.id} = PaletteFamily(\n        id: .${f.id},\n${modes}\n    )`;
 }).join("\n\n");
-replaceMarkers("app/ios/McMusic/Theme.swift", "// BEGIN GENERATED PALETTES", "// END GENERATED PALETTES",
+replaceMarkers("app/ios/GlassMusic/Theme.swift", "// BEGIN GENERATED PALETTES", "// END GENERATED PALETTES",
   `${swiftFamilies}\n\n    static let families: [PaletteFamily] = [${tokens.families.map(f => f.id).join(", ")}]`);
 
 // ── Python / Qt ─────────────────────────────────────────────────────────────
@@ -606,7 +606,7 @@ const pyFamilies = tokens.families.map(f => ["light", "dark"].map(mode => {
   ].join(", ");
   return `${f.id}_${mode} = _variant(${args})`;
 }).join("\n")).join("\n\n");
-replaceMarkers("app/linux/mcmusic_linux/theme.py", "# BEGIN GENERATED PALETTES", "# END GENERATED PALETTES",
+replaceMarkers("app/linux/glassmusic_linux/theme.py", "# BEGIN GENERATED PALETTES", "# END GENERATED PALETTES",
   `def _variant(bg, bg2, surface, surface2, fg, dim, dim2, line, line2, accent, accentText, accent_fg,
              ${pyParams}, dark, label):
     name = "%s-%s" % (label.lower(), "dark" if dark else "light")
@@ -1174,7 +1174,7 @@ if (typeof window !== "undefined") {
 }
 
 // ---------------------------------------------------------------- ids
-// mcmusic keys albums by name and artists by name, so the client's uuids are
+// glassmusic keys albums by name and artists by name, so the client's uuids are
 // "album:<cover id>:<name>" / "artist:<cover id>:<name>" with the name
 // URI-encoded (so a slash in an album name is safe in a path segment).
 export function artistUuid(name: string, coverId?: number | null): string {
@@ -1656,7 +1656,7 @@ export const discordActivity = signal(false);
 /** Autoplay is on by default; a local choice (queue toggle/repeat) wins over
  *  the server default so a reload doesn't silently turn it back on. */
 function localAutoplayValue(): string | null {
-    try { return localStorage.getItem("mcmusic:autoplay"); } catch { return null; }
+    try { return localStorage.getItem("glassmusic:autoplay"); } catch { return null; }
 }
 function localAutoplay(): boolean {
     const v = localAutoplayValue();
@@ -1665,12 +1665,12 @@ function localAutoplay(): boolean {
 export const autoplay = signal(localAutoplay());
 export function setAutoplayPreference(on: boolean) {
     autoplay.value = on;
-    try { localStorage.setItem("mcmusic:autoplay", on ? "true" : "false"); } catch { /* noop */ }
+    try { localStorage.setItem("glassmusic:autoplay", on ? "true" : "false"); } catch { /* noop */ }
 }
 
 /** Playful motion is local to this device: the server's settings whitelist does
  *  not carry it yet, so it never becomes a phantom server preference. */
-const PLAYFUL_KEY = `mcmusic:${DESIGN_MOTION.settingsKey}`;
+const PLAYFUL_KEY = `glassmusic:${DESIGN_MOTION.settingsKey}`;
 function localPlayfulMotion(): boolean {
     try {
         const value = localStorage.getItem(PLAYFUL_KEY);
@@ -3307,7 +3307,7 @@ import "./style.css";
 
 type LrcLine = { time: number; text: string };
 
-const SIZE_KEY = "mcmusic:lyricsSize";
+const SIZE_KEY = "glassmusic:lyricsSize";
 
 const VISUALIZER_ICONS = {
     bars: AudioLines,
@@ -3952,7 +3952,7 @@ export function PlayerBar() {
     const coverSrc = track ? API.getTrackCoverUrl(String(currentId.value ?? track.id)) : "";
     useCoverColour(coverSrc);
     const [showLyrics, setShowLyrics] = useState(() => {
-        const v = localStorage.getItem("mcmusic:lyricsOpen");
+        const v = localStorage.getItem("glassmusic:lyricsOpen");
         return v === "true";
     });
     const [muted, setMuted] = useState(false);
@@ -3972,7 +3972,7 @@ export function PlayerBar() {
 
     // Persist lyrics open/closed.
     useEffect(() => {
-        localStorage.setItem("mcmusic:lyricsOpen", showLyrics ? "true" : "false");
+        localStorage.setItem("glassmusic:lyricsOpen", showLyrics ? "true" : "false");
     }, [showLyrics]);
 
     // A drag can end outside the thin slider tracks; always release it.
@@ -5073,9 +5073,9 @@ export function Topbar() {
     return (
         <HeaderContainer other={{ id: "topbar" }}>
             <Container class="middle">
-                <IconLink href="/" label="mcmusic home" class="brand-link">
+                <IconLink href="/" label="glassmusic home" class="brand-link">
                     <span class="brand-mark"><Music2 size={18} /></span>
-                    <span class="logo text">mcmusic</span>
+                    <span class="logo text">glassmusic</span>
                 </IconLink>
                 <If cond={MOBILE.value}>
                     <IconButton title="Open menu" onClick={toggleMobileSidebar}>
@@ -6597,7 +6597,7 @@ export function SettingsPage() {
                                     <Text dim content={`Room: ${settings!.room_url}`} />
                                 )}
                                 {ping && (
-                                    <Text dim content={`${ping.service ?? "mcmusic"} API ${ping.api ?? 3} · uptime ${Math.round((ping.uptime ?? 0) / 60)} min`} />
+                                    <Text dim content={`${ping.service ?? "glassmusic"} API ${ping.api ?? 3} · uptime ${Math.round((ping.uptime ?? 0) / 60)} min`} />
                                 )}
                                 {version && (
                                     <Text dim content={`Build ${version.build ?? "?"} · shell ${version.shell ?? "?"}`} />

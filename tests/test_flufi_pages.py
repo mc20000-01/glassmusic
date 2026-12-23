@@ -20,7 +20,7 @@ class FlufiPageTests(unittest.TestCase):
         self.assertNotIn("radial-gradient", page)
 
     def test_profile_404_is_a_full_flufi_page(self):
-        from mcmusic import app
+        from glassmusic import app
         with app.test_client() as client:
             resp = client.get("/u/definitely-no-such-user-9f3a")
         page = resp.get_data(as_text=True)
@@ -29,7 +29,7 @@ class FlufiPageTests(unittest.TestCase):
         self.assertIn('class="container box"', page)
 
     def test_embed_gallery_drops_the_monochrome_override(self):
-        from mcmusic import app
+        from glassmusic import app
         with app.test_client() as client:
             resp = client.get("/embed")
         page = resp.get_data(as_text=True)

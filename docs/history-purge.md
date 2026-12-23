@@ -5,7 +5,7 @@ branches and tags were force-pushed. No binary under `builds/`, `apps/`,
 `web/apps/` or `releases/` is reachable from any ref any more, while the three
 small text records under `builds/` are preserved. The local repository went
 from about **3.0 GiB** of loose objects to a single **~2.8 MiB** pack. A mirror
-backup of the original public history remains at `~/mcmusic-history-backup.git`.
+backup of the original public history remains at `~/glassmusic-history-backup.git`.
 
 Before the rewrite, `builds/` binaries were still reachable from older commits
 even though they were no longer tracked at HEAD. The notes below are the
@@ -22,8 +22,8 @@ Rewriting public history changed every commit SHA and every tag, including
 
    ```bash
    git clone --mirror git@github.com:mc20000-01/glassmusic.git \
-     ~/mcmusic-history-backup.git
-   du -sh ~/mcmusic-history-backup.git
+     ~/glassmusic-history-backup.git
+   du -sh ~/glassmusic-history-backup.git
    ```
 
 3. Confirm the current release data is safe independently of git:
@@ -46,8 +46,8 @@ Rewriting public history changed every commit SHA and every tag, including
 
    ```bash
    git clone --no-local git@github.com:mc20000-01/glassmusic.git \
-     ~/mcmusic-history-purge
-   cd ~/mcmusic-history-purge
+     ~/glassmusic-history-purge
+   cd ~/glassmusic-history-purge
    python3 -m pip install --user git-filter-repo
    ```
 
@@ -153,7 +153,7 @@ so `releases/latest` still resolves to tag `latest`.
   confusing unrelated-history error. Do not mix old and new commits.
 - GitHub Release assets, `apps/` caches and downloaded client binaries are
   unaffected. They are the authoritative artifact store.
-- If anything looks wrong, stop and restore from `~/mcmusic-history-backup.git`.
+- If anything looks wrong, stop and restore from `~/glassmusic-history-backup.git`.
   Restoring means force-pushing the original refs, which requires the same
   coordination as the rewrite.
 - This rewrite does not change the current tree: `builds/` remains an ignored

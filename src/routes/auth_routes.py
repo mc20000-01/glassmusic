@@ -285,8 +285,8 @@ def request_reset():
     try:
         mailer.send(
             u["email"],
-            "Reset your mcmusic password",
-            "Someone asked to reset the password for your mcmusic account.\n\n"
+            "Reset your glassmusic password",
+            "Someone asked to reset the password for your glassmusic account.\n\n"
             f"{link}\n\n"
             f"The link works once and expires in {max(1, RESET_TTL // 60)} minutes.\n"
             "If this wasn't you, ignore this message — your password is unchanged.\n",
@@ -328,8 +328,8 @@ def confirm_reset():
         if u["email" if "email" in u.keys() else "username"]:
             mailer.send(
                 u["email"] if "email" in u.keys() else None,
-                "Your mcmusic password was changed",
-                "The password for your mcmusic account was just reset from a "
+                "Your glassmusic password was changed",
+                "The password for your glassmusic account was just reset from a "
                 "one-time link.\n\nIf this wasn't you, use \"Forgot password?\" "
                 "on the sign-in screen to take the account back.\n",
             )
@@ -387,7 +387,7 @@ def rotur_key():
 
 @bp.post("/api/auth/rotur/link")
 def rotur_link():
-    """Link a Rotur identity to the signed-in mcmusic account via a validator."""
+    """Link a Rotur identity to the signed-in glassmusic account via a validator."""
     return rotur.link_route()
 
 
@@ -576,10 +576,10 @@ def _send_build(kind, email):
         why_text = f"Attached: {filename}"
         why_html = "The build is attached to this message."
 
-    subject = f"Your {spec['label']} build of mcmusic"
+    subject = f"Your {spec['label']} build of glassmusic"
     text = f"""Hi,
 
-The {spec['label']} build of mcmusic you asked for is ready.
+The {spec['label']} build of glassmusic you asked for is ready.
 
   {spec['name']}
   {spec['note']}
@@ -597,7 +597,7 @@ copy you already have; nothing is wiped.
 If you didn't ask for this, ignore the message — no account was created and
 nothing was charged.
 
-— mcmusic
+— glassmusic
 """
 
     html = f"""<!doctype html>
@@ -605,7 +605,7 @@ nothing was charged.
 <div style="max-width:520px;margin:0 auto;padding:36px 24px;
   font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#f2edf7;">
   <div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9a8cab;">
-    mcmusic
+    glassmusic
   </div>
   <h1 style="margin:10px 0 6px;font-size:24px;font-weight:600;color:#f2edf7;">
     {spec['name']}

@@ -69,8 +69,8 @@ export function activateUpdate() {
 }
 
 // ---------------------------------------------------------------- playback sync
-const DEVICE_KEY = "mcmusic:device";
-const NAME_KEY = "mcmusic:deviceName";
+const DEVICE_KEY = "glassmusic:device";
+const NAME_KEY = "glassmusic:deviceName";
 
 function deviceHash(): string {
     try {

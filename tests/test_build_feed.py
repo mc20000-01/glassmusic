@@ -28,7 +28,7 @@ class FeedTestCase(unittest.TestCase):
     PAYLOAD = b"PK\x03\x04" + b"fake apk bytes" * 700
 
     def setUp(self) -> None:
-        tmp = tempfile.mkdtemp(prefix="mcmusic-feed-")
+        tmp = tempfile.mkdtemp(prefix="glassmusic-feed-")
         self.addCleanup(shutil.rmtree, tmp, True)
         with open(os.path.join(tmp, "glassmusic-9.9.9.apk"), "wb") as fh:
             fh.write(self.PAYLOAD)
@@ -46,7 +46,7 @@ class HostTests(unittest.TestCase):
     def test_anything_else_is_refused(self) -> None:
         # This feed serves binaries with no account checks, so it must never be
         # reachable off the machine.
-        for host in ("0.0.0.0", "::", "192.168.1.10", "mcmusic.example"):
+        for host in ("0.0.0.0", "::", "192.168.1.10", "glassmusic.example"):
             with self.assertRaises(ValueError):
                 build_feed.check_host(host)
 

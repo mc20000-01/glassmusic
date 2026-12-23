@@ -1,7 +1,7 @@
 {
   "version": "4.4.0",
   "tag": "latest",
-  "release": "mcmusic latest (4.4.0)",
+  "release": "glassmusic latest (4.4.0)",
   "source": "https://api.github.com/repos/mc20000-01/glassmusic/releases/latest",
   "assets": [
     {
@@ -95,10 +95,10 @@
       "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/glassmusic-x86_64.AppImage"
     },
     {
-      "name": "mcmusic-desktop_4.4.0_all.deb",
+      "name": "glassmusic-desktop_4.4.0_all.deb",
       "size": 102652,
       "sha256": "00f940f7a2ee389a7a4866b4fc974e65bff3199a14789d3454434627f5477ccf",
-      "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/mcmusic-desktop_4.4.0_all.deb"
+      "url": "https://github.com/mc20000-01/glassmusic/releases/download/latest/glassmusic-desktop_4.4.0_all.deb"
     }
   ]
 }

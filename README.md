@@ -23,43 +23,65 @@ setup, backups and troubleshooting.
 | `app/ios/` | Native SwiftUI iOS client (fallback) |
 | `app/linux/` | Qt 6 desktop client (fallback), shared with the macOS and Windows launch scripts |
 | `app/3ds/` | Nintendo 3DS homebrew scaffold (pairing and library browsing) |
-| `music_activity/` | Presence sinks the server uses for Rotur/originChats |
+| `music_activity/` | Presence sinks shared by the server and the device-side companion (Rotur/originChats, Discord IPC) |
+| `tools/glassmusic_presence.py` | Device-side Rotur status + Discord Rich Presence companion |
 | `src/mix.py` | Deterministic mix scoring (artist, album, genre, tags/themes, playlists); no ranking model |
-| `scripts/` | Publish builds, cut a GitHub Release |
+| `scripts/` | Install/update scripts, publish builds, cut a GitHub Release |
 | `docs/` | Roadmap, platform notes, design research, self-hosting guide |
 
 The clients all talk to the same server API. There is no sync service in the
-middle and no account anywhere else: one `data/mcmusic.db` is the truth.
+middle and no account anywhere else: one `data/glassmusic.db` is the truth.
 Next-track ordering is deterministic metadata scoring in `src/mix.py` (also
 exposed as `GET /api/mix/<id>`); there is no ranking model. See
 [docs/algo-learning.md](docs/algo-learning.md) for the weights and API shape.
+
+## Install and update the desktop apps
+
+These scripts fetch the latest GitHub release, verify its SHA-256 against
+`SHA256SUMS`, then install or update the Tauri desktop app:
+
+```sh
+# Linux: per-user AppImage in ~/.local/bin/glassmusic + desktop entry
+curl -fsSL https://raw.githubusercontent.com/mc20000-01/glassmusic/main/scripts/install-linux.sh | bash
+
+# macOS: /Applications/glassmusic.app (add --user for ~/Applications)
+curl -fsSL https://raw.githubusercontent.com/mc20000-01/glassmusic/main/scripts/install-macos.sh | bash
+
+# Windows (PowerShell): silent NSIS setup, per-user install
+irm https://raw.githubusercontent.com/mc20000-01/glassmusic/main/scripts/install-windows.ps1 | iex
+```
+
+Run the same command again to update. Use `--version VERSION` to pin a release,
+`--deb` on Linux for the Debian package, `--zip` on macOS for the `.app.zip`,
+or `--force` to reinstall. On Windows pass `-Version`, `-InstallDir` or `-Force`.
+See [docs/install.md](docs/install.md) for paths, options and manual verification.
 
 ## Running it
 
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt        # Flask, gunicorn, mutagen, …
-cp mcmusic.env.example mcmusic.env               # then edit it
+cp glassmusic.env.example glassmusic.env               # then edit it
 ( cd ui && npm ci && npm run build )             # writes web/ui/, what `/` serves
 ./scripts/run.sh                                  # launcher; works from any cwd
 ```
 
 `run.sh` sets `PYTHONPATH` and starts one gunicorn worker on
-`127.0.0.1:8000`, matching `deploy/mcmusic.service.example`. The raw
+`127.0.0.1:8000`, matching `deploy/glassmusic.service.example`. The raw
 equivalents, both from the repository root, are:
 
 ```bash
-.venv/bin/python src/mcmusic.py                  # quick dev-server check
+.venv/bin/python src/glassmusic.py                  # quick dev-server check
 PYTHONPATH=.:src .venv/bin/gunicorn -w 1 --threads 8 \
-  -b 127.0.0.1:8000 --timeout 600 mcmusic:app    # production form
+  -b 127.0.0.1:8000 --timeout 600 glassmusic:app    # production form
 ```
 
 Use one worker: it owns the download queue and listen-along rooms. Direct runs
-read environment variables from the shell, not from `mcmusic.env`; the systemd
+read environment variables from the shell, not from `glassmusic.env`; the systemd
 unit loads that file via `EnvironmentFile`. All three commands are smoke-tested
 in CI by `tests/test_server_startup.sh`.
 
-The web client keeps every mcmusic feature but uses a fork of sandUI's
+The web client keeps every glassmusic feature but uses a fork of sandUI's
 components and stylesheet: `ui/src/sandui/` maps the app's component imports
 to sandUI-styled controls, and the forked palette bridge follows the theme you
 choose in Settings. `web/ui/` is still the built output served by Flask; if it
@@ -71,10 +93,12 @@ Configuration is environment-only. The names that matter:
 - `PUBLIC_URL`, `MUSIC_DIR`, `DATA_DIR`
 - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`
 - `ROTUR_APP`, `ROTUR_SECRET`, `INVITE_CODE`
-- `MCMUSIC_BOT_TOKEN`, `MCMUSIC_BOT_USER`
+- `GLASSMUSIC_BOT_TOKEN`, `GLASSMUSIC_BOT_USER`
 
-Nothing under `data/` (database, cookies, session key) or `mcmusic.env` is in
-this repository, and `.gitignore` keeps it that way.
+Nothing under `data/` (database, cookies, session key) or `glassmusic.env` is in
+this repository, and `.gitignore` keeps it that way. Existing installs using
+the old `*.db` filename or environment-variable prefix are migrated on startup;
+the old module name remains as a compatibility shim for existing gunicorn units.
 
 ### Library maintenance
 
@@ -96,6 +120,26 @@ current track to `POST /api/auth/rotur/activity` (and clears it with
 The toggle re-checks the server every 10 s while the page is open, so a Rotur
 session expiring shows up without a reload: `GET /api/auth/rotur/status`
 reports `activity: {ready, reason}`.
+
+### Device-side Rotur status and Discord Rich Presence
+
+`tools/glassmusic_presence.py` is the device-side companion. It runs on the
+machine that plays music, polls `GET /api/presence/now`, and publishes state
+directly from the device: Rotur status over Rotur's status WebSocket with a
+device-local `ROTUR_TOKEN`, and Discord Rich Presence over the local Discord
+IPC socket with `GLASSMUSIC_DISCORD_CLIENT_ID`. It reports only sink status to
+`POST /api/devices/presence`; the server never receives those credentials.
+
+```sh
+GLASSMUSIC_TOKEN=mcd_... \
+GLASSMUSIC_DISCORD_CLIENT_ID=123456789012345678 \
+python tools/glassmusic_presence.py --url https://glassmusic.sdisk.us
+```
+
+Add `ROTUR_TOKEN` on the device to enable Rotur too, or pass `--no-rotur` /
+`--no-discord` to run one sink. `GET /api/devices/presence` lists active
+device reports for the signed-in account. See
+[docs/device-presence.md](docs/device-presence.md).
 
 ## Builds
 
@@ -132,20 +176,20 @@ buttons, a theme/accent picker and a starter stylesheet:
 
 ```html
 <script src="https://<your-server>/static/embed/widgets.js"
-        data-mcmusic-base="https://<your-server>" defer></script>
+        data-glassmusic-base="https://<your-server>" defer></script>
 
-<mcmusic-now user="sandisk"></mcmusic-now>
+<glassmusic-now user="sandisk"></glassmusic-now>
 ```
 
 | Tag | Shape |
 | --- | --- |
-| `mcmusic-now` | Cover, title, artist, live progress, listening state |
-| `mcmusic-turntable` | Spinning vinyl that stops when playback pauses |
-| `mcmusic-card` | Larger profile-style card, artwork and username first |
-| `mcmusic-bar` | One-line horizontal bar |
-| `mcmusic-marquee` | Scrolling ticker |
-| `mcmusic-badge` | Inline pill for bios and link-in-bio pages |
-| `mcmusic-now-playing`, `mcmusic-profile`, `mcmusic-ticker` | Aliases of `now`, `card` and `marquee` |
+| `glassmusic-now` | Cover, title, artist, live progress, listening state |
+| `glassmusic-turntable` | Spinning vinyl that stops when playback pauses |
+| `glassmusic-card` | Larger profile-style card, artwork and username first |
+| `glassmusic-bar` | One-line horizontal bar |
+| `glassmusic-marquee` | Scrolling ticker |
+| `glassmusic-badge` | Inline pill for bios and link-in-bio pages |
+| `glassmusic-now-playing`, `glassmusic-profile`, `glassmusic-ticker` | Aliases of `now`, `card` and `marquee` |
 
 Attributes: `user` (required, except with `demo`), `theme` (`system`, `violet`,
 `indigo`, `sky`, `aqua` or `mint`; add `-light` or `-dark` to pin one half),
@@ -168,7 +212,7 @@ inherit `--back`, `--text`, `--accent` and `--back-border`. A site-wide override
 is just:
 
 ```css
-mcmusic-now, mcmusic-card, mcmusic-bar {
+glassmusic-now, glassmusic-card, glassmusic-bar {
   --mc-bg: #171721;    /* card background      */
   --mc-bg2: #222130;   /* raised surface       */
   --mc-fg: #ffffff;    /* primary text         */

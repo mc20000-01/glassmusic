@@ -4,7 +4,7 @@ A homebrew player for old 3DS-family hardware: **one short code, no password,
 no browser**. It pairs with the same account as the web and Android apps and
 keeps a long-lived `mcd_…` token on the SD card.
 
-New to mcmusic? The [self-hosting guide](../../docs/selfhost.md) covers server
+New to glassmusic? The [self-hosting guide](../../docs/selfhost.md) covers server
 setup and pairing this handheld client.
 
 ```
@@ -17,9 +17,9 @@ app/3ds/
 
 - `POST /api/ping` on boot to check the saved token.
 - Pairs with `POST /api/devices/code` → `POST /api/devices/claim`.
-- Saves `server=` and `token=` in `sdmc:/3ds/mcmusic/config.txt`.
+- Saves `server=` and `token=` in `sdmc:/3ds/glassmusic/config.txt`.
 - Lists up to 100 tracks from `GET /api/tracks` on the top screen.
-- Downloads the selected track to `sdmc:/3ds/mcmusic/cache/<id>.bin`.
+- Downloads the selected track to `sdmc:/3ds/glassmusic/cache/<id>.bin`.
 
 It deliberately **does not decode audio yet**. libctru ships ADPCM but not MP3,
 and the server currently serves the original file. The next milestone is either
@@ -38,7 +38,7 @@ cd app/3ds
 make
 ```
 
-Output: `mcmusic.3dsx`. Copy it to `sdmc:/3ds/mcmusic.3dsx` and launch it from
+Output: `glassmusic.3dsx`. Copy it to `sdmc:/3ds/glassmusic.3dsx` and launch it from
 the Homebrew Launcher. A `.cia` needs an icon, banner and `makerom`; those are
 packaging polish, not a blocker for the first run.
 
@@ -54,7 +54,7 @@ packaging polish, not a blocker for the first run.
 ## Storage layout
 
 ```
-sdmc:/3ds/mcmusic/
+sdmc:/3ds/glassmusic/
   config.txt     # server + token — treat the SD card as a credential
   cache/<id>.bin # downloaded originals
 ```

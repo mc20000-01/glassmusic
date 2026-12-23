@@ -1,5 +1,5 @@
 /** Client-side entity types. Names/fields are signals, matching flufi-ui.
- * mcmusic keys albums and artists by name, so client ids are ordinary strings
+ * glassmusic keys albums and artists by name, so client ids are ordinary strings
  * ("album:<cover>:<name>" / "artist:<cover>:<name>"), not flufi's UUID shape.
  */
 import type { Signal } from "@preact/signals";

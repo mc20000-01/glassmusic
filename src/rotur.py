@@ -326,7 +326,7 @@ def _native_redirect(c, uid, device_hash=""):
         "token": claim["token"],
         "username": who["username"] if who else "",
     })
-    return redirect(f"mcmusic://oauth?{query}")
+    return redirect(f"glassmusic://oauth?{query}")
 
 
 class RoturError(Exception):
@@ -424,7 +424,7 @@ def callback_route():
     linked = c.execute("select id from users where rotur_id=?", (rid,)).fetchone()
     if link_uid and linked and linked["id"] != link_uid:
         return _html("Already linked",
-                     "That Rotur account belongs to another mcmusic account.", 409)
+                     "That Rotur account belongs to another glassmusic account.", 409)
 
     if linked:
         uid = linked["id"]
@@ -471,7 +471,7 @@ def callback_route():
             link_channel_user(c, ticket["platform"], ticket["platform_user"], uid)
             who = c.execute("select username from users where id=?", (uid,)).fetchone()
             return _html(
-                "Linked to mcmusic",
+                "Linked to glassmusic",
                 f"Signed in as <b>{_esc(who['username'])}</b>. "
                 f"Your {_esc(ticket['platform'] or 'chat')} account can now control playback — "
                 "you can close this tab and go back to the channel.",
@@ -479,7 +479,7 @@ def callback_route():
             )
 
     if ctx.get("app_link"):
-        return redirect("mcmusic://oauth?linked=rotur")
+        return redirect("glassmusic://oauth?linked=rotur")
 
     if ctx.get("app"):
         return _native_redirect(c, uid, ctx.get("device_hash"))
@@ -526,7 +526,7 @@ def claim_route():
             link_channel_user(c, ticket["platform"], ticket["platform_user"], uid)
             who = c.execute("select username from users where id=?", (uid,)).fetchone()
             return _html(
-                "Linked to mcmusic",
+                "Linked to glassmusic",
                 f"Signed in as <b>{_esc(who['username'])}</b>. "
                 f"Your {_esc(ticket['platform'] or 'chat')} account can now control playback — "
                 "you can close this tab and go back to the channel.",
@@ -797,7 +797,7 @@ def push_live_status(uid, status, presence="online"):
 #   POST {base}/v2/validators?key=<app id>   (with the person's Rotur token)
 #   GET  {base}/v2/validators/verify?v=…&key=…  (no auth; returns id + username)
 # This is the API-only counterpart to the browser OAuth flow, so a TUI or any
-# other client can link a Rotur identity without the official mcmusic UI.
+# other client can link a Rotur identity without the official glassmusic UI.
 _VALIDATOR_LOCK = threading.Lock()
 _VALIDATOR_CACHE: dict[str, dict] = {}
 
@@ -867,17 +867,17 @@ def key_route():
         body={"validator": "<validator>"},
         note=(
             "Mint a validator with your Rotur token, then POST it here with a "
-            "mcmusic API token. No browser or official client is required."
+            "glassmusic API token. No browser or official client is required."
         ),
     )
 
 
 def link_route():
-    """Link the authenticated mcmusic account to a Rotur identity by validator."""
+    """Link the authenticated glassmusic account to a Rotur identity by validator."""
     uid = _auth_uid()
     if uid is None:
         return jsonify(
-            error="sign in with a mcmusic API token first",
+            error="sign in with a glassmusic API token first",
             code="login_required",
         ), 401
     if not validator_ready():
@@ -959,7 +959,7 @@ def link_route():
     ).fetchone()
     if other:
         return jsonify(
-            error="that Rotur account is already linked to another mcmusic user",
+            error="that Rotur account is already linked to another glassmusic user",
             code="rotur_already_linked",
         ), 409
 
@@ -1013,7 +1013,7 @@ def _html(title, body, status=200):
         f'<section class="container box">'
         f'<h1 class="header">{_esc(title)}</h1>'
         f'<div class="text">{body}</div>'
-        '<a class="button variant-accent" href="/">Open mcmusic</a>'
+        '<a class="button variant-accent" href="/">Open glassmusic</a>'
         '</section>'
     )
     return flufi_page(title, page, status=status)

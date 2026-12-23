@@ -1,5 +1,5 @@
 """
-mcmusic OriginChats bridge — the same control-channel contract, over REST.
+glassmusic OriginChats bridge — the same control-channel contract, over REST.
 
 OriginChats deployments differ, so this bridge talks to a small, documented
 message API instead of guessing at a protocol. Configure:
@@ -7,7 +7,7 @@ message API instead of guessing at a protocol. Configure:
   ORIGINCHATS_BASE     https://chat.example.com/api
   ORIGINCHATS_TOKEN    bearer token with read/write/delete on the channel
   ORIGINCHATS_CHANNEL  channel id to bind
-  MCMUSIC_BOT_TOKEN    credential for mcmusic
+  GLASSMUSIC_BOT_TOKEN    credential for glassmusic
 
 Expected endpoints (all JSON, Authorization: Bearer <ORIGINCHATS_TOKEN>):
 
@@ -20,7 +20,7 @@ Expected endpoints (all JSON, Authorization: Bearer <ORIGINCHATS_TOKEN>):
   DELETE {base}/channels/{channel}/messages/{id}
 
 If your deployment uses different paths, point the variables below at a thin
-adapter — nothing else in mcmusic needs to change. The bridge is inert unless
+adapter — nothing else in glassmusic needs to change. The bridge is inert unless
 all three ORIGINCHATS_* values are set.
 """
 import asyncio
@@ -32,10 +32,10 @@ import aiohttp
 
 from config import DEFAULT_PUBLIC_URL, PUBLIC_URL
 
-MCMUSIC_BASE = os.environ.get(
-    "MCMUSIC_BASE", PUBLIC_URL or DEFAULT_PUBLIC_URL,
+GLASSMUSIC_BASE = os.environ.get(
+    "GLASSMUSIC_BASE", PUBLIC_URL or DEFAULT_PUBLIC_URL,
 ).rstrip("/")
-BOT_TOKEN = os.environ.get("MCMUSIC_BOT_TOKEN", "")
+BOT_TOKEN = os.environ.get("GLASSMUSIC_BOT_TOKEN", "")
 BASE = os.environ.get("ORIGINCHATS_BASE", "").rstrip("/")
 TOKEN = os.environ.get("ORIGINCHATS_TOKEN", "")
 CHANNEL = os.environ.get("ORIGINCHATS_CHANNEL", "")
@@ -79,15 +79,15 @@ class OriginChatsBridge:
             except ValueError:
                 return {}
 
-    async def _mcmusic(self, method, path, body=None, params=None):
-        headers = {"X-MCMUSIC-BOT": BOT_TOKEN}
+    async def _glassmusic(self, method, path, body=None, params=None):
+        headers = {"X-GLASSMUSIC-BOT": BOT_TOKEN}
         async with self.session.request(
-            method, f"{MCMUSIC_BASE}/api/{path}", json=body, params=params,
+            method, f"{GLASSMUSIC_BASE}/api/{path}", json=body, params=params,
             headers=headers, timeout=aiohttp.ClientTimeout(total=20),
         ) as r:
             data = await r.json(content_type=None)
             if r.status >= 400:
-                raise RuntimeError(data.get("error") or f"mcmusic {r.status}")
+                raise RuntimeError(data.get("error") or f"glassmusic {r.status}")
             return data
 
     async def _send(self, content, message_id=None):
@@ -100,7 +100,7 @@ class OriginChatsBridge:
 
     # ---------------------------------------------------------------- setup
     async def bind(self):
-        data = await self._mcmusic("POST", "channels", {
+        data = await self._glassmusic("POST", "channels", {
             "platform": "originchats", "channel_id": CHANNEL, "mode": "control",
         })
         self.bound_row = data["channel"]
@@ -132,7 +132,7 @@ class OriginChatsBridge:
     async def paint(self):
         if not self.bound_row:
             return
-        state = await self._mcmusic("GET", f"channels/{self.bound_row['id']}/state")
+        state = await self._glassmusic("GET", f"channels/{self.bound_row['id']}/state")
         text = state.get("text") or ""
         if not text:
             from music_channels import render_text
@@ -153,7 +153,7 @@ class OriginChatsBridge:
                 print(f"[originchats] dashboard edit failed: {e}", flush=True)
                 return
         try:
-            await self._mcmusic("POST", f"channels/{self.bound_row['id']}/dashboard",
+            await self._glassmusic("POST", f"channels/{self.bound_row['id']}/dashboard",
                                 {"message_id": self.dashboard_id})
         except Exception:
             pass
@@ -206,14 +206,14 @@ class OriginChatsBridge:
 
         if cmd in ("help", "commands"):
             await self._delete(mid)
-            await self._reply("**mcmusic**\n" + "\n".join(
+            await self._reply("**glassmusic**\n" + "\n".join(
                 f"`/{k}` — {v}" for k, v in COMMANDS.items()))
             return
 
         if cmd == "login":
             await self._delete(mid)
             try:
-                data = await self._mcmusic("POST", "bot/rotur-ticket",
+                data = await self._glassmusic("POST", "bot/rotur-ticket",
                                            {"platform": "originchats", "platform_user": who})
             except Exception as e:
                 await self._reply(f"Login failed: {e}")
@@ -222,10 +222,10 @@ class OriginChatsBridge:
             return
 
         try:
-            ctx = await self._mcmusic("GET", "bot/context",
+            ctx = await self._glassmusic("GET", "bot/context",
                                       params={"platform": "originchats", "platform_user": who})
         except Exception as e:
-            await self._reply(f"mcmusic error: {e}")
+            await self._reply(f"glassmusic error: {e}")
             return
         uid = (ctx.get("me") or {}).get("id")
         if not uid:
@@ -240,7 +240,7 @@ class OriginChatsBridge:
             payload = {"platform": "originchats", "platform_user": who}
             payload["url" if query.startswith("http") else "query"] = query
             try:
-                data = await self._mcmusic("POST", "bot/enqueue", payload)
+                data = await self._glassmusic("POST", "bot/enqueue", payload)
             except Exception as e:
                 await self._reply(f"Could not queue: {e}")
                 return
@@ -274,9 +274,9 @@ class OriginChatsBridge:
 
         elif cmd == "queue":
             try:
-                data = await self._mcmusic("GET", "queue")
+                data = await self._glassmusic("GET", "queue")
             except Exception as e:
-                await self._reply(f"mcmusic error: {e}")
+                await self._reply(f"glassmusic error: {e}")
                 return
             q = data.get("queue") or []
             await self._reply("Queue is empty." if not q else "\n".join(
@@ -287,7 +287,7 @@ class OriginChatsBridge:
 
     async def _control(self, uid, action, **arg):
         try:
-            await self._mcmusic("POST", "playback/command",
+            await self._glassmusic("POST", "playback/command",
                                 {"user_id": uid, "action": action, **arg})
         except Exception as e:
             print(f"[originchats] control {action} failed: {e}", flush=True)

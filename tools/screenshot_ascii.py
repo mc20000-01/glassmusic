@@ -179,7 +179,7 @@ def main(argv: list[str] | None = None) -> int:
     temp_dir: str | None = None
     try:
         if screenshot_path is None:
-            temp_dir = tempfile.mkdtemp(prefix="mcmusic-ascii-")
+            temp_dir = tempfile.mkdtemp(prefix="glassmusic-ascii-")
             screenshot_path = Path(temp_dir) / "page.png"
         else:
             screenshot_path = screenshot_path.expanduser().resolve()

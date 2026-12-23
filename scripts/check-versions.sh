@@ -10,7 +10,7 @@
 set -euo pipefail
 
 ROOT="${REPO_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
-VERSION_FILE="${VERSION_FILE:-$ROOT/app/linux/mcmusic_linux/version.py}"
+VERSION_FILE="${VERSION_FILE:-$ROOT/app/linux/glassmusic_linux/version.py}"
 ANDROID_FILE="${ANDROID_FILE:-$ROOT/gui/android/app/build.gradle.kts}"
 IOS_FILE="${IOS_FILE:-$ROOT/app/ios/project.yml}"
 UI_PACKAGE="${UI_PACKAGE:-$ROOT/ui/package.json}"
@@ -80,8 +80,8 @@ fi
 deb_file="${DEB_FILE:-}"
 if [[ -z $deb_file ]]; then
   for candidate in \
-    "$BUILD_DIR/mcmusic-desktop_${version}_all.deb" \
-    "$ROOT/apps/linux/mcmusic-desktop_${version}_all.deb" \
+    "$BUILD_DIR/glassmusic-desktop_${version}_all.deb" \
+    "$ROOT/apps/linux/glassmusic-desktop_${version}_all.deb" \
     "$ROOT/apps/linux/mainbuild.deb"; do
     if [[ -f $candidate ]]; then
       deb_file=$candidate

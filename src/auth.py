@@ -4,7 +4,7 @@ The credentials are:
 
 * the signed session cookie established by password bootstrap or RoturLink;
 * a paired-device bearer token (``mcd_…``) minted from a short one-time code;
-* a shared bot credential (``MCMUSIC_BOT_TOKEN``) that acts as a configured
+* a shared bot credential (``GLASSMUSIC_BOT_TOKEN``) that acts as a configured
   service account and never appears in the web UI.
 """
 import hashlib
@@ -38,7 +38,7 @@ def _auth_uid():
     if "uid" in session:
         return session["uid"]
 
-    supplied = request.headers.get("X-MCMUSIC-BOT", "")
+    supplied = request.headers.get("X-GLASSMUSIC-BOT", "")
     if not supplied:
         h = request.headers.get("Authorization", "")
         if h.startswith("Bearer "):
@@ -57,7 +57,7 @@ def _auth_uid():
 
 
 def is_bot_request():
-    supplied = request.headers.get("X-MCMUSIC-BOT", "")
+    supplied = request.headers.get("X-GLASSMUSIC-BOT", "")
     if not supplied:
         h = request.headers.get("Authorization", "")
         if h.startswith("Bearer "):

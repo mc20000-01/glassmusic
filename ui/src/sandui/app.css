@@ -1,8 +1,8 @@
-/* mcmusic additions on top of the canonical sandUI core.
+/* glassmusic additions on top of the canonical sandUI core.
  *
  * This file is *not* a fork of sandUI. It only contains:
- *   1. the palette bridge that makes sandUI consume mcmusic's live tokens,
- *   2. the few composite/utility classes mcmusic's wrappers need and the core
+ *   1. the palette bridge that makes sandUI consume glassmusic's live tokens,
+ *   2. the few composite/utility classes glassmusic's wrappers need and the core
  *      does not ship (titles, fields, table fit),
  *   3. accessibility/back-compat shims (light-palette input ink, safe-area
  *      and flat-surface fallbacks).
@@ -13,7 +13,7 @@
 
 /* -------------------------------------------------------------------------
    Palette + token bridge
-   mcmusic's runtime palette writes --back/--accent/... as inline properties.
+   glassmusic's runtime palette writes --back/--accent/... as inline properties.
    sandUI's own tokens are derived from them, so the core and the app always
    share one palette. The petal defaults mirror sandUI for the first paint,
    before the palette signal resolves.
@@ -54,7 +54,7 @@
     --sand-radius-xl: 12px;
     --sand-radius-pill: 999px;
 
-    /* sandUI colour vocabulary used by the redesign, bridged to mcmusic's
+    /* sandUI colour vocabulary used by the redesign, bridged to glassmusic's
        live palette so both names share one source of truth. */
     --sand-lilac: var(--accent);
     --sand-orchid: var(--accent-hover);
@@ -176,7 +176,7 @@ a.sand-btn {
     color: currentColor;
 }
 
-/* `accent-subtle` is mcmusic's selected state. The core has no tonal button
+/* `accent-subtle` is glassmusic's selected state. The core has no tonal button
    variant, so keep it here as an app addition (not an override). */
 .sand-btn--subtle,
 .button.sand-btn--subtle {
@@ -230,7 +230,7 @@ a.sand-btn {
     border-radius: var(--sand-radius-lg);
 }
 
-/* mcmusic wraps tables in its own scroll owner; the core's 640px canvas would
+/* glassmusic wraps tables in its own scroll owner; the core's 640px canvas would
    force a second horizontal scrollbar inside it. */
 main[class^="content-"] .sand-table {
     min-width: 0;

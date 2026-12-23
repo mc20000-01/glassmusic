@@ -5,7 +5,7 @@ fix_music_db.py — Clean up music library filenames and metadata.
 Scans the music directory, normalizes filenames (strips leading track numbers
 and " - " prefixes so files are just "<Song Name>.ext"), writes extracted
 metadata to sidecar JSON files and/or embeds it into file tags, and syncs
-the mcmusic SQLite database.
+the glassmusic SQLite database.
 
 Usage:
   python tools/fix_music_db.py [--music-dir /path/to/music] [--data-dir /path/to/data] [--dry-run] [--embed] [--rename]
@@ -36,7 +36,7 @@ except ImportError:
 
 MUSIC_DIR = os.environ.get("MUSIC_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "music"))
 DATA_DIR = os.environ.get("DATA_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data"))
-DB_PATH = os.path.join(DATA_DIR, "mcmusic.db")
+DB_PATH = os.path.join(DATA_DIR, "glassmusic.db")
 
 AUDIO_EXTS = {".mp3", ".m4a", ".aac", ".opus", ".flac", ".wav", ".webm", ".ogg"}
 
@@ -282,7 +282,7 @@ def sync_database(conn, music_dir, updates):
 def main():
     ap = argparse.ArgumentParser(description="Clean up music library filenames and metadata.")
     ap.add_argument("--music-dir", default=MUSIC_DIR, help="Music library directory")
-    ap.add_argument("--data-dir", default=DATA_DIR, help="Data directory (contains mcmusic.db)")
+    ap.add_argument("--data-dir", default=DATA_DIR, help="Data directory (contains glassmusic.db)")
     ap.add_argument("--dry-run", action="store_true", help="Show what would change without modifying anything")
     ap.add_argument("--embed", action="store_true", help="Embed metadata into file tags (ID3/MP4/FLAC)")
     ap.add_argument("--sidecar", action="store_true", default=True, help="Write sidecar .meta.json files (default: on)")
@@ -296,7 +296,7 @@ def main():
 
     music_dir = os.path.abspath(args.music_dir)
     data_dir = os.path.abspath(args.data_dir)
-    db_path = os.path.join(data_dir, "mcmusic.db")
+    db_path = os.path.join(data_dir, "glassmusic.db")
 
     if not os.path.isdir(music_dir):
         print(f"ERROR: music dir not found: {music_dir}")

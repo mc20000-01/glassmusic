@@ -7,7 +7,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
-from mcmusic import DEFAULT_SETTINGS, _sanitize_settings  # noqa: E402
+from glassmusic import DEFAULT_SETTINGS, _sanitize_settings  # noqa: E402
 
 
 class SettingsSchemaTests(unittest.TestCase):

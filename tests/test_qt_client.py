@@ -36,9 +36,9 @@ try:
     from PySide6.QtCore import QEventLoop
     from PySide6.QtWidgets import QApplication
 
-    from mcmusic_linux import theme
-    from mcmusic_linux.api import Api, ApiError, Async, Repo, SessionStore, normalize
-    from mcmusic_linux.models import HomeData, Me, Settings
+    from glassmusic_linux import theme
+    from glassmusic_linux.api import Api, ApiError, Async, Repo, SessionStore, normalize
+    from glassmusic_linux.models import HomeData, Me, Settings
 except ImportError as exc:  # the venv has both; system python may not
     QT_ERROR = str(exc)
 else:
@@ -49,7 +49,7 @@ else:
 class QtApiIntegration(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        # QSettings("mcmusic", "mcmusic-desktop") resolves through the XDG
+        # QSettings("glassmusic", "glassmusic-desktop") resolves through the XDG
         # config dir, so point it at scratch space before the first store.
         cls._old_config = os.environ.get("XDG_CONFIG_HOME")
         cls.tmp = Path(tempfile.mkdtemp(prefix="mcm-qt-it-"))
@@ -327,7 +327,7 @@ class QtApiIntegration(unittest.TestCase):
         self.assertEqual(theme.mode_of("system"), "auto")
 
     def test_09_fresh_install_uses_the_hosted_default(self):
-        from mcmusic_linux.api import DEFAULT_SERVER
+        from glassmusic_linux.api import DEFAULT_SERVER
         self.assertEqual(DEFAULT_SERVER, "https://glassmusic.sdisk.us")
 
         fresh = SessionStore()
@@ -361,8 +361,8 @@ class QtApiIntegration(unittest.TestCase):
         self.assertIs(out["future_flag"], True)
 
     def test_11_windows_native_settings_migrate_safely(self):
-        from mcmusic_linux import api as api_module
-        from mcmusic_linux.api import DEFAULT_SERVER
+        from glassmusic_linux import api as api_module
+        from glassmusic_linux.api import DEFAULT_SERVER
 
         store = SessionStore()
         store._s.remove("base_url")

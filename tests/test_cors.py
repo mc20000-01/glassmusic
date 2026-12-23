@@ -8,7 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
-import mcmusic  # noqa: E402
+import glassmusic  # noqa: E402
 
 CORS_HEADERS = (
     "Access-Control-Allow-Origin",
@@ -25,11 +25,11 @@ def vary_tokens(response):
 
 class CorsHeaderTests(unittest.TestCase):
     def setUp(self):
-        mcmusic.app.config.update(TESTING=True)
-        self.client = mcmusic.app.test_client()
+        glassmusic.app.config.update(TESTING=True)
+        self.client = glassmusic.app.test_client()
 
     def test_empty_origin_emits_no_cors_headers(self):
-        with patch.object(mcmusic, "CORS_ORIGIN", ""):
+        with patch.object(glassmusic, "CORS_ORIGIN", ""):
             response = self.client.get("/api/version")
         self.assertEqual(200, response.status_code)
         for name in CORS_HEADERS:
@@ -39,7 +39,7 @@ class CorsHeaderTests(unittest.TestCase):
         self.assertNotIn("origin", vary_tokens(response))
 
     def test_configured_origin_emits_cors_headers_and_vary(self):
-        with patch.object(mcmusic, "CORS_ORIGIN", "https://app.example"):
+        with patch.object(glassmusic, "CORS_ORIGIN", "https://app.example"):
             response = self.client.get("/api/version")
         self.assertEqual(200, response.status_code)
         self.assertEqual("https://app.example",
@@ -48,7 +48,7 @@ class CorsHeaderTests(unittest.TestCase):
         self.assertIn("Authorization", response.headers["Access-Control-Allow-Headers"])
 
     def test_manifest_follows_the_same_rule(self):
-        with patch.object(mcmusic, "CORS_ORIGIN", ""):
+        with patch.object(glassmusic, "CORS_ORIGIN", ""):
             response = self.client.get("/manifest.webmanifest")
         self.assertNotIn("Access-Control-Allow-Origin", response.headers)
         self.assertNotIn("origin", vary_tokens(response))

@@ -1,5 +1,5 @@
 # ============================================================================
-# mcmusic — what never leaves this machine
+# glassmusic — what never leaves this machine
 #
 # The repo is public. Anything that identifies the operator, opens a door, or
 # only exists at runtime stays out. Release binaries are uploaded to GitHub
@@ -7,7 +7,8 @@
 # ============================================================================
 
 # --- secrets, credentials, local config -------------------------------------
-mcmusic.env
+*.env
+glassmusic.env
 .env
 .env.*
 !.env.example
@@ -112,8 +113,8 @@ app/windows/*.spec
 app/ios/*.xcodeproj/
 app/ios/*.xcworkspace/
 app/ios/build/
-app/ios/McMusic/Assets.xcassets/AppIcon.appiconset/*.png
-app/ios/McMusic/Info.plist
+app/ios/GlassMusic/Assets.xcassets/AppIcon.appiconset/*.png
+app/ios/GlassMusic/Info.plist
 
 # --- published binaries -----------------------------------------------------
 # Built by scripts/publish_apps.sh and attached to GitHub Releases.
@@ -157,7 +158,7 @@ Liquid-Glass-Android/
 .refs/
 
 # The one signing key every build uses; without it updates cannot install.
-!keystore/mcmusic.p12
+!keystore/glassmusic.p12
 
 # v3 client build
 ui/node_modules/
@@ -172,9 +173,13 @@ web/prev/.artifacts/
 old/
 
 # Tauri build artifacts. The generated Android project is committed so CI and
-# releases use the same package id (dev.mcmusic.app), signing key and manifest;
+# releases use the same package id (dev.glassmusic.app), signing key and manifest;
 # desktop schema files and the iOS project are generated per build.
 app/tauri/node_modules/
 app/tauri/src-tauri/target/
 app/tauri/src-tauri/gen/*
 !app/tauri/src-tauri/gen/android/
+
+# Local alias kept outside git for existing gunicorn units that still use the
+# pre-rename module name; new units import glassmusic:app.
+/src/mc*.py

@@ -67,7 +67,7 @@ Kotlin/Compose Android client or the Preact web client.
 ## Desktop (PySide6 / Qt)
 
 - **PySide6 / Qt 6** — <https://doc.qt.io/qtforpython-6/>
-  Already used by `app/linux/mcmusic_linux`. Qt Widgets plus QtMultimedia is
+  Already used by `app/linux/glassmusic_linux`. Qt Widgets plus QtMultimedia is
   the right native path; do not replace it with a web wrapper.
 - **Lucide static assets** — the desktop client already mirrors Lucide icon
   geometry from the web tokens; keep that shared language when adding screens.

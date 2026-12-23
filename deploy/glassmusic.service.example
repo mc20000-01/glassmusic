@@ -1,0 +1,32 @@
+[Unit]
+Description=glassmusic self-hosted music server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Adjust these four paths for your install.
+User=glassmusic
+Group=glassmusic
+WorkingDirectory=/srv/glassmusic/app
+EnvironmentFile=/srv/glassmusic/app/glassmusic.env
+
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONPATH=/srv/glassmusic/app:/srv/glassmusic/app/src
+
+# Build the web client before starting: ( cd ui && npm ci && npm run build )
+ExecStart=/srv/glassmusic/app/.venv/bin/gunicorn -w 1 --threads 8 \
+  -b 127.0.0.1:8000 --timeout 600 \
+  --access-logfile - --error-logfile - glassmusic:app
+
+Restart=always
+RestartSec=3
+TimeoutStopSec=20
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/srv/glassmusic/data /srv/glassmusic/music
+
+[Install]
+WantedBy=multi-user.target

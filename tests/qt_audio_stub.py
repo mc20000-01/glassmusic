@@ -2,7 +2,7 @@
 
 CI runners and containers have no audio device, and constructing a real
 ``QAudioOutput`` there can segfault inside Qt's platform plugin. The stub is
-opt-in via ``MC_MUSIC_QT_AUDIO_STUB=1``: production code still constructs the
+opt-in via ``GLASS_MUSIC_QT_AUDIO_STUB=1``: production code still constructs the
 real objects, while the widget suite can exercise the same window and player
 logic without touching a sound card. It is not a blanket exception handler —
 Python errors in the client still fail the tests normally.
@@ -104,7 +104,7 @@ class FakeMediaPlayer(QObject):
 
 def install() -> None:
     """Replace the audio classes inside the player module only."""
-    from mcmusic_linux import player
+    from glassmusic_linux import player
 
     player.QAudioOutput = FakeAudioOutput
     player.QMediaPlayer = FakeMediaPlayer

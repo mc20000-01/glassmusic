@@ -55,7 +55,7 @@ log = logging.getLogger(__name__)
 def check_interval() -> float:
     """Seconds between checks for one follow (4 hours by default)."""
     try:
-        value = float(os.environ.get("MCMUSIC_FOLLOW_CHECK_SECONDS", CHECK_SECONDS))
+        value = float(os.environ.get("GLASSMUSIC_FOLLOW_CHECK_SECONDS", CHECK_SECONDS))
     except (TypeError, ValueError):
         value = CHECK_SECONDS
     return max(60.0, value)

@@ -3,10 +3,10 @@
 # The project file itself is generated in CI, so there is no Xcode project to
 # keep in sync by hand. Builds are unsigned simulator builds by design: no
 # Apple Developer credentials live in this repository.
-name: McMusic
+name: GlassMusic
 
 options:
-  bundleIdPrefix: dev.mcmusic
+  bundleIdPrefix: dev.glassmusic
   deploymentTarget:
     iOS: "17.0"
   createIntermediateGroups: true
@@ -17,21 +17,21 @@ configs:
   Release: release
 
 targets:
-  McMusic:
+  GlassMusic:
     type: application
     platform: iOS
     deploymentTarget: "17.0"
     sources:
-      - path: McMusic
+      - path: GlassMusic
     resources:
-      - path: McMusic/Assets.xcassets
-      - path: McMusic/PrivacyInfo.xcprivacy
+      - path: GlassMusic/Assets.xcassets
+      - path: GlassMusic/PrivacyInfo.xcprivacy
     info:
-      path: McMusic/Info.plist
+      path: GlassMusic/Info.plist
       properties:
         CFBundleDisplayName: glassmusic
-        CFBundleIdentifier: dev.mcmusic.ios
-        CFBundleName: McMusic
+        CFBundleIdentifier: dev.glassmusic.ios
+        CFBundleName: GlassMusic
         # Without these the generated Info.plist keeps XcodeGen's 1.0/1 defaults,
         # and AppVersion.current would read the wrong version for update checks.
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
@@ -47,8 +47,8 @@ targets:
           - arm64
     settings:
       base:
-        PRODUCT_NAME: McMusic
-        PRODUCT_BUNDLE_IDENTIFIER: dev.mcmusic.ios
+        PRODUCT_NAME: GlassMusic
+        PRODUCT_BUNDLE_IDENTIFIER: dev.glassmusic.ios
         MARKETING_VERSION: "4.4.0"
         CURRENT_PROJECT_VERSION: "64"
         SWIFT_VERSION: "5.10"
@@ -61,48 +61,48 @@ targets:
         PROVISIONING_PROFILE_SPECIFIER: ""
         ENABLE_TESTABILITY: YES
 
-  McMusicTests:
+  GlassMusicTests:
     type: bundle.unit-test
     platform: iOS
     deploymentTarget: "17.0"
     sources:
-      - path: McMusicTests
+      - path: GlassMusicTests
     dependencies:
-      - target: McMusic
+      - target: GlassMusic
     settings:
       base:
-        PRODUCT_NAME: McMusicTests
+        PRODUCT_NAME: GlassMusicTests
         SWIFT_VERSION: "5.10"
         CODE_SIGNING_ALLOWED: NO
 
 schemes:
   # App-only scheme: builds the shippable bundle without XCTest frameworks.
-  McMusicApp:
+  GlassMusicApp:
     build:
       targets:
-        McMusic: all
+        GlassMusic: all
     run:
-      target: McMusic
+      target: GlassMusic
     profile:
-      target: McMusic
+      target: GlassMusic
     analyze:
-      target: McMusic
+      target: GlassMusic
     archive:
-      target: McMusic
+      target: GlassMusic
 
-  McMusic:
+  GlassMusic:
     build:
       targets:
-        McMusic: all
-        McMusicTests: [test, run]
+        GlassMusic: all
+        GlassMusicTests: [test, run]
     test:
       targets:
-        - McMusicTests
+        - GlassMusicTests
     run:
-      target: McMusic
+      target: GlassMusic
     profile:
-      target: McMusic
+      target: GlassMusic
     analyze:
-      target: McMusic
+      target: GlassMusic
     archive:
-      target: McMusic
+      target: GlassMusic

@@ -1,7 +1,7 @@
-/** Browser checks ported from sandUI's `tests/` suite to mcmusic.
+/** Browser checks ported from sandUI's `tests/` suite to glassmusic.
  *
  * sandUI drives Chromium over raw CDP (`browser.mjs`, `browser-check.mjs`,
- * `ui-a11y.test.mjs`, `responsive.test.mjs`). mcmusic already runs Playwright
+ * `ui-a11y.test.mjs`, `responsive.test.mjs`). glassmusic already runs Playwright
  * against the built client, so the same checks live here:
  *
  *  - structure + accessible names for every route,

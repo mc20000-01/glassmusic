@@ -1,6 +1,6 @@
 # music_activity
 
-Publishes mcmusic's now-playing state as a live Rotur activity — the sink that
+Publishes glassmusic's now-playing state as a live Rotur activity — the sink that
 originChats can see.
 
 ```
@@ -11,7 +11,7 @@ music_activity/
   sinks/rotur.py  # status websocket, one long-lived connection
   config.py       # env only; never prints ROTUR_TOKEN
   demo.py         # fake player + live acceptance checks
-  bridge.py       # watches the mcmusic playback table
+  bridge.py       # watches the glassmusic playback table
 ```
 
 ## Install
@@ -26,10 +26,10 @@ Config (env):
 | --- | --- |
 | `ROTUR_TOKEN` | Rotur **sub-token** with `account:profile` (never the password) |
 | `ROTUR_ROOMS` | comma separated rooms, default `originChats` |
-| `ROTUR_ACTIVITY_ID` | activity id, default `mcmusic` |
-| `MCMUSIC_BASE` | public server, default `https://glassmusic.sdisk.us` |
-| `MCMUSIC_USER_ID` | account whose playback `bridge.py` watches |
-| `DATA_DIR` | where `mcmusic.db` lives (default `<repo>/data`) |
+| `ROTUR_ACTIVITY_ID` | activity id, default `glassmusic` |
+| `GLASSMUSIC_BASE` | public server, default `https://glassmusic.sdisk.us` |
+| `GLASSMUSIC_USER_ID` | account whose playback `bridge.py` watches |
+| `DATA_DIR` | where `glassmusic.db` lives (default `<repo>/data`) |
 
 ## Run
 
@@ -41,12 +41,12 @@ ROTUR_TOKEN=... .venv/bin/python -m music_activity.demo
 ROTUR_TOKEN=... .venv/bin/python -m music_activity.demo --selftest
 
 # legacy: one fixed account, beside the Flask service
-MCMUSIC_USER_ID=1 ROTUR_TOKEN=... .venv/bin/python -m music_activity.bridge
+GLASSMUSIC_USER_ID=1 ROTUR_TOKEN=... .venv/bin/python -m music_activity.bridge
 ```
 
 The server posts Rotur activity from each signed-in account over its own
 session; `bridge.py` predates that and only watches a single account. Do not run
-both for the same account — they share the `mcmusic` activity id and overwrite
+both for the same account — they share the `glassmusic` activity id and overwrite
 each other. `deploy/music-activity.service` has been removed for that reason.
 
 `bridge.py` polls `playback` every 2 s, detects track/play/seek/queue changes and
@@ -111,13 +111,13 @@ single message and edits it in place using the same REST contract as
 ```bash
 ORIGINCHATS_BASE=https://chat.example.com/api \
 ORIGINCHATS_TOKEN=... ORIGINCHATS_CHANNEL=... \
-MCMUSIC_USER_ID=1 ROTUR_TOKEN=... .venv/bin/python -m music_activity.bridge
+GLASSMUSIC_USER_ID=1 ROTUR_TOKEN=... .venv/bin/python -m music_activity.bridge
 ```
 
 The message id is persisted in `data/music_activity_originchats.json`; a restart
 edits the same message, and a 404 posts one replacement. Verified with a fake
 transport (POST → PATCH same id, 404 → one new POST) and the rendered markdown
 (`**Title** — Artist` plus the progress line). **It is inert on this host:**
-`ORIGINCHATS_BASE`/`TOKEN`/`CHANNEL` are not in `mcmusic.env`, so the sink is
+`ORIGINCHATS_BASE`/`TOKEN`/`CHANNEL` are not in `glassmusic.env`, so the sink is
 skipped until those are set.
 

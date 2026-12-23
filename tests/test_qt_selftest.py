@@ -20,7 +20,7 @@ ROOT = HERE.parent
 LINUX = ROOT / "app" / "linux"
 sys.path.insert(0, str(LINUX))
 
-from mcmusic_linux.cli import USAGE, _split  # noqa: E402
+from glassmusic_linux.cli import USAGE, _split  # noqa: E402
 
 try:
     if find_spec("PySide6") is None or find_spec("PySide6.QtWidgets") is None:
@@ -50,12 +50,12 @@ class QtSelftestTests(unittest.TestCase):
                 ),
             })
             result = subprocess.run(
-                [sys.executable, "-m", "mcmusic_linux", "--selftest"],
+                [sys.executable, "-m", "glassmusic_linux", "--selftest"],
                 cwd=ROOT, env=env, capture_output=True, text=True, timeout=60,
             )
         output = result.stdout + result.stderr
         self.assertEqual(result.returncode, 0, f"selftest output:\n{output}")
-        self.assertIn("mcmusic selftest: ok", result.stdout)
+        self.assertIn("glassmusic selftest: ok", result.stdout)
         self.assertNotIn("Failed to execute script", output)
         self.assertNotIn("Traceback", output)
 

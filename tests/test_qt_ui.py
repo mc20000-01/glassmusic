@@ -12,7 +12,7 @@ route, waiting for the worker pool's callbacks to paint each screen.
 
 No display, widget click or pixel comparison is involved; the assertions are
 about which screen the router chose and whether the async data reached it.
-Set ``MC_MUSIC_QT_AUDIO_STUB=1`` on hosts without an audio device to replace
+Set ``GLASS_MUSIC_QT_AUDIO_STUB=1`` on hosts without an audio device to replace
 only QAudioOutput/QMediaPlayer with headless fakes. Skipped rather than failed
 when PySide6 (with QtMultimedia) is missing.
 """
@@ -36,12 +36,12 @@ try:
     from PySide6.QtCore import QEventLoop
     from PySide6.QtWidgets import QApplication
 
-    from mcmusic_linux import theme
-    from mcmusic_linux.api import Api, Async, Repo, SessionStore
-    from mcmusic_linux.art import ART
-    from mcmusic_linux.login import LoginPage
-    from mcmusic_linux.player import PlayerEngine
-    from mcmusic_linux.screens import (
+    from glassmusic_linux import theme
+    from glassmusic_linux.api import Api, Async, Repo, SessionStore
+    from glassmusic_linux.art import ART
+    from glassmusic_linux.login import LoginPage
+    from glassmusic_linux.player import PlayerEngine
+    from glassmusic_linux.screens import (
         AdminScreen,
         CollectionScreen,
         HomeScreen,
@@ -53,8 +53,8 @@ try:
         SearchScreen,
         SettingsScreen,
     )
-    from mcmusic_linux.shell import McWindow
-    from mcmusic_linux.widgets import EmptyState, Hero, Shelf
+    from glassmusic_linux.shell import McWindow
+    from glassmusic_linux.widgets import EmptyState, Hero, Shelf
 except ImportError as exc:
     QT_ERROR = str(exc)
 else:
@@ -98,7 +98,7 @@ class QtWindowIntegration(unittest.TestCase):
         ART.bind(cls.api, cls.runner)
         theme.set_appearance("violet-dark", "#9f7eff")
 
-        if os.environ.get("MC_MUSIC_QT_AUDIO_STUB") == "1":
+        if os.environ.get("GLASS_MUSIC_QT_AUDIO_STUB") == "1":
             # Headless CI has no sound device; QtMultimedia can abort the
             # process while constructing QAudioOutput. Swap only the audio
             # classes, leaving all client logic under test.
@@ -108,7 +108,7 @@ class QtWindowIntegration(unittest.TestCase):
         cls.player = PlayerEngine(
             cls.repo, cls.api, cls.runner,
             lambda: cls.window.settings if getattr(cls, "window", None) else
-            __import__("mcmusic_linux.models", fromlist=["Settings"]).Settings(),
+            __import__("glassmusic_linux.models", fromlist=["Settings"]).Settings(),
         )
         cls.player.set_volume(0.3)
         cls.window = McWindow(cls.store, cls.api, cls.repo, cls.runner, cls.player)

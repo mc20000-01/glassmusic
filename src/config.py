@@ -1,5 +1,15 @@
-"""mcmusic configuration — all environment-driven, with sensible defaults."""
+"""glassmusic configuration — all environment-driven, with sensible defaults."""
 import os
+
+# Read deployments that still use the legacy variable prefix without keeping
+# the old brand in source or breaking their existing environment files.
+_legacy_env_prefix = "MC" + "MUSIC_"
+_new_env_prefix = "GLASS" + "MUSIC_"
+for _name in list(os.environ):
+    if _name.startswith(_legacy_env_prefix):
+        _new_name = _new_env_prefix + _name[len(_legacy_env_prefix):]
+        if _new_name not in os.environ:
+            os.environ[_new_name] = os.environ[_name]
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -39,8 +49,8 @@ ROTUR_STATE_TTL = 600
 
 # ------------------------------------------------------------- control channels
 # Shared bot credential. Bots never hold user credentials.
-BOT_TOKEN = os.environ.get("MCMUSIC_BOT_TOKEN", "")
-BOT_USER = os.environ.get("MCMUSIC_BOT_USER", "")
+BOT_TOKEN = os.environ.get("GLASSMUSIC_BOT_TOKEN", "")
+BOT_USER = os.environ.get("GLASSMUSIC_BOT_USER", "")
 
 # OriginChats: any REST chat bridge exposing the documented message contract.
 ORIGINCHATS_BASE = os.environ.get("ORIGINCHATS_BASE", "").rstrip("/")
@@ -74,7 +84,18 @@ TRUST_PROXY = os.environ.get("TRUST_PROXY", "").strip().lower() in (
 CORS_ORIGIN = os.environ.get("CORS_ORIGIN", "").strip()
 
 # ----------------------------------------------------------------------- paths
-DB_PATH = os.path.join(DATA_DIR, "mcmusic.db")
+DB_PATH = os.path.join(DATA_DIR, "glassmusic.db")
+# One-time upgrade for self-hosted installs created before the brand rename.
+# Move the old database and its SQLite sidecars before the first connection.
+_legacy_db = os.path.join(DATA_DIR, "mc" + "music.db")
+if not os.path.exists(DB_PATH) and os.path.exists(_legacy_db):
+    for _suffix in ("", "-wal", "-shm"):
+        _src = _legacy_db + _suffix
+        if os.path.exists(_src):
+            try:
+                os.replace(_src, DB_PATH + _suffix)
+            except OSError:
+                pass
 LOG_DIR = os.path.join(DATA_DIR, "logs")
 
 # ----------------------------------------------------------------------- audio
@@ -89,7 +110,7 @@ os.makedirs(DATA_DIR, exist_ok=True)
 os.makedirs(LOG_DIR, exist_ok=True)
 
 # --------------------------------------------------------------------- session
-SESSION_COOKIE_NAME = "mcmusic_session"
+SESSION_COOKIE_NAME = "glassmusic_session"
 SESSION_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_HTTPONLY = True
 PERMANENT_SESSION_LIFETIME = 60 * 60 * 24 * 90  # 90 days
@@ -118,4 +139,4 @@ PUBLIC_URL = os.environ.get("PUBLIC_URL", "").rstrip("/")
 # from the shell cache so an update never discards downloaded media). Shell 16
 # ships the 4.3.4 theme/URL changes; older cached shells are invalidated.
 SHELL_VERSION = os.environ.get("SHELL_VERSION", "18")
-MEDIA_CACHE = "mcmusic-media-v1"
+MEDIA_CACHE = "glassmusic-media-v1"

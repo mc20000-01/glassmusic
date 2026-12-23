@@ -22,12 +22,12 @@ contains_spaced() {
 
 setup_case() {
   local dir="$TMP/$1"
-  mkdir -p "$dir/app/linux/mcmusic_linux" "$dir/gui/android/app" "$dir/app/ios" "$dir/ui" "$dir/web"
-  printf 'FALLBACK_VERSION = "4.1.0"\n' > "$dir/app/linux/mcmusic_linux/version.py"
+  mkdir -p "$dir/app/linux/glassmusic_linux" "$dir/gui/android/app" "$dir/app/ios" "$dir/ui" "$dir/web"
+  printf 'FALLBACK_VERSION = "4.1.0"\n' > "$dir/app/linux/glassmusic_linux/version.py"
   printf 'versionName = "4.1.0"\n' > "$dir/gui/android/app/build.gradle.kts"
   printf '  MARKETING_VERSION: "4.1.0"\n' > "$dir/app/ios/project.yml"
-  printf '{"name":"mcmusic-ui","version":"4.1.0"}\n' > "$dir/ui/package.json"
-  printf '{"name":"mcmusic"}\n' > "$dir/web/manifest.webmanifest"
+  printf '{"name":"glassmusic-ui","version":"4.1.0"}\n' > "$dir/ui/package.json"
+  printf '{"name":"glassmusic"}\n' > "$dir/web/manifest.webmanifest"
   printf 'Version: 4.1.0\n' > "$dir/control"
   printf '%s\n' "$dir"
 }
@@ -36,7 +36,7 @@ run_case() {
   local dir=$1
   shift
   REPO_ROOT="$dir" \
-  VERSION_FILE="$dir/app/linux/mcmusic_linux/version.py" \
+  VERSION_FILE="$dir/app/linux/glassmusic_linux/version.py" \
   ANDROID_FILE="$dir/gui/android/app/build.gradle.kts" \
   IOS_FILE="$dir/app/ios/project.yml" \
   UI_PACKAGE="$dir/ui/package.json" \
@@ -49,7 +49,7 @@ run_case() {
 run_case_manifest() {
   local dir=$1
   REPO_ROOT="$dir" \
-  VERSION_FILE="$dir/app/linux/mcmusic_linux/version.py" \
+  VERSION_FILE="$dir/app/linux/glassmusic_linux/version.py" \
   ANDROID_FILE="$dir/gui/android/app/build.gradle.kts" \
   IOS_FILE="$dir/app/ios/project.yml" \
   UI_PACKAGE="$dir/ui/package.json" \
@@ -87,7 +87,7 @@ set -e
 contains "$deb_case/out.txt" 'version mismatch: version.py=4.1.0 but deb control=4.0.1'
 
 manifest_case="$(setup_case manifest)"
-printf '{"name":"mcmusic","version":"4.0.1"}\n' > "$manifest_case/web/manifest.webmanifest"
+printf '{"name":"glassmusic","version":"4.0.1"}\n' > "$manifest_case/web/manifest.webmanifest"
 set +e
 run_case "$manifest_case"
 status=$?

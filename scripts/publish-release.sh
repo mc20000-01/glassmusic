@@ -19,7 +19,7 @@ SHA="${GITHUB_SHA:-$(git rev-parse HEAD)}"
 REMOTE="${REMOTE:-origin}"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-VERSION_FILE="${VERSION_FILE:-$ROOT/app/linux/mcmusic_linux/version.py}"
+VERSION_FILE="${VERSION_FILE:-$ROOT/app/linux/glassmusic_linux/version.py}"
 VERSION_CHECK="${VERSION_CHECK:-$ROOT/scripts/check-versions.sh}"
 BUILD_DIR="${BUILD_DIR:-$ROOT/builds}"
 
@@ -80,7 +80,7 @@ declare -a required=(
   "glassmusic-tauri-macos-${version}.dmg"
   "glassmusic-tauri-macos-${version}.app.zip"
   "glassmusic-tauri-windows-${version}-setup.exe"
-  "mcmusic-desktop_${version}_all.deb"
+  "glassmusic-desktop_${version}_all.deb"
   "glassmusic-x86_64.AppImage"
   "glassmusic-macos-${version}.app.zip"
   "glassmusic-${version}.dmg"
@@ -147,7 +147,7 @@ if [[ -n $tag_commit && $tag_commit != "$SHA" ]]; then
 fi
 
 {
-  echo "## mcmusic latest (${version})"
+  echo "## glassmusic latest (${version})"
   echo
   echo "Current version: **${version}**. See [${tag}](https://github.com/${GH_REPO}/releases/tag/${tag}) for the immutable snapshot."
   echo
@@ -165,7 +165,7 @@ fi
 } > "$latest_notes"
 
 {
-  echo "## mcmusic ${version}"
+  echo "## glassmusic ${version}"
   echo
   echo "Stable snapshot from \`${SHA:0:12}\`."
   echo
@@ -285,7 +285,7 @@ else
   fi
 
   draft_created=1
-  run_gh release create "$tag" --draft --target "$SHA" --title "mcmusic $version" \
+  run_gh release create "$tag" --draft --target "$SHA" --title "glassmusic $version" \
     --notes-file "$version_notes" --latest=false
   run_gh release upload "$tag" "${assets[@]}"
   expect_asset_names "$tag"
@@ -320,10 +320,10 @@ while IFS= read -r old; do
 done < <(latest_assets)
 
 if [[ $latest_state == published ]]; then
-  run_gh release edit latest --title "mcmusic latest ($version)" \
+  run_gh release edit latest --title "glassmusic latest ($version)" \
     --notes-file "$latest_notes" --latest
 else
-  run_gh release create latest --target "$SHA" --title "mcmusic latest ($version)" \
+  run_gh release create latest --target "$SHA" --title "glassmusic latest ($version)" \
     --notes-file "$latest_notes" --latest
 fi
 run_gh release upload latest "${assets[@]}" --clobber

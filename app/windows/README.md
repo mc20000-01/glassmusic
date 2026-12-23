@@ -7,16 +7,16 @@ build, packaged with PyInstaller. Only the platform glue differs:
   by the optional `windows-media` extra. Metadata and media keys work in the
   Windows volume panel, lock screen and keyboard controls.
 - Audio goes through QtMultimedia's WASAPI backend.
-- Settings and the audio cache live under `%APPDATA%\mcmusic` and
-  `%LOCALAPPDATA%\mcmusic`.
+- Settings and the audio cache live under `%APPDATA%\glassmusic` and
+  `%LOCALAPPDATA%\glassmusic`.
 
-New to mcmusic? The [self-hosting guide](../../docs/selfhost.md) covers server
+New to glassmusic? The [self-hosting guide](../../docs/selfhost.md) covers server
 setup, HTTPS and connecting this desktop client.
 
 ```
 app/windows/
-  launcher.py   # frozen-app entry point (imports mcmusic_linux.cli)
-  build.ps1     # venv → PyInstaller → dist\mcmusic\mcmusic.exe
+  launcher.py   # frozen-app entry point (imports glassmusic_linux.cli)
+  build.ps1     # venv → PyInstaller → dist\glassmusic\glassmusic.exe
 ```
 
 ## Build
@@ -31,7 +31,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 Output:
 
 ```
-dist\mcmusic\mcmusic.exe        # portable folder
+dist\glassmusic\glassmusic.exe        # portable folder
 dist\glassmusic-windows-x64.zip    # zip the folder for sharing
 apps\windows\mainbuild.zip      # published for /api/builds unless -NoPublish
 ```
@@ -39,20 +39,20 @@ apps\windows\mainbuild.zip      # published for /api/builds unless -NoPublish
 The script creates `.venv-windows`, installs `app\linux` in editable mode plus
 PyInstaller and Pillow (to turn `web\icon-512.png` into a multi-size `.ico`),
 then bundles the shared package. The PyInstaller step is explicit about the
-shared client so an editable install cannot leave `mcmusic_linux.cli` out of
+shared client so an editable install cannot leave `glassmusic_linux.cli` out of
 the frozen app:
 
 ```powershell
 python -m PyInstaller --noconfirm --clean --windowed `
-  --name mcmusic --icon build\mcmusic.ico `
+  --name glassmusic --icon build\glassmusic.ico `
   --paths ..\linux `
-  --hidden-import mcmusic_linux.cli `
-  --collect-submodules mcmusic_linux --collect-data mcmusic_linux `
+  --hidden-import glassmusic_linux.cli `
+  --collect-submodules glassmusic_linux --collect-data glassmusic_linux `
   --hidden-import winsdk.windows.media launcher.py
 ```
 
-Settings live in `%APPDATA%\mcmusic\mcmusic-desktop.ini` and cached audio in
-`%LOCALAPPDATA%\mcmusic\audio`. MPRIS is not imported on Windows; SMTC is
+Settings live in `%APPDATA%\glassmusic\glassmusic-desktop.ini` and cached audio in
+`%LOCALAPPDATA%\glassmusic\audio`. MPRIS is not imported on Windows; SMTC is
 provided by the same `MediaBridge` the macOS build uses.
 
 Useful switches:
@@ -70,7 +70,7 @@ cd app\linux
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-python mcmusic-desktop
+python glassmusic-desktop
 ```
 
 ## Signing
@@ -78,5 +78,5 @@ python mcmusic-desktop
 Local builds are unsigned, so SmartScreen may warn on first run; choose
 **More info → Run anyway**. On a release machine, set `WINDOWS_CERT` and
 `WINDOWS_CERT_PASSWORD` (and optionally `SIGNTOOL`) to Authenticode-sign
-`mcmusic.exe`, then verify SMTC metadata and keyboard media controls in the
+`glassmusic.exe`, then verify SMTC metadata and keyboard media controls in the
 packaged build before publishing `apps\windows`.

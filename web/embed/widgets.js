@@ -1,6 +1,6 @@
 (() => {
   const SCRIPT = document.currentScript || Array.from(document.scripts).find(s => (s.src||'').includes('/static/embed/widgets.js'));
-  const BASE = (SCRIPT && (SCRIPT.dataset.mcmusicBase || SCRIPT.getAttribute('data-mcmusic-base'))) || (SCRIPT ? new URL('.', SCRIPT.src).origin : location.origin);
+  const BASE = (SCRIPT && (SCRIPT.dataset.glassmusicBase || SCRIPT.getAttribute('data-glassmusic-base'))) || (SCRIPT ? new URL('.', SCRIPT.src).origin : location.origin);
   /* Five palette families. Bare family ids (and auto/system) follow the
      visitor's light/dark preference; *-light / *-dark pin one half. Older
      names remain aliases so existing embed tags keep their colours. */
@@ -259,11 +259,11 @@ const THEMES = {
       const d = this._data;
       if(!d || d.error){
         const msg = !d ? 'Loading…' : esc(d.error);
-        this.shadowRoot.innerHTML = `<style>${sharedCSS}</style><div class="card"><div class="row"><div class="meta"><p class="kicker">mcmusic</p><p class="title">${msg}</p></div></div></div>`; return;
+        this.shadowRoot.innerHTML = `<style>${sharedCSS}</style><div class="card"><div class="row"><div class="meta"><p class="kicker">glassmusic</p><p class="title">${msg}</p></div></div></div>`; return;
       }
       const t = d.track || {};
       const title = t.title || 'Nothing playing right now';
-      const sub = t.artist ? `${esc(t.artist)}${t.album ? ' · '+esc(t.album) : ''}` : 'mcmusic';
+      const sub = t.artist ? `${esc(t.artist)}${t.album ? ' · '+esc(t.album) : ''}` : 'glassmusic';
       const state = this._stateText(d);
       const dur = Number(t.duration||0), pos = Math.min(dur||Infinity, Number(d.position||0));
       const pct = dur > 0 ? Math.max(0, Math.min(100, (pos/dur)*100)) : 0;
@@ -273,7 +273,7 @@ const THEMES = {
           <div class="row">
             <img class="cover" src="${esc(d.cover_url||'')}" alt="">
             <div class="meta">
-              <p class="kicker">${esc(d.user?.username||'mcmusic')}</p>
+              <p class="kicker">${esc(d.user?.username||'glassmusic')}</p>
               <p class="title">${esc(title)}</p>
               <p class="sub">${sub}</p>
               ${dur>0 ? `<div class="progress"><i style="width:${pct}%"></i></div><div class="foot" style="margin-top:6px"><span>${fmtTime(pos)}</span><span>${fmtTime(dur)}</span></div>` : ''}
@@ -293,7 +293,7 @@ const THEMES = {
       const d = this._data;
       if(!d || d.error){
         const msg = !d ? 'Loading…' : esc(d.error);
-        this.shadowRoot.innerHTML = `<style>${sharedCSS}</style><div class="card"><div class="row turn"><div class="platter paused"><div class="spindle"></div></div><div class="meta"><p class="kicker">mcmusic</p><p class="title">${msg}</p></div></div></div>`; return;
+        this.shadowRoot.innerHTML = `<style>${sharedCSS}</style><div class="card"><div class="row turn"><div class="platter paused"><div class="spindle"></div></div><div class="meta"><p class="kicker">glassmusic</p><p class="title">${msg}</p></div></div></div>`; return;
       }
       const t = d.track || {};
       const title = t.title || 'Nothing playing right now';
@@ -305,7 +305,7 @@ const THEMES = {
           <div class="row turn">
             <div class="platter"><img class="disc spin" src="${esc(d.cover_url||'')}" alt=""><div class="spindle"></div></div>
             <div class="meta">
-              <p class="kicker">${esc(d.user?.username||'mcmusic')} · turntable</p>
+              <p class="kicker">${esc(d.user?.username||'glassmusic')} · turntable</p>
               <p class="title">${esc(title)}</p>
               <p class="sub">${sub}</p>
               <div class="foot">
@@ -328,7 +328,7 @@ const THEMES = {
       }
       const t = d.track || {};
       const title = esc(t.title || 'Nothing playing');
-      const sub = esc(t.artist ? t.artist : (d.user?.username || 'mcmusic'));
+      const sub = esc(t.artist ? t.artist : (d.user?.username || 'glassmusic'));
       this.shadowRoot.innerHTML = `<style>${sharedCSS}</style>
         <a class="bar" href="${esc(d.profile_url||'#')}" target="_blank" rel="noopener">
           <img class="cover" src="${esc(d.cover_url||'')}" alt="">
@@ -347,7 +347,7 @@ const THEMES = {
         this.shadowRoot.innerHTML = `<style>${sharedCSS}</style><span class="badge"><span class="dot off"></span><span class="txt">${msg}</span></span>`; return;
       }
       const t = d.track || {};
-      const txt = t.title ? `${t.artist ? t.artist+' — ' : ''}${t.title}` : `${d.user?.username||'mcmusic'}: quiet`;
+      const txt = t.title ? `${t.artist ? t.artist+' — ' : ''}${t.title}` : `${d.user?.username||'glassmusic'}: quiet`;
       this.shadowRoot.innerHTML = `<style>${sharedCSS}</style>
         <a class="badge" href="${esc(d.profile_url||'#')}" target="_blank" rel="noopener" title="${esc(txt)}">
           <span class="dot ${d.listening?'':'off'}"></span>
@@ -363,7 +363,7 @@ const THEMES = {
       const d = this._data;
       if(!d || d.error){
         const msg = !d ? 'Loading…' : esc(d.error);
-        this.shadowRoot.innerHTML = `<style>${sharedCSS}</style><div class="card"><div class="row profile"><div class="meta"><p class="kicker">mcmusic</p><p class="title">${msg}</p></div></div></div>`; return;
+        this.shadowRoot.innerHTML = `<style>${sharedCSS}</style><div class="card"><div class="row profile"><div class="meta"><p class="kicker">glassmusic</p><p class="title">${msg}</p></div></div></div>`; return;
       }
       const t = d.track || {};
       const title = t.title || 'Nothing playing right now';
@@ -375,8 +375,8 @@ const THEMES = {
           <div class="row profile">
             <img class="cover" src="${esc(d.cover_url||'')}" alt="">
             <div class="meta">
-              <p class="kicker">mcmusic profile</p>
-              <p class="title">${esc(d.user?.username||'mcmusic')}</p>
+              <p class="kicker">glassmusic profile</p>
+              <p class="title">${esc(d.user?.username||'glassmusic')}</p>
               <p class="sub">${esc(title)}</p>
               <p class="sub" style="margin-top:2px">${sub}</p>
               <div class="foot">
@@ -398,7 +398,7 @@ const THEMES = {
         this.shadowRoot.innerHTML = `<style>${sharedCSS}</style><div class="bar"><div class="meta marquee"><span>${msg}</span></div></div>`; return;
       }
       const t = d.track || {};
-      const text = t.title ? `${d.user?.username||'mcmusic'} ${d.listening?'is listening to':'paused'} ${t.artist ? t.artist+' — ' : ''}${t.title}` : `${d.user?.username||'mcmusic'} is quiet right now`;
+      const text = t.title ? `${d.user?.username||'glassmusic'} ${d.listening?'is listening to':'paused'} ${t.artist ? t.artist+' — ' : ''}${t.title}` : `${d.user?.username||'glassmusic'} is quiet right now`;
       this.shadowRoot.innerHTML = `<style>${sharedCSS}</style>
         <a class="bar" href="${esc(d.profile_url||'#')}" target="_blank" rel="noopener">
           <span class="dot ${d.listening?'':'off'}"></span>
@@ -412,15 +412,15 @@ const THEMES = {
      class for a second name throws NotSupportedError and used to abort every
      definition after it, so the aliases get their own thin subclasses. */
   function defineAlias(tag, cls){ if(!customElements.get(tag)) customElements.define(tag, class extends cls {}); }
-  define('mcmusic-now', McNow);
-  define('mcmusic-turntable', McTurntable);
-  define('mcmusic-bar', McBar);
-  define('mcmusic-badge', McBadge);
-  define('mcmusic-card', McCard);
-  define('mcmusic-marquee', McMarquee);
-  defineAlias('mcmusic-now-playing', McNow);
-  defineAlias('mcmusic-profile', McCard);
-  defineAlias('mcmusic-ticker', McMarquee);
+  define('glassmusic-now', McNow);
+  define('glassmusic-turntable', McTurntable);
+  define('glassmusic-bar', McBar);
+  define('glassmusic-badge', McBadge);
+  define('glassmusic-card', McCard);
+  define('glassmusic-marquee', McMarquee);
+  defineAlias('glassmusic-now-playing', McNow);
+  defineAlias('glassmusic-profile', McCard);
+  defineAlias('glassmusic-ticker', McMarquee);
   window.__mcWidgetsScan = () => {
     // custom elements upgrade automatically; hook reserved for future dynamic mounts
   };

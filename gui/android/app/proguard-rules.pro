@@ -5,9 +5,9 @@
 
 # Activities, services and receivers are instantiated by name from the manifest
 # or AppWidgetManager, not from code that R8 can see.
--keep class dev.mcmusic.app.MainActivity { *; }
--keep class dev.mcmusic.app.playback.** { *; }
--keep class dev.mcmusic.app.widget.** { *; }
+-keep class dev.glassmusic.app.MainActivity { *; }
+-keep class dev.glassmusic.app.playback.** { *; }
+-keep class dev.glassmusic.app.widget.** { *; }
 
 # Media3 discovers session/player implementations reflectively.
 -keep class androidx.media3.** { *; }

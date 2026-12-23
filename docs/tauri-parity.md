@@ -34,8 +34,8 @@ mobile-specific.
 ## Tauri mobile shells
 
 Android and iOS now ship the Tauri app too: the Android APK keeps the existing
-`dev.mcmusic.app` id and signing key so it installs over the native app, and
-the iOS Simulator app keeps `dev.mcmusic.ios`. The native Android and iOS apps
+`dev.glassmusic.app` id and signing key so it installs over the native app, and
+the iOS Simulator app keeps `dev.glassmusic.ios`. The native Android and iOS apps
 remain published as fallback downloads. See
 [`docs/tauri-mobile.md`](tauri-mobile.md) for build steps and the known limits
 (background audio, widgets, deep links and in-app updates still live in the

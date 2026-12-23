@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "mcmusic-desktop"
+name = "glassmusic-desktop"
 dynamic = ["version"]
 description = "Native Linux desktop client for the glassmusic server"
 readme = "README.md"
@@ -19,13 +19,13 @@ macos-media = ["pyobjc-framework-MediaPlayer>=9.0; sys_platform == 'darwin'"]
 windows-media = ["winsdk>=1.0.0b10; sys_platform == 'win32'"]
 
 [project.scripts]
-mcmusic-desktop = "mcmusic_linux.cli:main"
+glassmusic-desktop = "glassmusic_linux.cli:main"
 
 [tool.setuptools.dynamic]
-version = { attr = "mcmusic_linux.version.FALLBACK_VERSION" }
+version = { attr = "glassmusic_linux.version.FALLBACK_VERSION" }
 
 [tool.setuptools.packages.find]
-include = ["mcmusic_linux*"]
+include = ["glassmusic_linux*"]
 
 [tool.setuptools.package-data]
-mcmusic_linux = ["assets/*"]
+glassmusic_linux = ["assets/*"]

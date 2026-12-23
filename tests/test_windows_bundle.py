@@ -1,6 +1,6 @@
 """Regression checks for the frozen Windows client.
 
-The bundle bug was a launcher that imported ``mcmusic_linux.cli`` while the
+The bundle bug was a launcher that imported ``glassmusic_linux.cli`` while the
 PyInstaller command only collected package data. These checks keep the explicit
 module flags in ``build.ps1`` and verify the Windows data locations.
 """
@@ -15,22 +15,22 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "app" / "linux"))
 
-from mcmusic_linux import paths  # noqa: E402
+from glassmusic_linux import paths  # noqa: E402
 
 
 class WindowsBundleTests(unittest.TestCase):
     def test_build_script_bundles_the_shared_client(self):
         text = (ROOT / "app" / "windows" / "build.ps1").read_text("utf-8")
         self.assertIn('--paths "$Linux"', text)
-        self.assertIn("--hidden-import mcmusic_linux.cli", text)
-        self.assertIn("--collect-submodules mcmusic_linux", text)
-        self.assertIn("--collect-data mcmusic_linux", text)
+        self.assertIn("--hidden-import glassmusic_linux.cli", text)
+        self.assertIn("--collect-submodules glassmusic_linux", text)
+        self.assertIn("--collect-data glassmusic_linux", text)
 
     def test_build_script_smoke_tests_the_frozen_exe(self):
         text = (ROOT / "app" / "windows" / "build.ps1").read_text("utf-8")
         self.assertIn('if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed', text)
         self.assertIn('$env:QT_QPA_PLATFORM = "offscreen"', text)
-        self.assertIn(r'& "dist\mcmusic\mcmusic.exe" --selftest', text)
+        self.assertIn(r'& "dist\glassmusic\glassmusic.exe" --selftest', text)
         self.assertIn("Failed to execute script", text)
         self.assertIn("$SmokeCode -ne 0", text)
 
@@ -42,11 +42,11 @@ class WindowsBundleTests(unittest.TestCase):
         ):
             self.assertEqual(
                 paths.settings_file().as_posix(),
-                "C:/Users/mc/AppData/Roaming/mcmusic/mcmusic-desktop.ini",
+                "C:/Users/mc/AppData/Roaming/glassmusic/glassmusic-desktop.ini",
             )
             self.assertEqual(
                 paths.audio_cache_dir().as_posix(),
-                "C:/Users/mc/AppData/Local/mcmusic/audio",
+                "C:/Users/mc/AppData/Local/glassmusic/audio",
             )
 
     def test_unix_locations_keep_xdg(self):
@@ -56,10 +56,10 @@ class WindowsBundleTests(unittest.TestCase):
         ):
             self.assertEqual(
                 paths.settings_file(),
-                Path("/tmp/xdg-config/mcmusic/mcmusic-desktop.conf"),
+                Path("/tmp/xdg-config/glassmusic/glassmusic-desktop.conf"),
             )
             self.assertEqual(
-                paths.audio_cache_dir(), Path("/tmp/xdg-cache/mcmusic/audio")
+                paths.audio_cache_dir(), Path("/tmp/xdg-cache/glassmusic/audio")
             )
 
 

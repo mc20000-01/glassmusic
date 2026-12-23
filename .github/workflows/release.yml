@@ -162,7 +162,7 @@ jobs:
       - name: Upload core artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: mcmusic-core-release
+          name: glassmusic-core-release
           path: builds/
           if-no-files-found: error
 
@@ -179,17 +179,17 @@ jobs:
       - name: Build native .app and .dmg
         run: |
           set -euo pipefail
-          version=$(sed -n 's/^FALLBACK_VERSION[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' app/linux/mcmusic_linux/version.py | head -1)
+          version=$(sed -n 's/^FALLBACK_VERSION[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' app/linux/glassmusic_linux/version.py | head -1)
           MAKE_DMG=1 VERSION="$version" ./app/macos/build.sh
           mkdir -p artifacts
-          ditto -c -k --sequesterRsrc --keepParent app/macos/dist/mcmusic.app "artifacts/glassmusic-macos-${version}.app.zip"
+          ditto -c -k --sequesterRsrc --keepParent app/macos/dist/glassmusic.app "artifacts/glassmusic-macos-${version}.app.zip"
           cp app/macos/dist/glassmusic-*.dmg artifacts/
       - name: Verify no web engine or HTML
         run: |
           set -euo pipefail
-          app=app/macos/dist/mcmusic.app
-          test -f "$app/Contents/MacOS/mcmusic"
-          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Contents/Info.plist" | grep -qx 'dev.mcmusic.app'
+          app=app/macos/dist/glassmusic.app
+          test -f "$app/Contents/MacOS/glassmusic"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Contents/Info.plist" | grep -qx 'dev.glassmusic.app'
           if find "$app" \( -iname 'QtWebEngine*' -o -iname 'QtWebKit*' -o -iname 'index.html' \) | grep -q .; then
             echo "macOS bundle contains a web engine or HTML assets" >&2
             exit 1
@@ -197,7 +197,7 @@ jobs:
       - name: Verify code signature
         # build.sh re-signs after every Info.plist edit and verifies locally;
         # this independent check stops a stale signature from being published.
-        run: codesign --verify --deep --strict --verbose=2 app/macos/dist/mcmusic.app
+        run: codesign --verify --deep --strict --verbose=2 app/macos/dist/glassmusic.app
       - name: Verify and smoke-test the packaged macOS downloads
         # Verify the bytes users actually download, not just the build folder.
         # The zip and DMG can pick up metadata that invalidates a signature,
@@ -208,16 +208,16 @@ jobs:
           trap 'hdiutil detach "$tmp/mount" -force >/dev/null 2>&1 || true; rm -rf "$tmp"' EXIT
           zip=$(ls artifacts/glassmusic-macos-*.app.zip)
           ditto -x -k "$zip" "$tmp"
-          codesign --verify --deep --strict --verbose=2 "$tmp/mcmusic.app"
-          codesign -d --verbose=4 "$tmp/mcmusic.app" 2>&1 | \
+          codesign --verify --deep --strict --verbose=2 "$tmp/glassmusic.app"
+          codesign -d --verbose=4 "$tmp/glassmusic.app" 2>&1 | \
             grep -E 'Identifier=|Format=|CodeDirectory|Hash=|Signature=' || true
           # Same headless smoke test as Windows: builds the real Qt window and
           # refreshes its theme, without sign-in, network or audio devices.
-          "$tmp/mcmusic.app/Contents/MacOS/mcmusic" --selftest
+          "$tmp/glassmusic.app/Contents/MacOS/glassmusic" --selftest
           dmg=$(ls artifacts/glassmusic-*.dmg)
           mkdir -p "$tmp/mount"
           hdiutil attach "$dmg" -mountpoint "$tmp/mount" -nobrowse -readonly >/dev/null
-          codesign --verify --deep --strict --verbose=2 "$tmp/mount/mcmusic.app"
+          codesign --verify --deep --strict --verbose=2 "$tmp/mount/glassmusic.app"
           hdiutil detach "$tmp/mount" -force >/dev/null
       - uses: actions/upload-artifact@v7
         with:
@@ -239,7 +239,7 @@ jobs:
         shell: pwsh
         run: |
           $root = (Get-Location).Path
-          $version = (Select-String -Path (Join-Path $root 'app/linux/mcmusic_linux/version.py') -Pattern 'FALLBACK_VERSION\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value
+          $version = (Select-String -Path (Join-Path $root 'app/linux/glassmusic_linux/version.py') -Pattern 'FALLBACK_VERSION\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value
           ./app/windows/build.ps1 -Version $version -Zip
           # build.ps1 leaves PowerShell in app/windows; restore the workspace root.
           Set-Location $root
@@ -248,9 +248,9 @@ jobs:
       - name: Verify no web engine or HTML
         shell: pwsh
         run: |
-          $exe = "app/windows/dist/mcmusic/mcmusic.exe"
+          $exe = "app/windows/dist/glassmusic/glassmusic.exe"
           if (-not (Test-Path $exe)) { throw "missing $exe" }
-          $web = Get-ChildItem -Path "app/windows/dist/mcmusic" -Recurse -File |
+          $web = Get-ChildItem -Path "app/windows/dist/glassmusic" -Recurse -File |
             Where-Object { $_.Name -match 'QtWebEngine|QtWebKit|index\.html' }
           if ($web) { throw "Windows build contains a web engine or HTML: $($web.FullName -join ', ')" }
       - uses: actions/upload-artifact@v7
@@ -300,7 +300,7 @@ jobs:
       - name: Collect Tauri Linux artifacts
         run: |
           set -euo pipefail
-          version=$(sed -n 's/^FALLBACK_VERSION[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' app/linux/mcmusic_linux/version.py | head -1)
+          version=$(sed -n 's/^FALLBACK_VERSION[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' app/linux/glassmusic_linux/version.py | head -1)
           mkdir -p artifacts
           deb=$(find app/tauri/src-tauri/target/release/bundle/deb -maxdepth 2 -type f -name '*.deb' | head -n 1)
           appimage=$(find app/tauri/src-tauri/target/release/bundle/appimage -maxdepth 2 -type f -name '*.AppImage' | head -n 1)
@@ -348,7 +348,7 @@ jobs:
       - name: Collect Tauri macOS artifacts
         run: |
           set -euo pipefail
-          version=$(sed -n 's/^FALLBACK_VERSION[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' app/linux/mcmusic_linux/version.py | head -1)
+          version=$(sed -n 's/^FALLBACK_VERSION[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' app/linux/glassmusic_linux/version.py | head -1)
           mkdir -p artifacts
           echo "== bundle tree =="; find app/tauri/src-tauri/target/release/bundle -maxdepth 3 -print || true
           dmg=$(find app/tauri/src-tauri/target/release/bundle -type f -name '*.dmg' | head -n 1)
@@ -406,7 +406,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $root = (Get-Location).Path
-          $version = (Select-String -Path (Join-Path $root 'app/linux/mcmusic_linux/version.py') -Pattern 'FALLBACK_VERSION\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value
+          $version = (Select-String -Path (Join-Path $root 'app/linux/glassmusic_linux/version.py') -Pattern 'FALLBACK_VERSION\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value
           New-Item -ItemType Directory -Force -Path artifacts | Out-Null
           Write-Host "== bundle tree =="
           Get-ChildItem -Path 'app/tauri/src-tauri/target/release/bundle' -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName }
@@ -432,21 +432,21 @@ jobs:
       - name: Prepare app icon
         run: |
           set -euo pipefail
-          mkdir -p app/ios/McMusic/Assets.xcassets/AppIcon.appiconset
-          sips -z 1024 1024 web/icon-512.png --out app/ios/McMusic/Assets.xcassets/AppIcon.appiconset/icon-1024.png >/dev/null
+          mkdir -p app/ios/GlassMusic/Assets.xcassets/AppIcon.appiconset
+          sips -z 1024 1024 web/icon-512.png --out app/ios/GlassMusic/Assets.xcassets/AppIcon.appiconset/icon-1024.png >/dev/null
       - name: Generate Xcode project
         run: xcodegen generate --spec app/ios/project.yml --project app/ios
       - name: Build and test unsigned iOS Simulator app
         run: |
           set -euo pipefail
           derived=build/ios
-          common=(-project app/ios/McMusic.xcodeproj -configuration Release CODE_SIGNING_ALLOWED=NO)
-          xcodebuild "${common[@]}" -scheme McMusicApp -derivedDataPath "$derived" \
+          common=(-project app/ios/GlassMusic.xcodeproj -configuration Release CODE_SIGNING_ALLOWED=NO)
+          xcodebuild "${common[@]}" -scheme GlassMusicApp -derivedDataPath "$derived" \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             ARCHS='arm64 x86_64' ONLY_ACTIVE_ARCH=NO build
           sim_id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin); devs=[x for r in d["devices"].values() for x in r if x.get("isAvailable") and x["name"].startswith("iPhone")]; print(devs[0]["udid"] if devs else "")')
           if [ -n "$sim_id" ]; then
-            xcodebuild "${common[@]}" -scheme McMusic -derivedDataPath build/ios-tests \
+            xcodebuild "${common[@]}" -scheme GlassMusic -derivedDataPath build/ios-tests \
               -sdk iphonesimulator -destination "platform=iOS Simulator,id=$sim_id" \
               test
           else
@@ -455,10 +455,10 @@ jobs:
       - name: Package simulator build
         run: |
           set -euo pipefail
-          version=$(sed -n 's/^FALLBACK_VERSION[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' app/linux/mcmusic_linux/version.py | head -1)
-          app=build/ios/Build/Products/Release-iphonesimulator/McMusic.app
-          test -f "$app/McMusic"
-          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Info.plist" | grep -qx 'dev.mcmusic.ios'
+          version=$(sed -n 's/^FALLBACK_VERSION[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' app/linux/glassmusic_linux/version.py | head -1)
+          app=build/ios/Build/Products/Release-iphonesimulator/GlassMusic.app
+          test -f "$app/GlassMusic"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Info.plist" | grep -qx 'dev.glassmusic.ios'
           # Never publish an app whose plist reports a placeholder version.
           build_number=$(sed -n 's/.*CURRENT_PROJECT_VERSION:[[:space:]]*"\([^"]*\)".*/\1/p' app/ios/project.yml | head -1)
           got_version=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$app/Info.plist")
@@ -475,7 +475,7 @@ jobs:
           ditto -c -k --sequesterRsrc --keepParent "$app" "artifacts/glassmusic-ios-native-simulator-${version}.app.zip"
       - uses: actions/upload-artifact@v7
         with:
-          name: mcmusic-ios-release
+          name: glassmusic-ios-release
           path: artifacts/
           if-no-files-found: error
 
@@ -581,11 +581,11 @@ jobs:
       - name: Package simulator build
         run: |
           set -euo pipefail
-          version=$(sed -n 's/^FALLBACK_VERSION[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' app/linux/mcmusic_linux/version.py | head -1)
+          version=$(sed -n 's/^FALLBACK_VERSION[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' app/linux/glassmusic_linux/version.py | head -1)
           build_number=$(sed -n 's/.*CURRENT_PROJECT_VERSION:[[:space:]]*"\([^"]*\)".*/\1/p' app/ios/project.yml | head -1)
           app=$(find app/tauri/src-tauri/gen/apple/build -maxdepth 3 -type d -name '*.app' | head -n 1)
           test -n "$app"
-          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Info.plist" | grep -qx 'dev.mcmusic.ios'
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Info.plist" | grep -qx 'dev.glassmusic.ios'
           got_version=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$app/Info.plist")
           got_build=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$app/Info.plist")
           if [ "$got_version" != "$version" ] || [ "$got_build" != "$build_number" ]; then
@@ -621,8 +621,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p builds
-          cp -R artifacts/mcmusic-core-release/. builds/
-          for f in artifacts/glassmusic-macos-release/* artifacts/glassmusic-windows-release/* artifacts/mcmusic-ios-release/* artifacts/glassmusic-tauri-linux-release/* artifacts/glassmusic-tauri-macos-release/* artifacts/glassmusic-tauri-windows-release/* artifacts/glassmusic-android-tauri-release/* artifacts/glassmusic-ios-tauri-release/*; do
+          cp -R artifacts/glassmusic-core-release/. builds/
+          for f in artifacts/glassmusic-macos-release/* artifacts/glassmusic-windows-release/* artifacts/glassmusic-ios-release/* artifacts/glassmusic-tauri-linux-release/* artifacts/glassmusic-tauri-macos-release/* artifacts/glassmusic-tauri-windows-release/* artifacts/glassmusic-android-tauri-release/* artifacts/glassmusic-ios-tauri-release/*; do
             [ -f "$f" ] || continue
             cp "$f" builds/
           done

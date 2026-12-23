@@ -8,8 +8,8 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "app", "linux"))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
-from mcmusic_linux import server_url  # noqa: E402
-from mcmusic_linux.tui import DEFAULT_SERVER as TUI_DEFAULT  # noqa: E402
+from glassmusic_linux import server_url  # noqa: E402
+from glassmusic_linux.tui import DEFAULT_SERVER as TUI_DEFAULT  # noqa: E402
 from config import DEFAULT_PUBLIC_URL  # noqa: E402
 from music_activity.config import DEFAULT_PUBLIC_URL as ACTIVITY_DEFAULT  # noqa: E402
 

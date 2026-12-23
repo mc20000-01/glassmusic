@@ -1,6 +1,6 @@
 # Deterministic mix (no ranking model)
 
-There is no ranking model in mcmusic. The former next-song MDL experiment,
+There is no ranking model in glassmusic. The former next-song MDL experiment,
 its work-rate gate, its `data/next_song_mdl.json` snapshot and the
 `POST /api/model/rank` endpoint have all been removed. Nothing in the server
 calls an AI model when choosing what plays next, and no new model calls are

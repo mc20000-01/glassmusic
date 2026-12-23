@@ -20,7 +20,7 @@ gradle_file="$android_dir/app/build.gradle.kts"
 apk="$android_dir/app/build/outputs/apk/release/app-release.apk"
 android_version=$(grep -oP 'versionName\s*=\s*"\K[^"]+' "$gradle_file" | head -1 || true)
 android_version=${android_version:-dev}
-desktop_version=$(PYTHONPATH=app/linux python3 -c 'from mcmusic_linux.version import FALLBACK_VERSION; print(FALLBACK_VERSION)' 2>/dev/null || true)
+desktop_version=$(PYTHONPATH=app/linux python3 -c 'from glassmusic_linux.version import FALLBACK_VERSION; print(FALLBACK_VERSION)' 2>/dev/null || true)
 desktop_version=${desktop_version:-0.0.0}
 
 # Release output is the only thing that ships. A debug build must never be
@@ -42,11 +42,11 @@ else
   echo "no release APK at $apk (build gui/android with ./gradlew :app:assembleRelease)" >&2
 fi
 
-deb_src="apps/linux/mcmusic-desktop_${desktop_version}_all.deb"
+deb_src="apps/linux/glassmusic-desktop_${desktop_version}_all.deb"
 if [ -f "$deb_src" ]; then
-  find builds -maxdepth 1 -name 'mcmusic-desktop_*_all.deb' -delete
-  cp "$deb_src" "builds/mcmusic-desktop_${desktop_version}_all.deb"
-  echo "collected builds/mcmusic-desktop_${desktop_version}_all.deb"
+  find builds -maxdepth 1 -name 'glassmusic-desktop_*_all.deb' -delete
+  cp "$deb_src" "builds/glassmusic-desktop_${desktop_version}_all.deb"
+  echo "collected builds/glassmusic-desktop_${desktop_version}_all.deb"
 else
   echo "no deb at $deb_src (run scripts/build_deb.sh first)" >&2
 fi
@@ -69,7 +69,7 @@ fi
   for name in \
     "glassmusic-${android_version}.apk" \
     "glassmusic-android-native-${android_version}.apk" \
-    "mcmusic-desktop_${desktop_version}_all.deb" \
+    "glassmusic-desktop_${desktop_version}_all.deb" \
     "glassmusic-x86_64.AppImage" \
     "glassmusic-linux-source.zip" \
     "glassmusic-macos-${desktop_version}.app.zip" \

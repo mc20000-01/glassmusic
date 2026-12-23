@@ -7,12 +7,12 @@ from unittest.mock import patch
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from mcmusic_linux.models import BuildInfo  # noqa: E402
-from mcmusic_linux import updates  # noqa: E402
+from glassmusic_linux.models import BuildInfo  # noqa: E402
+from glassmusic_linux import updates  # noqa: E402
 
 
 def build(**changes) -> BuildInfo:
-    values = dict(kind="windows-zip", label="Windows", name="mcmusic for Windows",
+    values = dict(kind="windows-zip", label="Windows", name="glassmusic for Windows",
                   available=True, file="glassmusic-windows-4.2.0.zip",
                   version="4.2.0", url="/apps/windows/glassmusic-windows-4.2.0.zip",
                   bytes=0)
@@ -44,7 +44,7 @@ class SelectionTests(unittest.TestCase):
             self.assertEqual(("tauri-linux-deb", "tauri-linux-appimage",
                               "linux-deb", "linux-appimage"),
                              updates.platform_kinds("Linux"))
-        with patch.dict(os.environ, {"APPIMAGE": "/tmp/mcmusic.AppImage"}):
+        with patch.dict(os.environ, {"APPIMAGE": "/tmp/glassmusic.AppImage"}):
             self.assertEqual(("tauri-linux-appimage", "tauri-linux-deb",
                               "linux-appimage", "linux-deb"),
                              updates.platform_kinds("Linux"))
@@ -79,8 +79,8 @@ class SelectionTests(unittest.TestCase):
 
 class DownloadPageTests(unittest.TestCase):
     def test_points_at_the_public_page_not_an_artifact(self) -> None:
-        self.assertEqual("https://mcmusic.example/downloads",
-                         updates.download_page("https://mcmusic.example/"))
+        self.assertEqual("https://glassmusic.example/downloads",
+                         updates.download_page("https://glassmusic.example/"))
         self.assertEqual("http://localhost:8000/downloads",
                          updates.download_page("http://localhost:8000"))
 

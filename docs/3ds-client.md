@@ -1,4 +1,4 @@
-# A mcmusic client for the Nintendo 2DS / 3DS — feasibility notes
+# A glassmusic client for the Nintendo 2DS / 3DS — feasibility notes
 
 Short version: it is buildable as a **homebrew .3dsx / .cia**, but it is a
 different kind of project from the Android app. The 3DS has no browser engine,
@@ -76,7 +76,7 @@ Covered by `tests/test_device_auth.py` against a real throwaway server.
 
 `app/3ds/` is a devkitARM + libctru + citro2d project. The first milestone
 pairs, lists up to 100 tracks, and downloads the selected track to
-`sdmc:/3ds/mcmusic/cache/`. It does **not** decode audio yet: libctru ships
+`sdmc:/3ds/glassmusic/cache/`. It does **not** decode audio yet: libctru ships
 ADPCM but not MP3, and the stream endpoint currently serves the original file.
 That decoder (or a server-side PCM/ADPCM transcode endpoint) is the next real
 block of work, not a UI detail.

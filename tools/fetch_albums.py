@@ -27,7 +27,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fix_music_db import DATA_DIR, MUSIC_DIR, set_album_tag  # noqa: E402
 
-DB_PATH = os.path.join(DATA_DIR, "mcmusic.db")
+DB_PATH = os.path.join(DATA_DIR, "glassmusic.db")
 DONE_PATH = os.path.join(DATA_DIR, ".album_fetch_done.json")
 
 RATE_RE = ("429", "too many requests", "rate limit", "confirm you", "403", "not a bot")
@@ -100,7 +100,7 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
-    db_path = os.path.join(os.path.abspath(args.data_dir), "mcmusic.db")
+    db_path = os.path.join(os.path.abspath(args.data_dir), "glassmusic.db")
     music_dir = os.path.abspath(args.music_dir)
     if not os.path.exists(db_path):
         print(f"ERROR: database not found: {db_path}")

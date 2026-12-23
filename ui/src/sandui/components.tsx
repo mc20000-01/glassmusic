@@ -1,4 +1,4 @@
-/** Forked sandUI component kit for the mcmusic SPA.
+/** Forked sandUI component kit for the glassmusic SPA.
  *
  * This module is the app's `flufi-ui/components`: it keeps flufi's behaviour
  * (signals, async loading, context menus, popouts) but stamps sandUI's
@@ -23,7 +23,7 @@ const none = () => "";
 
 const buttonVariant = (p: Props): string => {
     const variant = String(p.variant ?? "filled");
-    // `accent-subtle` is a *selected* state in mcmusic (palette cards, icon
+    // `accent-subtle` is a *selected* state in glassmusic (palette cards, icon
     // choices). Filling it with the accent made the label accent-on-accent, so
     // keep it tonal instead: faint accent surface, accent rim, readable ink.
     if (variant === "accent") return "sand-btn sand-btn--primary";

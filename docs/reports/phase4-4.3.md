@@ -1,4 +1,4 @@
-# mcmusic 4.3.0 — Phase 4 report
+# glassmusic 4.3.0 — Phase 4 report
 
 Branch: `design-4.3.0`, based on the CI-green iOS phase (`fc27b2f`). Qt-only phase: no version bump and no release action.
 
@@ -18,7 +18,7 @@ Branch: `design-4.3.0`, based on the CI-green iOS phase (`fc27b2f`). Qt-only pha
 - `.venv/bin/python -m pytest tests/test_no_gradients.py tests/test_contrast.py tests/test_generated_fresh.py tests/test_blobs.py tests/test_font_bundling.py tests/test_lucide_paths.py -q` — 9 passed.
 - `.venv/bin/python -m pytest tests/test_blob_paths.py tests/test_no_gradients.py -q` — 4 passed offscreen locally (see tail below).
 - `git diff --check` — no whitespace errors.
-- The full local pytest invocation is not a valid proxy for CI here: this workspace contains stale `__pycache__` modules and an `old/` source tree that shadows `mcmusic_linux` during collection. CI runs from a clean checkout with `QT_QPA_PLATFORM=offscreen` and the audio stub, so its Qt and Python jobs are authoritative.
+- The full local pytest invocation is not a valid proxy for CI here: this workspace contains stale `__pycache__` modules and an `old/` source tree that shadows `glassmusic_linux` during collection. CI runs from a clean checkout with `QT_QPA_PLATFORM=offscreen` and the audio stub, so its Qt and Python jobs are authoritative.
 
 ### Local test tail
 
@@ -40,12 +40,12 @@ Branch: `design-4.3.0`, based on the CI-green iOS phase (`fc27b2f`). Qt-only pha
 Every authored file in this phase is reproduced below in full. Generated blob modules from Phase 0 are unchanged.
 
 
-### `app/linux/mcmusic_linux/api.py`
+### `app/linux/glassmusic_linux/api.py`
 
 ```python
-"""HTTP + session layer for the mcmusic server.
+"""HTTP + session layer for the glassmusic server.
 
-The server authenticates with the signed ``mcmusic_session`` cookie, exactly
+The server authenticates with the signed ``glassmusic_session`` cookie, exactly
 like the browser and Android clients. Requests run off the GUI thread through a
 small thread pool; results are delivered back on the Qt main thread.
 """
@@ -146,7 +146,7 @@ class Async(QObject):
 
     def __init__(self, parent: QObject | None = None):
         super().__init__(parent)
-        self._pool = ThreadPoolExecutor(max_workers=8, thread_name_prefix="mcmusic-net")
+        self._pool = ThreadPoolExecutor(max_workers=8, thread_name_prefix="glassmusic-net")
         self._seq = 0
         self._lock = threading.Lock()
         self._callbacks: dict[int, tuple[Optional[Callable], Optional[Callable]]] = {}
@@ -208,7 +208,7 @@ class SessionStore:
             self._s = QSettings(str(path), QSettings.IniFormat)
         else:
             # Preserve the existing native QSettings location on Linux/macOS.
-            self._s = QSettings("mcmusic", "mcmusic-desktop")
+            self._s = QSettings("glassmusic", "glassmusic-desktop")
 
     # base url -------------------------------------------------------------
     @property
@@ -1189,7 +1189,7 @@ def query(params: dict[str, Any]) -> str:
 ```
 
 
-### `app/linux/mcmusic_linux/blob_paths.py`
+### `app/linux/glassmusic_linux/blob_paths.py`
 
 ```python
 """Read the generated 100x100 blob paths into paint-ready Qt paths.
@@ -1355,7 +1355,7 @@ def blob_path(id: str, rect: QRectF) -> QPainterPath:
 ```
 
 
-### `app/linux/mcmusic_linux/shell.py`
+### `app/linux/glassmusic_linux/shell.py`
 
 ```python
 """The native window: rail, masthead, content stack, deck and overlays."""
@@ -1622,7 +1622,7 @@ class Rail(QWidget):
         brand_line.setContentsMargins(10, 0, 10, 16)
         brand_line.setSpacing(9)
         brand_line.addWidget(Mark(26))
-        brand_line.addWidget(Txt("mcmusic", size=20, family="display", token="on_surface"))
+        brand_line.addWidget(Txt("glassmusic", size=20, family="display", token="on_surface"))
         brand_line.addStretch(1)
         brand_line.addWidget(Txt("LINUX", size=14, token="primary", weight=QFont.Weight.Bold))
         layout.addWidget(brand)
@@ -1908,7 +1908,7 @@ class Deck(QWidget):
         p.drawRoundedRect(capsule, radius, radius)
 
 
-QUEUE_MIME = "application/x-mcmusic-queue-index"
+QUEUE_MIME = "application/x-glassmusic-queue-index"
 
 
 class QueueRow(QWidget):
@@ -2547,7 +2547,7 @@ class McWindow(QMainWindow):
         self._notice = ""
         self._radio_busy = False
 
-        self.setWindowTitle("mcmusic")
+        self.setWindowTitle("glassmusic")
         self.resize(1280, 830)
         self.setMinimumSize(940, 620)
 
@@ -2595,7 +2595,7 @@ class McWindow(QMainWindow):
             self.run(lambda: self.repo.me(force=True), self.after_login,
                      self._restore_failed)
         elif self.store.pending_token:
-            # A mcmusic://oauth?token=… deep link arrived before any session.
+            # A glassmusic://oauth?token=… deep link arrived before any session.
             self.stack.setCurrentWidget(self.splash)
             self.run(self._restore_token_session, self.after_login,
                      self._token_restore_failed)
@@ -3239,9 +3239,9 @@ class McWindow(QMainWindow):
     def _update_window_title(self) -> None:
         track = self.player.current
         if track is None:
-            self.setWindowTitle("mcmusic")
+            self.setWindowTitle("glassmusic")
         else:
-            self.setWindowTitle(f"mcmusic — {track.title} · {track.artist}")
+            self.setWindowTitle(f"glassmusic — {track.title} · {track.artist}")
 
     def show_now_playing(self) -> None:
         self.drawer.hide()
@@ -3860,10 +3860,10 @@ class McWindow(QMainWindow):
 ```
 
 
-### `app/linux/mcmusic_linux/widgets.py`
+### `app/linux/glassmusic_linux/widgets.py`
 
 ```python
-"""Custom-painted widgets that carry the mcmusic 4.2.0 look natively.
+"""Custom-painted widgets that carry the glassmusic 4.2.0 look natively.
 
 Everything draws with QPainter from the generated palette and authored shape,
 type and motion tokens: flat tonal containers, very round pills and cards,
@@ -5796,8 +5796,8 @@ sys.path.insert(0, str(ROOT / "app" / "linux"))
 
 from PySide6.QtCore import QRectF  # noqa: E402
 
-from mcmusic_linux.blobs import BLOB_PATHS  # noqa: E402
-from mcmusic_linux.blob_paths import blob_id_for, blob_path  # noqa: E402
+from glassmusic_linux.blobs import BLOB_PATHS  # noqa: E402
+from glassmusic_linux.blob_paths import blob_id_for, blob_path  # noqa: E402
 
 EPS = 1e-6
 

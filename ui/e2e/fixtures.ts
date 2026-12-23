@@ -2,7 +2,7 @@
  *
  * Every test gets a fresh page, a signed-in session, a restored "currently
  * playing" track, and fully stubbed API traffic. Nothing here talks to a real
- * mcmusic server, and no cover id is handed to CoverArt: the library stubs are
+ * glassmusic server, and no cover id is handed to CoverArt: the library stubs are
  * empty and the restored track has a non-numeric id, so artwork is rendered as
  * a local placeholder instead of fetching an image.
  */
@@ -271,8 +271,8 @@ export const test = base.extend<{ signedInPage: Page }>({
             if (location.pathname !== "/static/ui/" && location.pathname !== "/static/ui") return;
             history.replaceState(null, "", "/");
             try {
-                localStorage.setItem("mcmusic:player:v1", JSON.stringify(snapshot));
-                localStorage.setItem("mcmusic:lyricsOpen", "false");
+                localStorage.setItem("glassmusic:player:v1", JSON.stringify(snapshot));
+                localStorage.setItem("glassmusic:lyricsOpen", "false");
             } catch { /* private mode: the app still renders */ }
         }, PLAYER_SNAPSHOT);
 

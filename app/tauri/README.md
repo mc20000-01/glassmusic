@@ -11,9 +11,9 @@ Settings (stored locally) for packaged/custom-server use.
 ## Mobile builds
 
 The Android project is committed at `src-tauri/gen/android` with application id
-`dev.mcmusic.app` and the existing release signing key, so a Tauri APK installs
+`dev.glassmusic.app` and the existing release signing key, so a Tauri APK installs
 over the native Android app. iOS uses the same configuration with bundle id
-`dev.mcmusic.ios`; its `gen/apple` project is generated on the macOS CI runner.
+`dev.glassmusic.ios`; its `gen/apple` project is generated on the macOS CI runner.
 
 ```bash
 ./scripts/build_ui_tauri.sh

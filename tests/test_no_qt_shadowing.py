@@ -49,7 +49,7 @@ QT_MEMBERS = {name for cls in QT_CLASSES for name in dir(cls)}
 # `pos`, `icon`, `scroll`, `actions` and `clear`.
 ALLOWLIST: set[tuple[str, str]] = set()
 
-QT_DIR = pathlib.Path(__file__).resolve().parents[1] / "app" / "linux" / "mcmusic_linux"
+QT_DIR = pathlib.Path(__file__).resolve().parents[1] / "app" / "linux" / "glassmusic_linux"
 
 
 def assigned_self_attributes(path: pathlib.Path):

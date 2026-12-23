@@ -52,7 +52,7 @@ release verification.
 - [x] Every track row supports swipe right to like/unlike and long-press to open
       the same action menu as the ellipsis button.
 - [x] Admins get swipe left (or the action menu) to remove a track from
-      mcmusic, with a confirmation dialog. The server endpoint deletes the row,
+      glassmusic, with a confirmation dialog. The server endpoint deletes the row,
       file, likes, playlists and queue references.
 - [x] A shared library revision refreshes Home, Search, Library, collection
       sheets and Playlists after a like or deletion; `Playback.removeTrack`
@@ -91,7 +91,7 @@ release verification.
 - [x] **Delivery verification:** GitHub `latest` and live `/get` serve
       `sha256:99dc3cc77a7723bc6dd86e22398a439f8e09b0d0c2d5d037ba3b90d3bf013d43`
       (29,298,427 bytes); `apps/android`, `builds/` and `web/apps` hold the same
-      bytes. Package `dev.mcmusic.app`, `versionCode 49`, `versionName 3.3.7`,
+      bytes. Package `dev.glassmusic.app`, `versionCode 49`, `versionName 3.3.7`,
       min/target SDK 34, compile SDK 36 and the signer SHA-256 are unchanged.
 
 ## 3.3.8 round
@@ -109,8 +109,8 @@ release verification.
       jumped several queue entries instead of firing one fixed skip.
 - [x] **Delivery verification:** this release served
       `sha256:60565f98a3a9b43247659afd4a4f3055bfc812c750b2b60b0671bd0c076ff012`
-      (29,298,427 bytes) before the 3.3.9 bump; `builds/mcmusic-3.3.8.apk` is
-      retained as the rollback artifact. Package `dev.mcmusic.app`, `versionCode 50`,
+      (29,298,427 bytes) before the 3.3.9 bump; `builds/glassmusic-3.3.8.apk` is
+      retained as the rollback artifact. Package `dev.glassmusic.app`, `versionCode 50`,
       `versionName 3.3.8`, min/target SDK 34, compile SDK 36 and the signer
       SHA-256 are unchanged.
 
@@ -138,7 +138,7 @@ release verification.
 - [x] **Cache:** the web shell cache and server shell generation were bumped so
       clients fetch the new bundle instead of the 3.3.9 shell.
 - [x] **Release verification:** CI run `45526499418` was green. The signed APK
-      installed over 3.3.9 on API 34 with package `dev.mcmusic.app`, version
+      installed over 3.3.9 on API 34 with package `dev.glassmusic.app`, version
       `4.0.0` (code `52`), `minSdk 34`, `targetSdk 34`, `compileSdk 36`, and
       signer SHA-256
       `0b0fd0fa35ff712901d42cab215d5e3cb706daef57bffa7ebef61cacda1dc4ce`.
@@ -157,11 +157,11 @@ release verification.
 - [x] The same 1x/1.5x/2x math is used by web, iOS and Qt. The old 4px floor
       that made 1x look like 2x was removed.
 - [x] CI run `45545773860` was green. The signed APK installed over 4.0.0 on
-      API 34 with package `dev.mcmusic.app`, `versionCode 53`, `versionName
+      API 34 with package `dev.glassmusic.app`, `versionCode 53`, `versionName
       4.0.1`, `minSdk 34`, `targetSdk 34`, `compileSdk 36`, and signer SHA-256
       `0b0fd0fa35ff712901d42cab215d5e3cb706daef57bffa7ebef61cacda1dc4ce`.
 - [x] GitHub `latest`, live `/get`, `/api/builds`, and
-      `builds/mcmusic-4.0.1.apk` all serve
+      `builds/glassmusic-4.0.1.apk` all serve
       `sha256:8a8d8e1a1d42afe4073cbd811175868d68cb7a21024715b952ee66d48fc836ff`
       (29,347,731 bytes).
 

@@ -117,7 +117,7 @@ class SyncPreviewsTests(unittest.TestCase):
 
 class PreviewRouteTests(unittest.TestCase):
     def test_synced_artifacts_win_over_tracked_fallback_pages(self):
-        from mcmusic import app
+        from glassmusic import app
         with tempfile.TemporaryDirectory(prefix="preview-route-") as tmp:
             prev = Path(tmp) / "prev"
             (prev / "web").mkdir(parents=True)
@@ -130,7 +130,7 @@ class PreviewRouteTests(unittest.TestCase):
             (artifacts / "web" / "assets" / "app.js").write_text("console.log(1)", encoding="utf-8")
             (artifacts / "android").mkdir(parents=True)
             (artifacts / "android" / "glassmusic-preview.apk").write_bytes(b"apk")
-            with mock.patch("mcmusic.PREV_DIR", str(prev)), app.test_client() as client:
+            with mock.patch("glassmusic.PREV_DIR", str(prev)), app.test_client() as client:
                 resp = client.get("/prev/web/")
                 self.assertEqual(200, resp.status_code)
                 self.assertIn("preview web", resp.get_data(as_text=True))
@@ -149,12 +149,12 @@ class PreviewRouteTests(unittest.TestCase):
                 self.assertEqual(404, client.get("/prev/../etc/passwd").status_code)
 
     def test_tracked_page_is_the_fallback_when_nothing_is_synced(self):
-        from mcmusic import app
+        from glassmusic import app
         with tempfile.TemporaryDirectory(prefix="preview-fallback-") as tmp:
             prev = Path(tmp) / "prev"
             (prev / "web").mkdir(parents=True)
             (prev / "web" / "index.html").write_text("tracked redirect", encoding="utf-8")
-            with mock.patch("mcmusic.PREV_DIR", str(prev)), app.test_client() as client:
+            with mock.patch("glassmusic.PREV_DIR", str(prev)), app.test_client() as client:
                 resp = client.get("/prev/web/")
                 self.assertEqual(200, resp.status_code)
                 self.assertIn("tracked redirect", resp.get_data(as_text=True))

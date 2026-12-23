@@ -6,14 +6,14 @@ import type {
 } from "./types";
 import * as idb from "../idb";
 
-const SERVER_KEY = "mcmusic_server_url";
+const SERVER_KEY = "glassmusic_server_url";
 
 export function getServerUrl(): string {
     try {
         const v = (localStorage.getItem(SERVER_KEY) || "").trim();
         if (v) return v.replace(/\/+$/, "");
     } catch { /* ignore */ }
-    const fromWindow = (globalThis as { __MCMUSIC_SERVER_URL__?: string }).__MCMUSIC_SERVER_URL__;
+    const fromWindow = (globalThis as { __GLASSMUSIC_SERVER_URL__?: string }).__GLASSMUSIC_SERVER_URL__;
     if (typeof fromWindow === "string" && fromWindow.trim()) return fromWindow.trim().replace(/\/+$/, "");
     // In Tauri/file builds there is no same-origin API; default to the hosted server.
     if (typeof location !== "undefined") {
@@ -180,7 +180,7 @@ if (typeof window !== "undefined") {
 }
 
 // ---------------------------------------------------------------- ids
-// mcmusic keys albums by name and artists by name, so the client's uuids are
+// glassmusic keys albums by name and artists by name, so the client's uuids are
 // "album:<cover id>:<name>" / "artist:<cover id>:<name>" with the name
 // URI-encoded (so a slash in an album name is safe in a path segment).
 export function artistUuid(name: string, coverId?: number | null): string {

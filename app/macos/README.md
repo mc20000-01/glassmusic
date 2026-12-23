@@ -5,13 +5,13 @@ The macOS app is the **same native Qt client** as `app/linux`, packaged as a
 theme tokens and Lucide icon geometry are identical, and PySide6 ships a real
 Cocoa backend on macOS.
 
-New to mcmusic? The [self-hosting guide](../../docs/selfhost.md) covers server
+New to glassmusic? The [self-hosting guide](../../docs/selfhost.md) covers server
 setup, HTTPS and connecting this desktop client.
 
 ```
 app/macos/
-  launcher.py   # frozen-app entry point (imports mcmusic_linux.cli)
-  build.sh      # venv → PyInstaller → mcmusic.app (+ optional .dmg)
+  launcher.py   # frozen-app entry point (imports glassmusic_linux.cli)
+  build.sh      # venv → PyInstaller → glassmusic.app (+ optional .dmg)
 ```
 
 ## What works out of the box
@@ -44,13 +44,13 @@ cd app/macos
 Output:
 
 ```
-dist/mcmusic.app        # drag to /Applications
+dist/glassmusic.app        # drag to /Applications
 dist/glassmusic-4.0.1.dmg  # with MAKE_DMG=1, from the shared version
 ```
 
 The script creates `.venv-macos/`, installs `app/linux` in editable mode plus
 PyInstaller, builds the icon set from `web/icon-512.png`, and bundles
-`mcmusic_linux` with `--collect-data` so the `mc` mark and assets travel with
+`glassmusic_linux` with `--collect-data` so the `mc` mark and assets travel with
 the app.
 
 Useful switches:
@@ -69,7 +69,7 @@ VERSION=1.2 ./build.sh                # override the bundle version
 cd app/linux
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
-./mcmusic-desktop
+./glassmusic-desktop
 ```
 
 ## Signing and Gatekeeper
@@ -80,7 +80,7 @@ right-click → **Open** no longer offers a bypass: use System Settings →
 Privacy & Security → **Open Anyway**, or clear the quarantine flag:
 
 ```bash
-xattr -cr /Applications/mcmusic.app
+xattr -cr /Applications/glassmusic.app
 ```
 
 If the app is still inside the DMG, clear that first:

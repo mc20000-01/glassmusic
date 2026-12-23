@@ -12,7 +12,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 try:
     from PySide6.QtWidgets import QApplication, QWidget
 
-    from mcmusic_linux import icons, widgets
+    from glassmusic_linux import icons, widgets
 except ImportError as exc:  # system python may not have PySide6
     QT_ERROR = str(exc)
 else:

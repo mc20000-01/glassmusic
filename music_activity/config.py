@@ -9,21 +9,21 @@ ROTUR_ROOMS = [r.strip() for r in os.environ.get("ROTUR_ROOMS", "originChats").s
 # originChats clients join `originChats:<server>` so that server's members see it.
 ORIGINCHATS_SERVER = os.environ.get("ORIGINCHATS_SERVER", "").strip().rstrip("/")
 ROTUR_WS = os.environ.get("ROTUR_WS", "wss://api.rotur.dev/v2/status/ws")
-ROTUR_ACTIVITY_ID = os.environ.get("ROTUR_ACTIVITY_ID", "mcmusic")
+ROTUR_ACTIVITY_ID = os.environ.get("ROTUR_ACTIVITY_ID", "glassmusic")
 
 ORIGINCHATS_BASE = os.environ.get("ORIGINCHATS_BASE", "").rstrip("/")
 ORIGINCHATS_TOKEN = os.environ.get("ORIGINCHATS_TOKEN", "")
 ORIGINCHATS_CHANNEL = os.environ.get("ORIGINCHATS_CHANNEL", "")
 
 DEFAULT_PUBLIC_URL = "https://glassmusic.sdisk.us"
-MCMUSIC_BASE = os.environ.get(
-    "MCMUSIC_BASE", os.environ.get("PUBLIC_URL") or DEFAULT_PUBLIC_URL,
+GLASSMUSIC_BASE = os.environ.get(
+    "GLASSMUSIC_BASE", os.environ.get("PUBLIC_URL") or DEFAULT_PUBLIC_URL,
 ).rstrip("/")
 DATA_DIR = os.environ.get("DATA_DIR", os.path.join(os.path.dirname(os.path.dirname(__file__)), "data"))
 ORIGINCHATS_MESSAGE_FILE = os.environ.get(
     "ORIGINCHATS_MESSAGE_FILE", os.path.join(DATA_DIR, "music_activity_originchats.json")
 )
-MCMUSIC_USER_ID = os.environ.get("MCMUSIC_USER_ID", "")
+GLASSMUSIC_USER_ID = os.environ.get("GLASSMUSIC_USER_ID", "")
 
 ROOM_RE = re.compile(r"^[a-zA-Z0-9_\-:.]+$")
 

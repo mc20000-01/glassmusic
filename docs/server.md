@@ -5,7 +5,7 @@ contributor adding endpoints or an operator diagnosing an install. For the
 install/HTTPS/client walkthrough see [selfhost.md](selfhost.md); for user-facing
 feature notes see the root `README.md`.
 
-The short version: one Flask application (`src/mcmusic.py`) serves the web
+The short version: one Flask application (`src/glassmusic.py`) serves the web
 client and the JSON API, one SQLite file is the source of truth, and one
 gunicorn worker owns the in-process download queue, YouTube enrichment queue and
 listen-along rooms. The music files live under `MUSIC_DIR`; everything the
@@ -18,21 +18,21 @@ server owns (database, session key, logs, caches) lives under `DATA_DIR`.
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-cp mcmusic.env.example mcmusic.env          # edit it
+cp glassmusic.env.example glassmusic.env          # edit it
 ( cd ui && npm ci && npm run build )        # writes web/ui/
 
 ./scripts/run.sh                            # launcher, any cwd
 # or, from the repository root:
 PYTHONPATH=.:src .venv/bin/gunicorn -w 1 --threads 8 \
-  -b 127.0.0.1:8000 --timeout 600 mcmusic:app
+  -b 127.0.0.1:8000 --timeout 600 glassmusic:app
 # quick dev check only:
-.venv/bin/python src/mcmusic.py
+.venv/bin/python src/glassmusic.py
 ```
 
 `scripts/run.sh` sets `PYTHONPATH="$root:$root/src"` and binds
-`${MCMUSIC_BIND:-127.0.0.1:8000}`. `deploy/mcmusic.service.example` uses the
+`${GLASSMUSIC_BIND:-127.0.0.1:8000}`. `deploy/glassmusic.service.example` uses the
 same gunicorn command, one worker, eight threads, a 600 s timeout and an
-`EnvironmentFile` for `mcmusic.env`.
+`EnvironmentFile` for `glassmusic.env`.
 
 Use **one worker**: the download queue, listen-along rooms, enrichment queue and
 stall watchdog are Python objects inside the worker process, not shared state in
@@ -40,7 +40,7 @@ SQLite. The example reverse proxy in `docs/selfhost.md` terminates TLS and
 forwards to `127.0.0.1:8000`.
 
 **Configuration is environment-only.** `src/config.py` reads `os.environ` at
-import time; it does not parse `mcmusic.env` itself. `mcmusic.env` is loaded by
+import time; it does not parse `glassmusic.env` itself. `glassmusic.env` is loaded by
 systemd's `EnvironmentFile`, or you can export the variables in the shell before
 a direct run. `config.py` creates `MUSIC_DIR`, `DATA_DIR` and `DATA_DIR/logs` if
 they do not exist.
@@ -48,7 +48,7 @@ they do not exist.
 | Variable | Meaning |
 | --- | --- |
 | `MUSIC_DIR` | Library root, default `<repo>/music`. The scanner walks it; downloads and imports write into it. |
-| `DATA_DIR` | Server state root, default `<repo>/data`: `mcmusic.db`, `secret.key`, `logs/`, `video-cache/`. |
+| `DATA_DIR` | Server state root, default `<repo>/data`: `glassmusic.db`, `secret.key`, `logs/`, `video-cache/`. |
 | `PUBLIC_URL` | Canonical origin for links in mail, embeds, profiles, room invites, `/get` and bots. Web requests fall back to the request origin when blank. |
 | `INVITE_CODE` | Server-wide fallback invite for registrations after the first account. Admin-issued invite codes from `/api/admin/invite-codes` take priority. |
 | `AUTO_APPROVE` | `1` (default) starts submitted requests immediately; `0` makes non-admin requests `pending`. |
@@ -60,18 +60,18 @@ they do not exist.
 | `TRUST_PROXY` | Set `1` only behind a proxy that overwrites `X-Forwarded-*`; enables `ProxyFix` so auth throttles see the real client IP. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_STARTTLS`, `RESET_TTL` | Password-reset and build emails. With `SMTP_HOST` empty, reset endpoints still answer normally but send nothing. |
 | `ROTUR_APP`, `ROTUR_SECRET`, `ROTUR_REDIRECT_URI`, `ROTUR_*` | Optional Rotur sign-in and Rich Activity. Callback is `<PUBLIC_URL>/api/auth/rotur/callback`. |
-| `MCMUSIC_BOT_TOKEN`, `MCMUSIC_BOT_USER`, `ORIGINCHATS_*`, `MCMUSIC_BASE` | Optional shared bot credential and OriginChats bridge. See `docs/rotur-api.md` for the external setup. |
+| `GLASSMUSIC_BOT_TOKEN`, `GLASSMUSIC_BOT_USER`, `ORIGINCHATS_*`, `GLASSMUSIC_BASE` | Optional shared bot credential and OriginChats bridge. See `docs/rotur-api.md` for the external setup. |
 | `API_RATE_*`, `API_AUTH_*`, `API_BAN_*`, `AUTH_THROTTLE_*`, `DASHBOARD_INTERVAL`, `ROTUR_BASE_URL`, `ROTUR_SCOPE`, `SHELL_VERSION` | Less commonly changed tuning/defaults defined in `src/config.py`. |
 
 Other paths worth knowing: `web/` is served at `/static` (resolved by
-`WEB_DIR` in `src/mcmusic.py`); `web/ui/index.html` is the one web app shell,
+`WEB_DIR` in `src/glassmusic.py`); `web/ui/index.html` is the one web app shell,
 built from `ui/` with its forked sandUI kit in `ui/src/sandui/`; `apps/`
 holds published client binaries served by `/apps/...`;
 `DATA_DIR/logs/<request-id>.log` holds downloader output.
 
 ### What happens on import
 
-At the bottom of `src/mcmusic.py`, blueprints are imported and registered, then
+At the bottom of `src/glassmusic.py`, blueprints are imported and registered, then
 `init_db(app)` and `boot()` run:
 
 1. `init_db(app)` (`src/database.py`) registers `close_db` as a Flask teardown
@@ -86,7 +86,7 @@ At the bottom of `src/mcmusic.py`, blueprints are imported and registered, then
 
 `app.secret_key` is read from `DATA_DIR/secret.key`, created once with
 `secrets.token_hex(32)` and `chmod 600`. Losing that file invalidates web
-sessions. The session cookie is `mcmusic_session`, HttpOnly, `SameSite=Lax`,
+sessions. The session cookie is `glassmusic_session`, HttpOnly, `SameSite=Lax`,
 with a 90-day lifetime.
 
 If `web/ui/index.html` is missing, `/` and all SPA deep links return a 503 page
@@ -95,7 +95,7 @@ built; the sandUI fork is bundled locally, not loaded from a CDN.
 
 ## 2. SQLite schema and migrations
 
-The database is `DATA_DIR/mcmusic.db` (`DB_PATH` in `src/config.py`). Each Flask
+The database is `DATA_DIR/glassmusic.db` (`DB_PATH` in `src/config.py`). Each Flask
 request gets a connection in `flask.g` via `database._db()`; `close_db` closes
 it at teardown. CLI tools (`src/dedupe_library.py`, `src/zip_import.py`,
 `src/lyrics.py`, `tools/*`) open `sqlite3` connections directly against the same
@@ -297,7 +297,7 @@ manually into `MUSIC_DIR` are picked up by the next scan.
 
 1. `session["uid"]` — the **web** credential, set by `POST /api/register`,
    `POST /api/login` and the Rotur OAuth callback.
-2. `Authorization: Bearer mcd_...` or `X-MCMUSIC-BOT: <MCMUSIC_BOT_TOKEN>`.
+2. `Authorization: Bearer mcd_...` or `X-GLASSMUSIC-BOT: <GLASSMUSIC_BOT_TOKEN>`.
    A `mcd_` token is a **device token**: only its SHA-256 hash and a short
    prefix are stored in `device_tokens`; raw values are never stored or listed.
 
@@ -334,7 +334,7 @@ with Werkzeug. `POST /api/auth/reset/request` mails a single-use hashed reset
 token (if SMTP is configured) and deliberately answers the same way for unknown
 addresses.
 
-Request hardening in `src/mcmusic.py` and `src/auth_throttle.py`:
+Request hardening in `src/glassmusic.py` and `src/auth_throttle.py`:
 
 - `_csrf_guard()` rejects non-GET cookie-authenticated writes with a foreign
   `Origin` or `Sec-Fetch-Site: cross-site`. Bearer/bot requests and requests
@@ -354,14 +354,14 @@ Never log tokens, passwords or request credentials.
 
 All blueprints are created in `src/routes/` with a module-level
 `bp = Blueprint(..., __name__)`, imported by `src/routes/__init__.py`, and
-registered in `src/mcmusic.py`. A few app-level routes live directly in
-`src/mcmusic.py`.
+registered in `src/glassmusic.py`. A few app-level routes live directly in
+`src/glassmusic.py`.
 
 | File / blueprint | Endpoints | Purpose |
 | --- | --- | --- |
-| `src/mcmusic.py` (app) | `GET /api`, `/api/docs`, `/api/version`; `GET|PUT /api/settings` | API index, build fingerprint, per-user settings. |
-| `src/mcmusic.py` (app) | `GET /`, `/auth`, `/upload`, `/artists`, `/artist/<path>`, `/set/<path>`, `/playlists`, `/playlist/<path>`, `/search`, `/likes`, `/offline`, `/ideas`, `/listeners`, `/not-allowed`, `/settings`, `/devices`, `/admin`, `/reset`, `/forgot`; `/static/*`, `/manifest.webmanifest`, `/sw.js`, icons | Web client shell (sandUI-forked components), PWA assets and static files. Every SPA deep link returns the same `web/ui/index.html`. |
-| `src/mcmusic.py` (app) | `GET /apps/<path>`, `/downloads`, `/get` | Published client binaries; `/get` redirects to the newest Android build, with GitHub Release fallback via `src/github_builds.py`. |
+| `src/glassmusic.py` (app) | `GET /api`, `/api/docs`, `/api/version`; `GET|PUT /api/settings` | API index, build fingerprint, per-user settings. |
+| `src/glassmusic.py` (app) | `GET /`, `/auth`, `/upload`, `/artists`, `/artist/<path>`, `/set/<path>`, `/playlists`, `/playlist/<path>`, `/search`, `/likes`, `/offline`, `/ideas`, `/listeners`, `/not-allowed`, `/settings`, `/devices`, `/admin`, `/reset`, `/forgot`; `/static/*`, `/manifest.webmanifest`, `/sw.js`, icons | Web client shell (sandUI-forked components), PWA assets and static files. Every SPA deep link returns the same `web/ui/index.html`. |
+| `src/glassmusic.py` (app) | `GET /apps/<path>`, `/downloads`, `/get` | Published client binaries; `/get` redirects to the newest Android build, with GitHub Release fallback via `src/github_builds.py`. |
 | `src/routes/auth_routes.py` (`auth_api`) | `POST /api/register`, `/api/login`, `/api/logout`, `/api/auth/app/login`, `/api/auth/app/token`, `/api/auth/app/logout`; `GET /api/me`; `POST /api/password`, `/api/auth/email`, `/api/auth/reset/{request,check,confirm}` | Password/bootstrap and device-token sign-in, account basics, email resets. |
 | same | `GET /api/auth/rotur/{authorize,callback,status,key}`; `POST /api/auth/rotur/{claim,link,activity,live,unlink,link-ticket}`; `POST /api/bot/rotur-ticket` | RoturLink (OAuth 2 + PKCE), activity publishing, bot login handoff. |
 | same | `GET /api/builds`; `POST /api/apk-email`, `/api/auth/apk-email`, `/api/builds/email` | Build registry and public build-email form. |
@@ -374,23 +374,24 @@ registered in `src/mcmusic.py`. A few app-level routes live directly in
 | same | `POST /api/rooms`, `POST /api/rooms/<code>/state`, `GET|DELETE /api/rooms/<code>`, `GET /api/admin/rooms`, `DELETE /api/admin/rooms/<code>` | In-memory listen-along rooms. |
 | same | `POST|GET /api/requests`, `POST /api/requests/<id>/<action>` (admin) | Submit, list and approve/reject download requests. |
 | same | `GET /api/devices`, `POST /api/devices/heartbeat`, `POST /api/devices/<id>/activate`, `PATCH|DELETE /api/devices/<id>`, `POST /api/devices/{cleanup,clear}`, `GET /api/devices/sync`, `POST|GET device pairing/tokens`, `GET /api/admin/devices` | Cross-device presence and token management. |
+| same | `GET|POST|DELETE /api/devices/presence`, `GET /api/presence/now` | Device-side Rotur/Discord presence reports (per account, 180 s TTL) and the now-playing snapshot for the companion agent (`src/device_presence.py`, `tools/glassmusic_presence.py`; see `docs/device-presence.md`). |
 | same | `POST|GET /api/playback`, `POST /api/playback/command`, `GET /api/queue` | Playback snapshot, remote-control commands, queue snapshot. |
 | same | `GET|POST /api/admin/invite-codes`, `DELETE /api/admin/invite-codes/<id>`, `GET /api/admin/stats`, `/api/admin/metrics`, `/api/admin/history/<uid>`, `/api/admin/algo`, `/api/admin/users`; `POST /api/admin/users/<uid>/admin`, `DELETE /api/admin/users/<uid>`; request logs/cancel/retry/delete; `/api/admin/scan`, `GET|POST /api/admin/enrich`, `GET|POST /api/admin/lyrics` | Admin overview, moderation, library maintenance. |
 | `src/routes/channel_routes.py` (`channel_api`) | `GET|POST /api/channels`, `DELETE /api/channels/<id>`, `GET /api/channels/<id>/state`, `POST /api/channels/<id>/dashboard`, `POST /api/bot/enqueue`, `GET /api/bot/context` | Chat-channel bindings and bot-driven enqueue/control (bot token or admin). |
 | `src/routes/video_routes.py` (`video_api`) | `GET /api/videos`, `GET /api/videos/<vid>`, `POST /api/videos/<vid>/prepare`, `GET /video-cache/<vid>.mp4` | Cached music-video list, status/preparation and authenticated stream. |
 | `src/routes/ideas_routes.py` (`ideas_api`) | `GET|POST /api/ideas` | Submit one-line ideas to the gitignored `userideas.md`; admins can read entries. |
-| `src/routes/terminal_routes.py` (`terminal`) | `GET /api/admin/terminal/status`, `POST /api/admin/terminal/run`, `POST /api/admin/terminal/shell` | Admin command palette; raw shell is opt-in via `MCMUSIC_ADMIN_SHELL=1`, audited to `data/admin-terminal.log`. |
+| `src/routes/terminal_routes.py` (`terminal`) | `GET /api/admin/terminal/status`, `POST /api/admin/terminal/run`, `POST /api/admin/terminal/shell` | Admin command palette; raw shell is opt-in via `GLASSMUSIC_ADMIN_SHELL=1`, audited to `data/admin-terminal.log`. |
 | `src/routes/follow_routes.py` (`follows_api`) | `GET|POST /api/follows`, `DELETE /api/follows/<id>`, `GET /api/follows/updates`, `POST /api/follows/updates/read`, `POST /api/follows/updates/<id>/request` | Followed artists, local playlists, YouTube playlists and YouTube channels; the inbox of new items found by the 4-hour checker (`src/follows.py`), and a download request for one new item. |
 | `src/routes/rewind_routes.py` (`rewind_api`) | `GET|PUT /api/rewind`, `POST /api/rewind/timezone`; `GET /api/rewind/<id>`, `POST|DELETE /api/rewind/<id>/share`, `GET /api/rewind/<id>/slideshow`, `GET /api/rewind/<id>/export/{json,png,gif,mp4}` | Opt-in monthly/yearly recaps, client-reported IANA timezone, private share links and exports. |
 | same | `GET /rewind/<token>`, `/rewind/<token>/slideshow`, `/rewind/<token>/export/{json,png,gif,mp4}`, `GET /api/public/rewind/<token>` | Unauthenticated, token-gated recap pages and downloads (`noindex`, `no-store`); revoking the token revokes every route. |
 
-`GET /api/docs` (`api_docs()` in `src/mcmusic.py`) is a hand-maintained index of
+`GET /api/docs` (`api_docs()` in `src/glassmusic.py`) is a hand-maintained index of
 these endpoints. Update it when adding or removing an API route.
 
 ### Loopback build feed
 
 `python src/build_feed.py` (or `PYTHONPATH=.:src python -m build_feed`) starts a
-WebSocket on `ws://127.0.0.1:8765` (`MCMUSIC_BUILD_FEED_PORT`) that hands out
+WebSocket on `ws://127.0.0.1:8765` (`GLASSMUSIC_BUILD_FEED_PORT`) that hands out
 the builds this server made itself. It exists for clients that want to be told
 when a build changes instead of polling `/api/builds`:
 
@@ -490,7 +491,7 @@ Started by `boot()` as daemon threads:
   folder served by `/prev/`; `scripts/pull_builds.sh` forces an immediate
   sync.
 - **Follows watcher** — `src/follows.start_watch()` wakes every 15 minutes and
-  runs `check_due()` for follows whose 4-hour clock (`MCMUSIC_FOLLOW_CHECK_SECONDS`,
+  runs `check_due()` for follows whose 4-hour clock (`GLASSMUSIC_FOLLOW_CHECK_SECONDS`,
   default 14400) has elapsed. A follow stores the item keys it saw last time in
   `follows.state`; only genuinely new entries become `follow_updates` rows, and
   the first successful check only records the baseline. Artist and local
@@ -523,7 +524,7 @@ Other asynchronous work:
   local tag suggestions that the scorer reads from `yt_tags`/`themes`.
 
 Per-user settings live in `settings.data` as JSON. `GET|PUT /api/settings` in
-`src/mcmusic.py` whitelists keys against `DEFAULT_SETTINGS` (theme, accent,
+`src/glassmusic.py` whitelists keys against `DEFAULT_SETTINGS` (theme, accent,
 density, covers, autoplay, volume, prefetch, offline audio, the Rotur activity
 toggle, `rewind_enabled`, `timezone`, and so on), clamps
 `iconStroke`, validates `timezone` with `zoneinfo.ZoneInfo` (falling back to
@@ -548,11 +549,11 @@ not by these per-user settings.
    not deliberately public. Bot-only routes use `is_bot_request()` or the
    helpers in `channel_routes.py`.
 3. For a new blueprint, add the import and name to `src/routes/__init__.py`,
-   then import it and call `app.register_blueprint(...)` in `src/mcmusic.py`
+   then import it and call `app.register_blueprint(...)` in `src/glassmusic.py`
    next to the existing registrations, before `init_db(app)` and `boot()`.
-4. Add the route to `api_docs()` in `src/mcmusic.py` so `/api/docs` stays
+4. Add the route to `api_docs()` in `src/glassmusic.py` so `/api/docs` stays
    accurate. App-level pages/PWA/fallback routes belong directly in
-   `src/mcmusic.py`, not in a blueprint.
+   `src/glassmusic.py`, not in a blueprint.
 5. Reuse `database._db()`, `track_dict()` and the auth decorators rather than
    opening a second connection model. Keep admin checks on the server, never
    log credentials, and add offline/deterministic tests under `tests/`.
@@ -561,7 +562,7 @@ not by these per-user settings.
 
 | Path | Role |
 | --- | --- |
-| `src/mcmusic.py` | Flask app, middleware, app-level routes, settings, boot, blueprint registration. |
+| `src/glassmusic.py` | Flask app, middleware, app-level routes, settings, boot, blueprint registration. |
 | `src/config.py` | All environment defaults and directory creation. |
 | `src/database.py` | Schema, migrations, connections, `track_dict`, `folder`, playback/device helpers. |
 | `src/library_scan.py` | Library walk, tag/sidecar parsing, scan trigger, YouTube enrichment worker. |

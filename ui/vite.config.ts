@@ -6,7 +6,7 @@ import preact from '@preact/preset-vite'
 // through the shared registry so icon width/fill settings apply everywhere.
 const lucideRegistry = fileURLToPath(new URL('./src/common/lucide.tsx', import.meta.url))
 
-// The mcmusic component kit is a fork of sandUI: same behaviour contract as
+// The glassmusic component kit is a fork of sandUI: same behaviour contract as
 // flufi-ui/components, but every visual control wears sandUI classes and uses
 // the forked stylesheet imported by main.tsx.
 const sanduiComponents = fileURLToPath(new URL('./src/sandui/components.tsx', import.meta.url))

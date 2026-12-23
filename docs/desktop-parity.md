@@ -1,10 +1,10 @@
 # Desktop parity task list
 
 This is the detailed audit for the PySide6 desktop client
-(`app/linux/mcmusic_linux`, shared with the macOS and Windows launchers). It is
+(`app/linux/glassmusic_linux`, shared with the macOS and Windows launchers). It is
 a task source for `requirements.md`. The historical reference is the `old/`
 snapshot at commit `581b995f7a5a510d936d022af52e2e8b638d0908`; the frozen old
-desktop files are effectively mirrored under `old/app/linux/mcmusic_linux`.
+desktop files are effectively mirrored under `old/app/linux/glassmusic_linux`.
 Current web/Android code is also a comparison point where the feature moved
 forward after the old commit.
 
@@ -13,7 +13,7 @@ No files were changed by the audit itself.
 ## Already present — do not redo
 
 - Cookie session persistence and cached identity:
-  `app/linux/mcmusic_linux/api.py:SessionStore.load_cookies`,
+  `app/linux/glassmusic_linux/api.py:SessionStore.load_cookies`,
   `save_cookies`, `cached_me`; `shell.py:McWindow.after_login`, `sign_out`,
   `change_server`.
 - Core library/search/likes/playlists/download requests:
@@ -56,7 +56,7 @@ No files were changed by the audit itself.
   `rotur_activity`, `show_room_url`, `real_glass`.
   `Settings.to_json` sends only 12 keys, so desktop saves revert flags managed
   by web/Android.
-- **Do:** Extend `Settings` with all `src/mcmusic.py:DEFAULT_SETTINGS` keys
+- **Do:** Extend `Settings` with all `src/glassmusic.py:DEFAULT_SETTINGS` keys
   except derived `room_url`; preserve unknown keys by merging remote settings
   before save, or change the client contract to patch semantics; add UI for
   missing toggles.
@@ -179,7 +179,7 @@ No files were changed by the audit itself.
   optionally download installer and launch it with explicit user consent.
 
 ### 6.3 Version metadata is inconsistent — resolved
-- **Status:** `app/linux/mcmusic_linux/version.py` is the single source for the
+- **Status:** `app/linux/glassmusic_linux/version.py` is the single source for the
   shared desktop client, read by `pyproject.toml`, macOS `build.sh`, Windows
   `build.ps1` and `build_deb.sh`. All clients now report `4.0.0`.
 - **Do:** Keep the shared version in step with Android and iOS marketing

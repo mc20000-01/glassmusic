@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Small, offline song tagger for the mcmusic library.
+"""Small, offline song tagger for the glassmusic library.
 
 Reads track rows from the existing SQLite database (title/artist/album/lyrics,
 genre, year, yt_tags/themes), plus an optional cover image beside the audio
@@ -13,7 +13,7 @@ either a deterministic local heuristic or a locally running llama.cpp model
 
     python tools/tag_songs.py --dry-run --limit 20
     python tools/tag_songs.py --only-untagged
-    python tools/tag_songs.py --backend heuristic --db data/mcmusic.db
+    python tools/tag_songs.py --backend heuristic --db data/glassmusic.db
     python tools/tag_songs.py --backend llama-cpp --model models/tagger.gguf
 """
 import argparse
@@ -34,7 +34,7 @@ from collections import Counter
 PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.environ.get("DATA_DIR", os.path.join(PROJECT_DIR, "data"))
 MUSIC_DIR = os.environ.get("MUSIC_DIR", os.path.join(PROJECT_DIR, "music"))
-DEFAULT_DB = os.path.join(DATA_DIR, "mcmusic.db")
+DEFAULT_DB = os.path.join(DATA_DIR, "glassmusic.db")
 
 MAX_TAGS = 12
 MAX_STORED_TAGS = 60
@@ -516,7 +516,7 @@ def make_llama_backend(model, binary=None, timeout=60, max_tokens=96,
     """Build a llama backend from local parts, or raise BackendUnavailable."""
     if not model:
         raise BackendUnavailable(
-            "no llama.cpp model configured: pass --model or set MCMUSIC_TAGGER_MODEL")
+            "no llama.cpp model configured: pass --model or set GLASSMUSIC_TAGGER_MODEL")
     if not os.path.isfile(model):
         raise BackendUnavailable(f"llama.cpp model not found: {model}")
     if prefer_python:
@@ -530,7 +530,7 @@ def make_llama_backend(model, binary=None, timeout=60, max_tokens=96,
     if not binary or not resolved or not os.path.isfile(resolved):
         raise BackendUnavailable(
             "llama.cpp executable not found: install llama-cpp-python or set "
-            "--llama-bin / MCMUSIC_LLAMA_BIN to a local llama-cli binary")
+            "--llama-bin / GLASSMUSIC_LLAMA_BIN to a local llama-cli binary")
     return LlamaCliBackend(resolved, model, timeout, max_tokens)
 
 
@@ -541,7 +541,7 @@ def resolve_backend(args):
     if args.backend == "auto" and not (args.model or args.llama_bin):
         if args.no_fallback:
             raise TaggerError(
-                "no llama.cpp model configured (--model / MCMUSIC_TAGGER_MODEL) "
+                "no llama.cpp model configured (--model / GLASSMUSIC_TAGGER_MODEL) "
                 "and --no-fallback forbids the heuristic")
         return HeuristicBackend()
     try:
@@ -620,8 +620,8 @@ def run(conn, args, backend):
 def parse_args(argv=None):
     ap = argparse.ArgumentParser(
         description="Tag local songs offline using metadata, lyrics and cover colour.")
-    ap.add_argument("--db", default=os.environ.get("MCMUSIC_DB", DEFAULT_DB),
-                    help="SQLite database (default: $MCMUSIC_DB or data/mcmusic.db)")
+    ap.add_argument("--db", default=os.environ.get("GLASSMUSIC_DB", DEFAULT_DB),
+                    help="SQLite database (default: $GLASSMUSIC_DB or data/glassmusic.db)")
     ap.add_argument("--music-dir", default=MUSIC_DIR,
                     help="library root used to resolve tracks.path")
     ap.add_argument("--dry-run", action="store_true", help="print tags, write nothing")
@@ -632,10 +632,10 @@ def parse_args(argv=None):
                     help="maximum number of tags per track (default: 12)")
     ap.add_argument("--backend", choices=("auto", "heuristic", "llama-cpp"),
                     default="auto", help="inference backend (default: auto)")
-    ap.add_argument("--model", default=os.environ.get("MCMUSIC_TAGGER_MODEL", ""),
-                    help="local GGUF model path or $MCMUSIC_TAGGER_MODEL")
-    ap.add_argument("--llama-bin", default=os.environ.get("MCMUSIC_LLAMA_BIN", ""),
-                    help="local llama.cpp executable or $MCMUSIC_LLAMA_BIN")
+    ap.add_argument("--model", default=os.environ.get("GLASSMUSIC_TAGGER_MODEL", ""),
+                    help="local GGUF model path or $GLASSMUSIC_TAGGER_MODEL")
+    ap.add_argument("--llama-bin", default=os.environ.get("GLASSMUSIC_LLAMA_BIN", ""),
+                    help="local llama.cpp executable or $GLASSMUSIC_LLAMA_BIN")
     ap.add_argument("--timeout", type=int, default=60,
                     help="seconds allowed for one external inference (default: 60)")
     ap.add_argument("--cover", default="",

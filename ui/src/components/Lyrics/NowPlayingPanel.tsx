@@ -61,7 +61,7 @@ import "./style.css";
 
 type LrcLine = { time: number; text: string };
 
-const SIZE_KEY = "mcmusic:lyricsSize";
+const SIZE_KEY = "glassmusic:lyricsSize";
 
 const VISUALIZER_ICONS = {
     bars: AudioLines,
@@ -140,7 +140,7 @@ export function NowPlayingPanel() {
     const open = tab != null;
 
     useEffect(() => {
-        localStorage.setItem("mcmusic:lyricsOpen", tab === "lyrics" ? "true" : "false");
+        localStorage.setItem("glassmusic:lyricsOpen", tab === "lyrics" ? "true" : "false");
     }, [tab]);
 
     useEffect(() => {

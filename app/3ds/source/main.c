@@ -1,5 +1,5 @@
 /*
- * mcmusic for Nintendo 2DS / 3DS — first homebrew milestone.
+ * glassmusic for Nintendo 2DS / 3DS — first homebrew milestone.
  *
  * Scope of this scaffold: pair with a short code, keep the long-lived token on
  * the SD card, list the library, and download a track. Audio decoding is the
@@ -9,7 +9,7 @@
  *
  * Build with devkitARM + libctru + citro2d:
  *   make
- *   copy mcmusic.3dsx to sdmc:/3ds/mcmusic.3dsx
+ *   copy glassmusic.3dsx to sdmc:/3ds/glassmusic.3dsx
  */
 #include <3ds.h>
 #include <citro2d.h>
@@ -20,7 +20,7 @@
 #include <string.h>
 #include <sys/stat.h>
 
-#define CONFIG_DIR  "sdmc:/3ds/mcmusic"
+#define CONFIG_DIR  "sdmc:/3ds/glassmusic"
 #define CACHE_DIR   CONFIG_DIR "/cache"
 #define CONFIG_PATH CONFIG_DIR "/config.txt"
 #define MAX_BODY    (4 * 1024 * 1024)
@@ -318,7 +318,7 @@ static int pair_device(void) {
     if (ok) {
         copy_trim(g_token, sizeof(g_token), token);
         save_config();
-        snprintf(g_status, sizeof(g_status), "Paired. Welcome to mcmusic.");
+        snprintf(g_status, sizeof(g_status), "Paired. Welcome to glassmusic.");
     } else {
         snprintf(g_status, sizeof(g_status),
                  "Pairing failed. Check the code and the server address.");
@@ -375,7 +375,7 @@ static void draw_ui(C3D_RenderTarget *top, C3D_RenderTarget *bottom) {
 
     C2D_TargetClear(top, C2D_Color32(0x08, 0x06, 0x0d, 0xff));
     C2D_SceneBegin(top);
-    text_at("mcmusic", 16.0f, 8.0f, 1.05f, C2D_Color32(0xa0, 0x6b, 0xff, 0xff));
+    text_at("glassmusic", 16.0f, 8.0f, 1.05f, C2D_Color32(0xa0, 0x6b, 0xff, 0xff));
     text_at("your shelf, in your pocket", 104.0f, 16.0f, 0.45f,
             C2D_Color32(0x8a, 0x86, 0x96, 0xff));
     C2D_DrawRectSolid(16.0f, 36.0f, 0.0f, 368.0f, 1.0f,
@@ -423,7 +423,7 @@ static void draw_ui(C3D_RenderTarget *top, C3D_RenderTarget *bottom) {
             C2D_Color32(0xd8, 0xd4, 0xe2, 0xff));
     text_at(g_server, 12.0f, 208.0f, 0.36f,
             C2D_Color32(0x5f, 0x5a, 0x6c, 0xff));
-    text_at("mcmusic 3ds 0.1", 12.0f, 224.0f, 0.34f,
+    text_at("glassmusic 3ds 0.1", 12.0f, 224.0f, 0.34f,
             C2D_Color32(0x5f, 0x5a, 0x6c, 0xff));
 
     C3D_FrameEnd(0);

@@ -12,14 +12,14 @@ import time
 
 import requests
 
-from music_activity.config import MCMUSIC_BASE, ROTUR_ACTIVITY_ID, ROTUR_TOKEN, rotur_rooms
+from music_activity.config import GLASSMUSIC_BASE, ROTUR_ACTIVITY_ID, ROTUR_TOKEN, rotur_rooms
 from music_activity.manager import Manager
 from music_activity.sinks.rotur import RoturSink
 from music_activity.state import PlayerState, Track
 
 TRACKS = [
-    Track("demo-1", "Night Drive", "The Midnight", "Endless Summer", 245, None, f"{MCMUSIC_BASE}/"),
-    Track("demo-2", "Resonance", "HOME", "Odyssey", 214, None, f"{MCMUSIC_BASE}/"),
+    Track("demo-1", "Night Drive", "The Midnight", "Endless Summer", 245, None, f"{GLASSMUSIC_BASE}/"),
+    Track("demo-2", "Resonance", "HOME", "Odyssey", 214, None, f"{GLASSMUSIC_BASE}/"),
     Track("demo-3", "Sunset Lover", "Petit Biscuit", "Presence", 238, None, None),
 ]
 
@@ -84,7 +84,7 @@ def run_demo(seconds: float = 1.2) -> int:
                 continue
             act = find_activity(live_status())
             if not act:
-                print("  FAIL: no mcmusic activity on the account")
+                print("  FAIL: no glassmusic activity on the account")
                 failures += 1
                 continue
             media = act.get("media") or {}

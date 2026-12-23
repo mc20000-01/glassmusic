@@ -95,7 +95,7 @@ export async function cacheForBrowse(id: string): Promise<void> {
     const res = await fetch(API.streamUrl(id), { credentials: "same-origin" });
     if (!res.ok) throw new Error(`cache failed (HTTP ${res.status})`);
     const blob = await res.blob();
-    const cache = await caches.open("mcmusic-media-v1");
+    const cache = await caches.open("glassmusic-media-v1");
     await cache.put(offlineUrl(id), new Response(blob, {
         headers: {
             "content-type": res.headers.get("content-type") || "audio/mpeg",
@@ -118,7 +118,7 @@ export async function downloadTrack(
         if (!res.ok) throw new Error(`download failed (HTTP ${res.status})`);
         const blob = await res.blob();
         if (typeof caches !== "undefined") {
-            const cache = await caches.open("mcmusic-media-v1");
+            const cache = await caches.open("glassmusic-media-v1");
             await cache.put(offlineUrl(id), new Response(blob, {
                 headers: {
                     "content-type": res.headers.get("content-type") || "audio/mpeg",
@@ -139,7 +139,7 @@ export async function removeDownload(id: string): Promise<void> {
     downloads.value = downloads.value.filter(d => d.id !== id);
     await persist();
     if (typeof caches !== "undefined") {
-        const cache = await caches.open("mcmusic-media-v1").catch(() => null);
+        const cache = await caches.open("glassmusic-media-v1").catch(() => null);
         await cache?.delete(offlineUrl(id)).catch(() => false);
     }
 }
@@ -147,7 +147,7 @@ export async function removeDownload(id: string): Promise<void> {
 export async function clearDownloads(): Promise<void> {
     for (const d of downloads.value) {
         if (typeof caches !== "undefined") {
-            const cache = await caches.open("mcmusic-media-v1").catch(() => null);
+            const cache = await caches.open("glassmusic-media-v1").catch(() => null);
             await cache?.delete(offlineUrl(d.id)).catch(() => false);
         }
     }

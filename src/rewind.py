@@ -760,7 +760,7 @@ def render_rewind_page(data: dict, *, share_url: str = "", base_url: str = "",
     slides = []
     slides.append(f"""
 <article class="wrap-slide is-active" data-slide="0">
-  <span class="wrap-eyebrow">mcmusic rewind · {_e(kind)}</span>
+  <span class="wrap-eyebrow">glassmusic rewind · {_e(kind)}</span>
   <h1>{_e(label)}</h1>
   <p class="wrap-lead">{_e(user)} listened for <strong>{_fmt(totals.get('minutes'))} minutes</strong>
      across <strong>{_fmt(totals.get('plays'))} plays</strong>.</p>
@@ -830,7 +830,7 @@ def render_rewind_page(data: dict, *, share_url: str = "", base_url: str = "",
 
     slides.append(f"""
 <article class="wrap-slide" data-slide="{len(slides)}">
-  <span class="wrap-eyebrow">mcmusic rewind</span>
+  <span class="wrap-eyebrow">glassmusic rewind</span>
   <h2>Keep the moment</h2>
   <p class="wrap-lead">Download this recap as a poster, an animated GIF or a short video.
      The slideshow plays in any browser.</p>
@@ -998,7 +998,7 @@ def render_rewind_page(data: dict, *, share_url: str = "", base_url: str = "",
         label,
         body,
         description=f"{label}: {totals.get('plays', 0)} plays, "
-                    f"{totals.get('minutes', 0)} minutes of listening on mcmusic.",
+                    f"{totals.get('minutes', 0)} minutes of listening on glassmusic.",
         css=css,
         headers={"Cache-Control": "no-store"},
     )
@@ -1070,7 +1070,7 @@ def _poster(data: dict):
     img = Image.new("RGB", (W, H), bg)
     d = ImageDraw.Draw(img)
     d.rectangle((0, 0, W, 14), fill=accent)
-    d.text((72, 92), "mcmusic rewind", font=_font(24, True), fill=accent)
+    d.text((72, 92), "glassmusic rewind", font=_font(24, True), fill=accent)
     d.text((72, 140), data.get("label") or "Rewind", font=_font(82, True), fill=white)
     totals = data.get("totals") or {}
     d.text((72, 300), f"{_fmt(totals.get('minutes'))} minutes", font=_font(120, True), fill=white)
@@ -1108,7 +1108,7 @@ def _poster(data: dict):
     d.text((560, 1516), f"{_fmt((data.get('longest_streak') or {}).get('days'))} days",
            font=_font(34, True), fill=white)
     d.rectangle((0, H - 120, W, H), fill=surface)
-    d.text((72, H - 86), "made with mcmusic", font=_font(22, True), fill=accent)
+    d.text((72, H - 86), "made with glassmusic", font=_font(22, True), fill=accent)
     d.text((W - 300, H - 86), (data.get("timezone") or "UTC"), font=_font(20), fill=dim)
     return img
 
@@ -1155,7 +1155,7 @@ def _slide_images(data: dict):
         d.text((72, 138), heading, font=_font(72, True), fill=white)
         return img, d
 
-    img, d = fresh("mcmusic rewind", data.get("label") or "Rewind")
+    img, d = fresh("glassmusic rewind", data.get("label") or "Rewind")
     d.text((72, 360), _fmt(totals.get("minutes")), font=_font(180, True), fill=white)
     d.text((78, 560), "minutes listened", font=_font(34), fill=dim)
     d.text((72, 700), f"{_fmt(totals.get('plays'))} plays · "
@@ -1251,11 +1251,11 @@ def _slide_images(data: dict):
         d.text((72, H - 120), "6", font=_font(24, True), fill=dim)
         frames.append(img)
 
-    img, d = fresh("mcmusic rewind", "Keep the moment")
+    img, d = fresh("glassmusic rewind", "Keep the moment")
     _text(d, (72, 330), "A poster, a GIF and a short video are ready. "
                         "Share the link and the recap stays yours to revoke.",
            _font(32), dim, W - 144)
-    d.text((72, 620), "made with mcmusic", font=_font(34, True), fill=accent)
+    d.text((72, 620), "made with glassmusic", font=_font(34, True), fill=accent)
     d.text((72, H - 120), "7", font=_font(24, True), fill=dim)
     frames.append(img)
     return frames
@@ -1296,7 +1296,7 @@ def _mp4_bytes(data: dict) -> bytes:
         frames = _slide_images(data)
     except ImportError as exc:
         raise ExportError("Video export needs Pillow on the server") from exc
-    with tempfile.TemporaryDirectory(prefix="mcmusic-rewind-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="glassmusic-rewind-") as tmp:
         for i, frame in enumerate(frames):
             frame.save(os.path.join(tmp, f"frame_{i:03d}.png"), "PNG")
         out = os.path.join(tmp, "rewind.mp4")
@@ -1330,7 +1330,7 @@ def export_path(snapshot, fmt: str) -> tuple[str, str, str]:
         "json": "application/json", "png": "image/png",
         "gif": "image/gif", "mp4": "video/mp4",
     }[fmt]
-    name = f"mcmusic-rewind-{snapshot['kind']}-{snapshot['period_key']}.{ext}"
+    name = f"glassmusic-rewind-{snapshot['kind']}-{snapshot['period_key']}.{ext}"
     path = os.path.join(EXPORT_DIR, f"{sid}-{stamp}.{ext}")
     if os.path.isfile(path):
         return path, mime, name

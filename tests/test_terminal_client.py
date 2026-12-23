@@ -1,7 +1,7 @@
 """Integration coverage for the terminal client against a real server.
 
 Every other surface of the Linux client is exercised against stubs; this suite
-starts an actual mcmusic server (tests/fixture_server.py) on a free port with a
+starts an actual glassmusic server (tests/fixture_server.py) on a free port with a
 throwaway DATA_DIR and MUSIC_DIR, signs in for real, and drives the TUI's HTTP
 client through the routes it uses — playlists, download requests, admin and the
 playback registry. If a route changes shape, this fails instead of the terminal
@@ -29,7 +29,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, "app", "linux"))
 
 from fixture_server import ThrowawayServer  # noqa: E402
-from mcmusic_linux.tui import ApiError, Client, Config, fetch_admin, fetch_requests  # noqa: E402
+from glassmusic_linux.tui import ApiError, Client, Config, fetch_admin, fetch_requests  # noqa: E402
 
 INVITE = "test-invite"
 

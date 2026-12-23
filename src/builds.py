@@ -131,7 +131,7 @@ BUILDS = {
     # Qt desktop builds stay available as the fallback client.
     "linux-appimage": {
         "label": "Linux (AppImage, Qt fallback)",
-        "name": "mcmusic for Linux (Qt fallback)",
+        "name": "glassmusic for Linux (Qt fallback)",
         "dir": os.path.join(APPS, "linux"),
         "pattern": ".AppImage",
         "latest": "glassmusic-x86_64.AppImage",
@@ -143,10 +143,10 @@ BUILDS = {
     },
     "linux-deb": {
         "label": "Linux (deb, Qt fallback)",
-        "name": "mcmusic for Debian and Ubuntu (Qt fallback)",
+        "name": "glassmusic for Debian and Ubuntu (Qt fallback)",
         "dir": os.path.join(APPS, "linux"),
         "pattern": ".deb",
-        "latest": "mcmusic_amd64.deb",
+        "latest": "glassmusic_amd64.deb",
         "hint": "Fallback desktop client. Installs into your applications menu like any other package.",
         "ext": "deb",
         "maintype": "application",
@@ -155,14 +155,14 @@ BUILDS = {
     },
     "macos": {
         "label": "macOS (Qt fallback)",
-        "name": "mcmusic for macOS (Qt fallback)",
+        "name": "glassmusic for macOS (Qt fallback)",
         "dir": os.path.join(APPS, "macos"),
         "pattern": ".zip",
         "latest": "mainbuild.zip",
         "hint": "Fallback desktop client — free ad-hoc signed build, no paid Apple account needed. "
-                "Unzip, move mcmusic.app to Applications. If macOS says it is "
+                "Unzip, move glassmusic.app to Applications. If macOS says it is "
                 "damaged or from an unidentified developer, run "
-                "xattr -cr /Applications/mcmusic.app, then right-click → Open.",
+                "xattr -cr /Applications/glassmusic.app, then right-click → Open.",
         "ext": "zip",
         "maintype": "application",
         "subtype": "zip",
@@ -170,13 +170,13 @@ BUILDS = {
     },
     "macos-dmg": {
         "label": "macOS (DMG, Qt fallback)",
-        "name": "mcmusic for macOS (Qt fallback DMG)",
+        "name": "glassmusic for macOS (Qt fallback DMG)",
         "dir": os.path.join(APPS, "macos"),
         "pattern": ".dmg",
         "latest": "mainbuild.dmg",
         "hint": "Fallback desktop client — free ad-hoc signed build, no paid Apple account needed. "
-                "Open the image, drag mcmusic.app to Applications. If macOS "
-                "blocks it, run xattr -cr /Applications/mcmusic.app, then "
+                "Open the image, drag glassmusic.app to Applications. If macOS "
+                "blocks it, run xattr -cr /Applications/glassmusic.app, then "
                 "right-click → Open.",
         "ext": "dmg",
         "maintype": "application",
@@ -185,11 +185,11 @@ BUILDS = {
     },
     "windows": {
         "label": "Windows (Qt fallback)",
-        "name": "mcmusic for Windows (Qt fallback)",
+        "name": "glassmusic for Windows (Qt fallback)",
         "dir": os.path.join(APPS, "windows"),
         "pattern": ".zip",
         "latest": "mainbuild.zip",
-        "hint": "Fallback desktop client. Unzip and run mcmusic.exe. Keep the whole folder together.",
+        "hint": "Fallback desktop client. Unzip and run glassmusic.exe. Keep the whole folder together.",
         "ext": "zip",
         "maintype": "application",
         "subtype": "zip",
@@ -197,11 +197,11 @@ BUILDS = {
     },
     "windows-zip": {
         "label": "Windows (portable zip, Qt fallback)",
-        "name": "mcmusic for Windows (Qt fallback portable zip)",
+        "name": "glassmusic for Windows (Qt fallback portable zip)",
         "dir": os.path.join(APPS, "windows"),
         "pattern": ".zip",
         "latest": "mainbuild.zip",
-        "hint": "Fallback desktop client portable bundle: unzip anywhere and launch mcmusic.exe.",
+        "hint": "Fallback desktop client portable bundle: unzip anywhere and launch glassmusic.exe.",
         "ext": "zip",
         "maintype": "application",
         "subtype": "zip",
@@ -271,7 +271,7 @@ def _named(spec, path):
         found = [
             os.path.join(folder, f)
             for f in os.listdir(folder)
-            if f.startswith(("mcmusic-", "glassmusic-")) and f.endswith(f".{ext}")
+            if f.startswith(("glassmusic-", "glassmusic-")) and f.endswith(f".{ext}")
         ]
         if found:
             return os.path.basename(max(found, key=os.path.getmtime))
@@ -281,12 +281,12 @@ def _named(spec, path):
 def _version_from_filename(name):
     """Extract a dotted client version from any published artifact name.
 
-    Names vary by platform (``mcmusic-desktop_4.1.0_all.deb``,
+    Names vary by platform (``glassmusic-desktop_4.1.0_all.deb``,
     ``glassmusic-ios-simulator-4.1.0.app.zip``), so a single suffix regex used to
     return the whole middle of the name. Updaters need the real version.
     """
     base = os.path.basename(name)
-    if base in ("glassmusic-x86_64.AppImage", "mcmusic-x86_64.AppImage"):
+    if base in ("glassmusic-x86_64.AppImage", "glassmusic-x86_64.AppImage"):
         # The stable AppImage name carries no release number. Claiming
         # "x86_64" as a version made updaters treat it as newer than 4.1.0.
         return None

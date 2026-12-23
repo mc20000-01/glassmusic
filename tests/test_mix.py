@@ -84,10 +84,10 @@ class MixScoreTests(unittest.TestCase):
 class MixEndpointTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        import mcmusic  # noqa: E402  (imports only after sys.path setup)
+        import glassmusic  # noqa: E402  (imports only after sys.path setup)
         from database import _db  # noqa: E402
 
-        cls.app = mcmusic.app
+        cls.app = glassmusic.app
         cls.app.config.update(TESTING=True)
         cls.uid = 987654321
         cls.paths = ["mix-test-seed.mp3", "mix-test-artist.mp3", "mix-test-album.mp3",

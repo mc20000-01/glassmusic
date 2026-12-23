@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Throwaway mcmusic server for the client integration tests.
+"""Throwaway glassmusic server for the client integration tests.
 
 Run as a script it boots the real Flask app against the DATA_DIR / MUSIC_DIR the
 parent handed it, listens on ``$PORT`` and seeds one track row so the playlist
 and playback endpoints have something to point at. Imported, it offers
 ``ThrowawayServer``, which starts and tears down that same script for a test
-class. Nothing here touches the running mcmusic instance.
+class. Nothing here touches the running glassmusic instance.
 """
 import os
 import shutil
@@ -42,7 +42,7 @@ class ThrowawayServer:
 
     def __init__(self, invite: str = INVITE):
         self.invite = invite
-        self.tmp = Path(tempfile.mkdtemp(prefix="mcmusic-it-"))
+        self.tmp = Path(tempfile.mkdtemp(prefix="glassmusic-it-"))
         self.music_dir = self.tmp / "music"
         self.data_dir = self.tmp / "data"
         self.music_dir.mkdir(parents=True, exist_ok=True)
@@ -78,7 +78,7 @@ class ThrowawayServer:
             "INVITE_CODE": self.invite,
             "API_RATE_LIMIT": "100000",
             "API_AUTH_LIMIT": "1000",
-            "MCMUSIC_NO_BOT": "1",
+            "GLASSMUSIC_NO_BOT": "1",
             "PORT": str(port),
             "PYTHONUNBUFFERED": "1",
             "PYTHONPATH": str(ROOT / "src"),
@@ -155,7 +155,7 @@ def seed() -> None:
     tags.add(TDRC(encoding=3, text=["2026"]))
     tags.add(TRCK(encoding=3, text=["1"]))
     tags.save(full)
-    with mcmusic.app.app_context():
+    with glassmusic.app.app_context():
         c = _db()
         c.execute(
             "insert or ignore into tracks(path,title,artist,album,track_no,genre,"
@@ -174,14 +174,14 @@ def seed() -> None:
 
 if __name__ == "__main__":
     sys.path.insert(0, str(ROOT / "src"))
-    import mcmusic  # noqa: E402  (imports config, initialises the schema, runs boot())
+    import glassmusic  # noqa: E402  (imports config, initialises the schema, runs boot())
     from config import MUSIC_DIR  # noqa: E402
     from database import _db  # noqa: E402
     from werkzeug.serving import make_server
 
     seed()
     port = int(os.environ["PORT"])
-    srv = make_server("127.0.0.1", port, mcmusic.app, threaded=True)
+    srv = make_server("127.0.0.1", port, glassmusic.app, threaded=True)
     print(f"READY {port}", flush=True)
     try:
         srv.serve_forever()

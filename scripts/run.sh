@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Start mcmusic with the same one-worker gunicorn settings and import path as
-# deploy/mcmusic.service.example. Safe to call from any working directory.
+# Start glassmusic with the same one-worker gunicorn settings and import path as
+# deploy/glassmusic.service.example. Safe to call from any working directory.
 set -euo pipefail
 
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
@@ -12,5 +12,5 @@ if [ ! -x "$gunicorn_bin" ]; then
 fi
 
 exec "$gunicorn_bin" -w 1 --threads 8 \
-    -b "${MCMUSIC_BIND:-127.0.0.1:8000}" --timeout 600 \
-    --access-logfile - --error-logfile - mcmusic:app "$@"
+    -b "${GLASSMUSIC_BIND:-127.0.0.1:8000}" --timeout 600 \
+    --access-logfile - --error-logfile - glassmusic:app "$@"

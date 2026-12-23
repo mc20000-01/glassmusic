@@ -3,7 +3,7 @@
     <!-- Android <domain> rules cannot express CIDR ranges, so a declarative
          network-security config cannot allow 10/8, 172.16/12, 192.168/16,
          100.64/10 (Tailscale) and fc00::/7 while denying public HTTP. The OS
-         therefore permits cleartext here and every mcmusic connection goes
+         therefore permits cleartext here and every glassmusic connection goes
          through CleartextPolicy.kt: it accepts only private IP literals,
          localhost and *.local, resolves no DNS, and is re-applied at connect
          time for ExoPlayer, downloads and HTTP redirects. HTTPS is unchanged. -->
