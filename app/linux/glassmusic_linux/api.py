@@ -968,6 +968,10 @@ class Repo:
     def set_explicit(self, track_id: int, explicit: bool) -> bool:
         return bool(self.api.patch(f"tracks/{track_id}", {"explicit": explicit}).get("explicit"))
 
+    def set_yt_id(self, track_id: int, yt_id: str) -> dict:
+        """Admin only; accepts an 11-character id or a YouTube URL, blank clears."""
+        return self.api.patch(f"tracks/{int(track_id)}", {"yt_id": yt_id})
+
     def radio(self, track_id: int) -> list[Track]:
         return Track.list_json(self.api.get(f"radio/{track_id}").get("tracks"))
 

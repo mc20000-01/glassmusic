@@ -705,6 +705,9 @@ fun TrackActionsMenu(
     var showInfo by remember { mutableStateOf(false) }
     var playlists by remember { mutableStateOf<List<Playlist>>(emptyList()) }
     var busy by remember { mutableStateOf(false) }
+    var ytDraft by remember(track.id) { mutableStateOf(track.ytId.orEmpty()) }
+    var ytSaved by remember(track.id) { mutableStateOf(track.ytId.orEmpty()) }
+    var ytSaving by remember { mutableStateOf(false) }
 
     LaunchedEffect(expanded) {
         if (expanded) Api.playlists().onSuccess { playlists = it }
@@ -864,12 +867,44 @@ fun TrackActionsMenu(
                         "Album" to track.album.ifBlank { "Unknown album" },
                         "Duration" to formatDuration(track.duration),
                         "Explicit" to if (track.explicit) "Yes" else "No",
+                        "YouTube ID" to ytSaved.ifBlank { "—" },
                         "Track ID" to track.id.toString(),
                     ).forEach { (label, value) ->
                         Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                             Text(label, color = design.dim, fontSize = 11.sp)
                             Text(value, color = design.fg, fontSize = 13.sp)
                         }
+                    }
+                    if (Account.isAdmin) {
+                        McField(
+                            value = ytDraft,
+                            onValueChange = { ytDraft = it },
+                            label = "YouTube video ID or URL",
+                        )
+                        TextButton(
+                            enabled = !ytSaving,
+                            onClick = {
+                                ytSaving = true
+                                scope.launch {
+                                    Api.setTrackYtId(track.id, ytDraft.trim()).fold(
+                                        onSuccess = { updated ->
+                                            ytSaved = if (updated.isNull("yt_id")) "" else updated.optString("yt_id")
+                                            ytDraft = ytSaved
+                                            LibraryState.changed()
+                                            Toast.makeText(context, "YouTube video ID saved", Toast.LENGTH_SHORT).show()
+                                        },
+                                        onFailure = {
+                                            Toast.makeText(
+                                                context,
+                                                it.message ?: "Could not save video ID",
+                                                Toast.LENGTH_SHORT,
+                                            ).show()
+                                        },
+                                    )
+                                    ytSaving = false
+                                }
+                            },
+                        ) { Text(if (ytSaving) "Saving…" else "Save video ID") }
                     }
                 }
             },

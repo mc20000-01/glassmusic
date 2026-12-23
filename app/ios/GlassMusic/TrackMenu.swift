@@ -92,7 +92,7 @@ struct TrackMenu: View {
                        ?? lyrics?["text"]?.string ?? "No lyrics yet.")
         }
         .sheet(isPresented: $showInfo) {
-            DetailText(title: track.title, text: infoText)
+            TrackInfoEditor(track: track, info: info)
         }
         .sheet(isPresented: $showSources) {
             NavigationStack {
@@ -131,16 +131,6 @@ struct TrackMenu: View {
             try await app.player.saveOffline(track)
             app.show("Saved offline")
         } catch { app.show(error) }
-    }
-
-    private var infoText: String {
-        guard let info else { return "Loading…" }
-        let keys = ["title", "artist", "album", "genre", "year", "duration",
-                    "yt_channel", "yt_likes", "yt_views", "yt_date", "added", "lyrics_source"]
-        return keys.compactMap { key in
-            guard let value = info[key], !value.isNull else { return nil }
-            return "\(key): \(value.string ?? "")"
-        }.joined(separator: "\n")
     }
 
     private var playlistPicker: some View {
@@ -210,6 +200,74 @@ struct TrackMenu: View {
     private func removeFromPlaylist(_ id: Int) async {
         do { try await app.client.removeFromPlaylist(id, trackID: track.trackID) }
         catch { app.show(error) }
+    }
+}
+
+/// Track metadata plus the admin-only YouTube video id editor.
+struct TrackInfoEditor: View {
+    @EnvironmentObject private var app: AppState
+    @Environment(\.dismiss) private var dismiss
+    let track: JSON
+    let info: JSON?
+    @State private var ytId: String
+    @State private var busy = false
+
+    init(track: JSON, info: JSON?) {
+        self.track = track
+        self.info = info
+        _ytId = State(initialValue: (info?["yt_id"] ?? track["yt_id"])?.string ?? "")
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Details") {
+                    ForEach(rows.indices, id: \.self) { i in
+                        LabeledContent(rows[i].0, value: rows[i].1)
+                    }
+                }
+                if app.isAdmin {
+                    Section("YouTube video ID") {
+                        TextField("11-character ID or YouTube URL", text: $ytId)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                        Button(busy ? "Saving…" : "Save video ID") {
+                            Task { await save() }
+                        }
+                        .disabled(busy)
+                    }
+                }
+            }
+            .navigationTitle(track.title)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            }
+        }
+    }
+
+    private var rows: [(String, String)] {
+        guard let info else {
+            return [("YouTube ID", track["yt_id"]?.string ?? "—")]
+        }
+        let keys = ["title", "artist", "album", "genre", "year", "duration",
+                    "yt_channel", "yt_likes", "yt_views", "yt_date", "added", "lyrics_source"]
+        var out: [(String, String)] = keys.compactMap { key in
+            guard let value = info[key], !value.isNull, let text = value.string else { return nil }
+            return (key, text)
+        }
+        let yt = info["yt_id"]?.string ?? ""
+        out.append(("YouTube ID", yt.isEmpty ? "—" : yt))
+        return out
+    }
+
+    private func save() async {
+        busy = true
+        defer { busy = false }
+        do {
+            _ = try await app.client.setTrackYtId(track.trackID, ytId: ytId.trimmingCharacters(in: .whitespacesAndNewlines))
+            app.show("YouTube video ID saved")
+            dismiss()
+        } catch { app.show(error) }
     }
 }
 

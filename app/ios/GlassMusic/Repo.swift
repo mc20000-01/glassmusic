@@ -163,6 +163,11 @@ extension APIClient {
         try await request("PATCH", "tracks/\(trackID)", json: ["explicit": explicit])
     }
 
+    @discardableResult
+    func setTrackYtId(_ trackID: Int, ytId: String) async throws -> JSON {
+        try await request("PATCH", "tracks/\(trackID)", json: ["yt_id": ytId])
+    }
+
     func radio(_ trackID: Int) async throws -> [JSON] {
         try await get("radio/\(trackID)")["tracks"]?.array ?? []
     }

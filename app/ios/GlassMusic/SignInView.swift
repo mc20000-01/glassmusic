@@ -109,7 +109,7 @@ struct SignInView: View {
             URLQueryItem(name: "device_hash", value: AppState.deviceHashValue),
         ]
         if let url = components?.url {
-            UIApplication.shared.open(url)
+            UIApplication.shared.open(url, options: [:], completionHandler: nil)
         }
     }
 

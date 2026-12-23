@@ -71,6 +71,7 @@ from .widgets import (
     Artwork,
     Glyph,
     IconButton,
+    LabeledField,
     McButton,
     PlaylistNavButton,
     NavButton,
@@ -1984,6 +1985,7 @@ class McWindow(QMainWindow):
             ("Year", track.year or "—"),
             ("Genre", track.genre or "—"),
             ("Explicit", "Yes" if track.explicit else "No"),
+            ("YouTube ID", track.yt_id or "—"),
         ]
         if track.yt_channel:
             rows.append(("Channel", track.yt_channel))
@@ -2026,6 +2028,14 @@ class McWindow(QMainWindow):
 
         self.run(lambda: self.repo.track_sources(track.id), sources_ok,
                  error=lambda _e: sources.setText("Sources unavailable offline"))
+        if self.me and self.me.is_admin:
+            sheet.body.addSpacing(10)
+            yt_field = LabeledField("YouTube video ID", "11-character ID or YouTube URL (blank to clear)")
+            yt_field.set_text(track.yt_id or "")
+            sheet.body.addWidget(yt_field)
+            save_yt = McButton("Save video ID", small=True, solid=True)
+            save_yt.clicked.connect(lambda: self._save_yt_id(sheet, yt_field, track))
+            sheet.body.addWidget(save_yt, 0, Qt.AlignmentFlag.AlignLeft)
         if track.yt_id:
             from PySide6.QtCore import QUrl
             from PySide6.QtGui import QDesktopServices
@@ -2035,6 +2045,19 @@ class McWindow(QMainWindow):
                 QUrl(f"https://www.youtube.com/watch?v={track.yt_id}")))
             sheet.body.addWidget(open_yt, 0, Qt.AlignmentFlag.AlignLeft)
         sheet.exec()
+
+    def _save_yt_id(self, sheet: Sheet, field: LabeledField, track: Track) -> None:
+        value = field.text().strip()
+
+        def ok(result: Any) -> None:
+            new_yt = (result.get("yt_id") if isinstance(result, dict) else None) or None
+            self.toast("YouTube video ID saved" if new_yt else "YouTube video ID cleared")
+            if isValid(sheet):
+                sheet.accept()
+            if self.current_screen is not None:
+                self.current_screen.load()
+
+        self.run(lambda: self.repo.set_yt_id(track.id, value), ok)
 
     def _add_to_playlist_dialog(self, track: Track) -> None:
         sheet = Sheet(self, "Add to playlist")

@@ -410,7 +410,7 @@ export const API = {
     lyrics: (uuid: string) => get(`tracks/${uuid}/lyrics`),
     trackSources: (uuid: string): Promise<{ sources: ApiJson[] }> =>
         get(`tracks/${uuid}/sources`) as Promise<{ sources: ApiJson[] }>,
-    patchTrack: (uuid: string, patch: { explicit?: boolean | null }) =>
+    patchTrack: (uuid: string, patch: { explicit?: boolean | null; yt_id?: string }) =>
         send(`tracks/${uuid}`, "PATCH", patch),
 
     // ------------------------------------------------------ home / likes / radio

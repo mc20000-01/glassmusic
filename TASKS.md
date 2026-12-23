@@ -388,3 +388,14 @@ Goal (user request): update the running server; add Discord login and Discord Ri
 - [x] 34.4 Discord sign-in: `src/discord_link.py` (OAuth 2.0 authorization code, identity-only `discord_links` table, `discord_pending` invite flow, native `glassmusic://oauth?token=` redirect, one-use link tickets), config env vars, routes in `auth_routes.py`, schema v5 migration, and login/linking UI in web, Android, iOS (deep-link token adoption) and Qt. Offline coverage in `tests/test_discord_link.py`; secrets never stored.
 - [x] 34.5 Device-side Discord Rich Presence for browser/Tauri: `ui/src/common/discordPresence.ts` connects to localhost Discord WebSocket RPC ports 6463-6472 using the public id from `GET /api/presence/config`, wired to the player and a `discord_presence` settings toggle; companion agent also reads that public id. Native apps keep reporting playback to `/api/playback`, so the companion covers them too.
 - [ ] 34.6 Push, monitor CI/release, reload the live server with updated Discord callback settings and verify `/install.sh`, Discord authorize URL and device-only Rotur endpoint on the live host.
+
+## 35. Admin YouTube video id in song details (2026-12-23)
+
+Goal (user request): in every app's song/Track details, let an admin add the YouTube video id for that song.
+
+- [x] 35.1 Server: `PATCH /api/tracks/<id>` accepts `yt_id` (raw 11-char id or YouTube URL, blank clears, 400 on invalid), admin-only via `admin_required`; resets stale `yt_*` metadata and updates an existing `.yt.json` sidecar. Added `GET /api/tracks/<id>`. Covered by `tests/test_track_patch.py` (get, set/clear, sidecar, guest 403, anonymous 401).
+- [x] 35.2 Web/Tauri: Track info dialog shows the YouTube ID and an admin-only input with Save video ID (blank clears).
+- [x] 35.3 Android: `Api.setTrackYtId`, Track info dialog shows YouTube ID and adds an admin-only field + Save button.
+- [x] 35.4 iOS: `APIClient.setTrackYtId`, Track info sheet now shows metadata and an admin-only YouTube video id field; `UIApplication.shared.open` calls made non-async to fix the CI compiler error.
+- [x] 35.5 Qt: `Repo.set_yt_id`, Track info sheet shows YouTube ID and an admin-only field + Save video id button.
+- [ ] 35.6 Push, verify CI (including iOS compile) and reload the live server.

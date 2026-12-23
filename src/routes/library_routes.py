@@ -9,6 +9,7 @@ import threading
 from auth import login_required, admin_required
 from database import _db, liked_ids, track_dict
 from config import MUSIC_DIR
+from song_meta import video_id
 import mutagen
 from mutagen.id3 import ID3
 from mutagen.mp4 import MP4, MP4Cover
@@ -298,19 +299,86 @@ def artist():
     return jsonify(tracks=[track_dict(_db(), r, L) for r in rows])
 
 
+def _parse_yt_input(value):
+    """Return an 11-char YouTube id from a URL/id, '' for empty, None if invalid."""
+    raw = str(value or "").strip()
+    if not raw:
+        return ""
+    vid = video_id(raw)
+    if not vid and re.fullmatch(r"[A-Za-z0-9_-]{11}", raw):
+        vid = raw
+    return vid or None
+
+
+def _sync_yt_sidecar(path, vid):
+    """Keep an existing <stem>.yt.json id in step with an admin override."""
+    if not path:
+        return
+    full = os.path.join(MUSIC_DIR, path)
+    side = os.path.splitext(full)[0] + ".yt.json"
+    data = {}
+    exists = os.path.exists(side)
+    try:
+        if exists:
+            with open(side, encoding="utf-8") as fh:
+                loaded = json.load(fh)
+            if isinstance(loaded, dict):
+                data = loaded
+        if vid:
+            data["id"] = vid
+        else:
+            data.pop("id", None)
+        if not exists and not vid:
+            return
+        with open(side, "w", encoding="utf-8") as fh:
+            json.dump(data, fh, ensure_ascii=False)
+    except (OSError, ValueError):
+        pass
+
+
+@bp.get("/api/tracks/<int:tid>")
+@login_required
+def track_get(tid):
+    """One track's metadata (used by native Track info sheets)."""
+    c = _db()
+    r = c.execute("select * from tracks where id=?", (tid,)).fetchone()
+    if not r:
+        return jsonify(error="not found"), 404
+    return jsonify(track_dict(c, r, liked_ids(c, session["uid"])))
+
+
 @bp.patch("/api/tracks/<int:tid>")
 @admin_required
 def track_patch(tid):
-    """Update mutable track fields (currently the explicit flag)."""
+    """Update mutable track fields: explicit override and YouTube video id."""
     d = request.get_json(silent=True) or {}
-    if "explicit" in d:
-        v = d["explicit"]
-        _db().execute("update tracks set explicit_ovr=? where id=?", (None if v is None else int(bool(v)), tid))
-        _db().commit()
-    r = _db().execute("select * from tracks where id=?", (tid,)).fetchone()
+    c = _db()
+    r = c.execute("select * from tracks where id=?", (tid,)).fetchone()
     if not r:
         return jsonify(error="not found"), 404
-    return jsonify(track_dict(_db(), r))
+    changed = False
+    if "explicit" in d:
+        v = d["explicit"]
+        c.execute("update tracks set explicit_ovr=? where id=?",
+                  (None if v is None else int(bool(v)), tid))
+        changed = True
+    if "yt_id" in d:
+        raw = str(d.get("yt_id") or "").strip()
+        vid = _parse_yt_input(raw)
+        if vid is None:
+            return jsonify(error="invalid YouTube video ID"), 400
+        if (r["yt_id"] or "") != vid:
+            c.execute(
+                "update tracks set yt_id=?, yt_likes=null, yt_views=null, "
+                "yt_channel=null, yt_date=null, yt_checked=null where id=?",
+                (vid or None, tid),
+            )
+            _sync_yt_sidecar(r["path"], vid or None)
+        changed = True
+    if changed:
+        c.commit()
+    r = c.execute("select * from tracks where id=?", (tid,)).fetchone()
+    return jsonify(track_dict(c, r, liked_ids(c, session["uid"])))
 
 
 @bp.delete("/api/tracks/<int:tid>")

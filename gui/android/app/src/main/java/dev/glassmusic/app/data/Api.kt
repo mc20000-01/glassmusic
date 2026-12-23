@@ -956,6 +956,12 @@ object Api {
         Unit
     }
 
+    /** Admin only; accepts an 11-character id or a YouTube URL, blank clears. */
+    suspend fun setTrackYtId(id: Int, ytId: String): Result<JSONObject> = call {
+        val body = JSONObject().put("yt_id", ytId)
+        JSONObject(request("/api/tracks/$id", "PATCH", body.toString()))
+    }
+
     suspend fun cover(url: String): ByteArray? = withContext(Dispatchers.IO) {
         if (url.isBlank()) return@withContext null
         val target = checkedUrl(url)
@@ -997,7 +1003,7 @@ object Api {
         folder = t.optString("folder"),
         explicit = t.optBoolean("explicit"),
         liked = t.optBoolean("liked"),
-        ytId = t.optString("yt_id").takeIf { it.isNotBlank() },
+        ytId = if (t.isNull("yt_id")) null else t.optString("yt_id").takeIf { it.isNotBlank() },
     )
 
     private fun tracksOf(arr: JSONArray?): List<Track> {

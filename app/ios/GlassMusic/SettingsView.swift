@@ -310,7 +310,7 @@ struct SettingsView: View {
             var components = URLComponents(string: "\(base)/api/auth/discord/authorize")
             components?.queryItems = [URLQueryItem(name: "link", value: ticket)]
             if let url = components?.url {
-                UIApplication.shared.open(url)
+                UIApplication.shared.open(url, options: [:], completionHandler: nil)
             }
         } catch { app.show(error) }
     }
