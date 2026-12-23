@@ -103,3 +103,13 @@ player, not a client for admin/rooms/Rotur.
 Ship the thing that removes a whole platform gap with the least new code:
 **macOS → Windows → 3DS server auth → 3DS client**. Everything else is polish
 that can ride along.
+
+
+## Handoff 2026-12-23 (next session)
+
+- Done and live: Discord sign-in + device-side Discord/Rotur presence, one-line install script, admin YouTube video id in Track info on every app, CI green on `4ee4b65`; see `TASKS.md` sections 34-36 and `CHANGELOG.md`.
+- Next up (details in `TASKS.md` section 36 and `docs/android-tasks.md`):
+  - Fix phone install showing only the "glassmusic" text (stale Tauri-base `/assets` shell vs `/static/ui` hosting is the leading suspect; use release APK + `mcmusic_api34` emulator).
+  - Serve `https://glassmusic.sdisk.us/` as the Tauri UI (root `/assets` Flask route, SW cache bump, root-base build).
+  - Add video playback to the web/Tauri client using the existing `/api/videos` + `/video-cache/<vid>.mp4` server support and Android `Videos.kt` as reference.
+  - Check release run `51234861015` for `4ee4b65` and verify `/api/builds` / `/downloads` / `/get`.

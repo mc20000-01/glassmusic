@@ -172,3 +172,13 @@ release verification.
 (cd ui && npm run build)
 (cd gui/android && ./gradlew :app:assembleRelease --no-daemon)
 ```
+
+
+## 2026-12-23 handoff: phone blank screen, hosted Tauri UI, web video playback
+
+Full details and exact file references are in `TASKS.md` section 36. Summary of open work:
+
+- [ ] **Phone install shows only the "glassmusic" text**: live root renders in headless mobile Chromium; leading suspect is a stale installed PWA/WebView shell built with Tauri base `/` whose `/assets/...` JS is 404 on the server (server currently serves `/static/ui/...` and has no `/assets` route). Check the new release APK (not the stale ignored `apps/` copy), use the available `mcmusic_api34` emulator (`adb` under `.toolchain/sdk/platform-tools`) and inspect `web/sw.js` cache `glassmusic-shell-v25`. Native Android entry points to inspect if it is not the WebView: `MainActivity.kt`, `McShell`, `AuthSplash`, `SignInScreen`.
+- [ ] **Serve `https://glassmusic.sdisk.us/` as the Tauri UI**: add a safe `/assets/<path>` Flask route to `web/ui/assets`, add `/assets` to `SERVER_SEGMENTS` in `ui/src/common/routeScope.ts`, cache `/assets/` in `web/sw.js` and bump `SHELL`, build root-base (`TAURI_BUILD=1` via `scripts/build_ui_tauri.sh`, or make `scripts/build_ui.sh` use it), keep `/static/ui/` working for e2e/previews and update Playwright assumptions if needed, verify live `/` + `/assets/*` + deep links, add tests.
+- [ ] **Video playback in web/Tauri client**: server `src/routes/video_routes.py` and `src/video_cache.py` already provide `/api/videos`, `/api/videos/<vid>`/`prepare`, `/video-cache/<vid>.mp4`; Android `Videos.kt` has the reference player (`Playback.duckForVideo`, prepare polling, start position). Add API helpers/types, a Videos page/player using `<video>` over `/video-cache/<vid>.mp4`, a video action from Track info/Now Playing for the song's `yt_id`, audio duck/resume, routes/nav and Flask SPA `/videos`, docs/tests. Hosted root should use the same Tauri UI bundle so Tauri and web stay identical.
+- [ ] **Release verification**: release run `51234861015` for `4ee4b65` passed the CI gate and was building at handoff; Apple jobs may need `gh run rerun 51234861015 --failed`. Verify new APK package/version, `/api/builds`, `/downloads`, `/get`, then tick `TASKS.md` 33.7.

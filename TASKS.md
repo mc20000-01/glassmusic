@@ -387,7 +387,7 @@ Goal (user request): update the running server; add Discord login and Discord Ri
 - [x] 34.3 Moved Rotur status to the device only: deleted `src/rotur_activity.py` and all server publishers/tokens in `src/rotur.py`; `/api/auth/rotur/activity` and `/live` answer HTTP 410 pointing at `tools/glassmusic_presence.py`; removed the activity toggle and pusher from web/Tauri, Android, iOS and Qt. `/api/presence/now` still supplies lyrics excerpts when the Rotur lyric toggle is on. Server tests updated (`test_rotur_claim.py`, `test_status_lyrics.py`).
 - [x] 34.4 Discord sign-in: `src/discord_link.py` (OAuth 2.0 authorization code, identity-only `discord_links` table, `discord_pending` invite flow, native `glassmusic://oauth?token=` redirect, one-use link tickets), config env vars, routes in `auth_routes.py`, schema v5 migration, and login/linking UI in web, Android, iOS (deep-link token adoption) and Qt. Offline coverage in `tests/test_discord_link.py`; secrets never stored.
 - [x] 34.5 Device-side Discord Rich Presence for browser/Tauri: `ui/src/common/discordPresence.ts` connects to localhost Discord WebSocket RPC ports 6463-6472 using the public id from `GET /api/presence/config`, wired to the player and a `discord_presence` settings toggle; companion agent also reads that public id. Native apps keep reporting playback to `/api/playback`, so the companion covers them too.
-- [ ] 34.6 Push, monitor CI/release, reload the live server with updated Discord callback settings and verify `/install.sh`, Discord authorize URL and device-only Rotur endpoint on the live host.
+- [x] 34.6 Pushed `2835bcb`; live server reloaded with `PUBLIC_URL=https://glassmusic.sdisk.us` and `DISCORD_REDIRECT_URI=https://glassmusic.sdisk.us/api/auth/discord/callback`. Verified `/health` 200, `/install.sh` and `/install-linux.sh` and `/install-macos.sh` 200, `/install.ps1` 200, unauth `/api/presence/config` 401, Discord authorize URL redirects to `https://glassmusic.sdisk.us/api/auth/discord/callback` with scope `identify`, unauth `/api/auth/rotur/activity` and `/live` 401 (authenticated 410 in tests), schema v5 tables present. CI and release details are in section 36.
 
 ## 35. Admin YouTube video id in song details (2026-12-23)
 
@@ -398,4 +398,82 @@ Goal (user request): in every app's song/Track details, let an admin add the You
 - [x] 35.3 Android: `Api.setTrackYtId`, Track info dialog shows YouTube ID and adds an admin-only field + Save button.
 - [x] 35.4 iOS: `APIClient.setTrackYtId`, Track info sheet now shows metadata and an admin-only YouTube video id field; `UIApplication.shared.open` calls made non-async to fix the CI compiler error.
 - [x] 35.5 Qt: `Repo.set_yt_id`, Track info sheet shows YouTube ID and an admin-only field + Save video id button.
-- [ ] 35.6 Push, verify CI (including iOS compile) and reload the live server.
+- [x] 35.6 Pushed `4ee4b65`; CI run 51234861037 passed, including the fixed iOS native build and Tauri iOS Simulator build after rerunning the cancelled Apple jobs. Android unit tests passed locally (`BUILD SUCCESSFUL in 4m 4s`), UI build passed, live server reloaded; final release status and the new handoff requests are in section 36.
+
+
+## 36. Handoff: phone UI, hosted Tauri UI, web video playback (2026-12-23)
+
+This section is the pickup point for the next session. It records finished work,
+current live state, and the requests that are not implemented yet.
+
+### Finished and verified this round
+
+- Commits pushed to `origin/main`:
+  - `2835bcb` — Discord sign-in, device-only Rotur status, browser Discord Rich Presence, one-line installer.
+  - `4ee4b65` — admin-only YouTube video id in Track info on web/Tauri, Android, iOS and Qt; server `PATCH /api/tracks/<id>` accepts `yt_id` and `GET /api/tracks/<id>` was added; fixed the iOS async `UIApplication.shared.open` build error and the Qt frozen-dataclass mutation.
+- CI run `51234861037` for `4ee4b65` is green. Apple jobs on `macos-15` often queue and get cancelled after 15 minutes; `gh run rerun <id> --failed` then starts them. All jobs passed after that rerun.
+- Local checks passed: non-Qt Python suite `301 passed, 1 skipped, 47 subtests passed` before the track-patch round; `42 passed` targeted tests including `tests/test_track_patch.py`; pyflakes clean on `src`, `app/linux/glassmusic_linux`, `tools`, `tests/test_track_patch.py`; shell syntax checks pass; `ui` `tsc --noEmit` and `npm run build` pass; Android `./gradlew :app:testDebugUnitTest` passed (`BUILD SUCCESSFUL in 4m 4s`). Qt UI tests segfault locally in `QtMultimedia` on this headless host (unrelated), but Qt passes in CI.
+- Live server:
+  - systemd unit `mcmusic`, gunicorn master PID `927099` at handoff, `Restart=always`. Env file is untracked `mcmusic.env`.
+  - `PUBLIC_URL=https://glassmusic.sdisk.us` and `DISCORD_REDIRECT_URI=https://glassmusic.sdisk.us/api/auth/discord/callback` were updated. Env is only read at process start: reload code with `kill -HUP $(systemctl show mcmusic -p MainPID --value)` (takes ~20-35 s); for env changes kill the master and let systemd restart it.
+  - Live checks at handoff: `/health` 200; `/install.sh`, `/install-linux.sh`, `/install-macos.sh`, `/install.ps1` 200; `/api/docs` includes install and Discord/track routes; `/api/auth/discord/authorize` returns a `discord.com` URL whose `redirect_uri` is `https://glassmusic.sdisk.us/api/auth/discord/callback` and scope `identify`; unauth `/api/presence/config` 401; unauth `GET /api/tracks/1` 401 (was 405 before the new route); DB schema v5 with `discord_links` and `discord_pending`.
+- `DEMON'S SHOT` request: track id `1209`, `DEMON'S SHOT` by `Aiobahn` (`Aiobahn +81 feat. DEMONDICE`), already had `yt_id = OWDcn7hl16A` in `data/glassmusic.db` and in its `music/DEMON'S SHOT/...yt.json` sidecar. Verified the id via YouTube oEmbed (`Aiobahn +81 feat. DEMONDICE - DEMON'S SHOT (Official MV) ...`). No database change was needed.
+- Release workflow `51234861015` for `4ee4b65` was rerun after CI passed: the `Require passing CI for this commit` gate succeeded, and build jobs were queued at handoff (`Build iOS SwiftUI app`, `Build macOS Qt app`, `Build Tauri macOS desktop`, `Build Tauri iOS Simulator app`). Check it next session; rerun failed/cancelled Apple jobs as needed.
+
+### Pending request 1: phone install shows only "glassmusic" text
+
+User report: an install on their phone shows only the "glassmusic" text. Not reproduced yet on a phone. Investigation facts:
+
+- Live `https://glassmusic.sdisk.us/` in headless Chromium with a mobile viewport renders the full sign-in page (title `glassmusic` plus email/username, password, sign-in, Rotur and Discord buttons). The live JS/CSS `/static/ui/assets/index-DgrfK_D8.js` and `index-xvG1UK6G.css` return 200. So the current hosted page is not blank on a normal mobile web engine.
+- `web/ui/index.html` currently points at `/static/ui/assets/...` because the last local build was `npm run build` (default base `/static/ui/`). The Tauri build uses `scripts/build_ui_tauri.sh` (`TAURI_BUILD=1`), which emits `web/ui/index.html` pointing at `/assets/...`; the server has no `/assets` route. An installed PWA or WebView with a cached Tauri-base shell would load HTML whose `/assets/...` JS 404s, leaving only the page title "glassmusic" (JS never mounts `#app`). This is the leading suspect.
+- `apps/android/glassmusic-4.4.0.apk` in the ignored local cache is an older release build; its embedded `assets/tauri.conf.json` shows `identifier: dev.mcmusic.app` and window `url: https://glassmusic.sdisk.us/`; its embedded index references `/assets/index-DjNTax1x.js`. A newer release APK is being built by release run `51234861015`; download the new APK from GitHub latest and test it, not the stale `apps/` copy.
+- `web/sw.js` is `SHELL = "glassmusic-shell-v25"`, navigation is network-first, static assets (`/static/`) are network-first; installed PWA caches are versioned. Bump this cache name when changing asset paths so old installed shells are dropped.
+- An Android emulator exists and boots with KVM: `.toolchain/sdk/emulator/emulator -avd mcmusic_api34 -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot-save` (PID 953560 started in background; ADB shows `emulator-5554`). `adb` is at `.toolchain/sdk/platform-tools/adb`. `adb install` of the old local APK timed out at the handoff; stop the emulator if still running (`adb emu kill` or `kill 953560`).
+- Next steps: finish reproducing with the new release APK on `mcmusic_api34`; `adb shell uiautomator dump` or `adb exec-out screencap -p` to see whether it is the Tauri splash / WebView blank page / native app; check `adb logcat` for WebView/JS errors; if it is the `/assets` shell issue, item 2 (serve Tauri build at root with `/assets` route) fixes both hosted and Tauri-loaded pages; if it is native Android, inspect `MainActivity`, `McShell`, `AuthSplash`, `SignInScreen` and the release APK package id/version.
+
+### Pending request 2: `https://glassmusic.sdisk.us/` should serve the Tauri UI
+
+User explicitly asked that the hosted root serve the Tauri UI. Current state and plan:
+
+- The hosted web build (`npm run build`, default) uses Vite `base: '/static/ui/'` and emits `web/ui/index.html` with `/static/ui/assets/...`; Flask serves `web/` at `/static` and `_ui_response()` serves `web/ui/index.html` for `/` and all SPA routes (`ui_route` list in `src/glassmusic.py`).
+- The Tauri UI build (`./scripts/build_ui_tauri.sh`, `TAURI_BUILD=1`) uses Vite `base: '/'` and emits `web/ui/index.html` with `/assets/...` and assets in `web/ui/assets/`. Tauri desktop/mobile bundles use `frontendDist: ../../../web/ui`; Tauri window `url` is also `https://glassmusic.sdisk.us/` in `app/tauri/src-tauri/tauri.conf.json`, so the hosted root must match the Tauri asset layout.
+- Implement:
+  1. In `src/glassmusic.py`, add a safe Flask route `/assets/<path:name>` serving files from `os.path.join(UI_DIR, "assets")` with `send_file`, proper MIME and `Cache-Control: public, max-age=31536000, immutable`; keep `/static/ui/assets/...` and `/static/...` routes working for previews/e2e/old clients. Add `/assets/` cache rule in the `after_request` hook too.
+  2. Add `/assets` to `SERVER_SEGMENTS` in `ui/src/common/routeScope.ts` so the SPA router does not intercept asset requests.
+  3. In `web/sw.js`, cache `/assets/` like `/static/` (in the static branch condition) and bump `SHELL` to a new version (for example `glassmusic-shell-v26`) so installed PWAs drop old shells.
+  4. Make the deployed `web/ui` the Tauri/root-base build: change `scripts/build_ui.sh` to pass `TAURI_BUILD=1` (or otherwise ensure live deploy runs `scripts/build_ui_tauri.sh`), while keeping `scripts/build_ui_preview.sh` at `UI_BASE=/prev/web/`. Check `ui/vite.config.ts`, `ui/playwright.config.ts` and `ui/e2e/fixtures.ts` which currently assume `/static/ui/`; update them if the default web build base changes, or keep both bases working and document which build serves root.
+  5. Add tests for `/assets/...` route (200 + safe path rejection), `/` HTML referencing `/assets/`, deep links returning the same index, and service worker cache version/asset branch.
+  6. Build with `./scripts/build_ui_tauri.sh` (or updated `build_ui.sh`), reload gunicorn, verify live `/` HTML references `/assets/index-*.js`, that JS/CSS return 200, `https://glassmusic.sdisk.us/auth` and `/settings` return the app shell, and mobile headless Chromium renders the sign-in page. Update TASKS/CHANGELOG/docs.
+
+### Pending request 3: allow playing videos in the web app (and "web app should be fully Tauri")
+
+User explicitly asked: allow video playback in the web app, and the web app should be fully Tauri at this point.
+
+- Server video support already exists in `src/routes/video_routes.py` and `src/video_cache.py`:
+  - `GET /api/videos` (listing), `GET /api/videos/<vid>` / `POST /api/videos/<vid>/prepare` (status/prepare, 4h TTL, yt-dlp into `DATA_DIR/video-cache`), `GET /video-cache/<vid>.mp4` (auth, range streaming), `POST /api/videos/<vid>/source` (admin attach MV).
+  - `video_cache.listing()` returns `yt_id`, `state`, `title`, `artist`, `track_id`, `expires`, `url` (`/video-cache/<vid>.mp4` when ready).
+- Android native already has a reference implementation in `gui/android/app/src/main/java/dev/glassmusic/app/ui/screens/Videos.kt`: list saved videos, open full-screen video, `Playback.duckForVideo()`, poll `prepare=true` until `ready`/`na`, play with start position from the song, resume audio after close. There is also `VideoCache` / `Api.video` client support.
+- The web/Preact client currently has no Videos page or video player; only Rewind mp4 links. Implement in `ui/src`:
+  1. API helpers/types in `ui/src/common/net/api.ts` and `types.ts` for videos list/status/prepare and `video-cache` URL; same-origin credentials / custom server include.
+  2. A Videos page route (for example `/videos`) with list (cover from track, title, artist, state/expiry, play button) and a player view using a `<video>` element pointing at `/video-cache/<vid>.mp4` (auth cookie included; handle 404/prepare polling and errors). Add a video action in Track info or Now Playing using the track's `yt_id`/current song; pause or duck the audio player while the video plays and restore on close. Remember `/video-cache` is already in `SERVER_SEGMENTS`.
+  3. Add the route to the SPA route list (`ui/src/app.tsx`), mobile navigation/dock and sidebar/Topbar as appropriate; add `/videos` to Flask `ui_route` list in `src/glassmusic.py` and `routeScope.ts` if needed; update `web/manifest`/navigation tests as needed. Service worker `API_CACHEABLE` may include `/api/videos` if offline caching is wanted; do not cache video files automatically beyond media cache policy.
+  4. Because hosted root will use the Tauri UI build (item 2), this web video UI automatically appears in Tauri desktop/mobile and the hosted site. Check `ui/src/common/net/api.ts` base detection for `tauri://`/`file://` and `isTauri()` (`Settings.tsx` only uses it for desktop notice); keep Tauri remote capability valid (`app/tauri/src-tauri/capabilities/remote-web.json` already allows remote https/http for YouTube sign-in). Update `docs/server.md` (video cache already documented), `docs/tauri-mobile.md`/`docs/tauri-parity.md`, `CHANGELOG.md`, `TASKS.md`; add offline/deterministic tests for video state/polling and JS tests for the player logic if feasible.
+
+### Pending request 4: release completion and verification
+
+- Wait for release run `51234861015` (commit `4ee4b65`) to finish. It reran after CI green; `Require passing CI` succeeded. Apple build jobs may queue and cancel after 15 minutes; rerun failed jobs with `gh run rerun 51234861015 --failed`.
+- After it publishes: verify latest GitHub release assets, ensure `/api/builds` lists the new builds at 4.4.0, force `github_builds.sync(force=True)` if the server cached old rows, and check `/downloads` and `/get`. Verify the fresh Tauri Android APK package id / version and test on emulator. Tick item `33.7` once the renamed app ids, keystore, installer scripts and presence APIs are confirmed in the release.
+
+### Useful commands and environment notes
+
+- Repo root `/home/server/servers/mcmusic`; `origin/main` = `https://github.com/mc20000-01/glassmusic.git`; `gh` is logged in as `mc20000-01`.
+- Live gunicorn: `systemctl show mcmusic -p MainPID`; code reload `kill -HUP <master>`; full env reload: kill master (systemd `Restart=always`).
+- Live env: untracked `mcmusic.env` (never print tokens/passwords). Discord and Rotur secrets are in it; no secrets belong in git.
+- Tests (run from repo root, exclude Qt locally):
+  `.venv/bin/python -m pytest -q tests --ignore=tests/test_qt_client.py --ignore=tests/test_qt_icons.py --ignore=tests/test_qt_selftest.py --ignore=tests/test_qt_ui.py`
+  Running `pytest -q` without `tests` pulls `old/tests` and causes collection mismatches.
+- UI: `cd ui && npx tsc --noEmit -p tsconfig.app.json`; `cd ui && npm run build`; Tauri web bundle `./scripts/build_ui_tauri.sh` (writes ignored `web/ui/`).
+- Android: from `gui/android`, `JAVA_HOME="$PWD/../../.toolchain/jdk"` (absolute path in scripts is safer), `ANDROID_HOME="$PWD/../../.toolchain/sdk"`, `./gradlew :app:testDebugUnitTest --console=plain`.
+- Emulator AVDs available: `mcmusic34fresh`, `mcmusic_api30`, `mcmusic_api34`, `mcmusic_test`; `/dev/kvm` exists. Stop background emulator with `kill 953560` or `adb emu kill`.
+- `web/ui/` is gitignored and rebuilt; never commit generated build output. `web/sw.js` is tracked and must be updated manually for cache version changes.
+- Tauri config: `app/tauri/src-tauri/tauri.conf.json` has product `glassmusic`, identifier `us.sdisk.glassmusic`, window URL `https://glassmusic.sdisk.us`, frontendDist `../../../web/ui`. Generated Android project package is `dev.glassmusic.app`; iOS bundle id expected `dev.glassmusic.ios`.

@@ -284,3 +284,20 @@ fixes, and the old-client parity audit are consolidated here. Anything marked
   on every client. No SF Symbols, Material Icons, emoji/unicode glyphs or
   hand-written inline SVG icons outside the shared Lucide path registries.
 - Keep `old/` untracked and gitignored; do not revert the current app/web work.
+
+
+## 2026-12-23 handoff (current round)
+
+Full detail, live-server state, commands and file references are in `TASKS.md` section 36.
+
+Done and verified:
+- [x] Discord sign-in/linking and device-side Discord Rich Presence across web/Tauri, Android, iOS and Qt (`2835bcb`); Rotur status moved off the server (route returns 410, device agent publishes); one-line installer `/install.sh` (+ `/install.ps1`) served by the live server.
+- [x] Admin-only YouTube video id field in Track info on web/Tauri, Android, iOS and Qt with validated `PATCH /api/tracks/<id>` `yt_id`, `GET /api/tracks/<id>`, sidecar sync and tests (`4ee4b65`). CI run 51234861037 green including iOS. Live server reloaded, schema v5.
+- [x] `DEMON'S SHOT` (track 1209) already had the requested `yt_id` `OWDcn7hl16A`; verified against YouTube oEmbed and its `.yt.json` sidecar.
+- [x] Release workflow 51234861015 for `4ee4b65`: CI gate passed, builds were in progress/queued at handoff (Apple jobs may cancel after 15 min; rerun with `gh run rerun 51234861015 --failed`).
+
+Open for the next session:
+- [ ] Phone install shows only "glassmusic" text — debug; leading suspect is a stale installed PWA/WebView shell built with root `/assets` while the live server serves `/static/ui` and has no `/assets` route. New release APK and emulator AVD `mcmusic_api34` are available; see `TASKS.md` 36 for details.
+- [ ] Serve `https://glassmusic.sdisk.us/` as the Tauri UI: add safe `/assets/<path>` Flask route, `/assets` in `ui/src/common/routeScope.ts`, `/assets` caching + shell version bump in `web/sw.js`, build root-base with `TAURI_BUILD=1`, keep `/static/ui` routes/previews working, run checks and reload.
+- [ ] Allow video playback in web/Tauri: reuse server `/api/videos` + `/api/videos/<vid>/prepare` + `/video-cache/<vid>.mp4`; add Videos page/player (`<video>`), Track info/Now Playing video action using `yt_id`, audio duck/resume, routes/nav, Flask `/videos` SPA route, docs/tests. Hosted root uses the Tauri UI bundle.
+- [ ] Verify the completed release assets, test the new Tauri Android APK on the emulator, refresh `/api/builds`, `/downloads`, `/get`, then tick `TASKS.md` 33.7.
