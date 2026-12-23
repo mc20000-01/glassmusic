@@ -25,6 +25,9 @@ struct RootView: View {
                 SignInView()
             }
         }
+        .onOpenURL { url in
+            Task { await app.acceptDeepLink(url) }
+        }
         .glassmusicPalette()
         .glassmusicMotion()
         .alert("glassmusic", isPresented: $app.showingMessage) {

@@ -71,7 +71,6 @@ object Playback {
     private var appContext: Context? = null
     private var widgetSignature: String? = null
     private var reportedTrackKey: String? = null
-    private var activitySignature: String? = null
     private var lastSavedPosition = 0L
     private var lastPositionSaveAt = 0L
     private var autoplayBusy = false
@@ -245,9 +244,6 @@ object Playback {
         }
         if (track != null && (trackChanged || wasPlaying != state.playing)) {
             report(player)
-            pushActivity(track, player.isPlaying, player.currentPosition)
-        } else if (track == null || !player.isPlaying) {
-            pushActivity(null, false, 0L)
         }
     }
 
@@ -317,27 +313,6 @@ object Playback {
             autoplayDoneKey = key
             autoplayBusy = false
         }
-    }
-
-    /** Push (or clear) Rotur activity when the playing state changes. */
-    private fun pushActivity(track: Track?, playing: Boolean, positionMs: Long, force: Boolean = false) {
-        val share = Prefs.roturActivity
-        val key = "${track?.id}:$playing:$share"
-        if (!force && key == activitySignature) return
-        activitySignature = key
-        reportScope.launch {
-            runCatching {
-                if (track != null && playing) Api.pushActivity("rotur", track.id, positionMs, true)
-                else Api.pushActivity("rotur", null, 0L, false)
-            }
-        }
-    }
-
-    /** Call after an activity toggle in Settings so a stale activity is cleared. */
-    fun activitySettingChanged() {
-        val player = controller ?: return
-        val (track, _) = currentTrack(player)
-        pushActivity(track, player.isPlaying, player.currentPosition, force = true)
     }
 
     /** Push the current track, position and queue to the server. */
@@ -659,7 +634,6 @@ object Playback {
         controller?.clearMediaItems()
         queueTracks = emptyList()
         Prefs.saveQueue(null)
-        pushActivity(null, false, 0L, force = true)
         state = PlaybackState(ready = controller != null, autoplay = Prefs.autoplay)
     }
 }

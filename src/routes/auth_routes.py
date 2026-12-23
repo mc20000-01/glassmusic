@@ -7,7 +7,6 @@ by id, personal API tokens) are gone.
 from flask import Blueprint, request, jsonify, session, current_app
 from werkzeug.security import generate_password_hash, check_password_hash
 import time
-from urllib.parse import quote
 
 from config import (
     INVITE_CODE, ROTUR_CALLBACK_PATH, RESET_TTL, PUBLIC_URL, DEFAULT_PUBLIC_URL,
@@ -23,6 +22,7 @@ import mailer
 import app_links
 from database import _db
 from auth_throttle import throttled, json_field, session_account
+import discord_link
 import rotur
 import status_lyrics
 
@@ -176,9 +176,6 @@ def app_logout():
 @bp.post("/api/logout")
 def logout():
     """Clear the session cookie."""
-    uid = _auth_uid()
-    if uid is not None:
-        rotur.close_activity(uid)
     session.clear()
     return jsonify(ok=True)
 
@@ -391,88 +388,20 @@ def rotur_link():
     return rotur.link_route()
 
 
-def _listening_activity(uid, row, position, sink=None):
-    """Build the sink-agnostic listening state every activity sink shares.
-
-    ``sink`` opts this particular publish into the persisted lyric toggle;
-    without it the state is byte-for-byte what older clients received.
-    """
-    settings = status_lyrics.load(uid)
-    from routes.system_routes import room_url
-    room = room_url(uid)
-    # Rotur's card always gets a real "Play with me" button. The older plain
-    # text status still honours the user's show-room-link setting.
-    status_room = room if settings.get("show_room_url") else ""
-
-    user_row = _db().execute(
-        "select username from users where id=?", (uid,)
-    ).fetchone()
-    username = user_row["username"] if user_row else ""
-    base = PUBLIC_URL or request.url_root.rstrip("/")
-    profile_url = f"{base}/u/{quote(username)}" if username else ""
-    # Make the status image specific to the song in this activity, not to
-    # whatever playback row happens to be current when Rotur fetches it.
-    cover_url = ""
-    if username and row:
-        song = quote(str(row["title"] or "song"), safe="")
-        cover_url = f"{base}/u/{quote(username)}/{song}.png?track={row['id']}"
-    state = rotur.listening_activity(
-        row, position, room,
-        cover_url=cover_url, profile_url=profile_url,
-        status_room=status_room,
-    )
-    if sink and status_lyrics.enabled(settings, sink):
-        text = status_lyrics.excerpt(row["lyrics"] if row else "")
-        status_lyrics.decorate(state, sink, text)
-    return state
-
-
-def _activity_payload(activity):
-    """The small activity echo the client gets back from the publish route."""
-    out = {
-        "type": "listening",
-        "details": activity.track.title,
-        "state": activity.track.artist,
-    }
-    text = getattr(activity, "status_lyrics_excerpt", "")
-    if text:
-        out["lyrics"] = text
-    return out
-
-
 @bp.post("/api/auth/rotur/activity")
 @bp.post("/api/auth/rotur/live")
 @login_required
 def rotur_activity():
-    """Stream the current track as a Rotur rich activity.
+    """Rotur status now runs on the device, not on the server.
 
-    /live stays as an alias for existing clients; it is no longer a status
-    string writer. Activities go out over the Rotur status WebSocket.
+    Older clients still call this endpoint; answer 410 with the replacement so
+    they can tell the user to run the device presence agent instead.
     """
-    uid = session["uid"]
-    d = request.get_json(silent=True) or {}
-    playing = bool(d.get("playing", True))
-    tid = d.get("track_id")
-    if not playing or tid in (None, ""):
-        rotur.clear_activity(uid)
-        return jsonify(ok=True, activity=None)
-    try:
-        tid = int(tid)
-    except (TypeError, ValueError):
-        return jsonify(error="track_id must be a number"), 400
-    row = _db().execute("select * from tracks where id=?", (tid,)).fetchone()
-    if not row:
-        return jsonify(error="no such track"), 404
-
-    activity = _listening_activity(uid, row, float(d.get("position", 0) or 0), sink="rotur")
-    ok, err = rotur.push_activity(
-        uid, activity, str(d.get("presence", "online")),
-    )
     return jsonify(
-        ok=ok,
-        error=err or None,
-        activity=_activity_payload(activity),
-    ), (200 if ok else 502)
+        ok=False,
+        error="Rotur status is published from your device by tools/glassmusic_presence.py",
+        device_presence=True,
+    ), 410
 
 
 @bp.post("/api/auth/rotur/unlink")
@@ -480,6 +409,45 @@ def rotur_activity():
 def rotur_unlink():
     """Remove the Rotur link from the account."""
     return rotur.unlink_route()
+
+
+# --------------------------------------------------------------------------- Discord sign-in
+@bp.post("/api/auth/discord/link-ticket")
+@login_required
+def discord_link_ticket():
+    """One-use ticket so a native browser flow can link Discord to this account."""
+    return jsonify(code=app_links.mint(session["uid"]))
+
+
+@bp.get("/api/auth/discord/authorize")
+def discord_authorize():
+    """Start the Discord OAuth hand-off."""
+    return discord_link.authorize_route()
+
+
+@bp.get("/api/auth/discord/callback")
+def discord_callback():
+    """Discord redirect target; signs in or links the Discord identity."""
+    return discord_link.callback_route()
+
+
+@bp.post("/api/auth/discord/claim")
+def discord_claim():
+    """Finish a pending Discord sign-up with a friend code."""
+    return discord_link.claim_route()
+
+
+@bp.get("/api/auth/discord/status")
+def discord_status():
+    """Whether the account has a linked Discord identity."""
+    return discord_link.status_route()
+
+
+@bp.post("/api/auth/discord/unlink")
+@login_required
+def discord_unlink():
+    """Remove the Discord link from the account."""
+    return discord_link.unlink_route()
 
 
 # --------------------------------------------------------------------------- bot login handoff

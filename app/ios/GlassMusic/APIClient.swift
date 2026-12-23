@@ -23,6 +23,9 @@ final class APIClient {
     static let defaultBaseURL = "https://glassmusic.sdisk.us"
     private static let legacyDefaultBaseURL = "http://127.0.0.1:8000"
 
+    private static let tokenKey = "device_token"
+    private(set) var deviceToken: String?
+
     private let session: URLSession = {
         let config = URLSessionConfiguration.default
         config.httpCookieStorage = .shared
@@ -51,6 +54,7 @@ final class APIClient {
         self.baseURL = Self.normalize(
             baseURL ?? stored ?? Self.defaultBaseURL
         )
+        self.deviceToken = defaults.string(forKey: Self.tokenKey)
     }
 
     static func normalize(_ raw: String) -> String {
@@ -80,8 +84,25 @@ final class APIClient {
     }
 
     var isSignedIn: Bool {
+        if let token = deviceToken, !token.isEmpty { return true }
         let names = ["glassmusic_session", "session"]
         return cookieStorage.cookies?.contains { names.contains($0.name) && !$0.value.isEmpty } ?? false
+    }
+
+    func setDeviceToken(_ token: String?) {
+        let clean = (token ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        deviceToken = clean.isEmpty ? nil : clean
+        let defaults = UserDefaults.standard
+        if let value = deviceToken {
+            defaults.set(value, forKey: Self.tokenKey)
+        } else {
+            defaults.removeObject(forKey: Self.tokenKey)
+        }
+    }
+
+    func clearSession() {
+        clearCookies()
+        setDeviceToken(nil)
     }
 
     func clearCookies() {
@@ -123,6 +144,9 @@ final class APIClient {
         request.httpMethod = method
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.setValue("glassmusic-ios/4.4.0", forHTTPHeaderField: "User-Agent")
+        if let token = deviceToken, !token.isEmpty {
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
         if let form {
             request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
             let pairs = form.map { key, value in

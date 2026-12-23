@@ -4,10 +4,34 @@ The scripts download the latest GitHub release of the Tauri desktop app, verify
 its SHA-256 against the release's `SHA256SUMS`, then install or update it. Run the
 same command again to update. They do not need an API token or any build tools.
 
-## Linux
+## One command for Linux and macOS
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/mc20000-01/glassmusic/main/scripts/install-linux.sh | bash
+curl -fsSL https://glassmusic.sdisk.us/install.sh | bash
+```
+
+This wrapper detects the operating system (`Linux` or `Darwin`) and CPU tools,
+then downloads and runs the matching installer. Re-run it to update to the
+latest release. Options go after `bash -s --`:
+
+```sh
+curl -fsSL https://glassmusic.sdisk.us/install.sh | bash -s -- --version 4.4.0
+curl -fsSL https://glassmusic.sdisk.us/install.sh | bash -s -- --deb
+```
+
+On Windows (PowerShell):
+
+```powershell
+irm https://glassmusic.sdisk.us/install.ps1 | iex
+```
+
+`GLASSMUSIC_INSTALL_BASE` overrides where the wrapper downloads the platform
+script from (default `https://glassmusic.sdisk.us`).
+
+## Linux (direct script)
+
+```sh
+curl -fsSL https://glassmusic.sdisk.us/install-linux.sh | bash
 ```
 
 - Default: per-user AppImage (`glassmusic-tauri-linux-<version>.AppImage`) in
@@ -20,10 +44,10 @@ curl -fsSL https://raw.githubusercontent.com/mc20000-01/glassmusic/main/scripts/
 - The script keeps the current and previous AppImage for one-step rollback and
   prunes older ones.
 
-## macOS
+## macOS (direct script)
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/mc20000-01/glassmusic/main/scripts/install-macos.sh | bash
+curl -fsSL https://glassmusic.sdisk.us/install-macos.sh | bash
 ```
 
 - Default: copies `glassmusic.app` to `/Applications/glassmusic.app` (uses
@@ -40,7 +64,7 @@ curl -fsSL https://raw.githubusercontent.com/mc20000-01/glassmusic/main/scripts/
 Run in PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/mc20000-01/glassmusic/main/scripts/install-windows.ps1 | iex
+irm https://glassmusic.sdisk.us/install.ps1 | iex
 ```
 
 Or from a checkout:

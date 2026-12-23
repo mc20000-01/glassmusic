@@ -1002,6 +1002,8 @@ class SettingsScreen(Screen):
         self._covers: Optional[Switch] = None
         self._rotur_layout: Optional[QHBoxLayout] = None
         self._rotur_row = None
+        self._discord_layout: Optional[QHBoxLayout] = None
+        self._discord_row = None
         self._builds_host: Optional[QWidget] = None
         self._server_row = None
         self._update_row = None
@@ -1107,7 +1109,6 @@ class SettingsScreen(Screen):
         panel = Panel("Privacy & activity")
         options = [
             ("private", "Private listening", "Hide what you play from other listeners", settings.private),
-            ("rotur_activity", "RoturLink activity", "Publish your current track to RoturLink", settings.rotur_activity),
         ]
         for index, (key, title, subtitle, value) in enumerate(options):
             toggle = Switch(value)
@@ -1144,7 +1145,14 @@ class SettingsScreen(Screen):
         self._rotur_layout.setContentsMargins(0, 0, 0, 0)
         self._rotur_layout.setSpacing(8)
         self._rotur_trailing.setMinimumWidth(120)
-        self._rotur_row = panel.add_row("RoturLink", "Checking…", self._rotur_trailing)
+        self._rotur_row = panel.add_row("Rotur account", "Checking…", self._rotur_trailing)
+
+        self._discord_trailing = QWidget()
+        self._discord_layout = QHBoxLayout(self._discord_trailing)
+        self._discord_layout.setContentsMargins(0, 0, 0, 0)
+        self._discord_layout.setSpacing(8)
+        self._discord_trailing.setMinimumWidth(120)
+        self._discord_row = panel.add_row("Discord account", "Checking…", self._discord_trailing)
 
         if user and user.is_admin:
             admin = McButton("Open admin", small=True, ghost=True, icon="users")
@@ -1219,6 +1227,8 @@ class SettingsScreen(Screen):
         self.refresh_sync_state()
         self.run(self.shell.repo.rotur_status, self._render_rotur,
                  error=lambda _e: self._render_rotur({}))
+        self.run(self.shell.repo.discord_status, self._render_discord,
+                 error=lambda _e: self._render_discord({}))
         self.run(self.shell.repo.version, self._render_version,
                  error=lambda _e: None)
         self.run(self.shell.repo.builds, self._render_builds,
@@ -1371,11 +1381,51 @@ class SettingsScreen(Screen):
             open_link.clicked.connect(self._open_rotur)
             self._rotur_layout.addWidget(open_link)
 
+    def _render_discord(self, status: dict) -> None:
+        while self._discord_layout.count():
+            item = self._discord_layout.takeAt(0)
+            widget = item.widget()
+            if widget is not None:
+                widget.deleteLater()
+        if not isinstance(status, dict):
+            status = {}
+        configured = bool(status.get("configured"))
+        linked = bool(status.get("linked"))
+        if not configured:
+            self._discord_trailing.setVisible(False)
+            if self._discord_row.subtitle_label is not None:
+                self._discord_row.subtitle_label.setText(
+                    "Discord sign-in is not configured on this server"
+                )
+            return
+        self._discord_trailing.setVisible(True)
+        if self._discord_row.subtitle_label is not None:
+            self._discord_row.subtitle_label.setText(
+                f"Linked as @{status.get('discord_username') or status.get('discord_id')}"
+                if linked else "Not linked — sign in with Discord"
+            )
+        if linked:
+            unlink = McButton("Unlink", small=True, ghost=True, danger=True)
+            unlink.clicked.connect(self._unlink_discord)
+            self._discord_layout.addWidget(unlink)
+        else:
+            open_link = McButton("Open", small=True, ghost=True, icon="link")
+            open_link.clicked.connect(self._open_discord)
+            self._discord_layout.addWidget(open_link)
+
     def _unlink(self) -> None:
         self.run(self.shell.repo.unlink_rotur, lambda _: self.load())
 
     def _open_rotur(self) -> None:
         QDesktopServices.openUrl(QUrl(self.shell.repo.rotur_authorize_url(
+            self.shell.store.device_hash
+        )))
+
+    def _unlink_discord(self) -> None:
+        self.run(self.shell.repo.unlink_discord, lambda _: self.load())
+
+    def _open_discord(self) -> None:
+        QDesktopServices.openUrl(QUrl(self.shell.repo.discord_authorize_url(
             self.shell.store.device_hash
         )))
 

@@ -47,6 +47,24 @@ ROTUR_USERINFO_PATH = "/oauth/userinfo"
 ROTUR_CALLBACK_PATH = "/api/auth/rotur/callback"
 ROTUR_STATE_TTL = 600
 
+# ------------------------------------------------------------------- Discord
+# Discord OAuth 2.0 sign-in (authorization code) and the public client id the
+# browser/device presence clients use for local Rich Presence. The secret stays
+# on the server. Register <PUBLIC_URL>/api/auth/discord/callback in the Discord
+# developer portal; older deployments may still set DISCORD_APPLICATION_ID.
+DISCORD_CLIENT_ID = (
+    os.environ.get("DISCORD_CLIENT_ID", "")
+    or os.environ.get("DISCORD_APPLICATION_ID", "")
+    or os.environ.get("DISCORD_APP_ID", "")
+).strip()
+DISCORD_CLIENT_SECRET = os.environ.get("DISCORD_CLIENT_SECRET", "").strip()
+DISCORD_REDIRECT_URI = os.environ.get("DISCORD_REDIRECT_URI", "").strip()
+DISCORD_SCOPE = os.environ.get("DISCORD_SCOPE", "identify").strip() or "identify"
+DISCORD_CALLBACK_PATH = "/api/auth/discord/callback"
+DISCORD_STATE_TTL = 600
+# Optional uploaded Rich Presence asset key; clients can also set their own.
+GLASSMUSIC_DISCORD_ASSET = os.environ.get("GLASSMUSIC_DISCORD_ASSET", "").strip()
+
 # ------------------------------------------------------------- control channels
 # Shared bot credential. Bots never hold user credentials.
 BOT_TOKEN = os.environ.get("GLASSMUSIC_BOT_TOKEN", "")

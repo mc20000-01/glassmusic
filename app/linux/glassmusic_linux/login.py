@@ -126,9 +126,13 @@ class LoginPage(QWidget):
         self.server.set_text(window.api.base_url)
         form.addWidget(self.server)
 
-        self.rotur = McButton("Sign in with RoturLink", ghost=True, icon="link")
+        self.rotur = McButton("Sign in with Rotur", ghost=True, icon="link")
         self.rotur.clicked.connect(self._rotur_sign_in)
         form.addWidget(self.rotur)
+
+        self.discord = McButton("Sign in with Discord", ghost=True, icon="link")
+        self.discord.clicked.connect(self._discord_sign_in)
+        form.addWidget(self.discord)
 
         self.password.line_edit.returnPressed.connect(self._submit)
         self.username.line_edit.returnPressed.connect(lambda: self.password.line_edit.setFocus())
@@ -173,6 +177,7 @@ class LoginPage(QWidget):
         self.invite.setVisible(mode == "up")
         self.forgot.setVisible(mode == "in")
         self.rotur.setVisible(signing_in)
+        self.discord.setVisible(signing_in)
         for field in (self.email, self.reset_token, self.new_password):
             field.setVisible(mode == "reset")
         self.submit.set_text(self._button_text())
@@ -186,6 +191,7 @@ class LoginPage(QWidget):
         self._busy = busy
         self.submit.setEnabled(not busy)
         self.rotur.setEnabled(not busy)
+        self.discord.setEnabled(not busy)
         self.submit.set_text("Please wait…" if busy else self._button_text())
 
     def _apply_server(self) -> bool:
@@ -295,14 +301,24 @@ class LoginPage(QWidget):
         self.shell.run(confirm, done, failed)
 
     def _rotur_sign_in(self) -> None:
+        self._oauth_sign_in(
+            self.shell.repo.rotur_authorize_url(self.shell.store.device_hash),
+            "Rotur sign-in",
+        )
+
+    def _discord_sign_in(self) -> None:
+        self._oauth_sign_in(
+            self.shell.repo.discord_authorize_url(self.shell.store.device_hash),
+            "Discord sign-in",
+        )
+
+    def _oauth_sign_in(self, url: str, title: str) -> None:
         self._show_error("")
         if not self._apply_server():
             return
-        QDesktopServices.openUrl(QUrl(self.shell.repo.rotur_authorize_url(
-            self.shell.store.device_hash
-        )))
+        QDesktopServices.openUrl(QUrl(url))
         token = prompt(
-            self, "RoturLink sign-in", "Access token",
+            self, title, "Access token",
             placeholder="Paste the token from the browser",
             confirm="Sign in",
         )

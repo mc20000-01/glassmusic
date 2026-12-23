@@ -410,3 +410,47 @@ class DevicePresenceApiTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PresenceServerAssetsTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.server = ThrowawayServer().start()
+        cls.base = cls.server.base
+        cls.cookies = http.cookiejar.CookieJar()
+        cls.browser = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cls.cookies))
+        cls.anon = urllib.request.build_opener()
+        _call(cls.browser, "POST", cls.base + "/api/register",
+              {"username": "presenceassets", "password": "hunter22"})
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.stop()
+
+    def test_install_scripts_are_served_for_one_line_install(self):
+        for path, needle in (
+            ("/install.sh", "detect_script"),
+            ("/install-linux.sh", "Install or update glassmusic on Linux"),
+            ("/install-macos.sh", "Install or update glassmusic on macOS"),
+            ("/install.ps1", ""),
+        ):
+            with urllib.request.urlopen(self.base + path, timeout=10) as res:
+                body = res.read().decode("utf-8")
+                self.assertEqual(res.status, 200)
+            self.assertIn(needle, body, path)
+            if path == "/install.sh":
+                self.assertIn("install-linux.sh", body)
+                self.assertIn("install-macos.sh", body)
+        with self.assertRaises(urllib.error.HTTPError) as ctx:
+            urllib.request.urlopen(self.base + "/install-unknown.sh", timeout=10)
+        self.assertEqual(ctx.exception.code, 404)
+
+    def test_presence_config_returns_public_discord_client_id(self):
+        status, cfg = _call(self.anon, "GET", self.base + "/api/presence/config")
+        self.assertEqual(status, 401)
+        status, cfg = _call(self.browser, "GET", self.base + "/api/presence/config")
+        self.assertEqual(status, 200)
+        self.assertEqual(cfg["discord_ports"], list(range(6463, 6473)))
+        self.assertEqual(cfg["rotur"], "device")
+        self.assertEqual(cfg["discord"], "device")
+        self.assertNotIn("secret", json.dumps(cfg).lower())

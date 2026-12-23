@@ -170,3 +170,60 @@ class InstallerTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WrapperInstallerTests(unittest.TestCase):
+    """scripts/install.sh detects the OS and delegates to the platform script."""
+
+    WRAPPER = ROOT / "scripts" / "install.sh"
+
+    def _run_wrapper(self, system: str, args: list[str]):
+        with tempfile.TemporaryDirectory() as tmp:
+            bin_dir = Path(tmp) / "bin"
+            bin_dir.mkdir()
+            uname = bin_dir / "uname"
+            uname.write_text(f"#!/bin/sh\nprintf '%s\\n' {system!r}\n", encoding="utf-8")
+            uname.chmod(0o755)
+            fetch = bin_dir / "curl"
+            fetch.write_text(
+                "#!/bin/sh\n"
+                "for arg in \"$@\"; do\n"
+                "  case \"$arg\" in *install-*.sh) url=\"$arg\" ;; esac\n"
+                "done\n"
+                "printf '#!/bin/sh\\nprintf \"PLATFORM=%%s ARGS=%%s\\\\n\" \"%s\" \"$*\"\\n' \"$url\"\n",
+                encoding="utf-8",
+            )
+            fetch.chmod(0o755)
+            env = {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}",
+                   "GLASSMUSIC_INSTALL_BASE": "https://example.invalid"}
+            return subprocess.run(
+                ["bash", str(self.WRAPPER), *args],
+                env=env, text=True, capture_output=True, timeout=30,
+            )
+
+    def test_detects_linux_and_passes_options_through(self):
+        proc = self._run_wrapper("Linux", ["--deb", "--version", "4.4.0"])
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("PLATFORM=https://example.invalid/install-linux.sh", proc.stdout)
+        self.assertIn("ARGS=--deb --version 4.4.0", proc.stdout)
+        self.assertIn("install-linux.sh", proc.stderr)
+
+    def test_detects_macos(self):
+        proc = self._run_wrapper("Darwin", ["--user"])
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("PLATFORM=https://example.invalid/install-macos.sh", proc.stdout)
+        self.assertIn("ARGS=--user", proc.stdout)
+
+    def test_rejects_unsupported_os_with_windows_hint(self):
+        proc = self._run_wrapper("MINGW64_NT-10.0", [])
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("install.ps1", proc.stderr)
+
+    def test_help_does_not_use_network(self):
+        proc = subprocess.run(
+            ["bash", str(self.WRAPPER), "--help"],
+            text=True, capture_output=True, timeout=30,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("--version", proc.stdout)
+        self.assertIn("GLASSMUSIC_INSTALL_BASE", proc.stdout)

@@ -100,6 +100,7 @@ fun SettingsScreen(onAdmin: () -> Unit, onSignedOut: () -> Unit) {
     var updateError by remember { mutableStateOf<String?>(null) }
 
     var roturStatus by remember { mutableStateOf<LinkStatus?>(null) }
+    var discordStatus by remember { mutableStateOf<LinkStatus?>(null) }
     var linking by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(me?.id) { email = me?.email.orEmpty() }
@@ -107,6 +108,7 @@ fun SettingsScreen(onAdmin: () -> Unit, onSignedOut: () -> Unit) {
     fun loadLinkStatus() {
         scope.launch {
             roturStatus = Api.linkStatus("rotur").getOrNull()
+            discordStatus = Api.linkStatus("discord").getOrNull()
         }
     }
 
@@ -133,7 +135,7 @@ fun SettingsScreen(onAdmin: () -> Unit, onSignedOut: () -> Unit) {
         scope.launch {
             Api.unlink(provider).fold(
                 onSuccess = {
-                    notice = "Rotur account unlinked."
+                    notice = "${provider.replaceFirstChar { it.uppercase() }} account unlinked."
                     loadLinkStatus()
                 },
                 onFailure = { error = it.message ?: "could not unlink" },
@@ -153,7 +155,7 @@ fun SettingsScreen(onAdmin: () -> Unit, onSignedOut: () -> Unit) {
         status.linked && status.username != null -> "Linked as ${status.username}"
         status.linked -> "Linked"
         status.reason.isNotBlank() -> "Not linked · ${status.reason}"
-        else -> "Not linked — connect to share activity"
+        else -> "Not linked — connect your account"
     }
 
     fun checkUpdate() {
@@ -449,13 +451,35 @@ fun SettingsScreen(onAdmin: () -> Unit, onSignedOut: () -> Unit) {
         item { SectionLabel("Social") }
         item {
             SettingCard {
-                SwitchRow(
-                    "Rotur activity",
-                    icon = Lucide.Server,
-                    checked = Prefs.roturActivity,
-                    onChange = { enabled ->
-                        Prefs.saveRoturActivity(enabled)
-                        Playback.activitySettingChanged()
+                SettingRow(
+                    "Rotur account",
+                    linkSubtitle(roturStatus),
+                    icon = Lucide.Link,
+                    trailing = {
+                        GhostButton(
+                            if (linking == "rotur") "Working…"
+                            else if (roturStatus?.linked == true) "Unlink"
+                            else "Connect",
+                            danger = roturStatus?.linked == true,
+                        ) {
+                            if (roturStatus?.linked == true) finishUnlink("rotur") else beginLink("rotur")
+                        }
+                    },
+                )
+                SettingDivider()
+                SettingRow(
+                    "Discord account",
+                    linkSubtitle(discordStatus),
+                    icon = Lucide.Link,
+                    trailing = {
+                        GhostButton(
+                            if (linking == "discord") "Working…"
+                            else if (discordStatus?.linked == true) "Unlink"
+                            else "Connect",
+                            danger = discordStatus?.linked == true,
+                        ) {
+                            if (discordStatus?.linked == true) finishUnlink("discord") else beginLink("discord")
+                        }
                     },
                 )
                 SettingDivider()
@@ -480,22 +504,6 @@ fun SettingsScreen(onAdmin: () -> Unit, onSignedOut: () -> Unit) {
                         icon = Lucide.Sparkles,
                     )
                 }
-                SettingDivider()
-                SettingRow(
-                    "Rotur account",
-                    linkSubtitle(roturStatus),
-                    icon = Lucide.Link,
-                    trailing = {
-                        GhostButton(
-                            if (linking == "rotur") "Working…"
-                            else if (roturStatus?.linked == true) "Unlink"
-                            else "Connect",
-                            danger = roturStatus?.linked == true,
-                        ) {
-                            if (roturStatus?.linked == true) finishUnlink("rotur") else beginLink("rotur")
-                        }
-                    },
-                )
                 SettingDivider()
                 SettingRow(
                     "Rotur on the web",

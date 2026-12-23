@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct SettingsView: View {
     @EnvironmentObject private var app: AppState
@@ -21,13 +22,14 @@ struct SettingsView: View {
     @State private var rememberVolume = true
     @State private var prefetch = true
     @State private var offlineAudio = true
-    @State private var roturActivity = false
     @State private var roturLyrics = false
     @State private var showRoomURL = false
     @State private var volume = 0.8
 
     @State private var rotur: JSON?
     @State private var roturURL = ""
+    @State private var discord: JSON?
+    @State private var discordBusy = false
     @State private var roturCode = ""
     @State private var showingPassword = false
     @State private var oldPassword = ""
@@ -110,7 +112,19 @@ struct SettingsView: View {
                 }
 
                 Section("Integrations") {
-                    Toggle("Rotur activity", isOn: $roturActivity)
+                    LabeledContent("Discord", value: discord?["linked"]?.bool == true ? "Linked" : "Not linked")
+                    if discord?["configured"]?.bool == false {
+                        Text("Discord sign-in is not configured on this server.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    if discord?["linked"]?.bool == true {
+                        Button("Unlink Discord", role: .destructive) {
+                            Task { await unlinkDiscord() }
+                        }
+                    } else {
+                        Button("Connect Discord") { Task { await connectDiscord() } }
+                            .disabled(discordBusy || discord?["configured"]?.bool == false)
+                    }
                     Toggle("Rotur status lyrics", isOn: $roturLyrics)
                     Text("Adds a short lyric excerpt to your Rotur status; off keeps the plain status.")
                         .font(.caption).foregroundStyle(.secondary)
@@ -146,6 +160,7 @@ struct SettingsView: View {
             .sheet(isPresented: $showingReset) { resetSheet }
         }
         .task { await load() }
+        .onChange(of: app.linkRevision) { _, _ in Task { await load() } }
     }
 
     private var passwordSheet: some View {
@@ -220,7 +235,6 @@ struct SettingsView: View {
         rememberVolume = values?["remember_volume"]?.bool ?? rememberVolume
         prefetch = values?["prefetch"]?.bool ?? prefetch
         offlineAudio = values?["offline_audio"]?.bool ?? offlineAudio
-        roturActivity = values?["rotur_activity"]?.bool ?? roturActivity
         showRoomURL = values?["show_room_url"]?.bool ?? showRoomURL
         // Older servers know only the shared key, newer ones keep the Rotur
         // override; the status endpoint resolves both into an effective value.
@@ -242,6 +256,7 @@ struct SettingsView: View {
         async let roturStatus = try? await app.client.roturStatus()
         async let roturAuth = try? await app.client.roturAuthorize()
         rotur = await roturStatus
+        discord = try? await app.client.discordStatus()
         let roturAuthValue = await roturAuth
         roturURL = roturAuthValue?["url"]?.string ?? ""
     }
@@ -265,7 +280,6 @@ struct SettingsView: View {
             "volume": volume,
             "prefetch": prefetch,
             "offline_audio": offlineAudio,
-            "rotur_activity": roturActivity,
             "status_lyrics": roturLyrics,
             "rotur_lyrics": roturLyrics,
             "show_room_url": showRoomURL
@@ -284,6 +298,28 @@ struct SettingsView: View {
         do {
             try await action()
             await load()
+        } catch { app.show(error) }
+    }
+
+    private func connectDiscord() async {
+        discordBusy = true
+        defer { discordBusy = false }
+        do {
+            let ticket = try await app.client.discordLinkTicket()
+            let base = APIClient.normalize(server)
+            var components = URLComponents(string: "\(base)/api/auth/discord/authorize")
+            components?.queryItems = [URLQueryItem(name: "link", value: ticket)]
+            if let url = components?.url {
+                UIApplication.shared.open(url)
+            }
+        } catch { app.show(error) }
+    }
+
+    private func unlinkDiscord() async {
+        do {
+            try await app.client.unlinkDiscord()
+            discord = try? await app.client.discordStatus()
+            app.show("Discord account unlinked")
         } catch { app.show(error) }
     }
 

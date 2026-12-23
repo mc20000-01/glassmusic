@@ -330,7 +330,6 @@ class Settings:
     volume: float = 0.8
     prefetch: bool = True
     offline_audio: bool = True
-    rotur_activity: bool = False
     show_room_url: bool = False
     real_glass: str = "auto"
     room_url: str = ""
@@ -341,7 +340,7 @@ class Settings:
         "theme", "accent", "density", "material", "iconStroke", "iconFilled",
         "covers", "autoplay", "hide_explicit", "private", "yt_stats",
         "remember_volume", "volume",
-        "prefetch", "offline_audio", "rotur_activity",
+        "prefetch", "offline_audio",
         "show_room_url", "real_glass",
     )
 
@@ -373,7 +372,7 @@ class Settings:
         values["iconFilled"] = _b(o, "iconFilled", d.iconFilled)
         for key in ("covers", "autoplay", "hide_explicit", "private", "yt_stats",
                     "remember_volume", "prefetch", "offline_audio",
-                    "rotur_activity", "show_room_url"):
+                    "show_room_url"):
             values[key] = _b(o, key, getattr(d, key))
         return Settings(
             room_url=_s(o, "room_url"),

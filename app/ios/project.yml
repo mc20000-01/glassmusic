@@ -37,6 +37,10 @@ targets:
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         UILaunchScreen: {}
+        CFBundleURLTypes:
+          - CFBundleURLName: dev.glassmusic.ios
+            CFBundleURLSchemes:
+              - glassmusic
         UIBackgroundModes:
           - audio
         # Default ATS applies everywhere; only local-network HTTP is allowed.

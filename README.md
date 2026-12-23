@@ -93,7 +93,11 @@ Configuration is environment-only. The names that matter:
 - `PUBLIC_URL`, `MUSIC_DIR`, `DATA_DIR`
 - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`
 - `ROTUR_APP`, `ROTUR_SECRET`, `INVITE_CODE`
+- `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_REDIRECT_URI`
 - `GLASSMUSIC_BOT_TOKEN`, `GLASSMUSIC_BOT_USER`
+
+Install or update the desktop app on Linux/macOS with
+`curl -fsSL https://glassmusic.sdisk.us/install.sh | bash`.
 
 Nothing under `data/` (database, cookies, session key) or `glassmusic.env` is in
 this repository, and `.gitignore` keeps it that way. Existing installs using
@@ -111,35 +115,41 @@ python src/dedupe_library.py --dry-run           # duplicate songs, what would m
 python src/dedupe_library.py                     # merge them, keep both links
 ```
 
-### Rotur activity
+### Rotur status and Discord Rich Presence (device-side)
 
-Settings → Rotur status has a **Share as Rotur activity** toggle. It posts the
-current track to `POST /api/auth/rotur/activity` (and clears it with
-`playing: false`) and the server publishes it as a Rotur activity.
+Status and Rich Presence run on the user's device, never on the server. The
+server stores neither Rotur tokens nor Discord history. `POST /api/auth/rotur/activity`
+now returns HTTP 410 and points older clients at the device agent.
 
-The toggle re-checks the server every 10 s while the page is open, so a Rotur
-session expiring shows up without a reload: `GET /api/auth/rotur/status`
-reports `activity: {ready, reason}`.
-
-### Device-side Rotur status and Discord Rich Presence
-
-`tools/glassmusic_presence.py` is the device-side companion. It runs on the
-machine that plays music, polls `GET /api/presence/now`, and publishes state
-directly from the device: Rotur status over Rotur's status WebSocket with a
-device-local `ROTUR_TOKEN`, and Discord Rich Presence over the local Discord
-IPC socket with `GLASSMUSIC_DISCORD_CLIENT_ID`. It reports only sink status to
-`POST /api/devices/presence`; the server never receives those credentials.
+- **Browser and Tauri desktop:** when **Settings → Discord Rich Presence (this
+  device)** is on, the web player connects directly to the local Discord client
+  over its WebSocket RPC port (`ws://127.0.0.1:6463`-`6472`) using the public
+  application id from `GET /api/presence/config`. No secret is sent.
+- **Device companion (`tools/glassmusic_presence.py`):** runs on the machine
+  that plays music and publishes both Rotur status and Discord Rich Presence
+  over the local Discord IPC socket. It polls `GET /api/presence/now`, so it
+  covers playback from the browser and every native app (Android, iOS, Qt,
+  Tauri), and reports only sink status to `POST /api/devices/presence`.
 
 ```sh
 GLASSMUSIC_TOKEN=mcd_... \
-GLASSMUSIC_DISCORD_CLIENT_ID=123456789012345678 \
+ROTUR_TOKEN=... \
 python tools/glassmusic_presence.py --url https://glassmusic.sdisk.us
 ```
 
-Add `ROTUR_TOKEN` on the device to enable Rotur too, or pass `--no-rotur` /
-`--no-discord` to run one sink. `GET /api/devices/presence` lists active
-device reports for the signed-in account. See
-[docs/device-presence.md](docs/device-presence.md).
+The Discord application id is read from `GET /api/presence/config` when
+`GLASSMUSIC_DISCORD_CLIENT_ID` is not set. Pass `--no-rotur` or `--no-discord`
+to run one sink. See [docs/device-presence.md](docs/device-presence.md).
+
+### Discord sign-in
+
+`GET /api/auth/discord/authorize` signs in (or links) a Discord account with
+OAuth 2.0 using `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET`. Register
+`<PUBLIC_URL>/api/auth/discord/callback` in the Discord developer portal. Only
+the linked Discord id and username are stored (`discord_links`); Discord API
+tokens are discarded after the profile lookup. The web login/settings pages,
+Android, iOS and Qt clients all expose the same button; native clients use the
+`?app=1&device_hash=` device-token redirect or a one-use link ticket.
 
 ## Builds
 

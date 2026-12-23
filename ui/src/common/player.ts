@@ -1,7 +1,8 @@
 import { effect, signal } from "@preact/signals";
 import { API } from "./net/api";
 import { peekAuth } from "./auth";
-import { autoplay, offlineAudio, roturActivity, setAutoplayPreference, volume } from "./prefs";
+import { autoplay, discordPresence, offlineAudio, setAutoplayPreference, volume } from "./prefs";
+import { stopDiscordPresence, syncDiscordPresence } from "./discordPresence";
 import { cacheForBrowse } from "./downloads";
 
 // One <audio> for the whole app, driven by signals so any track row and the
@@ -39,8 +40,6 @@ export const buffering = signal(false);
 export const buffered = signal(0);
 /** Set when the stream fails, so the bar can say so instead of sitting silent. */
 export const playError = signal<string | null>(null);
-/** Last listening-activity delivery failure, surfaced in Settings. */
-export const activityError = signal<string | null>(null);
 /** The single now-playing panel: one surface, one tab group. */
 export type NowPlayingTab = "lyrics" | "queue" | "devices";
 
@@ -177,64 +176,50 @@ function restoreSnapshot() {
     } catch { /* a corrupt snapshot must never block startup */ }
 }
 
-// ---------------------------------------------------------------- activity
+// ---------------------------------------------------------------- Discord presence
 /**
- * Publish listening state to the linked sinks whose toggles are enabled.
- * The signature de-duplicates repeats and throttles progress to 15s buckets;
- * pausing and changing tracks always produce a new signature.
+ * Publish the current track to the local Discord client from this device.
+ * Discord Rich Presence is local-only; the server never sends activities.
  */
-let lastActivitySignature = "";
-async function publishActivity() {
-    if (!peekAuth() || !roturActivity.value) {
-        activityError.value = null;
+let lastPresenceSignature = "";
+function publishPresence(force = false) {
+    if (!peekAuth() || !discordPresence.value) {
+        if (lastPresenceSignature !== "off") {
+            lastPresenceSignature = "off";
+            stopDiscordPresence();
+        }
         return;
     }
-    const id = currentId.value;
+    const np = nowPlaying.value;
     const playing = !audio.paused;
-    if (!playing && !id) return;
-    const signature = `${id}:${playing}:${Math.floor(audio.currentTime / 15)}`;
-    if (signature === lastActivitySignature) return;
-    lastActivitySignature = signature;
-
-    const body = {
-        track_id: id == null ? null : Number(id),
+    const sig = np && playing
+        ? `${np.id}:${Math.floor(audio.currentTime / 15)}`
+        : "idle";
+    if (!force && sig === lastPresenceSignature) return;
+    lastPresenceSignature = sig;
+    void syncDiscordPresence(np ? {
+        title: np.title,
+        artist: np.artist,
+        position: audio.currentTime || 0,
+        duration: audio.duration || duration.value || 0,
         playing,
-        position: Math.floor(audio.currentTime || 0),
-    };
-    const errors: string[] = [];
-    const message = (e: unknown) => e instanceof Error ? e.message : String(e);
-    const jobs: Promise<unknown>[] = [];
-    if (roturActivity.value) {
-        jobs.push(API.roturActivity(body).catch(e => { errors.push(`Rotur: ${message(e)}`); }));
-    }
-    // Activity is best effort; a failed publish must not break playback.
-    await Promise.allSettled(jobs);
-    activityError.value = errors.length ? errors.join(" · ") : null;
+    } : null, force);
 }
 
-/** Turning a sink off clears any presence it may have left on the server. */
-let wasRoturActivity = roturActivity.value;
+// Turning the local presence off clears whatever Discord still shows.
 effect(() => {
-    const on = roturActivity.value;
-    if (wasRoturActivity && !on) {
-        void API.roturActivity({
-            track_id: currentId.peek() == null ? null : Number(currentId.peek()),
-            playing: false,
-            position: Math.floor(audio.currentTime || 0),
-        }).catch(() => { /* best effort */ });
-    }
-    wasRoturActivity = on;
+    if (!discordPresence.value) stopDiscordPresence();
 });
 
 audio.addEventListener("play", () => {
     isPlaying.value = true;
-    void publishActivity();
+    publishPresence();
     saveSnapshot(true);
     emitPlaybackChange();
 });
 audio.addEventListener("pause", () => {
     isPlaying.value = false;
-    void publishActivity();
+    publishPresence();
     saveSnapshot(true);
     emitPlaybackChange();
 });
@@ -246,7 +231,7 @@ audio.addEventListener("error", () => {
 });
 audio.addEventListener("timeupdate", () => {
     position.value = audio.currentTime;
-    void publishActivity();
+    publishPresence();
     saveSnapshot();
 });
 audio.addEventListener("loadedmetadata", () => { duration.value = audio.duration || 0; });
@@ -265,18 +250,9 @@ effect(() => { audio.volume = Math.max(0.001, Math.min(1, volume.value)); });
 
 window.addEventListener("pagehide", () => {
     saveSnapshot(true);
-    if (roturActivity.value && !audio.paused) {
-        // keepalive: the page is going away, but a stale Rotur presence would
-        // otherwise outlive the tab that was actually playing.
-        try {
-            void fetch("/api/auth/rotur/activity", {
-                method: "POST",
-                credentials: "same-origin",
-                headers: { "content-type": "application/json" },
-                body: JSON.stringify({ playing: false }),
-                keepalive: true,
-            }).catch(() => {});
-        } catch { /* best effort during unload */ }
+    if (discordPresence.value && !audio.paused) {
+        // Clear the local Discord card so it cannot outlive the tab.
+        void syncDiscordPresence(null, true);
     }
 });
 document.addEventListener("visibilitychange", () => {
@@ -316,7 +292,7 @@ export function playTrack(id: string, meta?: Omit<NowPlaying, "id"> & { setUuid?
         if (meta.liked != null) currentLiked.value = !!meta.liked;
     }
     void audio.play()
-        .then(() => { void publishActivity(); })
+        .then(() => { publishPresence(); })
         .catch(() => {
             isPlaying.value = false;
             playError.value = "Couldn't start playback. Try again.";
@@ -471,7 +447,7 @@ async function autoplayRadio(seed: QueueItem) {
 
 async function handleEnded() {
     isPlaying.value = false;
-    void publishActivity();
+    publishPresence();
     const q = queue.value;
     const idx = queueIndex.value;
     if (q.length === 0 || idx < 0) {
@@ -596,7 +572,7 @@ export function setAutoplay(on: boolean) {
     setAutoplayPreference(on);
     if (on) applyRepeat("off");
     else saveSnapshot(true);
-    void publishActivity();
+    publishPresence();
 }
 
 export function cycleRepeat(): RepeatMode {

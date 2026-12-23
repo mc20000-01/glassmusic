@@ -139,6 +139,14 @@ fun SignInScreen() {
         }.onFailure { error = it.message ?: "no browser available" }
     }
 
+    fun openDiscord() {
+        val url = "${Prefs.server}/api/auth/discord/authorize?app=1" +
+            "&device_hash=${Uri.encode(Api.deviceHash)}"
+        runCatching {
+            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        }.onFailure { error = it.message ?: "no browser available" }
+    }
+
     fun openSelfHostGuide() {
         runCatching {
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SELFHOST_GUIDE_URL)))
@@ -275,6 +283,25 @@ fun SignInScreen() {
                     ) {
                         LucideIcon(Lucide.User, design.accentText, size = 16.dp)
                         Text("Continue with Rotur", color = design.fg, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                    }
+                }
+
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(design.tileRadius))
+                        .border(1.dp, design.hairline, RoundedCornerShape(design.tileRadius))
+                        .background(design.accentWash)
+                        .clickable { openDiscord() }
+                        .padding(vertical = 12.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        LucideIcon(Lucide.User, design.accentText, size = 16.dp)
+                        Text("Continue with Discord", color = design.fg, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                     }
                 }
             }

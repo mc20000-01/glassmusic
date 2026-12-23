@@ -2054,6 +2054,20 @@ def presence_now():
     )
 
 
+@bp.get("/api/presence/config")
+@login_required
+def presence_config():
+    """Public presence settings for browser/native and companion clients."""
+    from config import DISCORD_CLIENT_ID, GLASSMUSIC_DISCORD_ASSET
+    return jsonify(
+        discord_client_id=DISCORD_CLIENT_ID,
+        discord_asset=GLASSMUSIC_DISCORD_ASSET,
+        discord_ports=list(range(6463, 6473)),
+        rotur="device",
+        discord="device",
+    )
+
+
 @bp.get("/api/devices/presence")
 @login_required
 def devices_presence_list():

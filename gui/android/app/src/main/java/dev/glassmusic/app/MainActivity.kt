@@ -122,7 +122,7 @@ class MainActivity : ComponentActivity() {
         }
         val token = data.getQueryParameter("token")
         if (token.isNullOrBlank()) {
-            Toast.makeText(this, "Rotur sign-in was cancelled", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Sign-in was cancelled", Toast.LENGTH_LONG).show()
             return
         }
         lifecycleScope.launch {
@@ -133,7 +133,7 @@ class MainActivity : ComponentActivity() {
                 onFailure = {
                     Toast.makeText(
                         this@MainActivity,
-                        Account.status ?: it.message ?: "Rotur sign-in failed",
+                        Account.status ?: it.message ?: "Sign-in failed",
                         Toast.LENGTH_LONG,
                     ).show()
                 },

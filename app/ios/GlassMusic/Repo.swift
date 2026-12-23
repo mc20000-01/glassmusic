@@ -42,7 +42,7 @@ extension APIClient {
 
     func logout() async {
         try? await post("logout")
-        clearCookies()
+        clearSession()
     }
 
     func changePassword(old: String, new: String) async throws {
@@ -75,13 +75,11 @@ extension APIClient {
         try await post("auth/rotur/link", json: ["token": token])
     }
     func unlinkRotur() async throws { try await post("auth/rotur/unlink") }
-    func roturActivity(trackID: Int?, position: Double, playing: Bool) async {
-        try? await post("auth/rotur/activity", json: [
-            "track_id": trackID as Any,
-            "position": position,
-            "playing": playing
-        ])
+    func discordStatus() async throws -> JSON { try await get("auth/discord/status") }
+    func discordLinkTicket() async throws -> String {
+        try await post("auth/discord/link-ticket")["code"]?.string ?? ""
     }
+    func unlinkDiscord() async throws { try await post("auth/discord/unlink") }
 
     // MARK: - settings
 

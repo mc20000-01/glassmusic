@@ -461,25 +461,6 @@ object Api {
         tracksOf(JSONObject(get("/api/radio/$trackId")).optJSONArray("tracks"))
     }
 
-    /** Publish (or clear, when [playing] is false) the account's listening activity. */
-    suspend fun pushActivity(
-        sink: String,
-        trackId: Int?,
-        positionMs: Long,
-        playing: Boolean,
-    ): Result<Unit> = call {
-        request(
-            "/api/auth/$sink/activity",
-            "POST",
-            JSONObject()
-                .put("track_id", trackId)
-                .put("position", positionMs / 1000.0)
-                .put("playing", playing)
-                .toString(),
-        )
-        Unit
-    }
-
     /**
      * Verify a token handed back by the Rotur browser flow without throwing away
      * the cookie jar or the currently saved token on a transient network error.
@@ -1066,9 +1047,10 @@ object Api {
             linked = j.optBoolean("linked"),
             configured = j.optBoolean("configured"),
             username = j.optString("rotur_username")
-                .takeIf { it.isNotBlank() },
+                .takeIf { it.isNotBlank() }
+                ?: j.optString("discord_username").takeIf { it.isNotBlank() },
             sessionValid = j.optBoolean("session_valid"),
-            reason = j.optJSONObject("activity")?.optString("reason").orEmpty(),
+            reason = "",
             missing = buildList {
                 if (missing != null) {
                     for (i in 0 until missing.length()) missing.optString(i).takeIf { it.isNotBlank() }

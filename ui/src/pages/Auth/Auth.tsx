@@ -6,7 +6,7 @@
  */
 import { useState } from "preact/hooks";
 import { useLocation } from "preact-iso";
-import { Link2 } from "lucide-preact";
+import { Link2, MessageCircle } from "lucide-preact";
 
 import "./style.css";
 import { identityChanged, login, register } from "../../common/auth";
@@ -125,6 +125,16 @@ export function AuthPage() {
                 </a>
                 <span class="sand-text dim rotur-note">
                     Use Rotur to sign in, or link it to an existing account in Settings.
+                </span>
+
+                <a
+                    class="button sand-btn sand-btn--secondary rotur-login"
+                    href="/api/auth/discord/authorize?next=%2F"
+                >
+                    <MessageCircle size={16} /> Sign in with Discord
+                </a>
+                <span class="sand-text dim rotur-note">
+                    Use Discord to sign in, or link it to an existing account in Settings.
                 </span>
             </div>
         </main>

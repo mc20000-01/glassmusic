@@ -12,26 +12,26 @@ Protocol notes (per the Rotur docs):
 The browser never stores a Rotur token: the code exchange happens here, the
 resulting session is our own signed cookie, and tokens stay server-side.
 """
-import asyncio
 import base64
 import hashlib
-import json
 import logging
 import os
 import secrets
+import sys
 import threading
 import time
 
 import app_links
-import rotur_activity
 from flufi_pages import flufi_page
-from music_activity.config import ROTUR_WS
-from music_activity.state import PlayerState, Track
+
+# The shared music_activity package lives at the repository root.
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from music_activity.state import PlayerState, Track  # noqa: E402
 
 import requests
-from flask import (
-    session, redirect, request, jsonify, current_app, has_app_context,
-)
+from flask import session, redirect, request, jsonify, current_app
 
 from config import (
     INVITE_CODE, PUBLIC_URL,
@@ -53,37 +53,10 @@ PENDING_KEY = "rotur_pending"
 
 log = logging.getLogger(__name__)
 
-# A server-wide Rotur key (the Token Manager sub-token) may be configured for
-# the account that owns this instance. It belongs to exactly one Rotur user, so
-# it must never be used for anybody else: otherwise a friend's listening
-# activity lands on the owner's profile. The owner is discovered from the
-# socket's `ready` frame once and then cached.
-ROTUR_TOKEN = os.environ.get("ROTUR_TOKEN", "").strip()
-_TOKEN_OWNER_LOCK = threading.Lock()
-_TOKEN_OWNER_CACHE: dict[str, object] = {"id": "", "checked": 0.0}
-_TOKEN_OWNER_TTL = 3600
-
 # A Rotur sign-in that has no account yet waits in the database until a friend
 # code is supplied, so a restart (or a second worker) does not lose the flow.
 # Only the random handle rides in the browser session cookie.
 _PENDING_TTL = 900
-
-# The activity socket carries the rich state. Presence only needs to be set
-# when it changes or after a long gap; doing a PUT for every 3 s update invites
-# rate limits and adds latency to the activity itself.
-_PRESENCE_LOCK = threading.Lock()
-_PRESENCE_LAST: dict[int, tuple[str, float]] = {}
-
-
-def _presence_due(uid, presence):
-    now = time.time()
-    with _PRESENCE_LOCK:
-        last = _PRESENCE_LAST.get(uid)
-        if last and last[0] == presence and now - last[1] < 60:
-            return False
-        _PRESENCE_LAST[uid] = (presence, now)
-        return True
-
 
 # --------------------------------------------------------------------------- helpers
 def _pkce_pair():
@@ -542,24 +515,11 @@ def claim_route():
     return redirect("/")
 
 
-def _activity_state(valid_session: bool, uid=None) -> dict:
-    """Whether the listening activity can publish, and what is missing if not."""
-    if not configured():
-        return {"ready": False, "reason": "Rotur is not configured on this server"}
-    if valid_session:
-        return {"ready": True, "reason": ""}
-    if uid is not None and ROTUR_TOKEN:
-        owner = _server_token_owner()
-        if owner and owner == _account_rotur_id(uid):
-            return {"ready": True, "reason": ""}
-        return {
-            "ready": False,
-            "reason": "The server's Rotur key is for another account — "
-                      "sign in with Rotur, or link a personal token, to share activity",
-        }
+def _activity_state(valid_session: bool = False, uid=None) -> dict:
+    """Rotur status now runs on the device, never on the server."""
     return {
         "ready": False,
-        "reason": "Sign in with Rotur again — the activity needs a live session",
+        "reason": "Rotur status is published from your device by tools/glassmusic_presence.py",
     }
 
 
@@ -574,8 +534,6 @@ def status_route():
     sess = get_rotur_session(c, uid)
     linked = bool(row and row["rotur_id"])
     valid = bool(sess and sess["expires_at"] > time.time())
-    # Whether "Share as Rotur activity" can publish at all, so the settings
-    # screen can say why instead of only failing when a track starts.
     activity = _activity_state(valid, uid)
     return jsonify(
         linked=linked,
@@ -586,145 +544,6 @@ def status_route():
         session_valid=valid,
         activity=activity,
     )
-
-
-def _live_token(uid):
-    """Access token for status writes, refreshed when the hour is up.
-
-    `get_rotur_session` returns a sqlite Row, not a dict — the earlier
-    `.get("access_token")` silently turned into no token and every push 502'd.
-    """
-    c = _db()
-    row = get_rotur_session(c, uid)
-    if not row:
-        return None, "Rotur session expired — sign in again"
-    sess = dict(row)
-    token = sess.get("access_token")
-    if token and (sess.get("expires_at") or 0) > time.time() + 30:
-        return token, ""
-    refresh = sess.get("refresh_token")
-    if not refresh:
-        return token, "" if token else "Rotur session expired — sign in again"
-    try:
-        fresh = refresh_tokens(refresh)
-    except RoturError:
-        return None, "Rotur session expired — sign in again"
-    except requests.RequestException as e:
-        return None, f"Could not reach Rotur: {e}"
-    new_token = fresh.get("access_token")
-    if not new_token:
-        return None, "Rotur did not return an access token"
-    save_rotur_session(
-        c, uid, sess.get("rotur_user_id"), new_token,
-        fresh.get("refresh_token") or refresh,
-        time.time() + float(fresh.get("expires_in") or 3600),
-    )
-    return new_token, ""
-
-
-async def _probe_token_owner():
-    """Ask Rotur which account a key belongs to (auth only, no status change)."""
-    try:
-        import websockets
-    except Exception as e:  # noqa: BLE001
-        raise RuntimeError(f"the 'websockets' package is not installed: {e}") from e
-    async with websockets.connect(ROTUR_WS, max_size=2**16, open_timeout=10) as ws:
-        await ws.send(json.dumps({"cmd": "auth", "key": ROTUR_TOKEN}))
-        raw = await asyncio.wait_for(ws.recv(), timeout=10)
-    try:
-        msg = json.loads(raw)
-    except (TypeError, ValueError):
-        return ""
-    if not isinstance(msg, dict) or msg.get("cmd") != "ready":
-        message = msg.get("message") if isinstance(msg, dict) else raw
-        raise RuntimeError(str(message or "Rotur rejected ROTUR_TOKEN"))
-    return str(msg.get("user_id") or msg.get("id") or "")
-
-
-def _server_token_owner():
-    """Rotur id that ``ROTUR_TOKEN`` authenticates as, or ``""`` if unknown.
-
-    Cached because the lookup opens one short socket. A failure is cached too,
-    but only briefly, so a restart or a restored connection can recover.
-    """
-    if not ROTUR_TOKEN:
-        return ""
-    now = time.time()
-    with _TOKEN_OWNER_LOCK:
-        age = now - float(_TOKEN_OWNER_CACHE["checked"] or 0)
-        ttl = _TOKEN_OWNER_TTL if _TOKEN_OWNER_CACHE["id"] else 60
-        if _TOKEN_OWNER_CACHE["checked"] and age < ttl:
-            return str(_TOKEN_OWNER_CACHE["id"] or "")
-    try:
-        owner = asyncio.run(_probe_token_owner())
-    except Exception as e:  # noqa: BLE001 - activity is optional
-        log.warning("rotur: could not identify the account behind ROTUR_TOKEN: %s", e)
-        owner = ""
-    with _TOKEN_OWNER_LOCK:
-        _TOKEN_OWNER_CACHE["id"] = owner
-        _TOKEN_OWNER_CACHE["checked"] = now
-    if owner:
-        log.info("rotur: ROTUR_TOKEN belongs to %s", owner)
-    return owner
-
-
-def _account_rotur_id(uid):
-    row = _db().execute("select rotur_id from users where id=?", (uid,)).fetchone()
-    return (row["rotur_id"] if row else "") or ""
-
-
-def _activity_token(uid):
-    """The key that may post activity for *this* account.
-
-    The shared server key is only valid for the Rotur account that owns it.
-    Everyone else uses their own linked session (or a personal sub-token that
-    was supplied through ``/api/auth/rotur/link``).
-    """
-    if ROTUR_TOKEN:
-        owner = _server_token_owner()
-        if owner and owner == _account_rotur_id(uid):
-            return ROTUR_TOKEN, ""
-    token, problem = _live_token(uid)
-    if token:
-        return token, problem
-    if ROTUR_TOKEN and not problem:
-        problem = "This account has no Rotur key of its own for activity"
-    return None, problem or "Rotur session expired — sign in again"
-
-
-def _token_provider(uid):
-    # The RoturSink resolves its token on a background thread. Flask's request
-    # context (and therefore _db()) is not available there, so carry the real
-    # app object into that thread instead of letting every first connect fail
-    # with "Working outside of application context".
-    app = current_app._get_current_object() if has_app_context() else None
-
-    def get():
-        if app is None:
-            return _activity_token(uid)[0]
-        with app.app_context():
-            token, _problem = _activity_token(uid)
-            return token
-
-    return get
-
-
-def _set_presence(uid, token, presence="online"):
-    """Keep the account online while its rich activity is on the socket."""
-    if presence not in ("online", "idle", "dnd", "invisible"):
-        presence = "online"
-    try:
-        resp = requests.put(
-            f"{ROTUR_BASE_URL}/v2/status/live",
-            json={"presence": presence},
-            headers={"Authorization": f"Bearer {token}", "Accept": "application/json"},
-            timeout=15,
-        )
-        if resp.status_code >= 400:
-            return False, f"Rotur returned {resp.status_code}: {resp.text[:120]}"
-    except requests.RequestException as e:
-        return False, str(e)
-    return True, ""
 
 
 def listening_activity(track, position=0.0, room_url="", playing=True, cover_url="",
@@ -755,41 +574,6 @@ def listening_activity(track, position=0.0, room_url="", playing=True, cover_url
         room_url=room_url or "",
         profile_url=profile_url or "",
     )
-
-
-def push_activity(uid, state: PlayerState, presence="online"):
-    """Stream a rich activity over Rotur's status WebSocket."""
-    token, problem = _activity_token(uid)
-    if not token:
-        return False, problem
-    if _presence_due(uid, presence):
-        _set_presence(uid, token, presence)
-    try:
-        rotur_activity.publish(uid, state, _token_provider(uid))
-    except Exception as e:  # noqa: BLE001 - surface a useful API error
-        return False, f"Could not start Rotur activity: {e}"
-    return True, ""
-
-
-def clear_activity(uid):
-    """Remove the activity when playback pauses or the setting is turned off."""
-    rotur_activity.clear(uid, _token_provider(uid))
-    return True, ""
-
-
-def close_activity(uid):
-    """Close the socket on logout/unlink; closing removes the activity."""
-    rotur_activity.close(uid)
-    _PRESENCE_LAST.pop(uid, None)
-    return True, ""
-
-
-def push_live_status(uid, status, presence="online"):
-    """Compatibility shim for older callers; status strings are not activities."""
-    token, problem = _live_token(uid)
-    if not token:
-        return False, problem
-    return _set_presence(uid, token, presence)
 
 
 # --------------------------------------------------------------------------- validator linking (API only)
@@ -967,7 +751,6 @@ def link_route():
         "select rotur_id from users where id=?", (uid,)
     ).fetchone()
     if previous and previous["rotur_id"] and previous["rotur_id"] != rid:
-        close_activity(uid)
         clear_rotur_session(c, uid)
 
     c.execute(
@@ -994,7 +777,6 @@ def unlink_route():
     uid = _auth_uid()
     if uid is None:
         return jsonify(error="login required"), 401
-    close_activity(uid)
     c = _db()
     c.execute("update users set rotur_id=NULL where id=?", (uid,))
     clear_rotur_session(c, uid)

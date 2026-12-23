@@ -143,65 +143,19 @@ class RoturClaimTest(unittest.TestCase):
 
 
 class RoturActivityStateTest(unittest.TestCase):
-    """The settings row explains the activity toggle from this state."""
+    """Rotur status runs on the device; the server never says it can publish."""
 
-    def test_unconfigured_server_says_so(self):
-        with unittest.mock.patch.object(rotur, "configured", return_value=False):
-            state = rotur._activity_state(valid_session=True)
+    def test_activity_state_points_at_the_device_agent(self):
+        state = rotur._activity_state(valid_session=True, uid=1)
         self.assertFalse(state["ready"])
-        self.assertIn("not configured", state["reason"])
+        self.assertIn("device", state["reason"])
+        self.assertIn("glassmusic_presence.py", state["reason"])
 
-    def test_expired_session_asks_for_a_new_sign_in(self):
-        with unittest.mock.patch.object(rotur, "configured", return_value=True), \
-                unittest.mock.patch.object(rotur, "ROTUR_TOKEN", ""):
-            state = rotur._activity_state(valid_session=False)
-        self.assertFalse(state["ready"])
-        self.assertIn("Sign in", state["reason"])
-
-    def test_a_live_session_is_ready(self):
-        with unittest.mock.patch.object(rotur, "configured", return_value=True), \
-                unittest.mock.patch.object(rotur, "ROTUR_TOKEN", ""):
-            self.assertTrue(rotur._activity_state(valid_session=True)["ready"])
-
-    def test_server_token_only_serves_its_own_account(self):
-        with unittest.mock.patch.object(rotur, "configured", return_value=True), \
-                unittest.mock.patch.object(rotur, "ROTUR_TOKEN", "server-token"), \
-                unittest.mock.patch.object(rotur, "_server_token_owner", return_value="owner-id"), \
-                unittest.mock.patch.object(rotur, "_account_rotur_id", return_value="owner-id"):
-            self.assertTrue(rotur._activity_state(valid_session=False, uid=1)["ready"])
-        with unittest.mock.patch.object(rotur, "configured", return_value=True), \
-                unittest.mock.patch.object(rotur, "ROTUR_TOKEN", "server-token"), \
-                unittest.mock.patch.object(rotur, "_server_token_owner", return_value="owner-id"), \
-                unittest.mock.patch.object(rotur, "_account_rotur_id", return_value="friend-id"):
-            state = rotur._activity_state(valid_session=False, uid=3)
-        self.assertFalse(state["ready"])
-        self.assertIn("another account", state["reason"])
-
-
-class RoturActivityTokenTest(unittest.TestCase):
-    """The shared key must never post activity for a different Rotur account."""
-
-    def test_server_token_is_only_used_by_its_owner(self):
-        with unittest.mock.patch.object(rotur, "ROTUR_TOKEN", "server-token"), \
-                unittest.mock.patch.object(rotur, "_server_token_owner", return_value="owner-id"), \
-                unittest.mock.patch.object(rotur, "_account_rotur_id", return_value="owner-id"):
-            self.assertEqual(rotur._activity_token(1), ("server-token", ""))
-
-    def test_another_account_gets_its_own_token(self):
-        with unittest.mock.patch.object(rotur, "ROTUR_TOKEN", "server-token"), \
-                unittest.mock.patch.object(rotur, "_server_token_owner", return_value="owner-id"), \
-                unittest.mock.patch.object(rotur, "_account_rotur_id", return_value="friend-id"), \
-                unittest.mock.patch.object(rotur, "_live_token", return_value=("friend-token", "")):
-            self.assertEqual(rotur._activity_token(3), ("friend-token", ""))
-
-    def test_another_account_without_a_session_gets_no_server_token(self):
-        with unittest.mock.patch.object(rotur, "ROTUR_TOKEN", "server-token"), \
-                unittest.mock.patch.object(rotur, "_server_token_owner", return_value="owner-id"), \
-                unittest.mock.patch.object(rotur, "_account_rotur_id", return_value="friend-id"), \
-                unittest.mock.patch.object(rotur, "_live_token", return_value=(None, "expired")):
-            token, problem = rotur._activity_token(3)
-        self.assertIsNone(token)
-        self.assertIn("expired", problem)
+    def test_server_has_no_activity_publishers(self):
+        for name in ("push_activity", "clear_activity", "close_activity",
+                     "_activity_token", "_token_provider", "push_live_status"):
+            self.assertFalse(hasattr(rotur, name), name)
+        self.assertNotIn("rotur_activity", sys.modules)
 
 
 if __name__ == "__main__":

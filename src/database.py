@@ -433,9 +433,26 @@ def ensure_schema(c):
         reindex_all(c)
         c.execute("pragma user_version=3")
     if version < 4:
-        # v4 removes Discord account linking; linked OAuth tokens go with it.
+        # v4 removes the old Discord bot integration; tokens went with it.
         c.execute("drop table if exists discord_links")
         c.execute("pragma user_version=4")
+    if version < 5:
+        # v5 adds identity-only Discord sign-in links plus the pending
+        # new-account flow. No Discord API tokens are stored.
+        c.execute(
+            "create table if not exists discord_links("
+            " user_id integer primary key references users(id) on delete cascade,"
+            " discord_id text unique,"
+            " discord_username text,"
+            " created real, updated real)"
+        )
+        c.execute("create index if not exists discord_links_id on discord_links(discord_id)")
+        c.execute(
+            "create table if not exists discord_pending("
+            " token text primary key, discord_id text, username text, email text,"
+            " ticket text, next_path text, app text, device_hash text, created real)"
+        )
+        c.execute("pragma user_version=5")
     # Index the address only after _ensure_cols has added the column, or a
     # pre-existing database fails to boot on the missing column.
     c.execute("create index if not exists users_email on users(lower(email))")

@@ -2,14 +2,14 @@ import { useCallback, useEffect, useState } from "preact/hooks";
 import { useSignal } from "@preact/signals";
 import {
     Check, CircleCheck, CircleDashed, Download, KeyRound, LogIn,
-    Link2, LogOut, Mail, RefreshCw, Save, Send, Server, Settings as SettingsGlyph,
+    Link2, LogOut, Mail, MessageCircle, RefreshCw, Save, Send, Server, Settings as SettingsGlyph,
     Smartphone, Sparkles, Unlink, WifiOff,
 } from "lucide-preact";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { API, getServerUrl, setServerUrl, userFromJson } from "../../common/net/api";
-import type { RoturStatus } from "../../common/net/types";
+import type { DiscordStatus, RoturStatus } from "../../common/net/types";
 import { currentUser, logout } from "../../common/auth";
-import { activityError } from "../../common/player";
+import { discordPresenceStatus } from "../../common/discordPresence";
 import { flushOutbox, pendingWrites } from "../../common/net/api";
 import { PasswordInput } from "../../components/PasswordInput/PasswordInput";
 import {
@@ -33,7 +33,7 @@ const TOGGLES: [string, string][] = [
     ["remember_volume", "Remember volume"],
     ["private", "Private listening"],
     ["yt_stats", "Show YouTube stats"],
-    ["rotur_activity", "Share as Rotur activity"],
+    ["discord_presence", "Discord Rich Presence (this device)"],
 ];
 
 const STATUS_LYRICS_TOGGLES: [string, string][] = [
@@ -86,6 +86,8 @@ export function SettingsPage() {
 
     const [rotur, setRotur] = useState<RoturStatus | null>(null);
     const [roturError, setRoturError] = useState<string | null>(null);
+    const [discord, setDiscord] = useState<DiscordStatus | null>(null);
+    const [discordError, setDiscordError] = useState<string | null>(null);
     const [builds, setBuilds] = useState<any[]>([]);
     const [pending, setPending] = useState(0);
     const [emailTarget, setEmailTarget] = useState("");
@@ -102,6 +104,15 @@ export function SettingsPage() {
             setRoturError(null);
         } catch (e) {
             setRoturError(e instanceof Error ? e.message : String(e));
+        }
+    }, []);
+
+    const loadDiscord = useCallback(async () => {
+        try {
+            setDiscord(await API.discordStatus());
+            setDiscordError(null);
+        } catch (e) {
+            setDiscordError(e instanceof Error ? e.message : String(e));
         }
     }, []);
 
@@ -175,9 +186,11 @@ export function SettingsPage() {
 
     useEffect(() => {
         void loadRotur();
+        void loadDiscord();
         const refresh = () => {
             if (document.visibilityState === "visible") {
                 void loadRotur();
+                void loadDiscord();
                 void loadMeta();
             }
         };
@@ -187,7 +200,7 @@ export function SettingsPage() {
             document.removeEventListener("visibilitychange", refresh);
             window.removeEventListener("focus", refresh);
         };
-    }, [loadRotur, loadMeta]);
+    }, [loadRotur, loadDiscord, loadMeta]);
 
     function set(key: string, value: unknown) {
         setSettings(s => ({ ...(s ?? {}), [key]: value }));
@@ -257,6 +270,18 @@ export function SettingsPage() {
         }
     }
 
+    async function unlinkDiscord() {
+        if (!window.confirm("Unlink Discord from this account?")) return;
+        setDiscordError(null);
+        try {
+            await API.discordUnlink();
+            await loadDiscord();
+            setMessage("Discord account unlinked.");
+        } catch (e) {
+            setDiscordError(e instanceof Error ? e.message : String(e));
+        }
+    }
+
     async function emailBuild(kind: string) {
         setError(null);
         const target = emailTarget.trim() || email.peek().trim() || currentUser.value?.email || "";
@@ -284,11 +309,11 @@ export function SettingsPage() {
 
     const roturLinked = rotur?.linked ?? false;
     const roturLabel = describeRotur(rotur);
-    const roturDetail = activityError.value
-        ? `Activity error: ${activityError.value}`
-        : !rotur?.activity?.ready && roturLinked
-            ? (rotur?.activity?.reason ?? "Activity is not ready.")
-            : roturDetailReady(rotur);
+    const roturDetail = roturError ?? describeRoturDetail(rotur);
+    const discordLinked = discord?.linked ?? false;
+    const discordLabel = describeDiscord(discord);
+    const discordDetail = discordError ?? describeDiscordDetail(discord);
+    const presenceState = discordPresenceStatus.value;
     return (
         <main class="content-settings settings">
             {settings != null && (
@@ -400,7 +425,7 @@ export function SettingsPage() {
                     <hr class="separator" />
 
                     <div class="container settings-card">
-                        <h3>Rotur status</h3>
+                        <h3>Rotur account</h3>
                         <div class="container status-line" role="status">
                             {roturLinked && rotur?.session_valid
                                 ? <CircleCheck size={18} class="status-ok" />
@@ -410,9 +435,7 @@ export function SettingsPage() {
                                 <RefreshCw size={14} />
                             </button>
                         </div>
-                        <span class={roturLinked && !rotur?.activity?.ready ? "sand-text dim warning" : "sand-text dim"}>
-                            {roturError ?? roturDetail}
-                        </span>
+                        <span class="sand-text dim">{roturDetail}</span>
                         <div class="container status-actions">
                             <a class={btn("accent")} href={API.roturAuthorizeUrl()}>
                                 <Link2 size={16} /> {roturLinked ? "Reconnect Rotur" : "Sign in with Rotur"}
@@ -423,6 +446,37 @@ export function SettingsPage() {
                                 </button>
                             )}
                         </div>
+                    </div>
+
+                    <div class="container settings-card">
+                        <h3>Discord account</h3>
+                        <div class="container status-line" role="status">
+                            {discordLinked
+                                ? <CircleCheck size={18} class="status-ok" />
+                                : <CircleDashed size={18} class="status-idle" />}
+                            <span class="sand-text">{discordLabel}</span>
+                            <button type="button" class={btn("panel")} title="Refresh Discord status" aria-label="Refresh Discord status" onClick={loadDiscord}>
+                                <RefreshCw size={14} />
+                            </button>
+                        </div>
+                        <span class="sand-text dim">{discordDetail}</span>
+                        <div class="container status-actions">
+                            <a class={btn("accent")} href={API.discordAuthorizeUrl()}>
+                                <MessageCircle size={16} /> {discordLinked ? "Reconnect Discord" : "Sign in with Discord"}
+                            </a>
+                            {discordLinked && (
+                                <button type="button" class={btn("danger")} onClick={unlinkDiscord}>
+                                    <Unlink size={16} /> Unlink
+                                </button>
+                            )}
+                        </div>
+                        <span class={presenceState.error ? "sand-text dim warning" : "sand-text dim"}>
+                            {presenceState.error
+                                ? `This device: ${presenceState.error}`
+                                : presenceState.connected
+                                    ? "This device: Discord Rich Presence connected."
+                                    : "This device: Discord Rich Presence starts when you play in this browser or desktop app."}
+                        </span>
                     </div>
 
                     <div class="container settings-card">
@@ -750,15 +804,27 @@ function YouTubeCookiesCard() {
 }
 function describeRotur(s: RoturStatus | null): string {
     if (!s) return "Checking link status…";
-    if (!s.configured) return "RoturLink is not configured on this server.";
-    if (!s.linked) return "Not linked — sign in with Rotur to share activity.";
+    if (!s.configured) return "Rotur sign-in is not configured on this server.";
+    if (!s.linked) return "Not linked — sign in with Rotur to use the same account.";
     if (!s.session_valid) return "Linked, but the session needs a refresh — sign in again.";
     return `Linked as @${s.rotur_username || s.rotur_id || "Rotur"}`;
 }
 
-function roturDetailReady(s: RoturStatus | null): string {
+function describeRoturDetail(s: RoturStatus | null): string {
     if (!s) return "Checking link status…";
-    if (!s.linked) return "Linking shares what you play as Rotur activity.";
-    if (!s.activity.ready) return s.activity.reason;
-    return "Activity sharing is ready.";
+    if (!s.linked) return "Linking lets you sign in with Rotur and use the same account on rotur.dev.";
+    return "Rotur status runs on your device. Use tools/glassmusic_presence.py to publish it from your machine.";
+}
+
+function describeDiscord(s: DiscordStatus | null): string {
+    if (!s) return "Checking link status…";
+    if (!s.configured) return "Discord sign-in is not configured on this server.";
+    if (!s.linked) return "Not linked — sign in with Discord to use the same account.";
+    return `Linked as @${s.discord_username || s.discord_id || "Discord"}`;
+}
+
+function describeDiscordDetail(s: DiscordStatus | null): string {
+    if (!s) return "Checking link status…";
+    if (!s.linked) return "Linking lets you sign in with Discord. Rich Presence itself runs on your device.";
+    return "Discord Rich Presence runs on your device. This browser/desktop app can publish it while playing, or run tools/glassmusic_presence.py.";
 }

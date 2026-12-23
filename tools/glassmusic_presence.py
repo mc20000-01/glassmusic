@@ -579,15 +579,28 @@ def run(args) -> int:
         }, sort_keys=True))
         return 0
 
+    discord_client_id = str(args.discord_client_id or "").strip()
+    discord_asset = str(args.discord_asset or "").strip()
+    if not args.no_discord and not discord_client_id:
+        # The server's Discord application id is public and shared with the
+        # browser Rich Presence client; the user can still override it locally.
+        try:
+            cfg = _request_json(_session(token), "GET", base, "/api/presence/config")
+            discord_client_id = str(cfg.get("discord_client_id") or "").strip()
+            if not discord_asset:
+                discord_asset = str(cfg.get("discord_asset") or "").strip()
+        except ApiError:
+            pass
+
     rotur = RoturLocal(
         "" if args.no_rotur else str(args.rotur_token or "").strip(),
         app_url=base,
         log=lambda msg: print(f"presence: {msg}", file=sys.stderr),
     )
     discord = DiscordLocal(
-        str(args.discord_client_id or "").strip(),
+        discord_client_id,
         enabled=not args.no_discord,
-        asset=str(args.discord_asset or "").strip(),
+        asset=discord_asset,
         log=lambda msg: print(f"presence: {msg}", file=sys.stderr),
     )
 

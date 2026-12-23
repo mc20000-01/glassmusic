@@ -1172,8 +1172,6 @@ class McWindow(QMainWindow):
         self.current_screen: Optional[Screen] = None
         self.playlists: list[PlaylistRef] = []
         self._offline = False
-        self._activity_sig = ""
-        self._activity_at = 0.0
         self._last_remote_command = 0
         self._remote_inflight = False
         self._update: Optional[BuildInfo] = None
@@ -1214,7 +1212,6 @@ class McWindow(QMainWindow):
         self.player.natural_end.connect(self._autoplay_radio)
         self.player.loading_changed.connect(lambda _busy: self._refresh_playback())
         self.player.changed.connect(self._update_window_title)
-        self.player.changed.connect(self._publish_activity)
 
         self.apply_settings(self.settings, persist=False)
         try:
@@ -1851,7 +1848,6 @@ class McWindow(QMainWindow):
             self.overlay.seek.set_values(player.position, player.duration)
             self.overlay.seek.set_playing(player.playing)
             self.overlay.play.set_playing(player.playing)
-        self._publish_activity()
 
     def _refresh_playback(self) -> None:
         self._refresh_deck()
@@ -2272,13 +2268,13 @@ class McWindow(QMainWindow):
 
         def ok(me: Me) -> None:
             self.store.pending_token = ""
-            self.toast("Rotur sign-in restored")
+            self.toast("Sign-in restored")
 
         def fail(exc: Exception) -> None:
             if isinstance(exc, ApiError) and exc.status == 401:
                 self.store.pending_token = ""
             elif not (isinstance(exc, ApiError) and exc.offline):
-                self.toast("Saved Rotur sign-in could not be verified")
+                self.toast("Saved sign-in could not be verified")
 
         self.run(job, ok, fail)
 
@@ -2303,49 +2299,6 @@ class McWindow(QMainWindow):
             self.toast(f"Update check failed: {exc}")
 
         self.run(job, ok, fail)
-
-    def _publish_activity(self) -> None:
-        settings = self.settings
-        track = self.player.current
-        playing = self.player.playing
-        bucket = int(self.player.position // 5)
-        if not settings.rotur_activity:
-            if self._activity_sig == "off":
-                return
-            self._activity_sig = "off"
-            sig = (None, False, 0)
-        else:
-            sig = (track.id if track else None, playing, bucket)
-            if sig == self._activity_sig:
-                return
-            now = time.time()
-            if now - self._activity_at < 5:
-                return
-            self._activity_at = now
-            self._activity_sig = sig
-
-        track_id = sig[0] if settings.rotur_activity else None
-        position = self.player.position if sig[1] else 0.0
-        is_playing = bool(sig[1]) if settings.rotur_activity else False
-
-        def job() -> None:
-            try:
-                self.repo.rotur_activity(track_id, position, is_playing)
-            except ApiError:
-                pass
-
-        self.run(job, lambda _: None, lambda _exc: None)
-
-    def _clear_activity(self, *, sync: bool = False) -> None:
-        self._activity_sig = ""
-        if sync:
-            try:
-                self.repo.rotur_activity(None, 0.0, False)
-            except Exception:
-                pass
-        else:
-            self.run(lambda: self.repo.rotur_activity(None, 0.0, False),
-                     lambda _: None, lambda _exc: None)
 
     def _poll_remote(self) -> None:
         if self.me is None or self._remote_inflight:
@@ -2475,7 +2428,6 @@ class McWindow(QMainWindow):
         self.position_overlays()
 
     def closeEvent(self, event) -> None:
-        self._clear_activity(sync=True)
         try:
             self.api.flush_outbox()
         except Exception:

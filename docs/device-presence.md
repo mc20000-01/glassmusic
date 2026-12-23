@@ -1,19 +1,24 @@
 # Device-side Rotur status and Discord Rich Presence
 
-The server can publish Rotur activity for the web UI (see the Rotur section in
-the README). The device-side companion in `tools/glassmusic_presence.py` is the
-alternative that runs on the machine playing music:
+Rotur status and Discord Rich Presence always run on the user's device. The
+server no longer publishes Rotur activity (`POST /api/auth/rotur/activity`
+returns HTTP 410) and never holds a Rotur status token or Discord credential.
 
-- It polls the user's current playback from the glassmusic server.
-- It publishes Rotur status directly from the device using a Rotur token that
-  stays on that device.
-- It publishes Discord Rich Presence over the local Discord IPC socket.
-- It reports only the status of its local sinks to the server, so the web and
-  other devices can see that rich presence is running there.
+There are two device-side publishers:
 
-The server never receives the device's Rotur token or any Discord credential.
-The server-side Rotur toggle and the device agent use the same Rotur activity
-id; use one at a time for the same account.
+- **Browser and Tauri desktop:** the web player connects directly to the local
+  Discord client over its WebSocket RPC port (`ws://127.0.0.1:6463`-`6472`)
+  with the public application id from `GET /api/presence/config`. Toggle it in
+  Settings with **Discord Rich Presence (this device)**.
+- **Companion agent (`tools/glassmusic_presence.py`):** runs on the machine
+  playing music, polls the account's playback from the glassmusic server (so it
+  works for the browser and every native app), publishes Rotur status with a
+  device-local `ROTUR_TOKEN` and Discord Rich Presence over local Discord IPC,
+  and reports only local sink status to the server.
+
+Discord must be running on the same machine as the browser or agent. The server
+never receives a Rotur token, Discord secret or Discord history from either
+publisher.
 
 ## 1. Get a glassmusic device token
 
@@ -34,10 +39,12 @@ logs. The agent sends it only in the `Authorization: Bearer` header.
    timestamps.
 
 The agent uses the local Discord IPC socket directly; it does not need a
-Discord library, bot token or OAuth secret. Discord must be running on the same
-machine. Typical socket locations are `$XDG_RUNTIME_DIR/discord-ipc-0` (Linux),
-`$TMPDIR/discord-ipc-0` (macOS) and `\\.\pipe\discord-ipc-0` (Windows).
-`DISCORD_IPC_PATH` overrides the search.
+Discord library or bot token. When `GLASSMUSIC_DISCORD_CLIENT_ID` is not set it
+reads the public application id from `GET /api/presence/config`; the server's
+Discord sign-in application id works for this. Discord must be running on the
+same machine. Typical socket locations are `$XDG_RUNTIME_DIR/discord-ipc-0`
+(Linux), `$TMPDIR/discord-ipc-0` (macOS) and `\\.\pipe\discord-ipc-0`
+(Windows). `DISCORD_IPC_PATH` overrides the search.
 
 ### Rotur status
 
@@ -86,6 +93,9 @@ only see the authenticated account's data.
 - `GET /api/presence/now` — current playback snapshot for the agent: `playing`,
   `position` (advanced to now while playing), `duration`, `track`, `device`,
   `cover_url`, `profile_url`, `room_url`, `status_room` and `lyrics_excerpt`.
+- `GET /api/presence/config` — public presence configuration: `discord_client_id`,
+  `discord_asset`, `discord_ports` (6463-6472) and `rotur: "device"`,
+  `discord: "device"`. Never includes a secret.
 - `GET /api/devices/presence` — list the account's unexpired device reports,
   newest first. Reports expire after 180 seconds.
 - `POST /api/devices/presence` — body `{device, name, playing, track_id, sinks:

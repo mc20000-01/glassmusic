@@ -116,10 +116,6 @@ object Prefs {
     var autoplay by mutableStateOf(true)
         private set
 
-    /** Share listening with the account's Rotur activity socket. */
-    var roturActivity by mutableStateOf(true)
-        private set
-
     /** Shared fallback for status lyrics; the Rotur key wins when present. */
     var statusLyrics by mutableStateOf(false)
         private set
@@ -169,7 +165,6 @@ object Prefs {
         motion = playfulMotion
         dynamicColour = p.getBoolean("dynamic_colour", true)
         autoplay = p.getBoolean("autoplay", true)
-        roturActivity = p.getBoolean("rotur_activity", true)
         statusLyrics = p.getBoolean("status_lyrics", false)
         roturLyrics = p.getBoolean("rotur_lyrics", statusLyrics)
         showCovers = p.getBoolean("show_covers", true)
@@ -295,11 +290,6 @@ object Prefs {
     fun saveAutoplay(enabled: Boolean) {
         autoplay = enabled
         sp?.edit()?.putBoolean("autoplay", enabled)?.apply()
-    }
-
-    fun saveRoturActivity(enabled: Boolean) {
-        roturActivity = enabled
-        sp?.edit()?.putBoolean("rotur_activity", enabled)?.apply()
     }
 
     /** Store the shared fallback and the Rotur override together. */

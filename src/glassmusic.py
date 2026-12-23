@@ -11,6 +11,7 @@ Run (ONE worker — it owns the download queue, YouTube fetcher and listen-along
 Env: MUSIC_DIR, DATA_DIR, DL_SCRIPT, DL_ARGS, INVITE_CODE (blank = open signup),
      AUTO_APPROVE, COOKIE_SECURE, YT_ENRICH,
      ROTUR_APP / ROTUR_SECRET / ROTUR_SCOPE / ROTUR_REDIRECT_URI (RoturLink),
+     DISCORD_CLIENT_ID / DISCORD_CLIENT_SECRET / DISCORD_REDIRECT_URI (Discord sign-in),
      GLASSMUSIC_BOT_TOKEN, GLASSMUSIC_BOT_USER (control-channel bots),
      ORIGINCHATS_BASE/TOKEN/CHANNEL.
 """
@@ -294,13 +295,18 @@ def api_docs():
             "health": "GET /health (or GET /api/ping for token auth)",
             "version": "GET /api/version",
             "web_client_build": "./scripts/build_ui.sh",
+            "install": "curl -fsSL https://glassmusic.sdisk.us/install.sh | bash (Linux/macOS; "
+                       "Windows: irm https://glassmusic.sdisk.us/install.ps1 | iex)",
         },
         auth={
             "web": "POST /api/login for the bootstrap account, or GET "
-                   "/api/auth/rotur/authorize for RoturLink. A session cookie follows.",
+                   "/api/auth/rotur/authorize or /api/auth/discord/authorize. A session cookie follows.",
             "rotur": "OAuth 2.0 + PKCE S256 against api.rotur.dev. Tokens never reach the browser. "
                      "API-only clients can link by validator instead: GET /api/auth/rotur/key, "
                      "mint a validator for that key, then POST /api/auth/rotur/link.",
+            "discord": "OAuth 2.0 authorization code against discord.com. Only the linked Discord "
+                       "identity is stored; API tokens are discarded after the profile read. "
+                       "Rich Presence itself runs on the device, never on the server.",
             "bot": "Send X-GLASSMUSIC-BOT: <GLASSMUSIC_BOT_TOKEN>. Bots act as the service account.",
             "device": "Signed in? POST /api/devices/code for an 8-character code, "
                       "then POST /api/devices/claim with it. The returned mcd_ "
@@ -318,8 +324,10 @@ def api_docs():
                      "POST /api/auth/reset/check", "POST /api/auth/reset/confirm",
                      "GET /api/auth/rotur/authorize", "GET /api/auth/rotur/callback",
                      "GET /api/auth/rotur/status", "GET /api/auth/rotur/key",
-                     "POST /api/auth/rotur/link", "POST /api/auth/rotur/activity",
-                     "POST /api/auth/rotur/unlink"],
+                     "POST /api/auth/rotur/link", "POST /api/auth/rotur/unlink",
+                     "GET /api/auth/discord/authorize", "GET /api/auth/discord/callback",
+                     "POST /api/auth/discord/claim", "GET /api/auth/discord/status",
+                     "POST /api/auth/discord/link-ticket", "POST /api/auth/discord/unlink"],
             "library": ["GET /api/tracks", "GET /api/search", "GET /api/albums",
                         "GET /api/album?name=", "GET /api/artists", "GET /api/artist?name=",
                         "GET /api/tracks/<id>/stream", "GET /api/tracks/<id>/cover"],
@@ -360,8 +368,11 @@ def api_docs():
                         "GET /api/devices/tokens",
                         "POST /api/devices/tokens/<id>/revoke",
                         "GET|POST|DELETE /api/devices/presence", "GET /api/ping"],
-            "presence": ["GET /api/presence/now", "GET|POST|DELETE /api/devices/presence"],
+            "presence": ["GET /api/presence/now", "GET /api/presence/config",
+                         "GET|POST|DELETE /api/devices/presence"],
             "apps": ["GET /apps/android/mainbuild.apk"],
+            "install": ["GET /install.sh", "GET /install-linux.sh", "GET /install-macos.sh",
+                        "GET /install.ps1", "GET /install-windows.ps1"],
             "admin": ["GET|POST /api/admin/invite-codes",
                       "DELETE /api/admin/invite-codes/<id>", "GET /api/admin/stats",
                       "GET /api/admin/users", "GET /api/admin/requests",
@@ -379,7 +390,7 @@ DEFAULT_SETTINGS = {
     "iconStroke": 1, "iconFilled": False,
     "covers": True, "dynamic_colour": True, "autoplay": True, "hide_explicit": False, "private": False,
     "yt_stats": True, "remember_volume": True, "volume": 0.8, "prefetch": True,
-    "offline_audio": True, "rotur_activity": False,
+    "offline_audio": True, "discord_presence": True,
     "status_lyrics": False, "rotur_lyrics": False,
     "show_room_url": False,
     "real_glass": "auto", "rewind_enabled": False, "timezone": "",
@@ -524,6 +535,39 @@ def pwa_icon_png(size):
     if not os.path.exists(p):
         return jsonify(error="not found"), 404
     return send_file(p, mimetype="image/png")
+
+
+# ---------------------------------------------------------------- install scripts
+SCRIPT_DIR = _pick_dir(
+    os.path.join(PROJECT_DIR, "scripts"),
+    os.path.join(os.path.dirname(PROJECT_DIR), "scripts"),
+)
+_INSTALL_SCRIPTS = {
+    "install.sh": ("install.sh", "text/x-shellscript; charset=utf-8"),
+    "install-linux.sh": ("install-linux.sh", "text/x-shellscript; charset=utf-8"),
+    "install-macos.sh": ("install-macos.sh", "text/x-shellscript; charset=utf-8"),
+    "install.ps1": ("install-windows.ps1", "text/plain; charset=utf-8"),
+    "install-windows.ps1": ("install-windows.ps1", "text/plain; charset=utf-8"),
+}
+
+
+@app.get("/install.sh")
+@app.get("/install-linux.sh")
+@app.get("/install-macos.sh")
+@app.get("/install.ps1")
+@app.get("/install-windows.ps1")
+def install_script():
+    """Serve the install/update scripts for `curl https://.../install.sh | bash`."""
+    name = os.path.basename(request.path)
+    if name not in _INSTALL_SCRIPTS:
+        return jsonify(error="not found"), 404
+    filename, mimetype = _INSTALL_SCRIPTS[name]
+    path = os.path.join(SCRIPT_DIR, filename)
+    if not os.path.isfile(path):
+        return jsonify(error="not found"), 404
+    resp = send_file(path, mimetype=mimetype, conditional=True)
+    resp.headers["Cache-Control"] = "no-cache"
+    return resp
 
 
 # ---------------------------------------------------------------- app builds

@@ -59,7 +59,8 @@ they do not exist.
 | `CORS_ORIGIN` | Empty means no cross-origin browser grant. Set to one exact origin only when a separate browser frontend calls the API. Native clients do not need CORS. |
 | `TRUST_PROXY` | Set `1` only behind a proxy that overwrites `X-Forwarded-*`; enables `ProxyFix` so auth throttles see the real client IP. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_STARTTLS`, `RESET_TTL` | Password-reset and build emails. With `SMTP_HOST` empty, reset endpoints still answer normally but send nothing. |
-| `ROTUR_APP`, `ROTUR_SECRET`, `ROTUR_REDIRECT_URI`, `ROTUR_*` | Optional Rotur sign-in and Rich Activity. Callback is `<PUBLIC_URL>/api/auth/rotur/callback`. |
+| `ROTUR_APP`, `ROTUR_SECRET`, `ROTUR_REDIRECT_URI`, `ROTUR_*` | Optional Rotur sign-in (OAuth 2 + PKCE). Callback is `<PUBLIC_URL>/api/auth/rotur/callback`. Rotur status now runs on the device (`tools/glassmusic_presence.py`), not the server. |
+| `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_REDIRECT_URI`, `DISCORD_SCOPE`, `GLASSMUSIC_DISCORD_ASSET` | Optional Discord sign-in (OAuth 2 authorization code). Callback is `<PUBLIC_URL>/api/auth/discord/callback`. Only the linked id/username is stored; API tokens are discarded. The public client id is also returned by `GET /api/presence/config` for device-side Rich Presence. |
 | `GLASSMUSIC_BOT_TOKEN`, `GLASSMUSIC_BOT_USER`, `ORIGINCHATS_*`, `GLASSMUSIC_BASE` | Optional shared bot credential and OriginChats bridge. See `docs/rotur-api.md` for the external setup. |
 | `API_RATE_*`, `API_AUTH_*`, `API_BAN_*`, `AUTH_THROTTLE_*`, `DASHBOARD_INTERVAL`, `ROTUR_BASE_URL`, `ROTUR_SCOPE`, `SHELL_VERSION` | Less commonly changed tuning/defaults defined in `src/config.py`. |
 
@@ -128,7 +129,7 @@ Table groups (see `src/database.py` for the exact DDL):
   playing, up to 200 queue ids, device), `playback_commands` (queued remote
   actions with `origin`/`target`), `devices`, `device_codes`, `device_tokens`.
 - **Identity/integrations:** `password_resets`, `invite_codes`, `auth_failures`,
-  `rotur_sessions`, `rotur_pending`, `login_tickets`, `channel_links`,
+  `rotur_sessions`, `rotur_pending`, `discord_links`, `discord_pending`, `login_tickets`, `channel_links`,
   `music_channels`.
 - **Rewind:** `rewind_snapshots` stores one frozen JSON recap per user, kind
   (`month`/`year`) and period key, with its local-time window and an optional
@@ -359,11 +360,11 @@ registered in `src/glassmusic.py`. A few app-level routes live directly in
 
 | File / blueprint | Endpoints | Purpose |
 | --- | --- | --- |
-| `src/glassmusic.py` (app) | `GET /api`, `/api/docs`, `/api/version`; `GET|PUT /api/settings` | API index, build fingerprint, per-user settings. |
+| `src/glassmusic.py` (app) | `GET /api`, `/api/docs`, `/api/version`; `GET|PUT /api/settings`; `GET /install.sh`, `/install-linux.sh`, `/install-macos.sh`, `/install.ps1` | API index, build fingerprint, per-user settings, install/update scripts. |
 | `src/glassmusic.py` (app) | `GET /`, `/auth`, `/upload`, `/artists`, `/artist/<path>`, `/set/<path>`, `/playlists`, `/playlist/<path>`, `/search`, `/likes`, `/offline`, `/ideas`, `/listeners`, `/not-allowed`, `/settings`, `/devices`, `/admin`, `/reset`, `/forgot`; `/static/*`, `/manifest.webmanifest`, `/sw.js`, icons | Web client shell (sandUI-forked components), PWA assets and static files. Every SPA deep link returns the same `web/ui/index.html`. |
 | `src/glassmusic.py` (app) | `GET /apps/<path>`, `/downloads`, `/get` | Published client binaries; `/get` redirects to the newest Android build, with GitHub Release fallback via `src/github_builds.py`. |
 | `src/routes/auth_routes.py` (`auth_api`) | `POST /api/register`, `/api/login`, `/api/logout`, `/api/auth/app/login`, `/api/auth/app/token`, `/api/auth/app/logout`; `GET /api/me`; `POST /api/password`, `/api/auth/email`, `/api/auth/reset/{request,check,confirm}` | Password/bootstrap and device-token sign-in, account basics, email resets. |
-| same | `GET /api/auth/rotur/{authorize,callback,status,key}`; `POST /api/auth/rotur/{claim,link,activity,live,unlink,link-ticket}`; `POST /api/bot/rotur-ticket` | RoturLink (OAuth 2 + PKCE), activity publishing, bot login handoff. |
+| same | `GET /api/auth/rotur/{authorize,callback,status,key}`; `POST /api/auth/rotur/{claim,link,unlink,link-ticket}`; `POST /api/auth/rotur/{activity,live}` (410, device-side now); `POST /api/bot/rotur-ticket`; `GET /api/auth/discord/{authorize,callback,status}`; `POST /api/auth/discord/{claim,link-ticket,unlink}` | Rotur and Discord sign-in/linking, bot login handoff. Status/Rich Presence publishing is device-side only. |
 | same | `GET /api/builds`; `POST /api/apk-email`, `/api/auth/apk-email`, `/api/builds/email` | Build registry and public build-email form. |
 | same | `GET|POST /api/auth/status/lyrics` | Persisted per-status lyric excerpt toggle for Rotur activity. |
 | `src/routes/library_routes.py` (`library_api`) | `GET /api/tracks`, `/api/search`, `/api/albums`, `/api/album`, `/api/artists`, `/api/artist`; `GET /api/tracks/<id>/{stream,sources,lyrics,cover}` | Paginated library, album/artist views, audio stream, source links, lyrics, cover art. |
@@ -374,7 +375,7 @@ registered in `src/glassmusic.py`. A few app-level routes live directly in
 | same | `POST /api/rooms`, `POST /api/rooms/<code>/state`, `GET|DELETE /api/rooms/<code>`, `GET /api/admin/rooms`, `DELETE /api/admin/rooms/<code>` | In-memory listen-along rooms. |
 | same | `POST|GET /api/requests`, `POST /api/requests/<id>/<action>` (admin) | Submit, list and approve/reject download requests. |
 | same | `GET /api/devices`, `POST /api/devices/heartbeat`, `POST /api/devices/<id>/activate`, `PATCH|DELETE /api/devices/<id>`, `POST /api/devices/{cleanup,clear}`, `GET /api/devices/sync`, `POST|GET device pairing/tokens`, `GET /api/admin/devices` | Cross-device presence and token management. |
-| same | `GET|POST|DELETE /api/devices/presence`, `GET /api/presence/now` | Device-side Rotur/Discord presence reports (per account, 180 s TTL) and the now-playing snapshot for the companion agent (`src/device_presence.py`, `tools/glassmusic_presence.py`; see `docs/device-presence.md`). |
+| same | `GET|POST|DELETE /api/devices/presence`, `GET /api/presence/now`, `GET /api/presence/config` | Device-side Rotur/Discord presence reports (per account, 180 s TTL), the now-playing snapshot for the companion agent and the public Discord client id/ports for browser Rich Presence (`src/device_presence.py`, `src/discord_link.py`, `tools/glassmusic_presence.py`; see `docs/device-presence.md`). |
 | same | `POST|GET /api/playback`, `POST /api/playback/command`, `GET /api/queue` | Playback snapshot, remote-control commands, queue snapshot. |
 | same | `GET|POST /api/admin/invite-codes`, `DELETE /api/admin/invite-codes/<id>`, `GET /api/admin/stats`, `/api/admin/metrics`, `/api/admin/history/<uid>`, `/api/admin/algo`, `/api/admin/users`; `POST /api/admin/users/<uid>/admin`, `DELETE /api/admin/users/<uid>`; request logs/cancel/retry/delete; `/api/admin/scan`, `GET|POST /api/admin/enrich`, `GET|POST /api/admin/lyrics` | Admin overview, moderation, library maintenance. |
 | `src/routes/channel_routes.py` (`channel_api`) | `GET|POST /api/channels`, `DELETE /api/channels/<id>`, `GET /api/channels/<id>/state`, `POST /api/channels/<id>/dashboard`, `POST /api/bot/enqueue`, `GET /api/bot/context` | Chat-channel bindings and bot-driven enqueue/control (bot token or admin). |

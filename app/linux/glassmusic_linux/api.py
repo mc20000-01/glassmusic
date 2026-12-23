@@ -59,7 +59,7 @@ CACHEABLE = [
     re.compile(r"^(me|settings|home|tracks|search|albums|album|artists|artist|likes|playlists|requests|devices|builds|version|ping)(/.*)?$"),
     re.compile(r"^tracks/\d+/(lyrics|sources)$"),
     re.compile(r"^public/(now/[^/]+|listening)$"),
-    re.compile(r"^auth/rotur/status$"),
+    re.compile(r"^auth/(rotur|discord)/status$"),
 ]
 CACHE_TTL = {
     "settings": 300, "home": 120, "tracks": 300, "albums": 600, "artists": 600,
@@ -855,11 +855,18 @@ class Repo:
             params["device_hash"] = device_hash
         return self.api.web_url("api/auth/rotur/authorize?" + urlencode(params))
 
-    def rotur_activity(self, track_id: Optional[int], position: float,
-                       playing: bool) -> None:
-        self.api.post("auth/rotur/activity", {
-            "track_id": track_id, "position": position, "playing": playing,
-        })
+    # Discord --------------------------------------------------------------
+    def discord_status(self) -> dict:
+        return self.api.get("auth/discord/status")
+
+    def unlink_discord(self) -> None:
+        self.api.post("auth/discord/unlink")
+
+    def discord_authorize_url(self, device_hash: str = "") -> str:
+        params = {"app": "1"}
+        if device_hash:
+            params["device_hash"] = device_hash
+        return self.api.web_url("api/auth/discord/authorize?" + urlencode(params))
 
     # settings -------------------------------------------------------------
     def settings(self) -> Settings:

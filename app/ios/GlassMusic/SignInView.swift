@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct SignInView: View {
     @EnvironmentObject private var app: AppState
@@ -55,6 +56,26 @@ struct SignInView: View {
                 .controlSize(.large)
                 .disabled(busy || username.isEmpty || password.isEmpty)
 
+                VStack(spacing: 10) {
+                    Button {
+                        openOAuth("discord")
+                    } label: {
+                        Label("Sign in with Discord", systemImage: "message.fill")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
+
+                    Button {
+                        openOAuth("rotur")
+                    } label: {
+                        Label("Sign in with Rotur", systemImage: "link")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
+                }
+
                 Spacer(minLength: 40)
             }
             .padding(24)
@@ -77,6 +98,18 @@ struct SignInView: View {
         HStack {
             LucideIcon(name: icon, size: 20, color: tokens.dim).frame(width: 20)
             TextField(title, text: text).mcTextField()
+        }
+    }
+
+    private func openOAuth(_ provider: String) {
+        let base = APIClient.normalize(server)
+        var components = URLComponents(string: "\(base)/api/auth/\(provider)/authorize")
+        components?.queryItems = [
+            URLQueryItem(name: "app", value: "1"),
+            URLQueryItem(name: "device_hash", value: AppState.deviceHashValue),
+        ]
+        if let url = components?.url {
+            UIApplication.shared.open(url)
         }
     }
 

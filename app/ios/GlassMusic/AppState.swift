@@ -14,14 +14,14 @@ final class AppState: ObservableObject {
     @Published var showingMessage = false
     /// True when a stored token resolved to a different account on launch.
     @Published var identityMismatch = false
+    /// Bumped when an OAuth deep link returns, so Settings reloads link status.
+    @Published var linkRevision = 0
 
     let client = APIClient.shared
     let player: Player
 
     private var presenceTimer: Timer?
     private var commandTimer: Timer?
-    private var activityTimer: Timer?
-    private var lastActivityBucket = 0
     private var outboxObserver: NSObjectProtocol?
 
     init() {
@@ -137,6 +137,35 @@ final class AppState: ObservableObject {
         await player.restoreSnapshot()
     }
 
+    /// Finish an OAuth hand-off returned as glassmusic://oauth?token=...
+    func acceptDeepLink(_ url: URL) async {
+        guard url.scheme == "glassmusic", url.host == "oauth",
+              let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return }
+        let items = Dictionary(uniqueKeysWithValues: (components.queryItems ?? []).map {
+            ($0.name, $0.value ?? "")
+        })
+        if let token = items["token"], !token.isEmpty {
+            client.setDeviceToken(token)
+            do {
+                let value = try await client.me()
+                applyMe(value)
+                await loadSettings()
+                startPresence()
+                await player.restoreSnapshot()
+                await syncOutbox(announce: false)
+                show("Signed in as \(value["username"]?.string ?? "your account")")
+            } catch {
+                client.setDeviceToken(nil)
+                show(error)
+            }
+            return
+        }
+        if let linked = items["linked"], !linked.isEmpty {
+            linkRevision += 1
+            show("\(linked.capitalized) linked to your glassmusic account")
+        }
+    }
+
     func signOut() async {
         await client.logout()
         me = nil
@@ -209,32 +238,13 @@ final class AppState: ObservableObject {
                 await pollCommands()
             }
         }
-        activityTimer = Timer.scheduledTimer(withTimeInterval: 15, repeats: true) { [weak self] _ in
-            Task { @MainActor [weak self] in await self?.publishActivities() }
-        }
     }
 
     private func stopPresence() {
         presenceTimer?.invalidate()
         commandTimer?.invalidate()
-        activityTimer?.invalidate()
         presenceTimer = nil
         commandTimer = nil
-        activityTimer = nil
-        lastActivityBucket = 0
-    }
-
-    private func publishActivities() async {
-        guard signedIn else { return }
-        let bucket = Int(Date().timeIntervalSince1970 / 15)
-        guard bucket != lastActivityBucket else { return }
-        lastActivityBucket = bucket
-        let trackID = player.currentTrackID
-        let playing = player.isPlaying
-        let pos = player.progress
-        if settings?["rotur_activity"]?.bool == true {
-            await client.roturActivity(trackID: trackID, position: pos, playing: playing)
-        }
     }
 
     private func pollCommands() async {

@@ -1,7 +1,7 @@
 import { signal } from "@preact/signals";
 import type { Option } from "flufi-ui/types";
 import type {
-    Artist, HomePayload, PlaybackResponse, PublicListening, PublicNow, RoturStatus,
+    Artist, DiscordStatus, HomePayload, PlaybackResponse, PublicListening, PublicNow, RoturStatus,
     SearchItem, Set as SetEntity, Track, User,
 } from "./types";
 import * as idb from "../idb";
@@ -562,8 +562,11 @@ export const API = {
     roturUnlink: () => send("auth/rotur/unlink", "POST"),
     roturAuthorizeUrl: (next = "/settings") =>
         `${BASE}/auth/rotur/authorize?next=${encodeURIComponent(next)}`,
-    roturActivity: (body: { track_id: number | string | null; playing: boolean; position?: number }) =>
-        send("auth/rotur/activity", "POST", body),
+    discordStatus: async (): Promise<DiscordStatus> => (await get("auth/discord/status")) as DiscordStatus,
+    discordUnlink: () => send("auth/discord/unlink", "POST"),
+    discordAuthorizeUrl: (next = "/settings") =>
+        `${BASE}/auth/discord/authorize?next=${encodeURIComponent(next)}`,
+    presenceConfig: () => get("presence/config"),
 
 
     // -------------------------------------------------------- control channels

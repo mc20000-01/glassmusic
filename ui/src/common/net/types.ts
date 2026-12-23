@@ -141,6 +141,16 @@ export type PlaybackResponse = {
     commands: PlaybackCommand[];
 };
 
+/** Response from GET /api/auth/discord/status. */
+export type DiscordStatus = {
+    linked: boolean;
+    configured: boolean;
+    missing?: string[];
+    discord_id?: string | null;
+    discord_username?: string | null;
+    session_valid?: boolean;
+};
+
 /** Response from GET /api/auth/rotur/status. */
 export type RoturStatus = {
     linked: boolean;

@@ -178,9 +178,6 @@ def _run_selftest() -> int:
             def save_settings(self, settings) -> None:
                 pass
 
-            def rotur_activity(self, *args, **kwargs) -> None:
-                pass
-
         app = QApplication.instance() or QApplication([])
         app.setApplicationName("glassmusic")
         theme.set_appearance("violet-dark", "#9f7eff")
