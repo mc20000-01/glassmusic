@@ -269,7 +269,7 @@ def _api_headers(resp):
             resp.headers["X-RateLimit-Reset"] = str(g.rl_reset)
         resp.headers.setdefault("X-Content-Type-Options", "nosniff")
         resp.headers.setdefault("Referrer-Policy", "same-origin")
-    if request.path.startswith("/static/ui/assets/"):
+    if request.path.startswith("/static/ui/assets/") or request.path.startswith("/assets/"):
         # Vite fingerprints these files, so they can be cached forever. The
         # HTML that names them stays no-cache and can point at new hashes.
         resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
@@ -352,6 +352,10 @@ def api_docs():
                         "GET /api/follows/updates",
                         "POST /api/follows/updates/read",
                         "POST /api/follows/updates/<id>/request"],
+            "videos": ["GET /api/videos", "GET /api/videos/<vid>",
+                       "POST /api/videos/<vid>/prepare",
+                       "POST /api/videos/<vid>/source (admin)",
+                       "GET /video-cache/<vid>.mp4"],
             "public": ["GET /u/<username> (no auth)",
                        "GET /u/<username>/cover.png (no auth)",
                        "GET /u/<username>/<song>.png (no auth)",
@@ -685,8 +689,6 @@ def _prev_file(path):
     return resp
 
 
-@app.get("/prev")
-@app.get("/prev/")
 @app.get("/prev/<path:subpath>")
 def prev_preview(subpath=""):
     """Public preview area for in-progress ported apps.
@@ -748,17 +750,28 @@ def prev_preview(subpath=""):
     if not resolved:
         return jsonify(error="not found"), 404
 
-    # 1. A directory with an index: synced preview first, then tracked pages.
+    # 1. Exact files first (preview assets/manifests/APKs stay servable).
+    for _root, target in resolved:
+        if os.path.isfile(target):
+            return _prev_file(target)
+    # 2. The /prev/web Tauri-port preview is the same client as root. Redirect
+    # SPA routes to the canonical root shell so it stays in lockstep and keeps
+    # the fixed auth/shell behavior. Old artifact assets above still load for
+    # any cached preview shell.
+    if raw == "web" or raw.startswith("web/"):
+        suffix = raw[3:]  # '' or '/...'
+        target = suffix if suffix.startswith("/") else "/"
+        qs = request.query_string.decode("utf-8", "ignore")
+        if qs:
+            target = target + ("&" if "?" in target else "?") + qs
+        return redirect(target, code=302)
+    # 3. A directory with an index: synced preview first, then tracked pages.
     for _root, target in resolved:
         if os.path.isdir(target):
             index = os.path.join(target, "index.html")
             if os.path.isfile(index):
                 return _prev_file(index)
-    # 2. Exact files, e.g. /prev/web/assets/app.js, the preview APK or manifest.
-    for _root, target in resolved:
-        if os.path.isfile(target):
-            return _prev_file(target)
-    # 3. SPA-style fallback: a route under a preview app serves its index.html.
+    # 4. SPA-style fallback: a route under a preview app serves its index.html.
     parts = raw.split('/', 1)
     if parts:
         for root in roots:
@@ -789,6 +802,22 @@ def _within_root(root, path):
 
 # ---------------------------------------------------------------- index (web client)
 UI_DIR = os.path.join(WEB_DIR, "ui")
+
+
+@app.get("/assets/<path:name>")
+def ui_asset(name):
+    """Fingerprinted Vite assets for the root-base (Tauri) UI build.
+
+    The hosted client is built with base `/` so the same bundle works in Tauri
+    and from Flask. Keep the path inside `web/ui/assets`; old `/static/ui/`
+    URLs stay served by Flask's static route for previews and cached shells.
+    """
+    base = os.path.realpath(os.path.join(UI_DIR, "assets"))
+    target = os.path.realpath(os.path.join(base, name))
+    if not _within_root(base, target) or not os.path.isfile(target):
+        return jsonify(error="not found"), 404
+    return send_file(target, conditional=True)
+
 
 # Preview builds of ported/native clients (static files dropped into web/prev/).
 PREV_DIR = _pick_dir(
@@ -836,12 +865,16 @@ def index():
 @app.get("/likes")
 @app.get("/offline")
 @app.get("/ideas")
+@app.get("/rewind")
+@app.get("/following")
+@app.get("/videos")
+@app.get("/lyrics")
 @app.get("/listeners")
+@app.get("/u/<path:rest>")
 @app.get("/not-allowed")
 @app.get("/settings")
 @app.get("/devices")
 @app.get("/admin")
-@app.get("/rewind")
 def ui_route(rest=None):
     """Client-side routes: refresh on a deep link must return the app."""
     return _ui_response()
@@ -856,6 +889,41 @@ def reset_page():
     The aliases exist so a mail client appending a slash, or someone typing
     /forgot, still lands on the app instead of a 404.
     """
+    return _ui_response()
+
+
+# The hosted port preview mirrors every main SPA route under /prev/... with the
+# same root-base shell; the client's router strips the /prev base at runtime.
+# Explicit rules win over the /prev/<path:subpath> preview artifact catch-all,
+# so /prev/web/... and /prev/android/... keep serving synced preview builds.
+@app.get("/prev")
+@app.get("/prev/")
+@app.get("/prev/auth")
+@app.get("/prev/upload")
+@app.get("/prev/artists")
+@app.get("/prev/artist/<path:rest>")
+@app.get("/prev/set/<path:rest>")
+@app.get("/prev/playlists")
+@app.get("/prev/playlist/<path:rest>")
+@app.get("/prev/search")
+@app.get("/prev/likes")
+@app.get("/prev/offline")
+@app.get("/prev/ideas")
+@app.get("/prev/rewind")
+@app.get("/prev/following")
+@app.get("/prev/videos")
+@app.get("/prev/lyrics")
+@app.get("/prev/listeners")
+@app.get("/prev/u/<path:rest>")
+@app.get("/prev/not-allowed")
+@app.get("/prev/settings")
+@app.get("/prev/devices")
+@app.get("/prev/admin")
+@app.get("/prev/reset")
+@app.get("/prev/reset/")
+@app.get("/prev/forgot")
+def prev_ui_route(rest=None):
+    """The same web client mounted under /prev for previewing the Tauri port."""
     return _ui_response()
 
 

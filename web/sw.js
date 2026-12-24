@@ -8,7 +8,7 @@
      JSON shapes never outlive the app that wrote them; media survives updates
    ========================================================================== */
 
-const SHELL = "glassmusic-shell-v25";
+const SHELL = "glassmusic-shell-v26";
 const API = "glassmusic-api-v2";
 const MEDIA = "glassmusic-media-v1";
 const MEDIA_MAX = 400;                        // tracks + artwork kept offline
@@ -27,7 +27,7 @@ const ASSETS = [
 
 /* API responses that are safe to serve stale when offline. */
 const API_CACHEABLE = [
-  /^\/api\/(tracks|search|albums|album|artists|artist|home|likes|playlists|settings)(\?|$)/,
+  /^\/api\/(tracks|search|albums|album|artists|artist|home|likes|playlists|settings|videos)(\?|$)/,
   /^\/api\/playlists\/\d+$/,
 ];
 
@@ -281,8 +281,10 @@ self.addEventListener("fetch", (event) => {
 
   // static assets: network first, cached copy when the server is asleep.
   // Cache-first felt faster but hid deploys behind one stale load, and a
-  // deploy you can't see is a deploy you don't trust.
-  if (url.pathname.startsWith("/static/") || url.pathname === "/manifest.webmanifest") {
+  // deploy you can't see is a deploy you don't trust. Both the root-base
+  // fingerprinted `/assets/` tree and legacy `/static/` paths are covered.
+  if (url.pathname.startsWith("/static/") || url.pathname.startsWith("/assets/") ||
+      url.pathname === "/manifest.webmanifest") {
     event.respondWith((async () => {
       const cache = await caches.open(SHELL);
       try {

@@ -1,10 +1,16 @@
 /* Minimal auth: one narrow column on the page background, no panel chrome.
-   Centering comes from Content's `centered` prop. */
+   Auto block margins keep short forms centered and let tall forms scroll from
+   the top instead of clipping above the viewport. */
+.content-auth {
+    align-items: center;
+}
+
 .content-auth > .container {
     width: 300px;
     max-width: 100%;
     align-items: stretch;
     gap: 12px;
+    margin-block: auto;
 }
 
 .content-auth .auth-word {

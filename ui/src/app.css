@@ -60,6 +60,12 @@ body {
     }
 }
 
+/* Public routes omit the topbar and player dock. Without a single-row grid
+   the page would auto-place into the 56px topbar track and clip. */
+#app > div[data-tier].public-shell {
+    grid-template-rows: minmax(0, 1fr);
+}
+
 /* Thin, low-contrast scrollbars everywhere (no light default strip). */
 * {
     scrollbar-width: thin;

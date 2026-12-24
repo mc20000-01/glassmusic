@@ -38,6 +38,7 @@ import { DownloadsPage } from "./pages/Downloads/Downloads";
 import { IdeasPage } from "./pages/Ideas/Ideas";
 import { RewindPage } from "./pages/Rewind/Rewind";
 import { FollowingPage } from "./pages/Following/Following";
+import { VideosPage } from "./pages/Videos/Videos";
 import { LyricsPage } from "./pages/Lyrics/Lyrics";
 import { ListenersPage, ProfilePage } from "./pages/Profile/Profile";
 import {
@@ -46,13 +47,14 @@ import {
 } from "./common/integrations";
 import { signal } from "@preact/signals";
 import { SPA_SCOPE } from "./common/routeScope";
-import { BaseLocationProvider, UI_BASE } from "./common/routerBase";
+import { BaseLocationProvider, RUNTIME_BASE } from "./common/routerBase";
 
 export function App() {
     // Leave server-owned paths (OAuth, /api, downloads, assets...) to the
     // browser: intercepting them makes the SPA show a false 404. Preview builds
-    // at /prev/web/ use a base-aware provider; the live app keeps preact-iso's.
-    if (UI_BASE) {
+    // at /prev/web/ (or the hosted /prev mirror) use a base-aware provider; the
+    // live app at / keeps preact-iso's.
+    if (RUNTIME_BASE) {
         return (
             <BaseLocationProvider scope={SPA_SCOPE}>
                 <Main />
@@ -147,7 +149,7 @@ export function Main() {
             data-tier={tier.value}
             class={`container tier-${tier.value}${mobileChrome.value ? " mobile" : ""}${
                 tier.value === "phone" && nowPlayingTab.value != null ? " sheet-open" : ""
-            }`}
+            }${publicPage ? " public-shell" : ""}`}
         >
             <SystemBanners />
             {showTopbar && (
@@ -169,6 +171,7 @@ export function Main() {
                     <Route path="/ideas" component={IdeasPage} />
                     <Route path="/rewind" component={RewindPage} />
                     <Route path="/following" component={FollowingPage} />
+                    <Route path="/videos" component={VideosPage} />
                     <Route path="/lyrics" component={LyricsPage} />
                     <Route path="/listeners" component={ListenersPage} />
                     <Route path="/u/:username" component={ProfilePage} />

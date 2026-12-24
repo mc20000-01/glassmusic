@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # Build the v3 web client into web/ui/ — what the Flask app serves at /.
+# The hosted build uses base `/` (TAURI_BUILD=1) so the same bundle matches the
+# Tauri desktop/mobile apps; Flask serves its fingerprinted files at /assets/.
 # The client uses the forked sandUI kit in ui/src/sandui/.
 #
 #   ./scripts/build_ui.sh
@@ -19,7 +21,7 @@ fi
   if [ ! -d node_modules ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then
     npm ci --no-audit --no-fund
   fi
-  npm run build
+  TAURI_BUILD=1 npm run build
 )
 
 # Stable URL for the embed gallery and widget pages, which have no bundler.

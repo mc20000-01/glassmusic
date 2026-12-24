@@ -15,6 +15,7 @@ mobile-specific.
 | --- | --- | --- |
 | Auth | Done | Same-origin sign-in, session cookie, reset and Rotur linking work in the embedded webview. |
 | Playback | Done | HTML audio transport, Media Session metadata and keyboard shortcuts come from the web client. |
+| Videos | Done | The web UI's `/videos` page lists cached music videos, prepares missing ones and plays them in an HTML `<video>` over the authenticated `/video-cache/<vid>.mp4` stream; music pauses while a video plays and resumes after. Track info links to the song's video when it has a YouTube id. |
 | Downloads / offline | Done | Download requests, grouped offline library and service-worker caching use the same web UI. |
 | Following | Done | Artists, playlists and YouTube links, inbox and "Add to library" come from the web UI. |
 | Admin | Done | Admin pages, terminal and the admin-only YouTube cookie card use the web UI; the cookie card now honours the configured server URL. |

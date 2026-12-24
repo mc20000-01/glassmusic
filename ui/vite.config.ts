@@ -11,9 +11,9 @@ const lucideRegistry = fileURLToPath(new URL('./src/common/lucide.tsx', import.m
 // the forked stylesheet imported by main.tsx.
 const sanduiComponents = fileURLToPath(new URL('./src/sandui/components.tsx', import.meta.url))
 
-// The built client is served by Flask from web/ui/ under /static/ui/, so a
-// deep link (/artist/..., /set/...) and every asset URL keep working from the
-// same origin with the session cookie.
+// scripts/build_ui.sh builds the hosted client with TAURI_BUILD=1 and base `/`,
+// so Flask serves the same fingerprinted `/assets/...` bundle that Tauri embeds.
+// A bare `npm run build` still defaults to `/static/ui/` for older workflows.
 //
 // Preview builds (scripts/build_ui_preview.sh) pass UI_BASE=/prev/web/ and
 // UI_OUT=web/prev/.artifacts/web so the same app is mountable under /prev/web/.
@@ -29,8 +29,8 @@ export default defineConfig({
     define: {
         'import.meta.env.VITE_APP_BASE': JSON.stringify(process.env.UI_BASE || '/'),
     },
-    // Tauri bundles assets from the filesystem/tauri protocol; the web app is
-    // served by Flask under /static/ui/.
+    // Tauri bundles assets from the filesystem/tauri protocol; the hosted
+    // bundle (scripts/build_ui.sh) uses the same root base served at /assets/.
     base: uiBase,
     build: {
         outDir: process.env.UI_OUT || '../web/ui',

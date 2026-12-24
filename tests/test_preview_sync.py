@@ -116,7 +116,7 @@ class SyncPreviewsTests(unittest.TestCase):
 
 
 class PreviewRouteTests(unittest.TestCase):
-    def test_synced_artifacts_win_over_tracked_fallback_pages(self):
+    def test_prev_web_redirects_to_root_shell_and_keeps_artifact_assets(self):
         from glassmusic import app
         with tempfile.TemporaryDirectory(prefix="preview-route-") as tmp:
             prev = Path(tmp) / "prev"
@@ -132,14 +132,18 @@ class PreviewRouteTests(unittest.TestCase):
             (artifacts / "android" / "glassmusic-preview.apk").write_bytes(b"apk")
             with mock.patch("glassmusic.PREV_DIR", str(prev)), app.test_client() as client:
                 resp = client.get("/prev/web/")
-                self.assertEqual(200, resp.status_code)
-                self.assertIn("preview web", resp.get_data(as_text=True))
-                resp = client.get("/prev/web/settings")
-                self.assertEqual(200, resp.status_code)
-                self.assertIn("preview web", resp.get_data(as_text=True))
+                self.assertEqual(302, resp.status_code)
+                self.assertEqual("/", resp.headers.get("Location"))
+
+                resp = client.get("/prev/web/settings?x=1")
+                self.assertEqual(302, resp.status_code)
+                self.assertEqual("/settings?x=1", resp.headers.get("Location"))
+
+                # Artifact assets remain servable for cached preview bundles.
                 resp = client.get("/prev/web/assets/app.js")
                 self.assertEqual(200, resp.status_code)
                 self.assertEqual(b"console.log(1)", resp.data)
+
                 resp = client.get("/prev/android/")
                 self.assertEqual(200, resp.status_code)
                 self.assertIn("android landing", resp.get_data(as_text=True))
@@ -148,7 +152,7 @@ class PreviewRouteTests(unittest.TestCase):
                 self.assertEqual(b"apk", resp.data)
                 self.assertEqual(404, client.get("/prev/../etc/passwd").status_code)
 
-    def test_tracked_page_is_the_fallback_when_nothing_is_synced(self):
+    def test_prev_web_redirects_when_no_artifacts(self):
         from glassmusic import app
         with tempfile.TemporaryDirectory(prefix="preview-fallback-") as tmp:
             prev = Path(tmp) / "prev"
@@ -156,8 +160,8 @@ class PreviewRouteTests(unittest.TestCase):
             (prev / "web" / "index.html").write_text("tracked redirect", encoding="utf-8")
             with mock.patch("glassmusic.PREV_DIR", str(prev)), app.test_client() as client:
                 resp = client.get("/prev/web/")
-                self.assertEqual(200, resp.status_code)
-                self.assertIn("tracked redirect", resp.get_data(as_text=True))
+                self.assertEqual(302, resp.status_code)
+                self.assertEqual("/", resp.headers.get("Location"))
 
 
 if __name__ == "__main__":

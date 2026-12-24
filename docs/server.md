@@ -91,8 +91,12 @@ sessions. The session cookie is `glassmusic_session`, HttpOnly, `SameSite=Lax`,
 with a 90-day lifetime.
 
 If `web/ui/index.html` is missing, `/` and all SPA deep links return a 503 page
-asking for `./scripts/build_ui.sh`. The client itself is offline-capable once
-built; the sandUI fork is bundled locally, not loaded from a CDN.
+asking for `./scripts/build_ui.sh`. That script builds the root-base (`/`)
+bundle, so fingerprinted Vite files are served from `/assets/<path>` (cached
+immutable) and the same `web/ui/` directory is what Tauri bundles. The legacy
+`/static/ui/...` URLs stay served by Flask for previews and cached shells. The
+client itself is offline-capable once built; the sandUI fork is bundled locally,
+not loaded from a CDN.
 
 ## 2. SQLite schema and migrations
 
@@ -361,7 +365,7 @@ registered in `src/glassmusic.py`. A few app-level routes live directly in
 | File / blueprint | Endpoints | Purpose |
 | --- | --- | --- |
 | `src/glassmusic.py` (app) | `GET /api`, `/api/docs`, `/api/version`; `GET|PUT /api/settings`; `GET /install.sh`, `/install-linux.sh`, `/install-macos.sh`, `/install.ps1` | API index, build fingerprint, per-user settings, install/update scripts. |
-| `src/glassmusic.py` (app) | `GET /`, `/auth`, `/upload`, `/artists`, `/artist/<path>`, `/set/<path>`, `/playlists`, `/playlist/<path>`, `/search`, `/likes`, `/offline`, `/ideas`, `/listeners`, `/not-allowed`, `/settings`, `/devices`, `/admin`, `/reset`, `/forgot`; `/static/*`, `/manifest.webmanifest`, `/sw.js`, icons | Web client shell (sandUI-forked components), PWA assets and static files. Every SPA deep link returns the same `web/ui/index.html`. |
+| `src/glassmusic.py` (app) | `GET /`, `/auth`, `/upload`, `/artists`, `/artist/<path>`, `/set/<path>`, `/playlists`, `/playlist/<path>`, `/search`, `/likes`, `/offline`, `/ideas`, `/listeners`, `/not-allowed`, `/settings`, `/devices`, `/admin`, `/rewind`, `/videos`, `/reset`, `/forgot`; `/assets/<path>`, `/static/*`, `/manifest.webmanifest`, `/sw.js`, icons | Web client shell (sandUI-forked components), PWA assets, fingerprinted root-base JS/CSS/fonts and legacy static files. Every SPA deep link returns the same `web/ui/index.html`. |
 | `src/glassmusic.py` (app) | `GET /apps/<path>`, `/downloads`, `/get` | Published client binaries; `/get` redirects to the newest Android build, with GitHub Release fallback via `src/github_builds.py`. |
 | `src/routes/auth_routes.py` (`auth_api`) | `POST /api/register`, `/api/login`, `/api/logout`, `/api/auth/app/login`, `/api/auth/app/token`, `/api/auth/app/logout`; `GET /api/me`; `POST /api/password`, `/api/auth/email`, `/api/auth/reset/{request,check,confirm}` | Password/bootstrap and device-token sign-in, account basics, email resets. |
 | same | `GET /api/auth/rotur/{authorize,callback,status,key}`; `POST /api/auth/rotur/{claim,link,unlink,link-ticket}`; `POST /api/auth/rotur/{activity,live}` (410, device-side now); `POST /api/bot/rotur-ticket`; `GET /api/auth/discord/{authorize,callback,status}`; `POST /api/auth/discord/{claim,link-ticket,unlink}` | Rotur and Discord sign-in/linking, bot login handoff. Status/Rich Presence publishing is device-side only. |

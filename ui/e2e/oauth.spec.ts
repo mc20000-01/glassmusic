@@ -20,6 +20,7 @@ const SERVER_HREFS = [
     "/embeds",
     "/video-cache/abc.mp4",
     "/u/e2e-user",
+    "/assets/index-abc.js",
     "/static/ui/app.css",
     "/manifest.webmanifest",
     "/sw.js",

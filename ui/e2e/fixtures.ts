@@ -121,6 +121,7 @@ const SAFE_JSON = {
     top_tracks: [],
     state: null,
     commands: [],
+    videos: [],
 };
 
 type PlayerSnapshot = {
@@ -264,11 +265,12 @@ async function installStubs(page: Page) {
 export const test = base.extend<{ signedInPage: Page }>({
     signedInPage: async ({ page }, use) => {
         await page.addInitScript((snapshot: PlayerSnapshot) => {
-            // The production bundle is served under /static/ui/, but preact-iso
-            // routes against the origin root. Do this before any app script runs,
-            // and only for the app document: OAuth redirects land on a real /api
-            // URL and must keep it.
-            if (location.pathname !== "/static/ui/" && location.pathname !== "/static/ui") return;
+            // The production bundle is served at the root base; preact-iso
+            // routes against that same origin root. Do this before any app
+            // script runs, and only for the app document: OAuth redirects land
+            // on a real /api URL and must keep it.
+            if (location.pathname !== "/" && location.pathname !== "/static/ui/" &&
+                location.pathname !== "/static/ui") return;
             history.replaceState(null, "", "/");
             try {
                 localStorage.setItem("glassmusic:player:v1", JSON.stringify(snapshot));
@@ -281,12 +283,12 @@ export const test = base.extend<{ signedInPage: Page }>({
     },
 });
 
-/** Load the built app through /static/ui/, then switch to a client-side route.
+/** Load the built app through the root base, then switch to a client-side route.
  *  The initial history entry is always "/" (see the init script above), so
  *  preact-iso sees the route the production server would give it.
  */
 export async function openRoute(page: Page, route: string) {
-    await page.goto("/static/ui/", { waitUntil: "domcontentloaded" });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
     if (route !== "/") {
         await page.evaluate((target) => {
             history.pushState(null, "", target);

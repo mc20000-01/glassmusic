@@ -84,8 +84,10 @@ in CI by `tests/test_server_startup.sh`.
 The web client keeps every glassmusic feature but uses a fork of sandUI's
 components and stylesheet: `ui/src/sandui/` maps the app's component imports
 to sandUI-styled controls, and the forked palette bridge follows the theme you
-choose in Settings. `web/ui/` is still the built output served by Flask; if it
-is missing, `/` returns a short 503 page telling you to run
+choose in Settings. `web/ui/` is still the built output served by Flask; the
+build uses the root (`/`) base so `/assets/...` matches the Tauri bundles, and
+the legacy `/static/ui/...` paths keep working for previews and old shells. If
+`web/ui/` is missing, `/` returns a short 503 page telling you to run
 `./scripts/build_ui.sh`.
 
 Configuration is environment-only. The names that matter:

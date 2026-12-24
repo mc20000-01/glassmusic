@@ -1,6 +1,6 @@
 /** Sidebar layout used at desktop widths. Rebuilt on sandUI primitives. */
 import {
-    Download, Heart, Home, ListMusic, MessageCircle, MonitorSmartphone, Radio, Search,
+    Download, Film, Heart, Home, ListMusic, MessageCircle, MonitorSmartphone, Radio, Search,
     Settings, ShieldCheck, Sparkles, Upload, UserRound
 } from "lucide-preact";
 import { currentUser } from "../../common/auth";
@@ -20,6 +20,7 @@ export function LeftSidebarDesktopOpenedContent() {
             <NavLink href="/ideas" icon={<MessageCircle size={16} />}>Ideas</NavLink>
             <NavLink href="/rewind" icon={<Sparkles size={16} />}>Rewind</NavLink>
             <NavLink href="/following" icon={<Radio size={16} />}>Following</NavLink>
+            <NavLink href="/videos" icon={<Film size={16} />}>Videos</NavLink>
             <div class="mini-header dim">Account</div>
             <NavLink href="/settings" icon={<Settings size={16} />}>Settings</NavLink>
             <NavLink href="/devices" icon={<MonitorSmartphone size={16} />}>Devices</NavLink>
@@ -41,6 +42,7 @@ export function LeftSidebarDesktopClosedContent() {
             <NavLink href="/offline" icon={<Download size={18} />}><span class="sr-only">Downloads</span></NavLink>
             <NavLink href="/ideas" icon={<MessageCircle size={18} />}><span class="sr-only">Ideas</span></NavLink>
             <NavLink href="/following" icon={<Radio size={18} />}><span class="sr-only">Following</span></NavLink>
+            <NavLink href="/videos" icon={<Film size={18} />}><span class="sr-only">Videos</span></NavLink>
             <NavLink href="/settings" icon={<Settings size={18} />}><span class="sr-only">Settings</span></NavLink>
         </div>
     );

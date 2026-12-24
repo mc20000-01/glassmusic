@@ -9,7 +9,7 @@ import { signal, type Signal } from "@preact/signals";
 import "./style.css";
 import { mobileChrome, tier } from "../../common/responsive";
 import {
-    Download, Heart, Home, ListMusic, MessageCircle, MonitorSmartphone,
+    Download, Film, Heart, Home, ListMusic, MessageCircle, MonitorSmartphone,
     PanelLeftClose, PanelLeftOpen, Radio, Search, Settings, ShieldCheck, Sparkles,
     Upload, UserRound, X,
 } from "lucide-preact";
@@ -154,6 +154,7 @@ function MobileContent() {
             <MobileLink href="/ideas" icon={<MessageCircle size={18} />}>Ideas</MobileLink>
             <MobileLink href="/rewind" icon={<Sparkles size={18} />}>Rewind</MobileLink>
             <MobileLink href="/following" icon={<Radio size={18} />}>Following</MobileLink>
+            <MobileLink href="/videos" icon={<Film size={18} />}>Videos</MobileLink>
 
             <span class="mini-header dim">Account</span>
             <MobileLink href="/settings" icon={<Settings size={18} />}>Settings</MobileLink>

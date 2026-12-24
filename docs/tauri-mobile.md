@@ -23,7 +23,11 @@ flufi-ui, with the sandUI fork for visual controls) inside a Tauri 2 shell.
 
 - `tauri.conf.json` points the main window at `https://glassmusic.sdisk.us`, so
   the mobile shells use the hosted flufi-ui client with same-origin cookies.
-  Settings → Server URL can still point a build at a custom server.
+  The hosted root now serves the same root-base (`/assets/...`) bundle that
+  Tauri embeds. Settings → Server URL can still point a build at a custom server.
+- Music videos use the same `/videos` page and HTML `<video>` player as the web
+  client, streaming the server's authenticated `/video-cache/<vid>.mp4` copy;
+  no YouTube iframe is embedded.
 - Platform configuration files keep the identifiers and version codes aligned:
   `tauri.android.conf.json` (`dev.glassmusic.app`, `versionCode` 64) and
   `tauri.ios.conf.json` (`dev.glassmusic.ios`, bundle version 64).

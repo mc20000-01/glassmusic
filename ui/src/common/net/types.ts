@@ -220,3 +220,25 @@ export type ArtistUpdateData = {
 };
 
 export type AllowedUser = string;
+
+/** Cached music video status from /api/videos and /api/videos/<vid>. */
+export type VideoState = "ready" | "preparing" | "missing" | "na";
+export type VideoInfo = {
+    yt_id: string;
+    state: VideoState;
+    mv: string;
+    title: string;
+    artist: string;
+    track_id: number | null;
+    last: number;
+    expires: number;
+    bytes: number;
+    url: string | null;
+    reason?: string;
+    requested_yt_id?: string;
+};
+export type VideoStatusResponse = VideoInfo;
+export type VideoListResponse = {
+    videos: VideoInfo[];
+    ttl: number;
+};

@@ -8,6 +8,7 @@
  */
 const SERVER_SEGMENTS = [
     "/api",
+    "/assets",
     "/health",
     "/apps",
     "/get",

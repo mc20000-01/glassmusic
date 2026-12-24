@@ -181,3 +181,54 @@ for (const width of [800, 1024, 1280]) {
         await checkLayout(signedInPage, `home @ ${width}x800 (screenshot)`);
     });
 }
+
+test("public auth pages fill the viewport and center the form", async ({ signedInPage: page }) => {
+    const cases = [
+        { width: 1280, height: 800, centered: true },
+        { width: 390, height: 844, centered: true },
+        { width: 320, height: 568, centered: false },
+    ] as const;
+
+    for (const vp of cases) {
+        await page.setViewportSize({ width: vp.width, height: vp.height });
+        for (const route of ["/auth", "/forgot", "/reset"]) {
+            await page.goto(route, { waitUntil: "domcontentloaded" });
+            await expect(page.locator(".content-auth")).toBeVisible();
+
+            const report = await page.evaluate(() => {
+                const shell = document.querySelector("#app > div") as HTMLElement;
+                const main = document.querySelector(".content-auth") as HTMLElement;
+                const box = main.querySelector(".container") as HTMLElement;
+                const mr = main.getBoundingClientRect();
+                const br = box.getBoundingClientRect();
+                return {
+                    shellClass: shell.className,
+                    main: {
+                        x: mr.x, y: mr.y, width: mr.width, height: mr.height,
+                        scrollHeight: main.scrollHeight, clientHeight: main.clientHeight,
+                    },
+                    box: { x: br.x, y: br.y, width: br.width, height: br.height },
+                    topbar: !!document.querySelector("#topbar"),
+                    player: !!document.querySelector("#player-bar"),
+                };
+            });
+
+            const label = `${route} @ ${vp.width}x${vp.height}`;
+            expect(report.shellClass, label).toContain("public-shell");
+            expect(report.topbar, label).toBe(false);
+            expect(report.player, label).toBe(false);
+            expect(report.main.width, label).toBeCloseTo(vp.width, 0);
+            expect(report.main.height, label).toBeCloseTo(vp.height, 0);
+            expect(report.box.x, label).toBeGreaterThanOrEqual(0);
+            expect(report.box.y, label).toBeGreaterThanOrEqual(0);
+            expect(report.box.x + report.box.width, label).toBeLessThanOrEqual(vp.width + 1);
+            if (vp.centered) {
+                const centerOffset = report.box.y + report.box.height / 2 - vp.height / 2;
+                expect(Math.abs(centerOffset), `${label} vertical center`).toBeLessThanOrEqual(1);
+            } else {
+                expect(report.main.scrollHeight, `${label} scrolls tall forms`)
+                    .toBeGreaterThanOrEqual(report.main.clientHeight);
+            }
+        }
+    }
+});

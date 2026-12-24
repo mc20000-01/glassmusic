@@ -2,7 +2,7 @@ import { signal } from "@preact/signals";
 import type { Option } from "flufi-ui/types";
 import type {
     Artist, DiscordStatus, HomePayload, PlaybackResponse, PublicListening, PublicNow, RoturStatus,
-    SearchItem, Set as SetEntity, Track, User,
+    SearchItem, Set as SetEntity, Track, User, VideoInfo, VideoListResponse, VideoState,
 } from "./types";
 import * as idb from "../idb";
 
@@ -257,6 +257,28 @@ export async function getTrackInfo(uuid: string): Promise<ApiJson> {
     return t;
 }
 
+const VIDEO_STATES: VideoState[] = ["ready", "preparing", "missing", "na"];
+function videoFromJson(d: ApiJson): VideoInfo {
+    const state = String(d.state ?? "missing");
+    const rawTrack = d.track_id;
+    const trackId = rawTrack == null || rawTrack === "" ? null : Number(rawTrack);
+    const info: VideoInfo = {
+        yt_id: String(d.yt_id ?? ""),
+        state: (VIDEO_STATES.includes(state as VideoState) ? state : "missing") as VideoState,
+        mv: String(d.mv ?? ""),
+        title: String(d.title ?? ""),
+        artist: String(d.artist ?? ""),
+        track_id: trackId != null && Number.isFinite(trackId) ? trackId : null,
+        last: Number(d.last ?? 0) || 0,
+        expires: Number(d.expires ?? 0) || 0,
+        bytes: Number(d.bytes ?? 0) || 0,
+        url: typeof d.url === "string" && d.url ? d.url : null,
+    };
+    if (d.reason != null) info.reason = String(d.reason);
+    if (d.requested_yt_id != null) info.requested_yt_id = String(d.requested_yt_id);
+    return info;
+}
+
 function setFromJson(album: string, tracks: ApiJson[], coverId: number | null, artist?: string): SetEntity {
     const artistName = artist || tracks[0]?.artist || "Unknown Artist";
     const uuid = albumUuid(album, coverId);
@@ -412,6 +434,26 @@ export const API = {
         get(`tracks/${uuid}/sources`) as Promise<{ sources: ApiJson[] }>,
     patchTrack: (uuid: string, patch: { explicit?: boolean | null; yt_id?: string }) =>
         send(`tracks/${uuid}`, "PATCH", patch),
+
+    // ---------------------------------------------------------- music videos
+    videos: async (): Promise<VideoListResponse> => {
+        const d = await get("videos");
+        return {
+            videos: Array.isArray(d.videos) ? d.videos.map((v: ApiJson) => videoFromJson(v)) : [],
+            ttl: Number(d.ttl ?? 0) || 0,
+        };
+    },
+    video: async (ytId: string, prepare = false): Promise<VideoInfo> => {
+        const encoded = encodeURIComponent(ytId);
+        return videoFromJson(await get(`videos/${encoded}${prepare ? "?prepare=1" : ""}`));
+    },
+    prepareVideo: async (ytId: string): Promise<VideoInfo> =>
+        videoFromJson(await send(`videos/${encodeURIComponent(ytId)}/prepare`, "POST")),
+    videoStreamUrl: (ytId: string): string => {
+        const base = getServerUrl();
+        const path = `/video-cache/${encodeURIComponent(ytId)}.mp4`;
+        return base ? `${base}${path}` : path;
+    },
 
     // ------------------------------------------------------ home / likes / radio
     async home(): Promise<HomePayload> {

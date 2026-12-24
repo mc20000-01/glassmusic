@@ -477,3 +477,13 @@ User explicitly asked: allow video playback in the web app, and the web app shou
 - Emulator AVDs available: `mcmusic34fresh`, `mcmusic_api30`, `mcmusic_api34`, `mcmusic_test`; `/dev/kvm` exists. Stop background emulator with `kill 953560` or `adb emu kill`.
 - `web/ui/` is gitignored and rebuilt; never commit generated build output. `web/sw.js` is tracked and must be updated manually for cache version changes.
 - Tauri config: `app/tauri/src-tauri/tauri.conf.json` has product `glassmusic`, identifier `us.sdisk.glassmusic`, window URL `https://glassmusic.sdisk.us`, frontendDist `../../../web/ui`. Generated Android project package is `dev.glassmusic.app`; iOS bundle id expected `dev.glassmusic.ios`.
+
+## 37. Handoff follow-up: hosted root, web videos, release verification (2026-12-23)
+
+Pickup of the pending requests in section 36.
+
+- [x] 37.1 Serve the root-base (Tauri) web UI at `/`: safe `/assets/<path>` route for `web/ui/assets`, immutable caching, `/static/ui/` kept working, root build produced by `scripts/build_ui.sh`, service worker `/assets/` caching + shell bump, SPA route scope, e2e/Playwright base updates and tests.
+- [x] 37.2 Web/Tauri video playback: API video helpers/types, `/videos` list and `<video>` player over `/video-cache/<vid>.mp4`, prepare polling, pause/resume audio around video, Track info/Now Playing video action, navigation, Flask `/videos` shell route, tests and docs.
+- [ ] 37.3 Phone-install blank shell: verify the root-base fix with the hosted page in mobile Chromium and, when a fresh release APK is available, on the `mcmusic_api34` emulator.
+- [ ] 37.4 Release verification: finish the pending `4ee4b65` release run, verify Android/iOS Tauri artifacts and `/api/builds`, publish this round's commit, reload the live server and verify `/`, `/assets/*`, deep links, installers and APIs.
+- [x] 37.5 Public auth pages: give `/auth`, `/forgot`, `/reset` and `/not-allowed` a single-row public shell so `<main>` fills the viewport instead of clipping in the 56px topbar track, and center the auth column with safe `margin-block:auto`; added a Playwright geometry test at desktop and phone sizes.

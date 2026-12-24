@@ -2,7 +2,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "@playwright/test";
 
 // Playwright runs against the *built* client (`web/ui/`), served by Vite preview
-// from the same `/static/ui/` base the Flask app uses in production.
+// from the same root `/` base the Flask app and Tauri bundles use.
 const uiDir = fileURLToPath(new URL(".", import.meta.url));
 
 export default defineConfig({
@@ -24,8 +24,8 @@ export default defineConfig({
     },
     outputDir: "test-results",
     webServer: {
-        command: "npm run preview -- --host 127.0.0.1 --port 4173 --strictPort",
-        url: "http://127.0.0.1:4173/static/ui/",
+        command: "TAURI_BUILD=1 npm run preview -- --host 127.0.0.1 --port 4173 --strictPort",
+        url: "http://127.0.0.1:4173/",
         cwd: uiDir,
         reuseExistingServer: !process.env.CI,
         timeout: 60_000,

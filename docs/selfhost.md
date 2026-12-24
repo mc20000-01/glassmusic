@@ -47,11 +47,12 @@ INVITE_CODE=change-me
 - `DATA_DIR` holds `glassmusic.db`; back it up.
 - `INVITE_CODE` creates the first account. Change it before exposing the site.
 
-Build the web client (this writes `web/ui/`, which `/` serves):
+Build the web client (this writes `web/ui/`, which `/` serves with its
+fingerprinted files under `/assets/`):
 
 ```bash
 ./scripts/build_ui.sh
-# or: ( cd ui && npm ci && npm run build )
+# or: ( cd ui && npm ci && TAURI_BUILD=1 npm run build )
 ```
 
 Run it directly for a smoke test (from any working directory):

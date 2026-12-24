@@ -6,7 +6,7 @@ import { useEffect, useState } from "preact/hooks";
 import {
     Button, Container, Header3, Loading, Separator, Text, TextIconButton,
 } from "flufi-ui/components";
-import { Check, ExternalLink, Info, X } from "lucide-preact";
+import { Check, ExternalLink, Film, Info, X } from "lucide-preact";
 import { API, getTrackInfo, type ApiJson } from "../../common/net/api";
 import { currentUser } from "../../common/auth";
 import { refreshLibrary } from "../../common/net/api";
@@ -121,6 +121,18 @@ export function TrackInfoDialog(props: {
                             </div>
 
                             {notice && <Text content={notice} />}
+
+                            {info?.yt_id && (
+                                <Container>
+                                    <a
+                                        class="button sand-btn sand-btn--primary track-info-video"
+                                        href={`/videos?play=${encodeURIComponent(String(info.yt_id))}`}
+                                        onClick={props.onClose}
+                                    >
+                                        <Film size={14} /> Watch video
+                                    </a>
+                                </Container>
+                            )}
 
                             {currentUser.value?.is_admin && (
                                 <Container>

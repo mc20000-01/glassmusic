@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
 # Build the web UI for the Tauri desktop and mobile bundles.
 #
-# The app is still served over HTTP from Flask for the browser build; Tauri
-# bundles assets from the filesystem/tauri protocol, so Vite emits base `/`
-# (TAURI_BUILD=1). Fonts stay local: the same font-CDN strip and base stylesheet
-# copy as scripts/build_ui.sh run here.
+# The hosted Flask app serves the same root-base bundle from web/ui/ at `/`
+# (scripts/build_ui.sh now builds with TAURI_BUILD=1 too). Fonts stay local:
+# the same font-CDN strip and base stylesheet copy run here.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

@@ -507,6 +507,38 @@ export function togglePlay() {
     else audio.pause();
 }
 
+/** Pause music while a local video owns the audio, remembering whether it was
+ *  actually playing so closing the video can resume it. */
+export function duckForVideo(): { wasPlaying: boolean } {
+    const wasPlaying = !audio.paused && !audio.ended;
+    if (wasPlaying) {
+        audio.pause();
+        isPlaying.value = false;
+        publishPresence();
+        saveSnapshot(true);
+        emitPlaybackChange();
+    }
+    return { wasPlaying };
+}
+
+/** Resume music that `duckForVideo` paused; leave an already-paused song alone. */
+export function unduckFromVideo(wasPlaying: boolean) {
+    if (!wasPlaying || !currentId.value) return;
+    void audio.play()
+        .then(() => {
+            publishPresence();
+            saveSnapshot(true);
+            emitPlaybackChange();
+        })
+        .catch(() => {
+            isPlaying.value = false;
+            playError.value = "Couldn't resume playback. Try again.";
+            publishPresence();
+            saveSnapshot(true);
+            emitPlaybackChange();
+        });
+}
+
 export function seekTo(seconds: number) {
     if (Number.isFinite(seconds)) {
         audio.currentTime = Math.max(0, seconds);

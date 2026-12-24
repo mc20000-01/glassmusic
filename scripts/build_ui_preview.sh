@@ -3,7 +3,8 @@
 #
 # Same app as ./scripts/build_ui.sh, built with base /prev/web/ into the
 # ignored web/prev/.artifacts/web/ folder. CI zips that folder into the rolling
-# "preview" GitHub Release; the server syncs it for the /prev/web/ route.
+# "preview" GitHub Release; the server also serves the live root shell for
+# /prev/web SPA routes so the preview stays in lockstep with the main site.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

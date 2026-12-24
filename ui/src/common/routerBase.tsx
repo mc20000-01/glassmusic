@@ -13,6 +13,21 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks"
 
 export const UI_BASE = String(import.meta.env.VITE_APP_BASE || "/").replace(/\/+$/, "");
 
+/** Hosted /prev[...] mirrors use the root bundle with an implicit /prev base.
+ *  /prev/web is the same Tauri-port preview client (runtime base /prev/web) so
+ *  it always gets the same fixed shell as root. */
+function detectRuntimeBase(): string {
+    if (UI_BASE) return UI_BASE;
+    if (typeof location === "undefined") return "";
+    const path = location.pathname.replace(/\/+$/, "");
+    if (path === "/prev" || path === "/prev/web") return path;
+    if (path.startsWith("/prev/web/")) return "/prev/web";
+    if (path.startsWith("/prev/") && !path.startsWith("/prev/android")) return "/prev";
+    return "";
+}
+
+export const RUNTIME_BASE = detectRuntimeBase();
+
 function normalize(url: string): string {
     if (url.startsWith("/")) return url;
     return "/" + url;
@@ -20,20 +35,20 @@ function normalize(url: string): string {
 
 function stripBase(raw: string): string {
     const url = normalize(raw);
-    if (!UI_BASE) return url;
-    if (url === UI_BASE) return "/";
-    if (url.startsWith(UI_BASE + "/") || url.startsWith(UI_BASE + "?") || url.startsWith(UI_BASE + "#")) {
-        return normalize(url.slice(UI_BASE.length));
+    if (!RUNTIME_BASE) return url;
+    if (url === RUNTIME_BASE) return "/";
+    if (url.startsWith(RUNTIME_BASE + "/") || url.startsWith(RUNTIME_BASE + "?") || url.startsWith(RUNTIME_BASE + "#")) {
+        return normalize(url.slice(RUNTIME_BASE.length));
     }
     return url;
 }
 
 function withBase(url: string): string {
-    if (!UI_BASE) return url;
-    if (url === UI_BASE || url.startsWith(UI_BASE + "/") || url.startsWith(UI_BASE + "?") || url.startsWith(UI_BASE + "#")) {
+    if (!RUNTIME_BASE) return url;
+    if (url === RUNTIME_BASE || url.startsWith(RUNTIME_BASE + "/") || url.startsWith(RUNTIME_BASE + "?") || url.startsWith(RUNTIME_BASE + "#")) {
         return url;
     }
-    return UI_BASE + normalize(url);
+    return RUNTIME_BASE + normalize(url);
 }
 
 function inScope(scope: string | RegExp | undefined, href: string): boolean {
