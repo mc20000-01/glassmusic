@@ -15,7 +15,6 @@ use std::sync::Mutex;
 
 use tauri::ipc::CapabilityBuilder;
 use tauri::{AppHandle, Manager};
-use tauri::utils::url::UrlPattern;
 
 pub const DEFAULT_SERVER_ORIGIN: &str = "https://glassmusic.sdisk.us";
 pub const DEEP_LINK_SCHEME: &str = "glassmusic";
@@ -145,8 +144,8 @@ pub fn set_background_playback(active: bool) -> Result<(), String> {
             "setPlaybackActive",
             "(Landroid/content/Context;Z)V",
             &[
-                jni::JValue::Object(&activity),
-                jni::JValue::Bool(i8::from(active) as jni::sys::jboolean),
+                jni::objects::JValue::Object(&activity),
+                jni::objects::JValue::Bool(i8::from(active) as jni::sys::jboolean),
             ],
         )
         .map_err(|e| format!("could not update Android playback service: {e}"))?;
@@ -275,6 +274,7 @@ pub fn setup_tray(app: &tauri::App) -> tauri::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use tauri::utils::url::UrlPattern;
 
     #[test]
     fn remote_capability_accepts_hosted_and_local_origins_only() {

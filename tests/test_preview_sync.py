@@ -71,7 +71,7 @@ class SyncPreviewsTests(unittest.TestCase):
             root = Path(tmp)
             preview_dir = root / ".artifacts"
             apk_bytes = b"apk-bytes"
-            manifest = b'{"commit": "abc1234"}\n'
+            manifest = b'{"commit": "abc1234", "android_version": "4.4.1"}\n'
             web_zip = _zip_bytes({
                 "index.html": "<html>preview</html>",
                 "assets/app.js": "console.log(1)",
@@ -101,7 +101,11 @@ class SyncPreviewsTests(unittest.TestCase):
                     fh.write(sources[asset["name"]][0].read_bytes())
                 return temp
 
+            main_android = root / "apps-android"
+            main_ui = root / "web-ui"
             with mock.patch.object(github_builds, "PREVIEW_DIR", str(preview_dir)), \
+                    mock.patch.object(github_builds, "MAIN_ANDROID_DIR", str(main_android)), \
+                    mock.patch.object(github_builds, "MAIN_UI_DIR", str(main_ui)), \
                     mock.patch.object(github_builds, "preview_assets", return_value=assets), \
                     mock.patch.object(github_builds, "_download_to_temp", side_effect=fake_download):
                 self.assertEqual(3, github_builds.sync_previews())
@@ -113,6 +117,41 @@ class SyncPreviewsTests(unittest.TestCase):
             self.assertEqual(manifest, (preview_dir / "preview.json").read_bytes())
             self.assertIn("preview", (preview_dir / "web" / "index.html").read_text(encoding="utf-8"))
             self.assertTrue((preview_dir / "web" / "assets" / "app.js").is_file())
+            # The preview APK becomes the main Android download, and the
+            # preview web build becomes the root UI.
+            self.assertEqual(apk_bytes, (main_android / "mainbuild.apk").read_bytes())
+            self.assertEqual(apk_bytes, (main_android / "glassmusic-4.4.1.apk").read_bytes())
+            self.assertIn("preview", (main_ui / "index.html").read_text(encoding="utf-8"))
+            self.assertTrue((main_ui / "assets" / "app.js").is_file())
+
+    def test_promoted_preview_web_is_reinstalled_after_local_rebuild(self):
+        with tempfile.TemporaryDirectory(prefix="preview-main-") as tmp:
+            root = Path(tmp)
+            preview_dir = root / ".artifacts"
+            main_ui = root / "web-ui"
+            main_ui.mkdir()
+            (main_ui / "index.html").write_text("old local build", encoding="utf-8")
+            web_zip = _zip_bytes({"index.html": "<html>preview</html>"})
+            zip_path = root / "src.zip"
+            zip_path.write_bytes(web_zip)
+            asset = {
+                "name": "glassmusic-preview-web.zip",
+                "url": "https://example.invalid/glassmusic-preview-web.zip",
+                "size": len(web_zip),
+                "digest": hashlib.sha256(web_zip).hexdigest(),
+            }
+            def fake_download(asset, directory=None):
+                fd, temp = tempfile.mkstemp(prefix="preview-test-", dir=directory)
+                with os.fdopen(fd, "wb") as fh:
+                    fh.write(web_zip)
+                return temp
+
+            with mock.patch.object(github_builds, "PREVIEW_DIR", str(preview_dir)), \
+                    mock.patch.object(github_builds, "MAIN_UI_DIR", str(main_ui)), \
+                    mock.patch.object(github_builds, "_download_to_temp",
+                                      side_effect=fake_download):
+                self.assertTrue(github_builds._download_web_preview(asset))
+            self.assertIn("preview", (main_ui / "index.html").read_text(encoding="utf-8"))
 
 
 class PreviewRouteTests(unittest.TestCase):

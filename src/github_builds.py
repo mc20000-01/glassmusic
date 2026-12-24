@@ -38,6 +38,10 @@ PREVIEW_DIR = os.path.join(PROJECT_DIR, "web", "prev", ".artifacts")
 PREVIEW_WEB = "glassmusic-preview-web.zip"
 PREVIEW_APK = "glassmusic-preview-android.apk"
 PREVIEW_MANIFEST = "preview.json"
+# Preview builds are also promoted to be the main apps: the preview APK becomes
+# the main Android download and the preview web bundle replaces the root UI.
+MAIN_ANDROID_DIR = os.path.join(APPS, "android")
+MAIN_UI_DIR = os.path.join(PROJECT_DIR, "web", "ui")
 CACHE_SECONDS = 300
 SYNC_SECONDS = 600
 UA = "glassmusic-selfhost/1.0"
@@ -468,18 +472,93 @@ def _download_preview_file(asset: dict, target: str, force: bool = False) -> boo
                 pass
 
 
+def _marker_matches(marker: str, digest: str) -> bool:
+    if not digest:
+        return False
+    try:
+        with open(marker, encoding="utf-8") as fh:
+            return fh.read().strip() == digest
+    except OSError:
+        return False
+
+
+def _write_marker(marker: str, digest: str) -> None:
+    if not digest:
+        return
+    try:
+        os.makedirs(os.path.dirname(marker), exist_ok=True)
+        with open(marker, "w", encoding="utf-8") as fh:
+            fh.write(digest)
+    except OSError:
+        pass
+
+
+def _main_web_fresh(digest: str) -> bool:
+    return (
+        _marker_matches(os.path.join(PREVIEW_DIR, "main-web.digest"), digest)
+        and os.path.isfile(os.path.join(MAIN_UI_DIR, "index.html"))
+    )
+
+
+def _preview_android_version() -> str | None:
+    """Android version from the synced preview manifest, when it is valid."""
+    path = os.path.join(PREVIEW_DIR, PREVIEW_MANIFEST)
+    try:
+        with open(path, encoding="utf-8") as fh:
+            version = str(json.load(fh).get("android_version") or "")
+    except (OSError, ValueError, AttributeError):
+        return None
+    version = version.strip()
+    if re.fullmatch(r"\d+(?:\.\d+){1,3}", version):
+        return version
+    return None
+
+
+def _promote_preview_apk(asset: dict) -> bool:
+    """Copy the preview APK to the main Android download slots.
+
+    Writes both the stable `mainbuild.apk` alias and the versioned
+    `glassmusic-<version>.apk` name, so /api/builds, /get and /downloads
+    advertise the preview build as the main Android app.
+    """
+    source = os.path.join(PREVIEW_DIR, "android", "glassmusic-preview.apk")
+    if not os.path.isfile(source):
+        return False
+    digest = asset.get("digest") or ""
+    version = _preview_android_version()
+    targets = [os.path.join(MAIN_ANDROID_DIR, "mainbuild.apk")]
+    if version:
+        targets.append(os.path.join(MAIN_ANDROID_DIR, f"glassmusic-{version}.apk"))
+    if digest and _marker_matches(os.path.join(PREVIEW_DIR, "android.digest"), digest):
+        if all(os.path.isfile(t) for t in targets):
+            return True
+    try:
+        os.makedirs(MAIN_ANDROID_DIR, exist_ok=True)
+        for target in targets:
+            temp = f"{target}.promote.{os.getpid()}.{threading.get_ident()}"
+            shutil.copyfile(source, temp)
+            os.replace(temp, target)
+    except OSError as exc:
+        _log.warning("could not promote preview APK: %s", exc)
+        return False
+    _write_marker(os.path.join(PREVIEW_DIR, "android.digest"), digest)
+    _log.info("promoted preview APK as main Android build")
+    return True
+
+
 def _download_web_preview(asset: dict, force: bool = False) -> bool:
     dest = os.path.join(PREVIEW_DIR, "web")
     marker = os.path.join(PREVIEW_DIR, "web.digest")
     digest = asset.get("digest") or ""
     with _lock:
-        if not force and digest and os.path.isfile(os.path.join(dest, "index.html")):
-            try:
-                with open(marker, encoding="utf-8") as fh:
-                    if fh.read().strip() == digest:
-                        return True
-            except OSError:
-                pass
+        if (
+            not force
+            and digest
+            and os.path.isfile(os.path.join(dest, "index.html"))
+            and _marker_matches(marker, digest)
+            and _main_web_fresh(digest)
+        ):
+            return True
         os.makedirs(PREVIEW_DIR, exist_ok=True)
         temp = _download_to_temp(asset, PREVIEW_DIR)
         if not temp:
@@ -487,10 +566,15 @@ def _download_web_preview(asset: dict, force: bool = False) -> bool:
         try:
             if not extract_web_preview(temp, dest):
                 return False
-            if digest:
-                os.makedirs(PREVIEW_DIR, exist_ok=True)
-                with open(marker, "w", encoding="utf-8") as fh:
-                    fh.write(digest)
+            _write_marker(marker, digest)
+            # The preview web build is the main site UI: publish it at the root
+            # slots (web/ui) so `/` serves the CI build of main.
+            if not _main_web_fresh(digest):
+                if not extract_web_preview(temp, MAIN_UI_DIR):
+                    _log.warning("could not promote preview web build as main UI")
+                else:
+                    _write_marker(os.path.join(PREVIEW_DIR, "main-web.digest"), digest)
+                    _log.info("promoted preview web build as main UI")
             _log.info("pulled preview %s from GitHub Release", asset["name"])
             return True
         except OSError as exc:
@@ -518,6 +602,7 @@ def sync_previews(force: bool = False) -> int:
         apk, os.path.join(PREVIEW_DIR, "android", "glassmusic-preview.apk"), force=force
     ):
         count += 1
+        _promote_preview_apk(apk)
     web = by_name.get(PREVIEW_WEB)
     if web and _download_web_preview(web, force=force):
         count += 1

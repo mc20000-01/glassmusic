@@ -1,7 +1,5 @@
 """Offline tests for the signed Tauri updater `latest.json` generator."""
 import importlib.util
-import json
-import sys
 import tempfile
 import unittest
 from pathlib import Path

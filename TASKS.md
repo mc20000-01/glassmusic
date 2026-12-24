@@ -488,6 +488,12 @@ Pickup of the pending requests in section 36.
 - [ ] 37.4 Release verification: finish the pending `4ee4b65` release run, verify Android/iOS Tauri artifacts and `/api/builds`, publish this round's commit, reload the live server and verify `/`, `/assets/*`, deep links, installers and APIs.
 - [x] 37.5 Public auth pages: give `/auth`, `/forgot`, `/reset` and `/not-allowed` a single-row public shell so `<main>` fills the viewport instead of clipping in the 56px topbar track, and center the auth column with safe `margin-block:auto`; added a Playwright geometry test at desktop and phone sizes.
 
+## 39. Promoted CI previews to main apps and CI fixes (2026-12-24)
+
+- [x] 39.1 Promote the rolling CI preview builds to be the main apps: `scripts/build_ui_preview.sh` now builds the root-base web bundle, and `github_builds.sync_previews()` installs the preview APK as `apps/android/mainbuild.apk` plus `apps/android/glassmusic-<version>.apk` (so `/api/builds`, `/get` and `/downloads` serve it as the main Android app) and extracts the preview web zip over `web/ui` (the served root UI). Updated `tests/test_preview_sync.py`.
+- [x] 39.2 Fix the CI failures from `70b13e8`: removed unused imports in `tests/test_updater_manifest.py` (pyflakes), and used `jni::objects::JValue` for the Android JNI bridge in `app/tauri/src-tauri/src/shell.rs` (verified with `cargo check --target aarch64-linux-android --lib`).
+- [ ] 39.3 Verify on CI + release, sync the preview artifacts on the live server, and confirm `/api/builds`, `/get`, `/downloads` and `/` serve the promoted preview apps.
+
 ## 38. Tauri parity, security and desktop/mobile polish (2026-12-24)
 
 - [x] 38.1 Harden Tauri capability: restrict static remote origins to the hosted site/local dev, add a validated `register_server_origin` command with dynamic ACL grant for a user-configured custom server, expose `app_platform`, and make the web API base dynamic so Settings changes take effect without stale module state. Added `shell.rs` owner/permissions (`server-origin.toml`), `apiBase()` resolved per request and `registerServerOrigin()`; Rust tests cover origin validation and the capability url patterns.
