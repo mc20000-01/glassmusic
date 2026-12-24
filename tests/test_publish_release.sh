@@ -409,7 +409,7 @@ for f in latest.json glassmusic-tauri-macos-4.1.0.app.tar.gz \
 done
 (
   cd "$signed_case/builds"
-  sha256sum latest.json glassmusic-tauri-macos-4.1.0.app.tar.gz *.sig >> SHA256SUMS
+  sha256sum -- latest.json glassmusic-tauri-macos-4.1.0.app.tar.gz *.sig >> SHA256SUMS
 )
 run_case "$signed_case"
 contains "$signed_case/out.txt" 'published asset checksums verified'
