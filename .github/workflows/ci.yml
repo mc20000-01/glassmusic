@@ -250,7 +250,9 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Build Tauri app (deb bundle)
         working-directory: app/tauri
-        run: npx tauri build --ci --bundles deb
+        # CI checks the bundles build; signed updater artifacts are produced by
+        # the release workflow, which has the TAURI_SIGNING_PRIVATE_KEY secret.
+        run: npx tauri build --ci --bundles deb --config '{"bundle":{"createUpdaterArtifacts":false}}'
 
   tauri-macos:
     name: Tauri desktop build (macOS)
@@ -275,7 +277,7 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Build Tauri app (app bundle)
         working-directory: app/tauri
-        run: npx tauri build --ci --bundles app
+        run: npx tauri build --ci --bundles app --config '{"bundle":{"createUpdaterArtifacts":false}}'
 
   tauri-windows:
     name: Tauri desktop build (Windows)
@@ -304,7 +306,8 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Build Tauri app (nsis bundle)
         working-directory: app/tauri
-        run: npx tauri build --ci --bundles nsis
+        shell: bash
+        run: npx tauri build --ci --bundles nsis --config '{"bundle":{"createUpdaterArtifacts":false}}'
 
   tauri-android:
     name: Tauri Android build
