@@ -398,6 +398,24 @@ set -e
 contains "$native_case/out.txt" 'missing required artifact:'
 not_contains "$native_case/gh.log" 'release create'
 
+# (n) signed updater artifacts (latest.json, tarball, *.sig) are uploaded and
+# listed in SHA256SUMS.
+signed_case="$(setup_case signed)"
+for f in latest.json glassmusic-tauri-macos-4.1.0.app.tar.gz \
+  glassmusic-tauri-linux-4.1.0.AppImage.sig \
+  glassmusic-tauri-macos-4.1.0.app.tar.gz.sig \
+  glassmusic-tauri-windows-4.1.0-setup.exe.sig; do
+  printf 'signed\n' > "$signed_case/builds/$f"
+done
+(
+  cd "$signed_case/builds"
+  sha256sum latest.json glassmusic-tauri-macos-4.1.0.app.tar.gz *.sig >> SHA256SUMS
+)
+run_case "$signed_case"
+contains "$signed_case/out.txt" 'published asset checksums verified'
+contains "$signed_case/gh.log" 'glassmusic-tauri-macos-4.1.0.app.tar.gz.sig'
+contains "$signed_case/gh.log" 'latest.json'
+
 # (k) a version mismatch fails before any gh call.
 mismatch_case="$(setup_case mismatch)"
 printf 'versionName = "4.1.1"\n' > \

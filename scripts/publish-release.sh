@@ -98,7 +98,12 @@ for name in "${required[@]}"; do
   assets+=("$BUILD_DIR/$name")
 done
 if [[ -f $BUILD_DIR/latest.json ]]; then
-  optional=(latest.json "glassmusic-tauri-macos-${version}.app.tar.gz" *.sig)
+  optional=(latest.json "glassmusic-tauri-macos-${version}.app.tar.gz")
+  # Expand signatures from the build directory, not the current directory.
+  for sig in "$BUILD_DIR"/*.sig; do
+    [[ -f $sig ]] || continue
+    optional+=("$(basename "$sig")")
+  done
   for name in "${optional[@]}"; do
     [[ -f $BUILD_DIR/$name ]] || continue
     # latest.json may already have been added above.
