@@ -24,29 +24,39 @@ flufi-ui, with the sandUI fork for visual controls) inside a Tauri 2 shell.
 - `tauri.conf.json` points the main window at `https://glassmusic.sdisk.us`, so
   the mobile shells use the hosted flufi-ui client with same-origin cookies.
   The hosted root now serves the same root-base (`/assets/...`) bundle that
-  Tauri embeds. Settings → Server URL can still point a build at a custom server.
+  Tauri embeds. Settings → Server URL can still point a build at a custom server,
+  and `register_server_origin` grants only that exact origin the admin sign-in
+  and updater commands at runtime.
 - Music videos use the same `/videos` page and HTML `<video>` player as the web
   client, streaming the server's authenticated `/video-cache/<vid>.mp4` copy;
   no YouTube iframe is embedded.
 - Platform configuration files keep the identifiers and version codes aligned:
-  `tauri.android.conf.json` (`dev.glassmusic.app`, `versionCode` 64) and
-  `tauri.ios.conf.json` (`dev.glassmusic.ios`, bundle version 64).
+  `tauri.android.conf.json` (`dev.glassmusic.app`, `versionCode` 65) and
+  `tauri.ios.conf.json` (`dev.glassmusic.ios`, bundle version 65).
 - Android allows cleartext traffic only for `localhost`, `127.0.0.1` and
   `10.0.2.2` (local dev server); everything else requires HTTPS. The app icon
   matches the native glassmusic launcher icon.
-- The admin YouTube Music sign-in window commands stay available to the hosted
-  client through the same capability as desktop.
+- Deep links: `glassmusic://oauth?token=...` (Discord/Rotur sign-in) and
+  `glassmusic://oauth?linked=...` are registered on Android via an intent filter
+  and on iOS via `tauri-plugin-deep-link`. Rust validates the host and token,
+  then navigates the WebView to `/api/auth/deeplink?token=...` on the configured
+  server, which upgrades the device token into the normal session cookie.
+- Background audio: the web client's Web Media Session reports playback state to
+  Rust (`set_background_playback`). On Android, a `mediaPlayback` foreground
+  service keeps the process alive and provides lock-screen transport controls;
+  `MainActivity` resumes the WebView after the activity pauses while music is
+  playing. On iOS, `Info.ios.plist` enables the `audio` background mode.
 
 ## Known limits
 
-- Background audio: the Tauri shells use the WebView's audio element. The old
-  native apps kept playback alive with a Media3/AVAudioSession foreground
-  service; that native bridge is not part of the Tauri app yet, so playback can
-  pause when the app is sent to the background.
-- Native extras (widgets, share intents, `glassmusic://` deep links, in-app APK
-  updates) remain in the native fallback apps.
+- Native extras (widgets, share intents, in-app APK updates) remain in the
+  native fallback apps.
 - iOS device/App Store signing and TestFlight packaging still need Apple
-  signing assets; CI builds the unsigned Simulator app.
+  signing assets; CI builds the unsigned Simulator app, so iOS background
+  audio has not been verified on a physical device yet.
+- Android media buttons are forwarded as hardware key events to Chromium's
+  WebView MediaSession; headset/lock-screen behavior should be smoke-tested on
+  each Android version.
 
 ## Build locally
 

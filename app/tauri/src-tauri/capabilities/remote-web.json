@@ -1,13 +1,28 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "remote-web",
-  "description": "Lets the hosted web client (and a custom server the user configured) use only the admin YouTube sign-in window commands.",
+  "description": "Grants the hosted glassmusic client (and local dev server) only the commands used by the admin YouTube sign-in card, custom server registration and in-app updates. Other origins are authorized only when configured explicitly in Settings.",
   "windows": ["main"],
   "local": false,
   "remote": {
-    "urls": ["https://*", "https://*:*", "http://*", "http://*:*"]
+    "urls": [
+      "https://glassmusic.sdisk.us",
+      "https://glassmusic.sdisk.us/*",
+      "http://localhost",
+      "http://localhost/*",
+      "http://localhost:*",
+      "http://127.0.0.1",
+      "http://127.0.0.1/*",
+      "http://127.0.0.1:*",
+      "http://10.0.2.2",
+      "http://10.0.2.2/*",
+      "http://10.0.2.2:*"
+    ]
   },
   "permissions": [
-    "allow-youtube-signin"
+    "core:event:default",
+    "allow-youtube-signin",
+    "allow-register-server-origin",
+    "updater:default"
   ]
 }

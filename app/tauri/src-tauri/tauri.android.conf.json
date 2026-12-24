@@ -3,7 +3,7 @@
   "identifier": "dev.glassmusic.app",
   "bundle": {
     "android": {
-      "versionCode": 64
+      "versionCode": 65
     }
   }
 }

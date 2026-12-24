@@ -1,4 +1,5 @@
 import { signal } from "@preact/signals";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import type { Option } from "flufi-ui/types";
 import type {
     Artist, DiscordStatus, HomePayload, PlaybackResponse, PublicListening, PublicNow, RoturStatus,
@@ -34,13 +35,21 @@ export function setServerUrl(url: string) {
         if (clean) localStorage.setItem(SERVER_KEY, clean);
         else localStorage.removeItem(SERVER_KEY);
     } catch { /* ignore */ }
+    void registerServerOrigin();
 }
 
-function apiBase(): string {
+/** Authorize the configured server origin in the Tauri shell's runtime ACL. */
+export async function registerServerOrigin(): Promise<void> {
+    if (!isTauri()) return;
+    try {
+        await invoke("register_server_origin", { url: getServerUrl() || location.origin });
+    } catch { /* browser or older shell: hosted origin is statically allowed */ }
+}
+
+/** Resolved on each request so custom server changes do not need a module reload. */
+export function apiBase(): string {
     return `${getServerUrl()}/api`;
 }
-
-const BASE = apiBase();
 
 export type ApiJson = Record<string, any>;
 
@@ -66,7 +75,7 @@ function requestCredentials(): RequestCredentials {
 }
 
 async function once(path: string, method: string, body?: unknown): Promise<ApiJson> {
-    const res = await fetch(`${BASE}/${path}`, {
+    const res = await fetch(`${apiBase()}/${path}`, {
         method,
         credentials: requestCredentials(),
         headers: body === undefined ? undefined : { "content-type": "application/json" },
@@ -84,7 +93,7 @@ async function get(path: string): Promise<ApiJson> {
         // The service worker caches the same read-only GETs the legacy client
         // used; serve that body when the network is gone instead of an error.
         if (!offline(e) || typeof caches === "undefined") throw e;
-        const url = new URL(`${BASE}/${path}`, location.origin).toString();
+        const url = new URL(`${apiBase()}/${path}`, location.origin).toString();
         const hit = await caches.match(url).catch(() => undefined);
         if (hit) {
             emit("mc:cachehit", { path });
@@ -208,7 +217,7 @@ export function parseAlbumUuid(uuid: string): { coverId: number | null; name: st
 }
 
 export function coverUrl(id?: number | null): string {
-    return id ? `${BASE}/tracks/${id}/cover` : "";
+    return id ? `${apiBase()}/tracks/${id}/cover` : "";
 }
 
 /** Missing artwork is rendered by `CoverArt` as a flat tonal Lucide tile. */
@@ -427,7 +436,7 @@ export const API = {
         return trackFromJson(t, t.album ? albumUuid(t.album, t.id) : null);
     },
 
-    streamUrl: (uuid: string) => `${BASE}/tracks/${uuid}/stream`,
+    streamUrl: (uuid: string) => `${apiBase()}/tracks/${uuid}/stream`,
     getTrackCoverUrl: (uuid: string) => coverUrl(Number(uuid)) || fallbackCover(uuid, "track"),
     lyrics: (uuid: string) => get(`tracks/${uuid}/lyrics`),
     trackSources: (uuid: string): Promise<{ sources: ApiJson[] }> =>
@@ -603,11 +612,11 @@ export const API = {
     roturStatus: async (): Promise<RoturStatus> => (await get("auth/rotur/status")) as RoturStatus,
     roturUnlink: () => send("auth/rotur/unlink", "POST"),
     roturAuthorizeUrl: (next = "/settings") =>
-        `${BASE}/auth/rotur/authorize?next=${encodeURIComponent(next)}`,
+        `${apiBase()}/auth/rotur/authorize?next=${encodeURIComponent(next)}`,
     discordStatus: async (): Promise<DiscordStatus> => (await get("auth/discord/status")) as DiscordStatus,
     discordUnlink: () => send("auth/discord/unlink", "POST"),
     discordAuthorizeUrl: (next = "/settings") =>
-        `${BASE}/auth/discord/authorize?next=${encodeURIComponent(next)}`,
+        `${apiBase()}/auth/discord/authorize?next=${encodeURIComponent(next)}`,
     presenceConfig: () => get("presence/config"),
 
 

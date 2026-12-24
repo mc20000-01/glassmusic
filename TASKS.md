@@ -1,6 +1,6 @@
 # Tasks
 
-Living task list. Last updated: 2026-12-21.
+Living task list. Last updated: 2026-12-24.
 
 ## 25. Rewind rename and client polish — done
 
@@ -487,3 +487,12 @@ Pickup of the pending requests in section 36.
 - [ ] 37.3 Phone-install blank shell: verify the root-base fix with the hosted page in mobile Chromium and, when a fresh release APK is available, on the `mcmusic_api34` emulator.
 - [ ] 37.4 Release verification: finish the pending `4ee4b65` release run, verify Android/iOS Tauri artifacts and `/api/builds`, publish this round's commit, reload the live server and verify `/`, `/assets/*`, deep links, installers and APIs.
 - [x] 37.5 Public auth pages: give `/auth`, `/forgot`, `/reset` and `/not-allowed` a single-row public shell so `<main>` fills the viewport instead of clipping in the 56px topbar track, and center the auth column with safe `margin-block:auto`; added a Playwright geometry test at desktop and phone sizes.
+
+## 38. Tauri parity, security and desktop/mobile polish (2026-12-24)
+
+- [x] 38.1 Harden Tauri capability: restrict static remote origins to the hosted site/local dev, add a validated `register_server_origin` command with dynamic ACL grant for a user-configured custom server, expose `app_platform`, and make the web API base dynamic so Settings changes take effect without stale module state. Added `shell.rs` owner/permissions (`server-origin.toml`), `apiBase()` resolved per request and `registerServerOrigin()`; Rust tests cover origin validation and the capability url patterns.
+- [x] 38.2 Deep links: added `glassmusic://oauth` handling with `tauri-plugin-deep-link` + `tauri-plugin-single-instance` (desktop), Android intent filter, iOS URL scheme config, server `/api/auth/deeplink` session hand-off, and Rust URL validation tests; `tests/test_auth_deeplink.py` covers the session hand-off.
+- [x] 38.3 Desktop UX: global media keys via `tauri-plugin-global-shortcut` wired to the web player (`glassmusic:media-key` event), tray icon with show/hide and quit, close-to-tray on desktop; capabilities and docs updated.
+- [x] 38.4 In-app updater: `tauri-plugin-updater` with the generated signing key stored as the `TAURI_SIGNING_PRIVATE_KEY` GitHub secret, signed desktop bundles and `latest.json` written by `scripts/write_updater_manifest.py` in the release workflow (+ `collect_builds.sh`/`publish-release.sh` handling), Settings check/install UI, capability grants, and version bump to 4.4.1 across version carriers (Android versionCode 65, iOS build 65). `tests/test_updater_manifest.py` covers the manifest.
+- [x] 38.5 Mobile background audio: Android WebView resume while playing, `MediaPlaybackService` foreground media service + manifest permissions, iOS `UIBackgroundModes` audio via `Info.ios.plist`, and the JS `bootMediaSession` → Rust `set_background_playback` bridge.
+- [ ] 38.6 Verify: local checks done — `cargo test --lib` 11 passed, UI `tsc --noEmit` and `npm run build` pass, full non-Qt Python suite `318 passed, 1 skipped, 64 subtests passed` (includes `tests/test_auth_deeplink.py` and `tests/test_updater_manifest.py`), shell syntax + shellcheck clean. The version check only flags the stale ignored cached `.deb` in `apps/linux`, not a tracked carrier. Still pending: Playwright, CI + release runs, Android emulator smoke test, push and live server reload.

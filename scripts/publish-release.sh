@@ -97,6 +97,26 @@ for name in "${required[@]}"; do
   expected+=("$name")
   assets+=("$BUILD_DIR/$name")
 done
+if [[ -f $BUILD_DIR/latest.json ]]; then
+  optional=(latest.json "glassmusic-tauri-macos-${version}.app.tar.gz" *.sig)
+  for name in "${optional[@]}"; do
+    [[ -f $BUILD_DIR/$name ]] || continue
+    # latest.json may already have been added above.
+    skip=0
+    for current in "${expected[@]}"; do
+      if [[ $current == "$name" ]]; then
+        skip=1
+        break
+      fi
+    done
+    if [[ $skip == 0 ]]; then
+      expected+=("$name")
+      assets+=("$BUILD_DIR/$name")
+    fi
+  done
+else
+  warn "no signed Tauri updater manifest in $BUILD_DIR; desktop auto-updates are unavailable for this release"
+fi
 note "all ${#required[@]} required artifacts are present in $BUILD_DIR"
 
 notes_dir="$(mktemp -d)"

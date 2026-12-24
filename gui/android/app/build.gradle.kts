@@ -12,8 +12,8 @@ android {
         applicationId = "dev.glassmusic.app"
         minSdk = 34
         targetSdk = 34
-        versionCode = 64
-        versionName = "4.4.0"
+        versionCode = 65
+        versionName = "4.4.1"
         buildConfigField("String", "DEFAULT_SERVER", "\"https://glassmusic.sdisk.us\"")
     }
 

@@ -3,7 +3,8 @@
   "identifier": "dev.glassmusic.ios",
   "bundle": {
     "iOS": {
-      "bundleVersion": "64"
+      "bundleVersion": "65",
+      "infoPlist": "Info.ios.plist"
     }
   }
 }

@@ -6,7 +6,8 @@ import {
     Smartphone, Sparkles, Unlink, WifiOff,
 } from "lucide-preact";
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import { API, getServerUrl, setServerUrl, userFromJson } from "../../common/net/api";
+import { check as checkUpdate } from "@tauri-apps/plugin-updater";
+import { API, getServerUrl, registerServerOrigin, setServerUrl, userFromJson } from "../../common/net/api";
 import type { DiscordStatus, RoturStatus } from "../../common/net/types";
 import { currentUser, logout } from "../../common/auth";
 import { discordPresenceStatus } from "../../common/discordPresence";
@@ -141,19 +142,21 @@ export function SettingsPage() {
         }
     }, []);
 
-    function saveServerUrl() {
+    async function saveServerUrl() {
         const next = serverUrl.trim().replace(/\/+$/, "");
         const current = getServerUrl();
         setServerUrl(next);
+        await registerServerOrigin();
         if (next === current) return;
         if ((navigator as Navigator & { webdriver?: boolean }).webdriver) return;
         window.location.reload();
     }
 
-    function resetServerUrl() {
+    async function resetServerUrl() {
         const current = getServerUrl();
         setServerUrl("");
         setServerUrlInput("");
+        await registerServerOrigin();
         if (!current) return;
         if ((navigator as Navigator & { webdriver?: boolean }).webdriver) return;
         window.location.reload();
@@ -526,6 +529,8 @@ export function SettingsPage() {
 
                     <hr class="separator" />
 
+                    <UpdaterCard />
+
                     {currentUser.value?.is_admin && <YouTubeCookiesCard />}
 
                     {currentUser.value?.is_admin && <hr class="separator" />}
@@ -705,7 +710,11 @@ function YouTubeCookiesCard() {
         } catch { /* ignore */ }
     }
     useEffect(() => {
-        setDesktop(isTauri());
+        void (async () => {
+            if (!isTauri()) return;
+            try { setDesktop(await invoke<string>("app_platform") === "desktop"); }
+            catch { setDesktop(false); }
+        })();
         void load();
     }, []);
 
@@ -802,6 +811,52 @@ function YouTubeCookiesCard() {
         </div>
     );
 }
+function UpdaterCard() {
+    const [desktop, setDesktop] = useState(false);
+    const [busy, setBusy] = useState(false);
+    const [status, setStatus] = useState<string | null>(null);
+    const [err, setErr] = useState<string | null>(null);
+
+    useEffect(() => {
+        void (async () => {
+            if (!isTauri()) return;
+            try { setDesktop(await invoke<string>("app_platform") === "desktop"); }
+            catch { setDesktop(false); }
+        })();
+    }, []);
+
+    async function checkForUpdate() {
+        setBusy(true); setErr(null); setStatus(null);
+        try {
+            const update = await checkUpdate();
+            if (!update) {
+                setStatus("You are running the latest desktop version.");
+                return;
+            }
+            setStatus(`Downloading ${update.version}…`);
+            await update.downloadAndInstall();
+            setStatus(`${update.version} installed. Restart glassmusic to apply it.`);
+        } catch (e) {
+            setErr(desktopErrorMessage(e));
+        } finally { setBusy(false); }
+    }
+
+    if (!desktop) return null;
+    return (
+        <div class="container settings-card">
+            <h3>App updates</h3>
+            <span class="sand-text dim">Check for a signed desktop update from the release channel. Updates are verified before installation.</span>
+            {err && <span class="error status-line" role="status">{err}</span>}
+            {status && <span class="sand-text" role="status">{status}</span>}
+            <div class="container status-actions">
+                <button type="button" class={btn("panel")} disabled={busy} onClick={() => void checkForUpdate()}>
+                    <Download size={15} /> {busy ? "Checking…" : "Check for updates"}
+                </button>
+            </div>
+        </div>
+    );
+}
+
 function describeRotur(s: RoturStatus | null): string {
     if (!s) return "Checking link status…";
     if (!s.configured) return "Rotur sign-in is not configured on this server.";

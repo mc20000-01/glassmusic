@@ -81,9 +81,26 @@ fi
     "glassmusic-tauri-linux-${desktop_version}.AppImage" \
     "glassmusic-tauri-macos-${desktop_version}.dmg" \
     "glassmusic-tauri-macos-${desktop_version}.app.zip" \
-    "glassmusic-tauri-windows-${desktop_version}-setup.exe"; do
+    "glassmusic-tauri-windows-${desktop_version}-setup.exe" \
+    "glassmusic-tauri-macos-${desktop_version}.app.tar.gz" \
+    "latest.json"; do
     if [ -f "$name" ]; then
       current_files+=("$name")
+    fi
+  done
+  # Signed updater artifacts and latest.json are attached to the release and
+  # must therefore appear in SHA256SUMS when present.
+  for extra in *.sig; do
+    [ -f "$extra" ] || continue
+    already=0
+    for name in "${current_files[@]}"; do
+      if [[ $name == "$extra" ]]; then
+        already=1
+        break
+      fi
+    done
+    if [ "$already" = 0 ]; then
+      current_files+=("$extra")
     fi
   done
   if [ "${#current_files[@]}" -gt 0 ]; then

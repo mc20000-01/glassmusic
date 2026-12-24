@@ -17,6 +17,7 @@ from auth import (
     create_ticket, validate_email, email_taken, set_email,
     create_reset, reset_user, consume_reset,
     create_device_code, claim_device_code, revoke_device_token_raw,
+    resolve_device_token,
 )
 import mailer
 import app_links
@@ -161,6 +162,35 @@ def app_token():
     if not claim:
         return jsonify(error="could not mint a device token"), 500
     return jsonify(token=claim["token"], device_id=claim["device_id"], user=claim["user"])
+
+
+@bp.get("/api/auth/deeplink")
+@throttled("deeplink")
+def auth_deeplink():
+    """Complete a glassmusic://oauth hand-off inside the Tauri WebView.
+
+    The native OAuth callback mints a device token and redirects to the custom
+    scheme; Tauri navigates that link back to this same-origin route, which
+    upgrades the verified token into the normal session cookie and opens the app.
+    """
+    from flask import redirect
+    from flufi_pages import flufi_page
+
+    raw = str(request.args.get("token", "")).strip()
+    uid = resolve_device_token(_db(), raw) if raw else None
+    if uid is None:
+        body = ('<section class="container box">'
+                '<h1 class="header">Sign-in failed</h1>'
+                '<p class="text">That sign-in link has expired. Try signing in again.</p>'
+                '<a class="button variant-accent" href="/auth">Open glassmusic</a>'
+                '</section>')
+        resp = flufi_page("Sign-in failed", body, status=401)
+    else:
+        session.permanent = True
+        session["uid"] = uid
+        resp = redirect("/")
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
 
 
 @bp.post("/api/auth/app/logout")

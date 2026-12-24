@@ -377,7 +377,7 @@ mod tests {
     }
 
     #[test]
-    fn remote_capability_matches_https_hosted_and_custom_servers() {
+    fn remote_capability_denies_unconfigured_servers() {
         use tauri::utils::url::UrlPattern;
 
         let raw = include_str!("../capabilities/remote-web.json");
@@ -394,9 +394,9 @@ mod tests {
             patterns.iter().any(|pattern| pattern.test(&url))
         };
         assert!(matches("https://glassmusic.sdisk.us/settings"));
-        assert!(matches("https://music.example.org/settings"));
-        assert!(matches("https://music.example.org:8443/settings"));
-        assert!(matches("http://192.168.1.20:5000/"));
+        assert!(matches("http://localhost:5173/"));
+        assert!(!matches("https://music.example.org/settings"));
+        assert!(!matches("http://192.168.1.20:5000/"));
         assert!(!matches("file:///etc/passwd"));
         assert!(!matches("tauri://localhost/"));
     }

@@ -1,0 +1,8 @@
+[[permission]]
+identifier = "allow-register-server-origin"
+description = "Allows the web client to authorize a user-configured custom server origin for the admin sign-in and updater commands."
+commands.allow = [
+  "register_server_origin",
+  "app_platform",
+  "set_background_playback",
+]

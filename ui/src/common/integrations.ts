@@ -4,10 +4,12 @@
  *  - remote command polling from /api/playback.
  */
 import { signal } from "@preact/signals";
-import { API, trackFromJson, albumUuid } from "./net/api";
+import { invoke, isTauri } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
+import { API, registerServerOrigin, trackFromJson, albumUuid } from "./net/api";
 import {
-    enqueueTrack, isPlaying, playNext, playPrev, playQueue, playbackSnapshot,
-    removeQueueIndex, seekTo, togglePlay,
+    duration, enqueueTrack, isPlaying, nowPlaying, playNext, playPrev, playQueue, playbackSnapshot,
+    position, removeQueueIndex, seekTo, togglePlay,
 } from "./player";
 import { peekAuth } from "./auth";
 import { RUNTIME_BASE } from "./routerBase";
@@ -68,6 +70,25 @@ export function activateUpdate() {
     navigator.serviceWorker?.getRegistration().then(reg => reg?.waiting?.postMessage({ type: "SKIP_WAITING" })).catch(() => {});
 }
 
+// ---------------------------------------------------------------- Tauri shell
+let tauriBooted = false;
+/** Authorize the configured server and wire global media keys in Tauri. */
+export function bootTauriShell() {
+    if (tauriBooted || !isTauri()) return;
+    tauriBooted = true;
+    void registerServerOrigin();
+    void listen<string>("glassmusic:media-key", (event) => {
+        switch (event.payload) {
+            case "play-pause": togglePlay(); break;
+            case "next": playNext(); break;
+            case "prev": playPrev(); break;
+            case "stop":
+                if (isPlaying.value) togglePlay();
+                break;
+        }
+    }).catch(() => { /* older shell or browser: Web Media Session keys still work */ });
+}
+
 // ---------------------------------------------------------------- playback sync
 const DEVICE_KEY = "glassmusic:device";
 const NAME_KEY = "glassmusic:deviceName";
@@ -98,11 +119,55 @@ function deviceName(): string {
     return `${browser} web`;
 }
 
+// ---------------------------------------------------------------- media session
+let mediaSessionBooted = false;
+/** Wire OS media keys, lock-screen controls and Android background playback. */
+export function bootMediaSession() {
+    if (mediaSessionBooted || typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
+    mediaSessionBooted = true;
+    const ms = navigator.mediaSession;
+
+    const sync = () => {
+        const track = nowPlaying.value;
+        if (track) {
+            ms.metadata = new MediaMetadata({
+                title: track.title,
+                artist: track.artist,
+                album: track.album || "",
+            });
+        }
+        ms.playbackState = isPlaying.value ? "playing" : "paused";
+        if (isTauri()) {
+            void invoke("set_background_playback", { active: isPlaying.value }).catch(() => {
+                /* older shell or desktop: no foreground service needed */
+            });
+        }
+    };
+    window.addEventListener("mc:playbackchange", sync);
+
+    const handlers: [MediaSessionAction, MediaSessionActionHandler][] = [
+        ["play", () => { if (!isPlaying.value) togglePlay(); }],
+        ["pause", () => { if (isPlaying.value) togglePlay(); }],
+        ["stop", () => { if (isPlaying.value) togglePlay(); }],
+        ["previoustrack", () => playPrev()],
+        ["nexttrack", () => playNext()],
+        ["seekto", (details) => { if (details.seekTime != null) seekTo(details.seekTime); }],
+        ["seekbackward", (details) => seekTo(Math.max(0, position.value - (details.seekOffset || 10)))],
+        ["seekforward", (details) => seekTo(Math.min(duration.value, position.value + (details.seekOffset || 10)))],
+    ];
+    for (const [action, handler] of handlers) {
+        try { ms.setActionHandler(action, handler); } catch { /* action unsupported */ }
+    }
+    sync();
+}
+
+// ---------------------------------------------------------------- playback sync
 let booted = false;
 /** Start heartbeat + command polling once auth is available. */
 export function bootPlaybackSync() {
     if (booted) return;
     booted = true;
+    bootMediaSession();
     const device = deviceHash();
     const name = deviceName();
 

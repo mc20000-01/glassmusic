@@ -53,7 +53,7 @@ targets:
       base:
         PRODUCT_NAME: GlassMusic
         PRODUCT_BUNDLE_IDENTIFIER: dev.glassmusic.ios
-        MARKETING_VERSION: "4.4.0"
+        MARKETING_VERSION: "4.4.1"
         CURRENT_PROJECT_VERSION: "64"
         SWIFT_VERSION: "5.10"
         TARGETED_DEVICE_FAMILY: "1,2"

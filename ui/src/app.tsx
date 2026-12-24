@@ -42,7 +42,7 @@ import { VideosPage } from "./pages/Videos/Videos";
 import { LyricsPage } from "./pages/Lyrics/Lyrics";
 import { ListenersPage, ProfilePage } from "./pages/Profile/Profile";
 import {
-    activateUpdate, bootPlaybackSync, bootPwa, installPwa,
+    activateUpdate, bootPlaybackSync, bootPwa, bootTauriShell, installPwa,
     pwaInstallAvailable, pwaUpdateReady,
 } from "./common/integrations";
 import { signal } from "@preact/signals";
@@ -117,6 +117,7 @@ export function Main() {
     useEffect(() => {
         loadPrefs();
         bootPwa();
+        bootTauriShell();
         const startSync = () => {
             if (authCheckDone.value && peekAuth()) bootPlaybackSync();
         };
