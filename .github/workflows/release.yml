@@ -304,16 +304,15 @@ jobs:
           version=$(sed -n 's/^FALLBACK_VERSION[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' app/linux/glassmusic_linux/version.py | head -1)
           mkdir -p artifacts
           deb=$(find app/tauri/src-tauri/target/release/bundle/deb -maxdepth 2 -type f -name '*.deb' | head -n 1)
-          appimage=$(find app/tauri/src-tauri/target/release/bundle/appimage -maxdepth 2 -type f -name '*.AppImage' | head -n 1)
+          # Tauri can leave both a versioned AppImage and an unversioned alias;
+          # pick the one that has an updater signature next to it.
+          appimage_sig=$(find app/tauri/src-tauri/target/release/bundle/appimage -maxdepth 2 -type f -name '*.AppImage.sig' | head -n 1)
+          appimage="${appimage_sig%.sig}"
           [ -n "$deb" ] || { echo "missing tauri deb" >&2; exit 1; }
-          [ -n "$appimage" ] || { echo "missing tauri appimage" >&2; exit 1; }
+          [ -n "$appimage_sig" ] && [ -f "$appimage" ] || { echo "missing signature for Tauri AppImage" >&2; exit 1; }
           cp "$deb" "artifacts/glassmusic-tauri-linux-${version}.deb"
           cp "$appimage" "artifacts/glassmusic-tauri-linux-${version}.AppImage"
-          if [ -f "${appimage}.sig" ]; then
-            cp "${appimage}.sig" "artifacts/glassmusic-tauri-linux-${version}.AppImage.sig"
-          else
-            echo "missing signature for Tauri AppImage" >&2; exit 1
-          fi
+          cp "$appimage_sig" "artifacts/glassmusic-tauri-linux-${version}.AppImage.sig"
       - uses: actions/upload-artifact@v7
         with:
           name: glassmusic-tauri-linux-release
@@ -370,11 +369,11 @@ jobs:
           else
             echo "missing tauri .app bundle" >&2; exit 1
           fi
-          updater=$(find app/tauri/src-tauri/target/release/bundle/macos -maxdepth 2 -type f -name '*.app.tar.gz' | head -n 1)
-          [ -n "$updater" ] || { echo "missing signed tauri updater tarball" >&2; exit 1; }
-          [ -f "${updater}.sig" ] || { echo "missing signature for tauri updater tarball" >&2; exit 1; }
+          updater_sig=$(find app/tauri/src-tauri/target/release/bundle/macos -maxdepth 2 -type f -name '*.app.tar.gz.sig' | head -n 1)
+          updater="${updater_sig%.sig}"
+          [ -n "$updater_sig" ] && [ -f "$updater" ] || { echo "missing signature for tauri updater tarball" >&2; exit 1; }
           cp "$updater" "artifacts/glassmusic-tauri-macos-${version}.app.tar.gz"
-          cp "${updater}.sig" "artifacts/glassmusic-tauri-macos-${version}.app.tar.gz.sig"
+          cp "$updater_sig" "artifacts/glassmusic-tauri-macos-${version}.app.tar.gz.sig"
       - uses: actions/upload-artifact@v7
         with:
           name: glassmusic-tauri-macos-release
@@ -423,13 +422,16 @@ jobs:
           New-Item -ItemType Directory -Force -Path artifacts | Out-Null
           Write-Host "== bundle tree =="
           Get-ChildItem -Path 'app/tauri/src-tauri/target/release/bundle' -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName }
-          $exe = Get-ChildItem -Path 'app/tauri/src-tauri/target/release/bundle' -Recurse -File -Filter '*setup*.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
-          if (-not $exe) { $exe = Get-ChildItem -Path 'app/tauri/src-tauri/target/release/bundle' -Recurse -File -Filter '*.exe' -ErrorAction SilentlyContinue | Select-Object -First 1 }
-          if (-not $exe) { throw "missing tauri windows installer exe" }
-          Copy-Item $exe.FullName (Join-Path $root "artifacts/glassmusic-tauri-windows-$version-setup.exe")
-          $sig = "$($exe.FullName).sig"
-          if (-not (Test-Path $sig)) { throw "missing signature for tauri windows installer" }
-          Copy-Item $sig (Join-Path $root "artifacts/glassmusic-tauri-windows-$version-setup.exe.sig")
+          $sigFile = Get-ChildItem -Path 'app/tauri/src-tauri/target/release/bundle' -Recurse -File -Filter '*.exe.sig' -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -like '*setup*' } | Select-Object -First 1
+          if (-not $sigFile) {
+            $sigFile = Get-ChildItem -Path 'app/tauri/src-tauri/target/release/bundle' -Recurse -File -Filter '*.exe.sig' -ErrorAction SilentlyContinue | Select-Object -First 1
+          }
+          if (-not $sigFile) { throw "missing signature for tauri windows installer" }
+          $exe = $sigFile.FullName.Substring(0, $sigFile.FullName.Length - 4)
+          if (-not (Test-Path $exe)) { throw "missing tauri windows installer exe" }
+          Copy-Item $exe (Join-Path $root "artifacts/glassmusic-tauri-windows-$version-setup.exe")
+          Copy-Item $sigFile.FullName (Join-Path $root "artifacts/glassmusic-tauri-windows-$version-setup.exe.sig")
       - uses: actions/upload-artifact@v7
         with:
           name: glassmusic-tauri-windows-release
