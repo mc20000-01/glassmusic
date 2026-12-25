@@ -1,6 +1,13 @@
 
 .content-not-allowed {
-    gap: 20px !important;
+    align-items: center;
+    justify-content: center;
+    gap: 14px !important;
+    text-align: center;
+
+    h1 {
+        margin: 0;
+    }
     
     > p {
         color: var(--sand-text-secondary);
@@ -15,6 +22,8 @@
     > .actions {
         display: flex;
         flex-direction: row;
+        justify-content: center;
+        flex-wrap: wrap;
         gap: 10px;
     }
 }

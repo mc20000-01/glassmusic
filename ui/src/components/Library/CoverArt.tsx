@@ -4,6 +4,7 @@
  * SVG. This component renders that sentinel as a real DOM surface so it picks
  * up the active palette's CSS variables; real artwork is shown untouched.
  */
+import { useState } from "preact/hooks";
 import { Circle, Cookie, Flower, Pentagon, Squircle } from "lucide-preact";
 import { addClass } from "flufi-ui";
 import { DESIGN_BLOBS } from "../../common/blobs.generated";
@@ -43,7 +44,13 @@ export function CoverArt(props: {
 }) {
     const classes = addClass("cover-art", props.class, props.onClick && "cover-clickable");
     const style = props.size != null ? { width: props.size, height: props.size } : undefined;
-    const placeholder = parsePlaceholder(props.src ?? "");
+    // A broken or missing server cover falls back to the same tonal placeholder
+    // instead of leaving an empty grey tile.
+    const [failedSrc, setFailedSrc] = useState<string | null>(null);
+    const placeholder = parsePlaceholder(props.src ?? "")
+        ?? (failedSrc === props.src && props.src
+            ? { name: props.name || "?", kind: props.kind ?? "track" as CoverKind }
+            : null);
     if (placeholder) {
         const index = glyphIndex(placeholder.name, placeholder.kind);
         const blob = DESIGN_BLOBS[index] ?? DESIGN_BLOBS[0];
@@ -76,6 +83,7 @@ export function CoverArt(props: {
             draggable={false}
             style={style}
             onClick={props.onClick}
+            onError={() => setFailedSrc(props.src ?? null)}
         />
     );
 }

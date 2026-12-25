@@ -134,6 +134,7 @@
 
 .downloads-page .download-group-tabs {
     display: flex;
+    flex-direction: row;
     flex-wrap: wrap;
     gap: 6px;
     max-width: 520px;

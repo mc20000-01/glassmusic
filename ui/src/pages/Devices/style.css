@@ -1,16 +1,31 @@
 .content-devices .pair-row {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 12px;
     margin-top: 10px;
 }
 
 .content-devices .pair-code {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 8px;
     min-width: 0;
 }
 
 .content-devices .code {
+    padding: 6px 12px;
+    border: 1px solid var(--sand-border-subtle);
+    border-radius: var(--sand-radius-md);
+    background: var(--sand-canvas);
+    font-size: 22px;
+    font-weight: 600;
     letter-spacing: 0.12em;
     font-variant-numeric: tabular-nums;
+    line-height: 1.2;
 }
 
 .content-devices .code.expired {
@@ -23,7 +38,21 @@
 }
 
 .content-devices .section-head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
+}
+
+.content-devices .section-head h3 {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+}
+
+.content-devices .section-head > .button {
+    flex: 0 0 auto;
 }
 
 .content-devices .devices-empty {
@@ -43,10 +72,15 @@
 
 .content-devices .device-head {
     display: flex;
+    flex-direction: row;
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
     width: 100%;
+}
+
+.content-devices .device-head > .button {
+    flex: none;
 }
 
 .content-devices .device-icon {
@@ -59,9 +93,10 @@
 
 .content-devices .device-name-wrap {
     display: flex;
+    flex-direction: row;
     align-items: center;
     gap: 6px;
-    flex: 1;
+    flex: 1 1 160px;
     min-width: 0;
     flex-wrap: wrap;
 }
@@ -110,15 +145,18 @@
         overflow-wrap: anywhere;
     }
 
+    .content-devices .section-head h3 {
+        flex-basis: 100%;
+    }
+
     .content-devices .device-head {
-        flex-direction: column;
-        align-items: flex-start;
+        align-items: center;
     }
 
     .content-devices .device-name-wrap {
         flex-direction: column;
         align-items: flex-start;
-        width: 100%;
+        flex-basis: calc(100% - 34px);
     }
 
     .content-devices .rename-input {

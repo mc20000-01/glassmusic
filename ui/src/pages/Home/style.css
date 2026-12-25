@@ -415,20 +415,36 @@
         width: 100%;
     }
 
+    .album-controls .control-with-icon {
+        flex: 1 1 160px;
+        min-width: 0;
+    }
+
     .album-controls .album-filter,
     .album-controls .album-sort {
-        flex: 1;
+        flex: 1 1 auto;
         width: auto;
+        min-width: 0;
     }
 }
 
 @container shell (width < 600px) {
     .home-hero {
-        padding: 16px;
+        gap: 12px;
+        padding: 18px 16px;
+    }
+
+    .hero-title {
+        font-size: clamp(22px, 7.5vw, 28px);
+    }
+
+    .hero-sub {
+        font-size: var(--font-size-medium);
+        line-height: 1.45;
     }
 
     .hero-collage {
-        max-width: 220px;
+        max-width: 200px;
     }
 
     .home-shelf {
@@ -437,6 +453,22 @@
 
     .shelf-tab {
         padding: 0 10px;
+    }
+}
+
+/* Phones: a compact hero so the shelves and library are visible without
+   scrolling past a full-screen collage. */
+@container shell (width < 480px) {
+    .home-hero {
+        padding: 16px;
+    }
+
+    .hero-collage {
+        display: none;
+    }
+
+    .hero-actions {
+        margin-top: 0;
     }
 }
 

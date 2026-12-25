@@ -1,13 +1,45 @@
 .profile-page .profile-head {
     display: flex;
+    flex-direction: row;
     align-items: center;
     gap: 12px;
+    min-width: 0;
+}
+
+.profile-page .profile-head > .container {
+    min-width: 0;
+}
+
+.profile-page .profile-head h2 {
+    margin: 0;
 }
 
 .profile-page .profile-now {
     display: flex;
+    flex-direction: row;
     flex-wrap: wrap;
     align-items: flex-start;
+}
+
+@container shell (width < 600px) {
+    .profile-page .profile-head {
+        gap: 10px;
+    }
+
+    .profile-page .profile-head h2 {
+        font-size: var(--type-title-size);
+        line-height: var(--type-title-line);
+    }
+
+    .profile-page .profile-now > .cover-art {
+        width: 104px !important;
+        height: 104px !important;
+    }
+
+    .profile-page .profile-now > .container {
+        flex: 1 1 160px;
+        min-width: 0;
+    }
 }
 
 .profile-page .listener-grid {

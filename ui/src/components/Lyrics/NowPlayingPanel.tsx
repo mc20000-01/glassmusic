@@ -135,6 +135,7 @@ export function NowPlayingPanel() {
     const containerRef = useRef<HTMLDivElement>(null);
     const scrollTimeoutRef = useRef<number>(0);
     const programmaticScrollRef = useRef(false);
+    const initialScrollRef = useRef(true);
     const sizeRef = useRef(size);
     sizeRef.current = size;
     const open = tab != null;
@@ -169,8 +170,19 @@ export function NowPlayingPanel() {
         if (!node) return;
         const elRect = el.getBoundingClientRect();
         const nodeRect = node.getBoundingClientRect();
-        const offset =
-            nodeRect.top - elRect.top + el.scrollTop - elRect.height / 2 + nodeRect.height / 2;
+        // Do not scroll when the active line already starts inside the view or
+        // sits just under the sticky header. On a tall fresh panel, also keep
+        // the top still when the active line is only just below the first
+        // screen; otherwise opening clips the track header under the tabs.
+        const visibleTop = elRect.top + 76;
+        if (nodeRect.top >= visibleTop && nodeRect.top <= elRect.bottom - 24) return;
+        if (initialScrollRef.current && elRect.height >= 400
+            && nodeRect.top - elRect.top <= elRect.height * 1.1) return;
+        initialScrollRef.current = false;
+        const offset = Math.max(
+            0,
+            nodeRect.top - elRect.top + el.scrollTop - elRect.height / 2 + nodeRect.height / 2 - 38,
+        );
         programmaticScrollRef.current = true;
         el.scrollTo({ top: offset, behavior: "smooth" });
         window.clearTimeout(scrollTimeoutRef.current);
@@ -187,6 +199,7 @@ export function NowPlayingPanel() {
     useEffect(() => {
         if (!trackId) return;
         let cancelled = false;
+        initialScrollRef.current = true;
         setLoading(true);
         setError(null);
         API.lyrics(trackId)

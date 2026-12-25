@@ -60,9 +60,11 @@
 
         > svg {
             position: relative;
+            display: none;
         }
 
         > .equaliser {
+            display: flex;
             width: 15px;
         }
     }

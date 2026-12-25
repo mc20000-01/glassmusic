@@ -76,6 +76,31 @@ test("the pane highlights the active line and carries the playback bar", async (
     await expect(pane.locator(".lyrics-pane-scrubber")).toBeVisible();
 });
 
+test("phone now-playing sheet keeps its controls and one-row tabs at 320px", async ({ signedInPage }) => {
+    await signedInPage.setViewportSize({ width: 320, height: 568 });
+    await stubLyrics(signedInPage);
+    await openRoute(signedInPage, "/");
+    await signedInPage.locator(".mini-open").click();
+
+    const sheet = signedInPage.locator(".now-playing-panel");
+    await expect(sheet).toBeVisible();
+    await expect(sheet.locator(".np-sheet-title")).toBeVisible();
+    await expect(sheet.locator(".lyrics-line")).toHaveCount(4);
+    await signedInPage.waitForTimeout(300);
+
+    const state = await sheet.evaluate(el => ({
+        scrollTop: el.scrollTop,
+        tabTops: Array.from(el.querySelectorAll(".sheet-tab"))
+            .map(tab => Math.round(tab.getBoundingClientRect().top)),
+    }));
+    expect(state.scrollTop).toBe(0);
+    expect(Math.max(...state.tabTops) - Math.min(...state.tabTops)).toBeLessThanOrEqual(1);
+
+    const panelBox = await sheet.boundingBox();
+    const titleBox = await sheet.locator(".np-sheet-title").boundingBox();
+    expect(titleBox!.y).toBeGreaterThanOrEqual(panelBox!.y);
+});
+
 for (const width of [800, 1024, 1280]) {
     test(`lyrics pane screenshot at ${width}px`, async ({ signedInPage }, testInfo) => {
         await signedInPage.setViewportSize({ width, height: 800 });

@@ -15,6 +15,24 @@
     flex: 1;
 }
 
+/* One field, one border: the inner input must not draw its own box. */
+.search-page .search-page-field .sand-input {
+    min-width: 0;
+    min-height: 42px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+}
+
+.search-page .search-page-field .sand-input:focus {
+    border: 0;
+    box-shadow: none;
+    outline: none;
+}
+
 .search-page .search-page-field:focus-within {
     border-color: var(--sand-accent);
     outline: 2px solid var(--sand-accent);
@@ -22,6 +40,10 @@
 }
 
 .search-page .search-results {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 4px;
     border: 1px solid var(--sand-border-subtle);
     border-radius: var(--sand-radius-lg);
     background: var(--sand-surface);
@@ -29,6 +51,10 @@
 }
 
 .search-page .search-results > .button {
-    min-height: 40px;
+    width: 100%;
+    min-height: var(--touch-target);
     border-radius: var(--sand-radius-md);
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 4px 8px;
 }

@@ -526,6 +526,71 @@
         border-radius: 16px 16px 0 0;
         animation: sheet-rise 0.22s ease-out;
     }
+
+    /* Keep the three tabs and close button on one row on narrow phones. */
+    .now-playing-panel .np-head {
+        padding: 8px 10px;
+        gap: 6px;
+    }
+
+    .now-playing-panel .sheet-tab {
+        padding: 0 7px;
+        gap: 4px;
+        font-size: 13px;
+    }
+
+    .now-playing-panel .sheet-tab > svg {
+        width: 14px;
+        height: 14px;
+    }
+}
+
+/* Short landscape phones: use nearly the full height and compress the sheet
+   header so lyrics and queue rows are visible without scrolling first. */
+@media (max-width: 600px) and (max-height: 500px) {
+    .now-playing-panel {
+        top: auto;
+        bottom: 0;
+        height: calc(100dvh - 8px);
+        max-height: calc(100dvh - 8px);
+        border-radius: 12px 12px 0 0;
+    }
+
+    .np-sheet-grabber {
+        display: none;
+    }
+
+    .np-sheet-now {
+        gap: 6px;
+        padding: 6px 12px 8px;
+    }
+
+    .np-sheet-art {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+    }
+
+    .np-sheet-controls {
+        gap: 12px;
+    }
+
+    .np-sheet-play {
+        width: 44px;
+        height: 44px;
+    }
+
+    .np-sheet-progress {
+        font-size: 10.5px;
+    }
+
+    .now-playing-panel .np-section-head {
+        padding: 6px 12px 4px;
+    }
+
+    .now-playing-panel .np-controls {
+        padding: 6px 10px;
+    }
 }
 
 @keyframes sheet-rise {

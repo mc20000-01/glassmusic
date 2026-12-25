@@ -5,11 +5,28 @@
     display: flex;
     align-items: center;
     gap: 4px;
-    padding: 0 4px 0 10px;
+    padding: 0 0 0 12px;
     min-height: 40px;
     border: 1px solid var(--sand-border-default);
     border-radius: var(--sand-radius-md);
     background: var(--sand-surface);
+}
+
+/* The icon button is part of the field: no second border or raised tile. */
+.search-bar .button {
+    flex: none;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--sand-radius-sm);
+    background: transparent;
+    color: var(--sand-text-secondary);
+}
+
+.search-bar .button:hover {
+    background: var(--sand-surface-hover);
+    color: var(--sand-text-primary);
 }
 
 .search-bar .search-input,
@@ -41,6 +58,11 @@
 }
 
 .mobile .search-bar {
+    min-height: var(--touch-target);
+}
+
+.mobile .search-bar .button {
+    min-width: var(--touch-target);
     min-height: var(--touch-target);
 }
 

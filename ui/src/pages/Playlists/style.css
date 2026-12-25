@@ -14,6 +14,13 @@
     flex-wrap: wrap;
 }
 
+.playlist .playlist-head h2 {
+    flex: 1 1 120px;
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
 .playlist .playlist-name-input {
     max-width: 320px;
 }
@@ -32,9 +39,34 @@
 
 .playlists .create-row {
     display: flex;
+    flex-direction: row;
     align-items: flex-end;
     gap: 12px;
     flex-wrap: wrap;
+    padding: 12px 14px;
+    border: 1px solid var(--sand-border-subtle);
+    border-radius: var(--sand-radius-lg);
+    background: var(--sand-surface);
+}
+
+.playlists .create-row > .sand-field {
+    flex: 1 1 200px;
+    min-width: 0;
+}
+
+.playlists .create-row > .button {
+    flex: none;
+}
+
+@container shell (width < 600px) {
+    .playlists .create-row {
+        align-items: stretch;
+    }
+
+    .playlists .create-row > .button {
+        width: 100%;
+        justify-content: center;
+    }
 }
 
 .playlists .playlist-grid {

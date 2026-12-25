@@ -5,4 +5,28 @@
     flex-wrap: wrap;
     align-items: flex-end;
     gap: 20px;
+    padding-bottom: 8px;
+}
+
+.content-artist .top > .container {
+    flex: 1 1 160px;
+    min-width: 0;
+}
+
+.content-artist .artist-name {
+    margin: 0 0 4px;
+    overflow-wrap: anywhere;
+}
+
+@container shell (width < 600px) {
+    .content-artist .top {
+        align-items: center;
+        gap: 14px;
+        padding-bottom: 4px;
+    }
+
+    .content-artist .top .artist-pfp {
+        width: 104px !important;
+        height: 104px !important;
+    }
 }

@@ -1,5 +1,13 @@
 .save-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
     gap: 10px;
+}
+
+.save-row > .button {
+    flex: none;
 }
 
 /* Android Settings-inspired cards: one soft, rounded surface per topic with
@@ -88,14 +96,50 @@
     color: var(--sand-accent);
 }
 
-.status-actions {
+.settings-card .status-line {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
 }
 
+.settings-card .status-line > svg {
+    flex: none;
+}
+
+.settings-card .status-line > span {
+    flex: 1 1 160px;
+    min-width: 0;
+}
+
+.status-actions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.status-actions > .button,
+.status-actions > a.button {
+    flex: none;
+    max-width: 100%;
+}
+
 .build-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
     gap: 10px;
-    padding: 6px 0;
+    padding: 8px 0;
     border-bottom: 1px solid var(--sand-border-subtle);
+}
+
+.build-row > svg {
+    flex: none;
+    color: var(--sand-accent);
 }
 
 .build-meta {

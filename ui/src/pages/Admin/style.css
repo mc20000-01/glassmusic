@@ -25,6 +25,10 @@
     gap: 10px;
 }
 
+.content-admin .admin-pane > h3 {
+    margin: 12px 0 0;
+}
+
 .content-admin .req,
 .content-admin .user {
     gap: 6px;
@@ -43,9 +47,17 @@
 }
 
 .content-admin .section-buttons {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
     gap: 8px;
     flex-wrap: wrap;
     margin-top: 8px;
+}
+
+.content-admin .section-buttons > .button {
+    flex: none;
+    max-width: 100%;
 }
 
 .content-admin .channel-form {
