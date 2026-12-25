@@ -504,7 +504,7 @@ Pickup of the pending requests in section 36.
 - [x] 40.4 Fix layouts broken by flufi `.container` column flex: Rewind opt-in, playlist create/header, profile header/now row, upload request cards, devices section/pair/device rows, settings status/actions/build rows, admin section buttons and overview headings, artist header and NotAllowed page.
 - [x] 40.5 Add artwork fallbacks: broken covers render the tonal blob placeholder and failed avatars render initials instead of broken-image icons. Fix the phone now-playing sheet: one-row tabs at 320px, compact short-landscape sheet, and opening it no longer scrolls track controls under the sticky tabs.
 - [x] 40.6 Added `ui/e2e/fallbacks.spec.ts` and a 320px now-playing sheet test in `ui/e2e/lyrics-pane.spec.ts`; `tsc --noEmit`, `./scripts/build_ui.sh`, the new/lyrics tests (9 passed) and the focused responsive/shell-guards/playful/sandui-ported suites (74 passed) all passed.
-- [ ] 40.7 Deploy and verify the live server (pending).
+- [x] 40.7 Built the root bundle with `./scripts/build_ui.sh`, reloaded `mcmusic`, and confirmed the live `/` serves `/assets/index-CdfLZega.css` and `/assets/index-fKHbSqpI.js` (both 200). Commit `c59ccd8` pushed to `origin/main`; CI is the remaining gate.
 
 ## 38. Tauri parity, security and desktop/mobile polish (2026-12-24)
 
